@@ -1,0 +1,16 @@
+^chef\.Rproj$
+^\.Rproj\.user$
+^LICENSE\.md$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$
+^dev$
+^data-raw$
+^planning$
+^research$
+^CLAUDE\.md$
+^\.claude$
+^\.git$
+^CITATION\.cff$
+^\.github$
+^\.lintr$
