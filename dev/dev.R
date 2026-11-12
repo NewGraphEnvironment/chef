@@ -23,8 +23,10 @@ source("data-raw/make_hexsticker.R")
 # 6. CI: soul's templates/R-CMD-check.yaml, a caller of NewGraphEnvironment/flows,
 #    copied to .github/workflows/
 
-# 7. Dependencies: none yet. The engine (gt, flextable or kableExtra) is chosen by the
-#    first issue's render test, and its imports follow from that choice.
+# 7. Dependencies: the engine is kableExtra for print and DT for the web and Shiny
+#    (research/table-engine.md). Add each import with the function that first needs it:
+#    usethis::use_package("knitr"); usethis::use_package("kableExtra")
+#    usethis::use_package("DT"); usethis::use_package("htmltools")
 
 # 8. Build
 devtools::document()

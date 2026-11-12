@@ -52,54 +52,61 @@ What exploration turned up:
 - [x] `planning/` with `active/`, `archive/` and README (part of the baseline commit)
 
 ## Phase 1: The test table
-- [ ] `research/table-engine/make_table.R`: fetch PSCIS assessments since 2019 with
+- [x] `research/table-engine/make_table.R`: fetch PSCIS assessments since 2019 with
       bcdata, keep about 12 columns (crossing id, stream, road, date, crossing type,
       diameter, length, outlet drop, slope, final score, barrier result, habitat value,
       comment) and about 120 rows, including the longest comments; write `table.csv` with
       the retrieval date and the Open Government Licence – British Columbia attribution
-- [ ] `stopifnot()` that at least one comment is 600 or more characters, and that the row
+- [x] `stopifnot()` that at least one comment is 600 or more characters, and that the row
       count is enough to run over 3 or more letter pages
-- [ ] Control: `chrome_print()` a trivial HTML file and record that it works, so a later
+- [x] Control: `chrome_print()` a trivial HTML file and record that it works, so a later
       timeout points at the document and not at Chrome
 
 ## Phase 2: Render harness
-- [ ] `research/table-engine/table-engine.Rmd`, with the engine as a parameter: `gt`,
+- [x] `research/table-engine/table-engine.Rmd`, with the engine as a parameter: `gt`,
       `flextable`, `kableExtra`, plus `fpr_kable` as it stands today as the control (what
       reports ship now). Each has a caption, a `\@ref(tab:…)` cross-reference in prose, and
       `lot: true`
-- [ ] `research/table-engine/table-engine.css`: copy the report rules that affect tables
+- [x] `research/table-engine/table-engine.css`: copy the report rules that affect tables
       (letter page, 30 mm margins, 10 pt body, 9 pt table font, caption no-break), written
       fresh rather than copied from a report repo
-- [ ] `research/table-engine/run_engines.R`: one R process loops over engine ×
+- [x] `research/table-engine/run_engines.R`: one R process loops over engine ×
       {pagedown PDF, gitbook}; each render runs through `tryCatch` with
       `chrome_print(timeout = 120)` and is timed with `Sys.time()`; it writes
       `results.csv` (engine, output, seconds, status ok / timeout / error, message)
-- [ ] For any engine that hangs or overflows, add one variant with the comment cut to
+- [x] For any engine that hangs or overflows, add one variant with the comment cut to
       300 characters, to show whether the long cell is the cause (the code-check-r.md finding)
-- [ ] PDFs to `research/table-engine/out/<engine>.pdf`; gitbook output gitignored
+- [x] PDFs to `research/table-engine/out/<engine>.pdf`; gitbook output gitignored
+
+Built as: each run in its own `callr::r()` process; the 300-character variant run for
+every engine from the start (plan review #10); the web book rendered with
+`bookdown::html_document2`, the format `bookdown::gitbook` builds on, so one page per engine
+rather than a book. Diagnostics added after the first run, each with its own PDF: type size
+(`font=`), column count (`ncol=`), rows kept whole (`avoid=`), fixed layout (`fixed=`), and the
+`gt_visible`, `flextable_flat`, `fpr_kable_noscroll` and `DT` engines.
 
 ## Phase 3: Record
-- [ ] Mechanical checks per PDF (`pdftools::pdf_text()`): pages containing the header
+- [x] Mechanical checks per PDF (`pdftools::pdf_text()`): pages containing the header
       text versus pages containing the table (header repeat), `Table N` resolved with no
       `??` or literal `@ref` (cross-reference), the caption present in the List of Tables
       page (fpr#71)
-- [ ] Visual checks: `pdftoppm` each table page to PNG and read it for rows split across
+- [x] Visual checks: `pdftoppm` each table page to PNG and read it for rows split across
       pages, table wider than the margins, and the long cell wrapping or overflowing
-- [ ] Web book: caption numbering and cross-reference resolve in gitbook, for each engine
-- [ ] `research/table-engine.md`: the answer first; a results table (engine × header
+- [x] Web book: caption numbering and cross-reference resolve in gitbook, for each engine
+- [x] `research/table-engine.md`: the answer first; a results table (engine × header
       repeat, page breaks, wrap/overflow, caption + cross-ref, List of Tables, render
       time, hang); method; limits. Provenance line under the H1 (Verified / Issues /
       Produced by)
-- [ ] `research/README.md` index (one row)
+- [x] `research/README.md` index (one row)
 
 ## Phase 4: Choose and name
-- [ ] Choose the engine in `research/table-engine.md`, listing every check and which way
+- [x] Choose the engine in `research/table-engine.md`, listing every check and which way
       it points; say where DT stays the web/Shiny path regardless
-- [ ] Propose `chf_` families and names, mapped to `fpr_kable`, `my_dt_table` and
+- [x] Propose `chf_` families and names, mapped to `fpr_kable`, `my_dt_table` and
       `my_tab_caption`, with the forwarder each old home keeps (warn once, call the new
       function) and the fpr issues the move settles (fpr#71, #96, #129: options in place of
       `font_set`)
-- [ ] Update CLAUDE.md above the marker ("First, the engine" → the choice) and
+- [x] Update CLAUDE.md above the marker ("First, the engine" → the choice) and
       `dev/dev.R` step 7 (the imports that follow)
 
 ## Owed at the end (reported, done after merge)
