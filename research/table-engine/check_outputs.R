@@ -111,8 +111,10 @@ check_pdf <- function(f) {
   # Ids wrapped across lines ("197," then "380"): digit pieces in the id column that are
   # not ids. Joining the pieces back was tried and made false ids out of nearby numbers,
   # which hid a lost row, so a run with many pieces is marked wrapped instead, and the
-  # id-based columns are left NA for it. Readable runs carry at most 11 such pieces
-  # (numbers in a split row's shifted comment); wrapped runs carry 135 or more.
+  # id-based columns are left NA for it. Measured on the committed PDFs: readable runs
+  # carry 2 to 24 pieces (the section number and the "120" in the prose on every PDF,
+  # numbers from split rows' shifted cells, and road-column digits in fixed layouts);
+  # wrapped runs carry 232 to 295.
   id_pieces <- sum(vapply(words, function(w) {
     sum(w$x <= left_col & grepl("^[0-9]{1,5},?$", w$text) & !w$text %in% ids & w$y > margin_pt)
   }, 0L))

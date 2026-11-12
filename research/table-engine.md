@@ -35,8 +35,11 @@ Three things chef has to do around kableExtra, each measured here:
    comments' longest word is 17 characters (the table's, a road name, is 19), the hang
    happened with comments cut to 300 characters, and the 1,495-character comment printed once
    the columns fit. That a table's narrowest layout being wider than the page triggers the
-   hang is inferred from those runs; no run measured that width directly. gt ran off the
-   margin without hanging, because it never tried to split the table. Letting any word break
+   hang is inferred from those runs; no run measured that width directly, and one run does not
+   fit it: gt with its overflow wrapper forced visible (`gt_visible`, at 6.75 pt or with 9
+   columns) ran past the margin, split onto a second page and printed in 3.2 s, then lost the
+   remaining rows. Plain gt never split the table (one table page in all six of its PDFs), so
+   its running past the margin says nothing either way. Letting any word break
    keeps the PDF building, but it breaks ids, stream names and roads mid-word, so it is a
    fallback, not a fix.
 

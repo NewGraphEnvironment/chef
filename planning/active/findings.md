@@ -37,13 +37,14 @@ round 1 found the URL (and a project name in its path). The table was rebuilt wi
 comments (longest word in a comment now 17; in the table, 19) and everything re-run
 19:59–20:24Z, plus the `wrap` runs at 20:36Z after round 2; the numbers below are from those. `research/table-engine.md` carries the full results table.
 
-- Control `chrome_print()` of a trivial page: ok, 2.8 s, in each of the six invocations.
+- Control `chrome_print()` of a trivial page: ok, 2.8–3.3 s, in each of the eight invocations.
 - **gt**: 7 pages at any size or column count, with at most two pages of rows (99–109 of 120
   ids missing) and columns cut at the right margin. gt's wrapper div sets `overflow-x/y`
   (`hidden` or `auto`), which paged.js does not split; `gt_visible` (overflow forced
   visible) adds one page at 6.75 pt or 9 columns, then ends.
 - **kableExtra** 9 pt × 13 columns: timeout, whole or cut comments, with no long token in
-  the data. 9 pt × 9 columns, 6.75 pt × 13, and fixed layout all print. Inference: the table's
+  the data. 9 pt × 9 columns, 6.75 pt × 13, and any word allowed to break (alone or with a fixed layout)
+  all print. Inference: the table's
   narrowest layout wider than the text block triggers the hang (not measured directly).
 - **flextable**: timeout with the shadow DOM; with `ft.shadow = FALSE` timeout at 9 pt and
   6.75 pt × 13, prints at 9 pt × 9 columns but its caption is unnumbered and the
@@ -61,7 +62,7 @@ comments (longest word in a comment now 17; in the table, 19) and everything re-
   lost row 197446 (page 13 ends at 197445; no page carries it), though the row is in the
   input HTML. In kableExtra the rule kept all 120 rows (code-check round 3).
 - **List of Tables** empty for every engine (`loft.lua` reads pandoc Table nodes only).
-- **Caption + cross-reference**: resolve in every web page (40 of 40) and every printed PDF
+- **Caption + cross-reference**: resolve in every web page (44 of 44) and every printed PDF
   except flextable without the shadow DOM (`??`) and gt_visible at 9 pt with 13 columns
   (the numbered caption text is not found in the PDF).
 - **kableExtra `font_size`** is px: `font_size = 9` renders 6.75 pt.
