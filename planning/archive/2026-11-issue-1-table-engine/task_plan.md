@@ -122,7 +122,7 @@ rather than a book. Diagnostics added after the first run, each with its own PDF
 - [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
       — four rounds against `origin/scaffold`, ended by round 4's enumeration (`review-round*.md`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
 How it is proved: `run_engines.R` finishes with one `results.csv` row per engine × output,
 and no row is missing even when an engine hangs; the control print succeeds; each committed PDF
