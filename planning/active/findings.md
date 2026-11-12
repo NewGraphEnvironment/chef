@@ -30,8 +30,42 @@ The finding goes in `research/table-engine.md`.
 - fpr#71 (kableExtra drops tables out of the pagedown List of Tables), fpr#96 (`scroll_box`
   unclosed div truncating a report), fpr#129 (global `font_set` default).
 
+## Harness runs
+
+First runs 19:17–19:48Z on a table whose comments included an 88-character URL; code-check
+round 1 found the URL (and a project name in its path). The table was rebuilt without URL
+comments (longest word now 17) and everything re-run 19:59–20:24Z; the numbers below are from
+that re-run. `research/table-engine.md` carries the full results table.
+
+- Control `chrome_print()` of a trivial page: ok, 2.8 s, in each of the six invocations.
+- **gt**: 7 pages at any size or column count, with at most two pages of rows (99–109 of 120
+  ids missing) and columns cut at the right margin. gt's wrapper div sets `overflow-x/y`
+  (`hidden` or `auto`), which paged.js does not split; `gt_visible` (overflow forced
+  visible) adds one page at 6.75 pt or 9 columns, then ends.
+- **kableExtra** 9 pt × 13 columns: timeout, whole or cut comments, with no long token in
+  the data. 9 pt × 9 columns, 6.75 pt × 13, and fixed layout all print. Inference: the table's
+  narrowest layout wider than the text block triggers the hang (not measured directly).
+- **flextable**: timeout with the shadow DOM; with `ft.shadow = FALSE` timeout at 9 pt and
+  6.75 pt × 13, prints at 9 pt × 9 columns but its caption is unnumbered and the
+  cross-reference prints `??` in paged output (web is fine).
+- **fpr_kable as shipped**: scroll box clips the PDF table to 10 rows (110 missing).
+- **Split rows lose data**: in 5 of 8 kableExtra/fpr_kable runs with split rows, at least one
+  crossing id is absent from the PDF text; the continuation of a split row prints without its
+  first cells. `tr { break-inside: avoid; }` gives 0 split and 0 missing (6.75 pt × 13).
+  Combined with fixed layout it timed out (cause not isolated).
+- **List of Tables** empty for every engine (`loft.lua` reads pandoc Table nodes only).
+- **Caption + cross-reference**: resolve in every web page (40 of 40) and every printed PDF
+  except flextable without the shadow DOM (`??`) and gt_visible at 9 pt with 13 columns
+  (the numbered caption text is not found in the PDF).
+- **kableExtra `font_size`** is px: `font_size = 9` renders 6.75 pt.
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
 | bcdata `Object WATERSHED_GROUP_CODE not found` on PSCIS assessments | Layer has no such column; filter on `ASSESSMENT_DATE` |
+| Web run deleted the PDF the paged run of the same stem had just written | `unlink(pdf)` only on the paged run |
+| `check_outputs.R` matched "Table 1"; bookdown numbers within the section ("Table 1.1") | Match `Table [0-9]+(\.[0-9]+)?` |
+| Checker anchored `_cut[0-9]+$`, so `_cut300_f9` etc. were checked against whole comments | Unanchored pattern capturing the number (code-check round 1) |
+| Checker's 20 pt id-column slack dropped pages whose ids printed shifted after a split | 40 pt slack (code-check round 1) |
+| Control rows replaced each other across invocations | Control rows kept, one per invocation |
