@@ -3,8 +3,8 @@
 #
 # Per PDF:
 #   ids_missing     table rows whose crossing id is not in the PDF (truncation, fpr#96)
-#   id_fragments    digit fragments in the id column: ids wrapped across lines, so the
-#                   id-based counts on this row cannot be read
+#   ids_wrapped     the ids wrap across lines, so ids_missing, table_pages, header_pages
+#                   and split_rows cannot be read and are NA
 #   table_pages     pages with at least one crossing id in the first column
 #   header_pages    of those, pages with the column header above the first id
 #   split_rows      pages that carry part of the row before them (any text cell; the
@@ -56,9 +56,10 @@ check_pdf <- function(f) {
   size <- pdftools::pdf_pagesize(f)
   # crossing ids in the first column only: comments can quote other crossing ids
   id_x <- vapply(words, function(w) if (any(w$text %in% ids)) min(w$x[w$text %in% ids]) else NA_real_, 0)
-  # 40 pt of slack: the continuation of a split row prints shifted right, and its
-  # page's ids with it; comments, which can quote other ids, sit far to the right.
-  left_col <- if (all(is.na(id_x))) margin_pt + 60 else min(id_x, na.rm = TRUE) + 40
+  # 80 pt of slack: after a split row the id column can print shifted right (151 pt
+  # against a leftmost 93 pt, measured); comments, which can quote other ids, sit
+  # far to the right, and no column in between holds a six-digit number.
+  left_col <- if (all(is.na(id_x))) margin_pt + 80 else min(id_x, na.rm = TRUE) + 80
   first_id_y <- function(w) {
     hit <- w$text %in% ids & w$x <= left_col
     if (any(hit)) min(w$y[hit]) else NA_real_
@@ -107,18 +108,23 @@ check_pdf <- function(f) {
     if (!nrow(w)) return(0L)
     sum(w$x < margin_pt - tol_pt | w$x + w$width > size$width[p] - margin_pt + tol_pt)
   }, 0L))
-  # Digit fragments in the id column that are not ids: an id wrapped across lines
-  # ("197," then "380"), which makes ids_missing and the page counts unreadable.
-  # Two digits or more, so a section number such as the "1" of "1 Results" is not one.
-  id_fragments <- sum(vapply(words, function(w) {
-    sum(w$x <= left_col & grepl("^[0-9]{2,5},?$", w$text) & !w$text %in% ids & w$y > margin_pt)   # below the running head and page number
+  # Ids wrapped across lines ("197," then "380"): digit pieces in the id column that are
+  # not ids. Joining the pieces back was tried and made false ids out of nearby numbers,
+  # which hid a lost row, so a run with many pieces is marked wrapped instead, and the
+  # id-based columns are left NA for it. Readable runs carry at most 11 such pieces
+  # (numbers in a split row's shifted comment); wrapped runs carry 135 or more.
+  id_pieces <- sum(vapply(words, function(w) {
+    sum(w$x <= left_col & grepl("^[0-9]{1,5},?$", w$text) & !w$text %in% ids & w$y > margin_pt)
   }, 0L))
+  ids_wrapped <- id_pieces > 50
   lot_page <- grep("List of Tables", txt, fixed = TRUE)
+  na_if_wrapped <- function(v) if (ids_wrapped) NA_integer_ else v
   data.frame(
     file = basename(f), pages = length(txt),
-    ids_missing = sum(!ids %in% unlist(lapply(words, `[[`, "text"))), id_fragments = id_fragments,
-    table_pages = length(table_pages), header_pages = length(header_pages),
-    split_rows = split_rows, overflow_words = overflow,
+    ids_missing = na_if_wrapped(sum(!ids %in% unlist(lapply(words, `[[`, "text")))),
+    ids_wrapped = ids_wrapped,
+    table_pages = na_if_wrapped(length(table_pages)), header_pages = na_if_wrapped(length(header_pages)),
+    split_rows = na_if_wrapped(split_rows), overflow_words = overflow,
     caption_num = caption_num(paste(txt, collapse = " ")),
     xref_ok = xref_ok(paste(txt, collapse = " ")),
     in_lot = length(lot_page) > 0 && any(grepl("PSCIS stream crossing", txt[lot_page], fixed = TRUE))
@@ -130,7 +136,7 @@ check_web <- function(f) {
   xml2::xml_remove(xml2::xml_find_all(doc, "//script|//style"))
   txt <- xml2::xml_text(xml2::xml_find_first(doc, "//body"))
   data.frame(
-    file = file.path("web", basename(f)), pages = NA_integer_, ids_missing = NA_integer_, id_fragments = NA_integer_,
+    file = file.path("web", basename(f)), pages = NA_integer_, ids_missing = NA_integer_, ids_wrapped = NA,
     table_pages = NA_integer_, header_pages = NA_integer_, split_rows = NA_integer_,
     overflow_words = NA_integer_, caption_num = caption_num(txt), xref_ok = xref_ok(txt), in_lot = NA
   )

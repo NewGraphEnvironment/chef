@@ -57,6 +57,9 @@ comments (longest word in a comment now 17; in the table, 19) and everything re-
   (20 pages; 18 with rows whole) instead of hanging, but ids, names and roads break
   mid-word. flextable ignores a page's `table-layout: fixed` (its class rule sets `auto`), so
   its "fixed" runs were this rule plus rows whole: 13 columns printed, ids wrapped, `??`.
+- **Rows kept whole is not a guarantee**: both flextable runs with `break-inside: avoid`
+  lost row 197446 (page 13 ends at 197445; no page carries it), though the row is in the
+  input HTML. In kableExtra the rule kept all 120 rows (code-check round 3).
 - **List of Tables** empty for every engine (`loft.lua` reads pandoc Table nodes only).
 - **Caption + cross-reference**: resolve in every web page (40 of 40) and every printed PDF
   except flextable without the shadow DOM (`??`) and gt_visible at 9 pt with 13 columns
@@ -76,3 +79,5 @@ comments (longest word in a comment now 17; in the table, 19) and everything re-
 | Split-row count missed rows that continue in a cell other than the comment, and the last row | Count pages carrying words found only in the previous row (code-check round 2) |
 | Region "above the first id" includes the first row's own text: kableExtra centres cells vertically | Match the previous row's own tokens, excluding the first row's |
 | Wrapped ids ("197," / "380") read as 119 rows missing | `id_fragments` column flags them; research table says "ids wrap" |
+| Joining wrapped id pieces made false ids from nearby numbers and hid a lost row | Removed; a run with more than 50 digit pieces in the id column is marked `ids_wrapped` and its id-based columns are NA (code-check round 3) |
+| id column moved right after a split row (151 pt against 93 pt) | 80 pt slack (code-check round 3) |
