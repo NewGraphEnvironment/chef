@@ -3,9 +3,12 @@
 #
 # Per PDF:
 #   ids_missing     table rows whose crossing id is not in the PDF (truncation, fpr#96)
+#   id_fragments    digit fragments in the id column: ids wrapped across lines, so the
+#                   id-based counts on this row cannot be read
 #   table_pages     pages with at least one crossing id in the first column
 #   header_pages    of those, pages with the column header above the first id
-#   split_rows      rows whose comment ends on a later page than the row starts
+#   split_rows      pages that carry part of the row before them (any text cell; the
+#                   table's last row and rows taller than a page included)
 #   overflow_words  words drawn past the left or right margin
 #   caption_num     the caption is numbered ("Table 1.1:", numbered within the section)
 #   xref_ok         both prose cross-references resolve to a number, with no ?? or raw label
@@ -25,6 +28,12 @@ header_tokens <- unique(unlist(strsplit(gsub("_", " ", tolower(names(tab))), " "
 header_min <- ceiling(0.6 * length(header_tokens))   # a comment fragment will not carry 60% of them
 
 norm <- function(x) gsub("\\s+", " ", x)
+cols_text <- c("STREAM_NAME", "ROAD_NAME", "CROSSING_TYPE_DESC", "BARRIER_RESULT_DESCRIPTION",
+               "HABITAT_VALUE_DESC", "ASSESSMENT_COMMENT")
+tokens <- function(x) {
+  t <- unlist(strsplit(tolower(x[!is.na(x)]), "[^a-z0-9]+"))
+  unique(t[nchar(t) >= 3])   # a 2-letter fragment of a broken word must not match
+}
 xref_ok <- function(txt) {
   t <- norm(txt)
   grepl("Table [0-9]+(\\.[0-9]+)? lists", t) && grepl("Table [0-9]+(\\.[0-9]+)? again", t) &&
@@ -32,17 +41,14 @@ xref_ok <- function(txt) {
 }
 caption_num <- function(txt) grepl("Table [0-9]+(\\.[0-9]+)?: PSCIS stream crossing", norm(txt))
 
-last_words <- function(x, n = 2) {
-  w <- strsplit(trimws(x), "\\s+")[[1]]
-  utils::tail(w, n)
-}
 
 check_pdf <- function(f) {
   stem <- sub("\\.pdf$", "", basename(f))
   # _cut300 can be followed by other suffixes (_f9, _c9, _rowavoid, _fixed)
   truncate <- if (grepl("_cut[0-9]+", stem)) as.integer(sub(".*_cut([0-9]+).*", "\\1", stem)) else 0L
-  comments <- tab$ASSESSMENT_COMMENT
-  if (truncate > 0) comments <- substr(comments, 1, truncate)
+  cells <- tab[, cols_text]
+  if (truncate > 0) cells$ASSESSMENT_COMMENT <- substr(cells$ASSESSMENT_COMMENT, 1, truncate)
+  row_tokens <- lapply(seq_len(nrow(cells)), function(i) tokens(unlist(cells[i, ])))
   words <- pdftools::pdf_data(f)
   # flextable prints integers with a thousands separator ("197,380")
   words <- lapply(words, function(w) { w$text <- gsub("(?<=[0-9]),(?=[0-9]{3})", "", w$text, perl = TRUE); w })
@@ -52,7 +58,7 @@ check_pdf <- function(f) {
   id_x <- vapply(words, function(w) if (any(w$text %in% ids)) min(w$x[w$text %in% ids]) else NA_real_, 0)
   # 40 pt of slack: the continuation of a split row prints shifted right, and its
   # page's ids with it; comments, which can quote other ids, sit far to the right.
-  left_col <- min(id_x, na.rm = TRUE) + 40
+  left_col <- if (all(is.na(id_x))) margin_pt + 60 else min(id_x, na.rm = TRUE) + 40
   first_id_y <- function(w) {
     hit <- w$text %in% ids & w$x <= left_col
     if (any(hit)) min(w$y[hit]) else NA_real_
@@ -63,29 +69,54 @@ check_pdf <- function(f) {
     above <- tolower(w$text[w$y < first_id_y(w)])
     sum(header_tokens %in% above) >= header_min
   }, TRUE)]
-  # A row is split when the last words of its comment sit above the first id on the next page.
+  # A row is split when part of it prints on the next page. Cells are centred vertically,
+  # so the first row's own text starts above its id; the test is therefore on content:
+  # words that belong only to the previous row (not to the page's first row, not to the
+  # header) appear on the page above its first id. Any text cell counts, not only the
+  # comment, since a row whose comment fits can still wrap its stream or road name. On a
+  # page with no id (after the last row, or inside a row taller than a page) the region
+  # ends at the prose that follows the table. Tokens are lowercased and split on anything
+  # not a letter or digit, so a name wrapped at its hyphen ("Lake-" / "Dunn") still
+  # matches. A word broken mid-letter by a fixed layout does not, so for those runs the
+  # count is a lower bound.
   split_rows <- 0L
-  for (p in table_pages[table_pages > min(table_pages)]) {
-    prev <- words[[p - 1]]
-    hit <- prev$text %in% ids & prev$x <= left_col
-    if (!any(hit)) next
-    last_id <- prev$text[hit][which.max(prev$y[hit])]
-    cm <- comments[match(last_id, ids)]
-    if (is.na(cm) || !nzchar(cm)) next
-    lw <- last_words(cm)
-    w <- words[[p]]
-    above <- w$text[w$y < first_id_y(w)]
-    if (all(lw %in% above)) split_rows <- split_rows + 1L
+  q_from <- min(table_pages) + 1
+  q_to <- min(max(table_pages) + 1, length(words))
+  prev_page <- min(table_pages)
+  for (q in if (q_from <= q_to) q_from:q_to else integer()) {   # seq() would count down
+    w0 <- words[[prev_page]]
+    h0 <- w0$text %in% ids & w0$x <= left_col
+    prev_row <- match(w0$text[h0][which.max(w0$y[h0])], ids)
+    w <- words[[q]]
+    y1 <- first_id_y(w)
+    first_row <- NA_integer_
+    if (is.na(y1)) {
+      after <- w$y[w$text == "After"]
+      y1 <- if (length(after)) min(after) else Inf
+    } else {
+      h <- w$text %in% ids & w$x <= left_col
+      first_row <- match(w$text[h][which.min(w$y[h])], ids)
+    }
+    only_prev <- setdiff(row_tokens[[prev_row]], c(if (!is.na(first_row)) row_tokens[[first_row]], header_tokens))
+    above <- tokens(w$text[w$y > margin_pt & w$y < y1])
+    if (any(only_prev %in% above)) split_rows <- split_rows + 1L
+    if (q %in% table_pages) prev_page <- q
   }
   overflow <- sum(vapply(seq_along(words), function(p) {
     w <- words[[p]]
     if (!nrow(w)) return(0L)
     sum(w$x < margin_pt - tol_pt | w$x + w$width > size$width[p] - margin_pt + tol_pt)
   }, 0L))
+  # Digit fragments in the id column that are not ids: an id wrapped across lines
+  # ("197," then "380"), which makes ids_missing and the page counts unreadable.
+  # Two digits or more, so a section number such as the "1" of "1 Results" is not one.
+  id_fragments <- sum(vapply(words, function(w) {
+    sum(w$x <= left_col & grepl("^[0-9]{2,5},?$", w$text) & !w$text %in% ids & w$y > margin_pt)   # below the running head and page number
+  }, 0L))
   lot_page <- grep("List of Tables", txt, fixed = TRUE)
   data.frame(
     file = basename(f), pages = length(txt),
-    ids_missing = sum(!ids %in% unlist(lapply(words, `[[`, "text"))),
+    ids_missing = sum(!ids %in% unlist(lapply(words, `[[`, "text"))), id_fragments = id_fragments,
     table_pages = length(table_pages), header_pages = length(header_pages),
     split_rows = split_rows, overflow_words = overflow,
     caption_num = caption_num(paste(txt, collapse = " ")),
@@ -99,7 +130,7 @@ check_web <- function(f) {
   xml2::xml_remove(xml2::xml_find_all(doc, "//script|//style"))
   txt <- xml2::xml_text(xml2::xml_find_first(doc, "//body"))
   data.frame(
-    file = file.path("web", basename(f)), pages = NA_integer_, ids_missing = NA_integer_,
+    file = file.path("web", basename(f)), pages = NA_integer_, ids_missing = NA_integer_, id_fragments = NA_integer_,
     table_pages = NA_integer_, header_pages = NA_integer_, split_rows = NA_integer_,
     overflow_words = NA_integer_, caption_num = caption_num(txt), xref_ok = xref_ok(txt), in_lot = NA
   )

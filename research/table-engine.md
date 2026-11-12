@@ -1,17 +1,18 @@
 # Which table engine prints a long table cleanly in the paged PDF
 
 **Verified:** 2026-11-12 · **Issues:** #1 · **Produced by:** `research/table-engine/run_engines.R`
-and `check_outputs.R` (runs 19:59–20:24 UTC, `results.csv`, `checks.csv`, PDFs in
+and `check_outputs.R` (runs 19:59–20:37 UTC, `results.csv`, `checks.csv`, PDFs in
 `research/table-engine/out/`) · gt 1.3.0, flextable 0.10.4, kableExtra 1.4.0, pagedown 0.24,
 bookdown 0.47, DT 0.34.0, Chrome on macOS.
 
 ## The answer
 
-**Build chef on kableExtra.** It was the only engine that put all 120 rows of the test table
-into the paged PDF, with the header repeated on every page and nothing past the margins. With
-one CSS rule (`tr { break-inside: avoid; }`) it also split no rows across pages. gt printed at
-most two pages of rows, whatever it was given. flextable hung on the full-width table and,
-where it printed at all, lost its caption number and cross-reference.
+**Build chef on kableExtra.** It was the only engine that printed the full 13-column test table
+with every row, readable cells, the header repeated on every page, nothing past the margins and
+a numbered, cross-referenced caption. With one CSS rule (`tr { break-inside: avoid; }`) it also
+split no rows across pages. gt printed at most two pages of rows, whatever it was given.
+flextable printed only with fewer columns, or with every word allowed to break mid-word, and
+either way its caption lost its number and the cross-reference printed `??`.
 
 Three things chef has to do around kableExtra, each measured here:
 
@@ -25,12 +26,15 @@ Three things chef has to do around kableExtra, each measured here:
    whole and none went missing.
 3. **Keep the table no wider than the text block.** At 9 pt the 13-column table hung
    `chrome_print()` until it timed out, in kableExtra and in flextable. It printed when it had
-   fewer columns, smaller type, or a fixed layout that forces the fit. The long cell was not
-   the cause: the table's longest word is 17 characters, the hang happened with comments cut
-   to 300 characters, and the 1,495-character comment printed once the columns fit. That a
-   table's narrowest layout being wider than the page is what triggers the hang is inferred
-   from those runs; no run measured that width directly. gt ran off the margin without
-   hanging, because it never tried to split the table.
+   fewer columns, smaller type, a fixed layout, or `overflow-wrap: anywhere` (which lets any
+   word break, so the table's narrowest layout shrinks). The long cell was not the cause: the
+   comments' longest word is 17 characters (the table's, a road name, is 19), the hang
+   happened with comments cut to 300 characters, and the 1,495-character comment printed once
+   the columns fit. That a table's narrowest layout being wider than the page triggers the
+   hang is inferred from those runs; no run measured that width directly. gt ran off the
+   margin without hanging, because it never tried to split the table. Letting any word break
+   keeps the PDF building, but it breaks ids, stream names and roads mid-word, so it is a
+   fallback, not a fix.
 
 DT stays the web book and Shiny path whatever the print engine is. Its caption is numbered and
 cross-referenced in the web book the same way the reports do it now.
@@ -55,14 +59,16 @@ it, and a List of Tables. Every engine is set to 9 pt (12 px) type and full widt
 `fpr_kable`, which runs exactly as reports call it (`font = 9`, which kableExtra reads as 9 px).
 Each render ran in its own R process with a 300 s limit, and `chrome_print()` had its own 120 s
 limit (a clean print here took 3–6 s). Every invocation of the harness began with a control
-print of a trivial page; all six succeeded, in 2.8 s, so the timeouts below come from the
-documents, not from Chrome.
+print of a trivial page; all eight succeeded, in 2.8–3.3 s, so the timeouts below come from
+the documents, not from Chrome.
 
 ## Results
 
 From `checks.csv`, which reads the words on each PDF page with `pdftools::pdf_data()`. Every
 row is the full comments. The 300-character runs hung or printed exactly where these did; which
-rows a split lost differed between the two.
+rows a split lost differed between the two. "Rows split" counts the pages that carry part of
+the row before them, in any cell. Where the ids themselves wrap across lines, the id-based
+columns cannot be read and show "ids wrap".
 
 | configuration | print | pages | rows missing | header on every table page | rows split | words past margin | caption + cross-ref | List of Tables |
 |---|---|---|---|---|---|---|---|---|
@@ -70,24 +76,29 @@ rows a split lost differed between the two.
 | gt, `overflow: visible`, 6.75 pt | ok, 3.2 s | 7 | 99 | yes (2 pages) | 0 | 53 | yes | no |
 | flextable (default), 9 pt | **timeout** | | | | | | | |
 | flextable, `ft.shadow = FALSE`, 9 pt or 6.75 pt | **timeout** | | | | | | | |
-| flextable, `ft.shadow = FALSE`, 9 pt, 9 columns | ok, 4.9 s | 32 | 0 | yes | 19 | 0 | **??** | no |
+| flextable, `ft.shadow = FALSE`, 9 pt, 9 columns | ok, 4.9 s | 32 | 0 | yes | 24 | 0 | **??** | no |
+| flextable, `ft.shadow = FALSE`, 9 pt, 13 columns, any word may break, rows kept whole | ok, 5.1 s | 27 | ids wrap | ids wrap | ids wrap | 0 | **??** | no |
 | kableExtra, 9 pt, 13 columns | **timeout** | | | | | | | |
-| kableExtra, 9 pt, 9 columns | ok, 4.2 s | 22 | 2 | yes | 6 | 0 | yes | no |
-| kableExtra, 6.75 pt, 13 columns | ok, 4.2 s | 18 | 0 | yes | 9 | 0 | yes | no |
+| kableExtra, 9 pt, 9 columns | ok, 4.2 s | 22 | 2 | yes | 12 | 0 | yes | no |
+| kableExtra, 6.75 pt, 13 columns | ok, 4.2 s | 18 | 0 | yes | 10 | 0 | yes | no |
 | **kableExtra, 6.75 pt, 13 columns, rows kept whole** | ok, 4.2 s | 18 | **0** | **yes** | **0** | **0** | **yes** | no |
-| kableExtra, 9 pt, fixed layout | ok, 5.3 s | 46 | 1 | yes | 6 | 0 | yes | no |
+| kableExtra, 9 pt, 13 columns, any word may break | ok, 4.2 s | 20 | ids wrap | ids wrap | ids wrap | 0 | yes | no |
+| kableExtra, 9 pt, 13 columns, any word may break, rows kept whole | ok, 4.0 s | 18 | ids wrap | ids wrap | ids wrap | 0 | yes | no |
+| kableExtra, 9 pt, fixed layout | ok, 5.3 s | 46 | 1 | yes | 28 or more | 0 | yes | no |
 | kableExtra, 9 pt, fixed layout, rows kept whole | **timeout** | | | | | | | |
 | `fpr_kable()` as shipped (scroll box) | ok, 3.1 s | 5 | **110** | yes (1 page) | 0 | 0 | yes | no |
-| `fpr_kable(scroll = FALSE)` | ok, 4.6 s | 18 | 0 | yes | 9 | 0 | yes | no |
+| `fpr_kable(scroll = FALSE)` | ok, 4.6 s | 18 | 0 | yes | 10 | 0 | yes | no |
 
 The page images agree with the table. gt's table runs off the right margin and simply ends. The
 `fpr_kable()` scroll box shows its first 10 rows and nothing more. The fixed layout breaks words
-mid-word, with no hyphen ("Structu / re", "Passab / le"), which is why it runs to 46 pages. A
-row missing from a split run was checked against the PDF's full text, not only its word
-positions: the id is not there.
+mid-word, with no hyphen ("Structu / re", "Passab / le"), which is why it runs to 46 pages; a
+word broken mid-letter cannot be matched to its row, so that run's split count is a lower
+bound. `overflow-wrap: anywhere` breaks words the same way in the id, stream and road columns
+("19740 / 0"). A row missing from a split run was checked against the PDF's full text, not
+only its word positions: the id is not there.
 
 In the web book, the caption was numbered and both cross-references resolved for every engine,
-DT included: 40 of 40 pages.
+DT included: 44 of 44 pages.
 
 ## Why each engine came out the way it did
 
@@ -99,12 +110,15 @@ DT included: 40 of 40 pages.
   were cut off.
 - **flextable** renders into a shadow DOM by default, which paged.js treats as one block it
   cannot split. With `ft.shadow = FALSE` it paginates, but its autofit columns are wider than
-  kableExtra's at the same size. So it hung even at 6.75 pt, and in paged output its caption
-  lost its number and the cross-reference printed `??`.
+  kableExtra's at the same size, so it hung even at 6.75 pt. In paged output its caption lost
+  its number and the cross-reference printed `??`. Its own class rule sets
+  `table-layout: auto`, which outranks a page's `table-layout: fixed`, so in the "fixed
+  layout" runs only `overflow-wrap: anywhere` reached flextable; that is the row in the table.
 - **kableExtra** emits a plain HTML `<table>` with a real `<thead>`. pagedown splits it across
   pages and repeats the header itself (`RepeatingTableHeadersHandler` in pagedown's `hooks.js`).
   It failed on width and on rows split across pages, and both have a remedy: fewer columns or
-  smaller type, and rows kept whole. Fixed layout forces the fit but makes the table unreadable.
+  smaller type, and rows kept whole. A fixed layout or letting any word break forces the fit
+  but breaks words mid-letter.
 - **The List of Tables** is empty for every engine. pagedown builds it (`loft.lua`) from
   pandoc's own tables, and all three engines write raw HTML. So fpr#71 is a limit of the
   approach, not of kableExtra.
@@ -132,7 +146,9 @@ What each one settles:
   - Type size: from `getOption("chef.font_size")`, which a report sets once for each output.
     This replaces the global `font_set` (fpr#129), and the size is documented as pixels.
   - Width: it should warn when a table is likely too wide for the page. No measure of "likely"
-    was tested here, so that check gets its own issue.
+    was tested here, so that check gets its own issue. `overflow-wrap: anywhere` is the
+    candidate fallback that keeps such a table from hanging the build, at the cost of words
+    broken mid-letter.
 - **`chf_dt()`** keeps `my_dt_table()`'s filter, Buttons (Excel and CSV) and frozen columns.
 - **`chf_caption()`** writes the `(#tab:label)` caption that bookdown needs to number a widget.
   It takes the label as an argument and defaults to the current chunk's label.
@@ -155,14 +171,14 @@ report can move one helper at a time.
 
 - One machine, one Chrome and one page size (letter, 30 mm margins). The hang threshold
   depends on the text width, so a narrower page fails sooner.
-- Why fixed layout plus `break-inside: avoid` hangs was not isolated. With whole comments, the
-  1,495-character comment in a narrow column makes a row taller than a page, which the rule
-  cannot honour. With comments cut to 300 characters it hung too, and no row there is
-  obviously taller than a page. A row taller than a page is a risk for the rule chef ships,
+- Why kableExtra with a fixed layout plus `break-inside: avoid` hangs was not isolated. It hung
+  with comments whole and cut to 300 characters. The same rule with `overflow-wrap: anywhere`
+  and the browser's own layout printed, in kableExtra and in flextable, with the
+  1,495-character comment. A row taller than a page is still a risk for the rule chef ships,
   so `chf_kable()`'s issue should test one.
 - `font_px` in `results.csv` is the size set for the engines under test. `fpr_kable` ignores
   it and renders at 9 px.
-- The runs come from six invocations of `run_engines.R`, each row with its own `run_utc`:
+- The runs come from eight invocations of `run_engines.R`, each row with its own `run_utc`:
   with no arguments (the base set), then `gt gt_visible flextable_flat kableExtra ncol=9`, the
   same four with `font=9`, `kableExtra font=9 avoid=1`, `kableExtra flextable_flat avoid=1
-  fixed=1`, and `kableExtra fixed=1`.
+  fixed=1`, `kableExtra fixed=1`, `kableExtra wrap=1` and `kableExtra wrap=1 avoid=1`.

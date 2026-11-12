@@ -20,11 +20,12 @@ in its old home that warns once and calls the new function.
 
 **The engine is kableExtra for print, DT for the web and Shiny** (#1,
 [`research/table-engine.md`](research/table-engine.md)). kableExtra was the only engine that
-put every row of a long table into the pagedown PDF. gt stopped after a page, and flextable
-hung or lost its caption number. In print chef never adds a scroll box (it clips the table to
-its first rows), keeps rows whole (a split row loses cells), and keeps a table no wider than
-the text block (a too-wide table hung `chrome_print()`). Names are proposed in that file and
-settled one issue per function.
+printed a long, wide table in the pagedown PDF with every row, readable cells and a numbered
+caption. gt stopped after one or two pages of rows, and flextable hung or lost its caption
+number. In print chef never adds a scroll box (it clips the table to its first rows), keeps
+rows whole (a split row loses cells), and keeps a table no wider than the text block (in the
+tests a too-wide table hung `chrome_print()`, most likely because of its width). Names are
+proposed in that file and settled one issue per function.
 
 **pkgdown:** `_pkgdown.yml` exists, but there is no pkgdown workflow and GitHub Pages is off
 while the repo is private, since Pages from a private repo can still serve publicly.

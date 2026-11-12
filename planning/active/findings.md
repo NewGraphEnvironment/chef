@@ -34,8 +34,8 @@ The finding goes in `research/table-engine.md`.
 
 First runs 19:17–19:48Z on a table whose comments included an 88-character URL; code-check
 round 1 found the URL (and a project name in its path). The table was rebuilt without URL
-comments (longest word now 17) and everything re-run 19:59–20:24Z; the numbers below are from
-that re-run. `research/table-engine.md` carries the full results table.
+comments (longest word in a comment now 17; in the table, 19) and everything re-run
+19:59–20:24Z, plus the `wrap` runs at 20:36Z after round 2; the numbers below are from those. `research/table-engine.md` carries the full results table.
 
 - Control `chrome_print()` of a trivial page: ok, 2.8 s, in each of the six invocations.
 - **gt**: 7 pages at any size or column count, with at most two pages of rows (99–109 of 120
@@ -53,6 +53,10 @@ that re-run. `research/table-engine.md` carries the full results table.
   crossing id is absent from the PDF text; the continuation of a split row prints without its
   first cells. `tr { break-inside: avoid; }` gives 0 split and 0 missing (6.75 pt × 13).
   Combined with fixed layout it timed out (cause not isolated).
+- **Any word may break** (`overflow-wrap: anywhere`): kableExtra 9 pt × 13 columns prints
+  (20 pages; 18 with rows whole) instead of hanging, but ids, names and roads break
+  mid-word. flextable ignores a page's `table-layout: fixed` (its class rule sets `auto`), so
+  its "fixed" runs were this rule plus rows whole: 13 columns printed, ids wrapped, `??`.
 - **List of Tables** empty for every engine (`loft.lua` reads pandoc Table nodes only).
 - **Caption + cross-reference**: resolve in every web page (40 of 40) and every printed PDF
   except flextable without the shadow DOM (`??`) and gt_visible at 9 pt with 13 columns
@@ -69,3 +73,6 @@ that re-run. `research/table-engine.md` carries the full results table.
 | Checker anchored `_cut[0-9]+$`, so `_cut300_f9` etc. were checked against whole comments | Unanchored pattern capturing the number (code-check round 1) |
 | Checker's 20 pt id-column slack dropped pages whose ids printed shifted after a split | 40 pt slack (code-check round 1) |
 | Control rows replaced each other across invocations | Control rows kept, one per invocation |
+| Split-row count missed rows that continue in a cell other than the comment, and the last row | Count pages carrying words found only in the previous row (code-check round 2) |
+| Region "above the first id" includes the first row's own text: kableExtra centres cells vertically | Match the previous row's own tokens, excluding the first row's |
+| Wrapped ids ("197," / "380") read as 119 rows missing | `id_fragments` column flags them; research table says "ids wrap" |

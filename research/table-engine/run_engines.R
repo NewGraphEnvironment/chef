@@ -19,6 +19,9 @@
 #     a diagnostic: CSS that keeps each row on one page
 #   Rscript research/table-engine/run_engines.R kableExtra fixed=1
 #     a diagnostic: CSS fixed table layout, so the table cannot exceed the text width
+#     (flextable's own table-layout rule wins, so for flextable only its word wrap applies)
+#   Rscript research/table-engine/run_engines.R kableExtra wrap=1
+#     a diagnostic: CSS overflow-wrap: anywhere alone, with the browser's automatic layout
 
 dir_eng <- normalizePath("research/table-engine", mustWork = TRUE)
 dir_out <- file.path(dir_eng, "out")
@@ -37,7 +40,8 @@ font_px <- opt_int("font", 12L)
 ncol <- opt_int("ncol", 0L)
 row_avoid <- opt_int("avoid", 0L) == 1L
 fixed_layout <- opt_int("fixed", 0L) == 1L
-stopifnot(!is.na(font_px), !is.na(ncol), all(grepl("^(font|ncol|avoid|fixed)=[0-9]+$", opt)))
+wrap_anywhere <- opt_int("wrap", 0L) == 1L
+stopifnot(!is.na(font_px), !is.na(ncol), all(grepl("^(font|ncol|avoid|fixed|wrap)=[0-9]+$", opt)))
 engines <- if (length(args) >= 1) args else engines_all
 stopifnot(all(engines %in% engines_all))
 runs <- expand.grid(output = c("paged", "web"), truncate = c(0L, 300L), engine = engines,
@@ -48,11 +52,11 @@ timeout_print <- 120   # chrome_print()
 timeout_child <- 300   # the whole subprocess
 
 render_one <- function(dir_eng, dir_out, dir_web, engine, truncate, output, timeout_print,
-                       font_px, ncol, row_avoid, fixed_layout) {
+                       font_px, ncol, row_avoid, fixed_layout, wrap_anywhere) {
   stem <- paste0(
     engine, if (truncate > 0) paste0("_cut", truncate),
     if (font_px != 12) paste0("_f", font_px), if (ncol > 0) paste0("_c", ncol),
-    if (row_avoid) "_rowavoid", if (fixed_layout) "_fixed"
+    if (row_avoid) "_rowavoid", if (fixed_layout) "_fixed", if (wrap_anywhere) "_wrap"
   )
   pdf <- file.path(dir_out, paste0(stem, ".pdf"))
   # A paged run that fails must not leave an earlier run's PDF standing. Only the
@@ -71,7 +75,7 @@ render_one <- function(dir_eng, dir_out, dir_web, engine, truncate, output, time
     file.path(work, "table-engine.Rmd"), output_format = fmt,
     output_file = paste0(stem, ".html"), output_dir = work,
     params = list(engine = engine, truncate = truncate, font_px = font_px, ncol = ncol,
-                  row_avoid = row_avoid, fixed_layout = fixed_layout),
+                  row_avoid = row_avoid, fixed_layout = fixed_layout, wrap_anywhere = wrap_anywhere),
     quiet = TRUE, envir = new.env()
   )
   render_s <- as.numeric(difftime(Sys.time(), t0, units = "secs"))
@@ -95,7 +99,7 @@ control_print <- function(timeout_print) {
        pages = pdftools::pdf_info(pdf)$pages)
 }
 
-run <- function(f, args, engine, truncate, output, font_px, ncol, row_avoid, fixed_layout) {
+run <- function(f, args, engine, truncate, output, font_px, ncol, row_avoid, fixed_layout, wrap_anywhere) {
   r <- tryCatch(
     c(status = "ok", callr::r(f, args = args, timeout = timeout_child, cleanup_tree = TRUE), message = ""),
     callr_timeout_error = function(e) list(status = "timeout", message = conditionMessage(e)),
@@ -107,7 +111,7 @@ run <- function(f, args, engine, truncate, output, font_px, ncol, row_avoid, fix
   )
   data.frame(
     engine = engine, truncate = truncate, font_px = font_px, ncol = ncol, row_avoid = row_avoid,
-    fixed_layout = fixed_layout, output = output, status = r$status,
+    fixed_layout = fixed_layout, wrap_anywhere = wrap_anywhere, output = output, status = r$status,
     render_s = round(if (is.null(r$render_s)) NA_real_ else r$render_s, 1),
     print_s = round(if (is.null(r$print_s)) NA_real_ else r$print_s, 1),
     pages = if (is.null(r$pages)) NA_integer_ else r$pages,
@@ -127,25 +131,27 @@ write_row <- function(row) {
     if (is.null(old$ncol)) old$ncol <- 0L
     if (is.null(old$row_avoid)) old$row_avoid <- FALSE
     if (is.null(old$fixed_layout)) old$fixed_layout <- FALSE
+    if (is.null(old$wrap_anywhere)) old$wrap_anywhere <- FALSE
     old <- old[, names(row)]
     # control rows are kept, one per invocation, so every timeout has its control
     key <- function(d) ifelse(d$engine == "control", paste("control", d$run_utc),
-                              paste(d$engine, d$truncate, d$font_px, d$ncol, d$row_avoid, d$fixed_layout, d$output))
+                              paste(d$engine, d$truncate, d$font_px, d$ncol, d$row_avoid, d$fixed_layout, d$wrap_anywhere, d$output))
     res <- rbind(old[!key(old) %in% key(row), ], row)
   }
-  res <- res[order(res$engine != "control", res$engine, res$truncate, -res$font_px, res$ncol, res$row_avoid, res$fixed_layout, res$output, res$run_utc), ]
+  res <- res[order(res$engine != "control", res$engine, res$truncate, -res$font_px, res$ncol, res$row_avoid, res$fixed_layout, res$wrap_anywhere, res$output, res$run_utc), ]
   utils::write.csv(res, f_res, row.names = FALSE, na = "NA")
-  print(row[, c("engine", "truncate", "font_px", "ncol", "row_avoid", "fixed_layout", "output", "status", "render_s", "print_s", "pages")], row.names = FALSE)
+  print(row[, c("engine", "truncate", "font_px", "ncol", "row_avoid", "fixed_layout", "wrap_anywhere", "output", "status", "render_s", "print_s", "pages")], row.names = FALSE)
 }
 
-write_row(run(control_print, list(timeout_print = timeout_print), "control", 0L, "paged", 12L, 0L, FALSE, FALSE))
+write_row(run(control_print, list(timeout_print = timeout_print), "control", 0L, "paged", 12L, 0L, FALSE, FALSE, FALSE))
 for (i in seq_len(nrow(runs))) {
   r <- runs[i, ]
   write_row(run(
     render_one,
     list(dir_eng = dir_eng, dir_out = dir_out, dir_web = dir_web, engine = r$engine,
          truncate = r$truncate, output = r$output, timeout_print = timeout_print,
-         font_px = font_px, ncol = ncol, row_avoid = row_avoid, fixed_layout = fixed_layout),
-    r$engine, r$truncate, r$output, font_px, ncol, row_avoid, fixed_layout
+         font_px = font_px, ncol = ncol, row_avoid = row_avoid, fixed_layout = fixed_layout,
+         wrap_anywhere = wrap_anywhere),
+    r$engine, r$truncate, r$output, font_px, ncol, row_avoid, fixed_layout, wrap_anywhere
   ))
 }
