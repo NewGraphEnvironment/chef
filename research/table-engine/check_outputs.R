@@ -51,7 +51,10 @@ check_pdf <- function(f) {
   row_tokens <- lapply(seq_len(nrow(cells)), function(i) tokens(unlist(cells[i, ])))
   words <- pdftools::pdf_data(f)
   # flextable prints integers with a thousands separator ("197,380")
-  words <- lapply(words, function(w) { w$text <- gsub("(?<=[0-9]),(?=[0-9]{3})", "", w$text, perl = TRUE); w })
+  words <- lapply(words, function(w) {
+    w$text <- gsub("(?<=[0-9]),(?=[0-9]{3})", "", w$text, perl = TRUE)
+    w
+  })
   txt <- pdftools::pdf_text(f)
   size <- pdftools::pdf_pagesize(f)
   # crossing ids in the first column only: comments can quote other crossing ids

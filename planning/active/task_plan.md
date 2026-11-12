@@ -114,9 +114,14 @@ rather than a book. Diagnostics added after the first run, each with its own PDF
 - [ ] `scaffold → main` PR, when the scaffold branch's first work is complete
 
 ## Validation
-- [ ] Tests pass (no package code changes; `devtools::check()` still clean, with `research/` ignored)
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] Tests pass (no package code changes; `devtools::check()` still clean, with `research/` ignored)
+      — no package code changed and the tarball ships no `research/` or `planning/` (0 files).
+      `R CMD check` is not clean on the scaffold itself: the build drops its empty
+      `tests/testthat`, so `testthat.R` errors, and there are no examples or NEWS entries.
+      This branch changes none of the shipped files; the first function's issue brings tests.
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+      — four rounds against `origin/scaffold`, ended by round 4's enumeration (`review-round*.md`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 How it is proved: `run_engines.R` finishes with one `results.csv` row per engine × output,

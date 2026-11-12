@@ -134,8 +134,10 @@ write_row <- function(row) {
     if (is.null(old$wrap_anywhere)) old$wrap_anywhere <- FALSE
     old <- old[, names(row)]
     # control rows are kept, one per invocation, so every timeout has its control
-    key <- function(d) ifelse(d$engine == "control", paste("control", d$run_utc),
-                              paste(d$engine, d$truncate, d$font_px, d$ncol, d$row_avoid, d$fixed_layout, d$wrap_anywhere, d$output))
+    key <- function(d) {
+      ifelse(d$engine == "control", paste("control", d$run_utc),
+             paste(d$engine, d$truncate, d$font_px, d$ncol, d$row_avoid, d$fixed_layout, d$wrap_anywhere, d$output))
+    }
     res <- rbind(old[!key(old) %in% key(row), ], row)
   }
   res <- res[order(res$engine != "control", res$engine, res$truncate, -res$font_px, res$ncol, res$row_avoid, res$fixed_layout, res$wrap_anywhere, res$output, res$run_utc), ]
