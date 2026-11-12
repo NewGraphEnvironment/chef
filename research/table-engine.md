@@ -1,7 +1,7 @@
 # Which table engine prints a long table cleanly in the paged PDF
 
-**Verified:** 2026-11-12 · **Issues:** #1 · **Produced by:** `research/table-engine/run_engines.R`
-and `check_outputs.R` (runs 19:59–20:37 UTC, `results.csv`, `checks.csv`, PDFs in
+**Verified:** 2026-11-12 · **Issues:** #1 · **Produced by:** `research/table-engine/run_engines.R`,
+`check_outputs.R` and `probe_output.R` (runs 19:59–20:37 UTC, `results.csv`, `checks.csv`, PDFs in
 `research/table-engine/out/`) · gt 1.3.0, flextable 0.10.4, kableExtra 1.4.0, pagedown 0.24,
 bookdown 0.47, DT 0.34.0, Chrome on macOS.
 
@@ -133,50 +133,88 @@ DT included: 44 of 44 pages.
   pandoc's own tables, and all three engines write raw HTML. So fpr#71 is a limit of the
   approach, not of kableExtra.
 
+## What the reports already do, which chef takes over
+
+Reports switch between the web book and the PDF by hand. Each keeps a `gitbook_on` value: a
+line in `index.Rmd` that a render script rewrites before the PDF build and restores after, or
+a param. Every output-dependent choice then reads it. A grep of the organisation's local report
+checkouts on 2026-11-12 (text matches, so the counts are approximate) found:
+
+- about 250 `fpr_kable()` calls that set `scroll` by hand. About 190 turn it off (`scroll = F`
+  or `FALSE`), and 56 pass `scroll = gitbook_on`.
+- chunk headers that switch content per output: `eval = gitbook_on` and
+  `eval = identical(gitbook_on, FALSE)` on photo, map and table chunks (over 200 headers),
+  `results = "asis"` with `my_tab_caption()` for DT tables, and `eval = params$...` toggles.
+- `font_set` assigned per output (9 for the PDF, 11 for the web) and passed as `font =`.
+
+A function can tell the two outputs apart itself, which makes the switch unnecessary.
+`knitr::pandoc_to()` reads `html` for both, but under `pagedown::html_paged` knitr's pandoc
+arguments carry pagedown's own Lua filters, and under `bookdown::gitbook` they do not.
+`probe_output.R` renders one chapter both ways through `bookdown::render_book`, as the reports
+do, and reads `TRUE` and `FALSE`. This leans on how pagedown passes its filters, not on a
+documented API, so chef tests it on every pagedown release it supports.
+
 ## The function names this leads to
 
 This is a proposal for the user to settle; each function gets its own issue once its name is
 agreed. chef keeps the reports' split, a static table for print and an interactive one for
-the web, and puts both behind one entry point later.
+the web, and puts both behind one entry point later. It keeps `fpr_kable()`'s argument names, so
+the calls already in the reports keep working through the forwarder unchanged, and makes the
+choices those calls now make by hand into defaults.
 
 | proposed | replaces | engine | outputs |
 |---|---|---|---|
-| `chf_kable(dat, caption = NULL, font_size = getOption("chef.font_size"), footnote = NULL, col_width_min = NULL, scroll = NULL)` | `fpr::fpr_kable()` | kableExtra | paged PDF, web book |
-| `chf_dt(dat, cols_freeze_left = 3, page_length = 10, font_size = "11px", ...)` | `my_dt_table()` (staticimports) | DT | web book, Shiny |
-| `chf_caption(caption, label = knitr::opts_current$get("label"), tip = TRUE)` | `my_tab_caption()` (staticimports) | raw HTML caption | web book |
+| `chf_output()`: `"paged"`, `"web"` or `"shiny"` | the `gitbook_on` switch and the script that rewrites it | none | all |
+| `chf_kable(dat, caption_text = "", font = chf_font(), footnote_text = NULL, scroll = NULL, scroll_box_height = "500px", col_width_min = NULL, width_min = "1.0in", ...)` | `fpr::fpr_kable()` | kableExtra | paged PDF, web book |
+| `chf_dt(dat, cols_freeze_left = 3, page_length = 10, col_align = "dt-center", font_size = "11px", ...)` | `my_dt_table()` (staticimports) | DT | web book, Shiny |
+| `chf_caption(caption_text, tip_flag = TRUE, tip_text = ..., label = knitr::opts_current$get("label"))` | `my_tab_caption()` (staticimports) | raw HTML caption | web book |
 
 What each one settles:
 
+- **`chf_output()`** reads the output from the knit: `"paged"` when pagedown's filters are in
+  knitr's pandoc arguments, `"shiny"` when `shiny::isRunning()`, and otherwise `"web"`. Chunk
+  headers use it in place of the switch: `eval = chef::chf_output() == "paged"` for
+  `eval = identical(gitbook_on, FALSE)`, and `eval = chef::chf_output() != "paged"` for
+  `eval = gitbook_on`. With it, the render scripts no longer rewrite `index.Rmd`.
 - **`chf_kable()`**
-  - Caption and label: from `caption` and the chunk label, the way bookdown numbers them now.
-  - Scroll box: `scroll = NULL` means on in HTML outputs and never in paged output. That fixes
-    the silent clipping above and the truncated report in fpr#96.
+  - Arguments: `fpr_kable()`'s, by name and order, so `scroll = gitbook_on`, `scroll = F`,
+    `scroll_box_height`, `col_width_min` and `width_min` in existing calls mean what they do now.
+  - Caption and label: from `caption_text` and the chunk label, the way bookdown numbers them now.
+  - Scroll box: `scroll = NULL`, the new default, means on in the web book and never in paged
+    output. An explicit `scroll = TRUE` in paged output is the one case that has to differ
+    from today, because there it silently drops rows (above). Whether chef ignores it with a
+    message or obeys it is a decision for the user.
   - Page CSS: it carries the print rule that keeps rows whole, which in kableExtra stopped rows
     losing cells at a page break. paged.js still dropped a whole row under that rule in
     flextable, so the function's tests count rows in the rendered PDF.
-  - Type size: from `getOption("chef.font_size")`, which a report sets once for each output.
-    This replaces the global `font_set` (fpr#129), and the size is documented as pixels.
+  - Type size: `chf_font()` returns the report's size for the output it is rendering
+    (`getOption("chef.font_paged")` or `getOption("chef.font_web")`, set once in the report's
+    setup chunk), in place of the global `font_set` (fpr#129). kableExtra reads it as pixels.
   - Width: it should warn when a table is likely too wide for the page. No measure of "likely"
     was tested here, so that check gets its own issue. `overflow-wrap: anywhere` is the
     candidate fallback that keeps such a table from hanging the build, at the cost of words
     broken mid-letter.
-- **`chf_dt()`** keeps `my_dt_table()`'s filter, Buttons (Excel and CSV) and frozen columns.
-- **`chf_caption()`** writes the `(#tab:label)` caption that bookdown needs to number a widget.
-  It takes the label as an argument and defaults to the current chunk's label.
+- **`chf_dt()`** keeps `my_dt_table()`'s arguments (less `style_input`, which its body never
+  reads), filter, Buttons (Excel and CSV) and frozen columns.
+- **`chf_caption()`** keeps `my_tab_caption()`'s arguments and writes the `(#tab:label)`
+  caption that bookdown needs to number a widget. It takes the label as an argument and
+  defaults to the current chunk's label.
 - **Forwarders.**
-  - fpr keeps `fpr_kable()`, which warns once and calls `chef::chf_kable()`.
+  - fpr keeps `fpr_kable()`, which warns once and passes its arguments to `chef::chf_kable()`.
   - staticimports copies its functions into each report when the report calls
     `staticimports::import()`, so its copies become calls to `chf_dt()` and `chf_caption()`.
     The once-per-session warning lives in the copy.
-- **Imports.** `knitr`, `kableExtra` and `DT` in `Imports`, plus `htmltools` for the page CSS.
+- **Imports.** `knitr`, `kableExtra` and `DT` in `Imports`, plus `htmltools` for the page CSS;
+  `shiny` in `Suggests`, for `chf_output()`.
 - **fpr issues.** The move closes fpr#96 and fpr#129. fpr#71 (the List of Tables) moves to chef
   as a known limit.
 
-**The alternative** is one function, `chf_table(dat, caption, interactive = NULL)`, that picks
-kableExtra in print and DT on the web. It is the "define once" promise in a single call, but
-it bundles two argument sets that barely overlap (column freezing means nothing in print). I
-recommend the three functions first and `chf_table()` on top of them once they settle, so a
-report can move one helper at a time.
+**The alternative** is one function, `chf_table(dat, caption_text, interactive = NULL)`, that
+picks kableExtra in print and DT on the web through `chf_output()`. It is the "define once"
+promise in a single call, but it bundles two argument sets that barely overlap (column
+freezing means nothing in print). I recommend the three table functions and `chf_output()`
+first, and `chf_table()` on top of them once they settle, so a report can move one helper at
+a time.
 
 ## Limits
 
