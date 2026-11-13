@@ -15,6 +15,17 @@
 #   in_lot          the caption is listed in the List of Tables
 # Per web page: caption_num and xref_ok, read from the visible text.
 #
+# The Quarto runs (chef#3, run_quarto.R: out/typst/*.pdf and out/web/q_*.html) go
+# through the same checks into checks_quarto.csv, with two more columns, because Typst
+# can print a table whose text is all in the PDF yet unreadable, which ids_missing
+# cannot see:
+#   ids_stacked     crossing ids in the id column that share a line with another id on
+#                   the same page: an unbreakable table running past the page bottom
+#                   draws every remaining row at the foot of the page, one on another
+#   words_overlap   words whose boxes overlap another word on the same line: text run
+#                   out of its cell into the next one
+# checks.csv keeps #1's runs only, computed as before.
+#
 # Usage, from the repo root:
 #   Rscript research/table-engine/check_outputs.R
 
@@ -27,7 +38,8 @@ tol_pt <- 2
 header_tokens <- unique(unlist(strsplit(gsub("_", " ", tolower(names(tab))), " ")))
 header_min <- ceiling(0.6 * length(header_tokens))   # a comment fragment will not carry 60% of them
 
-norm <- function(x) gsub("\\s+", " ", x)
+# Quarto's HTML puts a no-break space between "Table" and its number, which \s misses
+norm <- function(x) gsub("[\\s\u00a0]+", " ", x, perl = TRUE)
 cols_text <- c("STREAM_NAME", "ROAD_NAME", "CROSSING_TYPE_DESC", "BARRIER_RESULT_DESCRIPTION",
                "HABITAT_VALUE_DESC", "ASSESSMENT_COMMENT")
 tokens <- function(x) {
@@ -37,12 +49,13 @@ tokens <- function(x) {
 xref_ok <- function(txt) {
   t <- norm(txt)
   grepl("Table [0-9]+(\\.[0-9]+)? lists", t) && grepl("Table [0-9]+(\\.[0-9]+)? again", t) &&
-    !grepl("??", t, fixed = TRUE) && !grepl("@ref", t, fixed = TRUE) && !grepl("(#tab:", t, fixed = TRUE)
+    !grepl("??", t, fixed = TRUE) && !grepl("@ref", t, fixed = TRUE) && !grepl("(#tab:", t, fixed = TRUE) &&
+    !grepl("?@tbl", t, fixed = TRUE)   # Quarto prints an unresolved reference as ?@tbl-label
 }
 caption_num <- function(txt) grepl("Table [0-9]+(\\.[0-9]+)?: PSCIS stream crossing", norm(txt))
 
 
-check_pdf <- function(f) {
+check_pdf <- function(f, infer_wrapped = TRUE) {
   stem <- sub("\\.pdf$", "", basename(f))
   # _cut300 can be followed by other suffixes (_f9, _c9, _rowavoid, _fixed)
   truncate <- if (grepl("_cut[0-9]+", stem)) as.integer(sub(".*_cut([0-9]+).*", "\\1", stem)) else 0L
@@ -114,14 +127,17 @@ check_pdf <- function(f) {
   # Ids wrapped across lines ("197," then "380"): digit pieces in the id column that are
   # not ids. Joining the pieces back was tried and made false ids out of nearby numbers,
   # which hid a lost row, so a run with many pieces is marked wrapped instead, and the
-  # id-based columns are left NA for it. Measured on the committed PDFs: readable runs
+  # id-based columns are left NA for it. Measured on #1's pagedown PDFs: readable runs
   # carry 2 to 24 pieces (the section number and the "120" in the prose on every PDF,
   # numbers from split rows' shifted cells, and road-column digits in fixed layouts);
-  # wrapped runs carry 232 to 295.
+  # wrapped runs carry 232 to 295. The threshold does not carry to Typst: where a pipe
+  # table squeezes 12 columns into about 80 pt their numbers count as pieces (67 and
+  # 124) while every id prints whole. So the Quarto runs pass infer_wrapped = FALSE,
+  # and a wrapped id there counts as a missing row instead, which fails loudly.
   id_pieces <- sum(vapply(words, function(w) {
     sum(w$x <= left_col & grepl("^[0-9]{1,5},?$", w$text) & !w$text %in% ids & w$y > margin_pt)
   }, 0L))
-  ids_wrapped <- id_pieces > 50
+  ids_wrapped <- infer_wrapped && id_pieces > 50
   lot_page <- grep("List of Tables", txt, fixed = TRUE)
   na_if_wrapped <- function(v) if (ids_wrapped) NA_integer_ else v
   data.frame(
@@ -147,9 +163,57 @@ check_web <- function(f) {
   )
 }
 
+# Measured on the first unbreakable Typst run: the rows past the page bottom print at
+# one y (722 pt on a 792 pt page), so ids share a line exactly; distinct rows are
+# separated by a line of text or more.
+check_overprint <- function(f) {
+  words <- pdftools::pdf_data(f)
+  id_x <- unlist(lapply(words, function(w) w$x[w$text %in% ids]))
+  left_col <- if (length(id_x)) min(id_x) + 80 else margin_pt + 80
+  stacked <- sum(vapply(words, function(w) {
+    y <- w$y[w$text %in% ids & w$x <= left_col]
+    sum(y %in% y[duplicated(y)])
+  }, 0L))
+  overlap <- sum(vapply(words, function(w) {
+    if (nrow(w) < 2) return(0L)
+    w <- w[order(w$y, w$x), ]
+    hit <- logical(nrow(w))
+    for (yy in unique(w$y)) {
+      i <- which(abs(w$y - yy) < 1)
+      if (length(i) < 2) next
+      for (a in i) for (b in i) {
+        # 1 pt of tolerance: kerning and a following space can touch the next word
+        if (a < b && w$x[a] < w$x[b] + w$width[b] - 1 && w$x[b] < w$x[a] + w$width[a] - 1) {
+          hit[a] <- TRUE
+          hit[b] <- TRUE
+        }
+      }
+    }
+    sum(hit)
+  }, 0L))
+  data.frame(ids_stacked = stacked, words_overlap = overlap)
+}
+
 pdfs <- sort(list.files(file.path(dir_eng, "out"), "\\.pdf$", full.names = TRUE))
 webs <- sort(list.files(file.path(dir_eng, "out", "web"), "\\.html$", full.names = TRUE))
-webs <- webs[!grepl("_paged\\.html$", webs)]
+webs <- webs[!grepl("_paged\\.html$", webs) & !startsWith(basename(webs), "q_")]
 res <- do.call(rbind, c(lapply(pdfs, check_pdf), lapply(webs, check_web)))
 utils::write.csv(res, file.path(dir_eng, "checks.csv"), row.names = FALSE, na = "NA")
 print(res, row.names = FALSE)
+
+# radix: the order, and so checks_quarto.csv, does not depend on the locale. #1's lists
+# above keep the locale order checks.csv was written in.
+pdfs_q <- sort(list.files(file.path(dir_eng, "out", "typst"), "\\.pdf$", full.names = TRUE), method = "radix")
+webs_q <- sort(list.files(file.path(dir_eng, "out", "web"), "^q_.*\\.html$", full.names = TRUE), method = "radix")
+res_q <- do.call(rbind, c(
+  lapply(pdfs_q, function(f) {
+    r <- cbind(check_pdf(f, infer_wrapped = FALSE), check_overprint(f))
+    r$file <- file.path("typst", r$file)
+    r
+  }),
+  lapply(webs_q, function(f) cbind(check_web(f), ids_stacked = NA_integer_, words_overlap = NA_integer_))
+))
+if (!is.null(res_q)) {
+  utils::write.csv(res_q, file.path(dir_eng, "checks_quarto.csv"), row.names = FALSE, na = "NA")
+  print(res_q, row.names = FALSE)
+}
