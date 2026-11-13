@@ -1,8 +1,8 @@
 # The book case (chef#3): one Quarto book source rendered to the web book and to a
 # Typst PDF, with a numbered table, cross-references and a list of tables. The
-# table path, column count and Typst rules are the configuration that printed cleanly
-# in the grid (run_quarto.R): kable_html, 9 columns at 9 pt, breakable figure, rows
-# kept whole.
+# table path, column count and Typst rules are the grid's best (run_quarto.R):
+# kable_html, 9 columns at 9 pt, breakable figure, rows kept whole, which lost, split
+# and overprinted no row, with 3 or 4 unbreakable words past the right margin.
 #
 # Outputs go where check_outputs.R reads the Quarto runs: out/typst/q_book.pdf and
 # out/web/q_book.html; rows go to results_quarto.csv. Run after run_quarto.R has

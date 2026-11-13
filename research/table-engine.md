@@ -4,7 +4,7 @@
 `research/table-engine/run_engines.R`, `check_outputs.R` and `probe_output.R` (runs 2026-11-12
 19:59–20:37 UTC, `results.csv`, `checks.csv`, PDFs in `research/table-engine/out/`);
 `run_quarto.R`, `run_book.R`, `check_outputs.R`, `probe_typst_columns.R` and `probe_typst_hang.R`
-(runs 2026-11-13 05:14–06:14 UTC, `results_quarto.csv`, `checks_quarto.csv`, PDFs in
+(runs 2026-11-13 05:14–06:04 UTC, the probes after, `results_quarto.csv`, `checks_quarto.csv`, PDFs in
 `research/table-engine/out/typst/`) · gt 1.3.0,
 flextable 0.10.4, kableExtra 1.4.0, knitr 1.52, pagedown 0.24, bookdown 0.47, DT 0.34.0, Chrome on
 macOS; Quarto 1.8.25 with Typst 0.13.0 and Pandoc 3.6.3 (the copy bundled with RStudio).
@@ -182,7 +182,7 @@ row's text is still in the PDF and "rows missing" stays at 0. The table below sh
 | gt, breakable, 13 columns | ok, 3.9 s | 51 | 0 | 0 | yes | 37 | 134 | 50 |
 | gt, breakable, rows whole, 13 columns | ok, 3.7 s | 37 | 0 | 0 | yes | 0 | 93 | 50 |
 | `kable_html`, breakable, rows whole, 13 columns | ok, 3.7 s | 37 | 0 | 0 | yes | 0 | 177 | 266 |
-| `kable_md`, breakable, 13 columns | ok, 3.2 s | 18 | ids wrap | 0 | ids wrap | ids wrap | 192 | 2,820 |
+| `kable_md`, breakable, 13 columns | ok, 3.2 s | 18 | 0 | 0 | printed, but overprinted | 2 | 192 | 2,820 |
 | gt, breakable, 13 columns, 7 pt | ok, 4.2 s | 35 | 0 | 0 | yes | 24 | 19 | 10 |
 | breakable, rows whole, 13 columns, 7 pt | **timeout** in 5 of 6 | | | | | | | |
 | **gt or `kable_html`, breakable, rows whole, 9 columns** | ok, 3.3–3.5 s | 29 | **0** | **0** | **yes** | **0** | 4 | **0** |
@@ -198,11 +198,11 @@ What the runs show:
   the table's page are drawn on top of each other at its foot. The pipe table's page image shows
   rows 197380 to 197387 on lines of their own, then a black band; for gt and `kable_html` it is
   rows 197380 to 197385.
-- **A breakable figure fixes that, with nothing lost.** None of the 67 breakable runs that printed
-  stacks a row. 63 read 0 rows missing; in the other 4 (`kable_md` at its default widths,
-  13 columns) the ids wrap, so they cannot be counted. Typst repeats the header on every table page
-  in every gt and `kable_html` run. It splits rows across pages unless they are kept whole (up to
-  37 rows); on the page images a split row's cells carry on in place under the repeated header. Kept whole, no readable run split a row.
+- **A breakable figure fixes that, with nothing lost.** All 67 breakable runs that printed read
+  0 rows missing, and none stacks a row. Typst repeats the header on every table page in every gt
+  and `kable_html` run. It splits rows across pages unless they are kept whole (up to 37 rows). On
+  the page images, a split row's cells carry on in place under the repeated header. Kept whole,
+  none of the 31 runs that printed split a row.
 - **13 columns at 9 pt does not fit the text block, in Typst either.** Pandoc writes 13 automatic
   columns. Typst narrows them to share the text width, and words that do not fit a narrowed column
   run into the next one and past the right margin. In the breakable gt and `kable_html` runs,
@@ -237,8 +237,8 @@ What the runs show:
   in Quarto or knitr. At 9 pt, rows kept whole never hung.
 - **No book.** A Quarto book with the same chapter rendered to HTML, but Quarto 1.8.25 refuses
   Typst for a book project: "The typst format is not supported by book projects". Quarto 1.9
-  (2026-03-24) renders books to Typst through its bundled orange-book extension; its release notes
-  say a List of Tables there is "coming soon".
+  (2026-03-24) renders books to Typst through its bundled orange-book extension. Posit's post on Typst books
+  (2026-03-31) says a List of Tables there is "coming soon".
 
 **What chef would have to supply to use Typst:**
 

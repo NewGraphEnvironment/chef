@@ -55,7 +55,7 @@ xref_ok <- function(txt) {
 caption_num <- function(txt) grepl("Table [0-9]+(\\.[0-9]+)?: PSCIS stream crossing", norm(txt))
 
 
-check_pdf <- function(f) {
+check_pdf <- function(f, infer_wrapped = TRUE) {
   stem <- sub("\\.pdf$", "", basename(f))
   # _cut300 can be followed by other suffixes (_f9, _c9, _rowavoid, _fixed)
   truncate <- if (grepl("_cut[0-9]+", stem)) as.integer(sub(".*_cut([0-9]+).*", "\\1", stem)) else 0L
@@ -127,14 +127,17 @@ check_pdf <- function(f) {
   # Ids wrapped across lines ("197," then "380"): digit pieces in the id column that are
   # not ids. Joining the pieces back was tried and made false ids out of nearby numbers,
   # which hid a lost row, so a run with many pieces is marked wrapped instead, and the
-  # id-based columns are left NA for it. Measured on the committed PDFs: readable runs
+  # id-based columns are left NA for it. Measured on #1's pagedown PDFs: readable runs
   # carry 2 to 24 pieces (the section number and the "120" in the prose on every PDF,
   # numbers from split rows' shifted cells, and road-column digits in fixed layouts);
-  # wrapped runs carry 232 to 295.
+  # wrapped runs carry 232 to 295. The threshold does not carry to Typst: where a pipe
+  # table squeezes 12 columns into about 80 pt their numbers count as pieces (67 and
+  # 124) while every id prints whole. So the Quarto runs pass infer_wrapped = FALSE,
+  # and a wrapped id there counts as a missing row instead, which fails loudly.
   id_pieces <- sum(vapply(words, function(w) {
     sum(w$x <= left_col & grepl("^[0-9]{1,5},?$", w$text) & !w$text %in% ids & w$y > margin_pt)
   }, 0L))
-  ids_wrapped <- id_pieces > 50
+  ids_wrapped <- infer_wrapped && id_pieces > 50
   lot_page <- grep("List of Tables", txt, fixed = TRUE)
   na_if_wrapped <- function(v) if (ids_wrapped) NA_integer_ else v
   data.frame(
@@ -204,7 +207,7 @@ pdfs_q <- sort(list.files(file.path(dir_eng, "out", "typst"), "\\.pdf$", full.na
 webs_q <- sort(list.files(file.path(dir_eng, "out", "web"), "^q_.*\\.html$", full.names = TRUE), method = "radix")
 res_q <- do.call(rbind, c(
   lapply(pdfs_q, function(f) {
-    r <- cbind(check_pdf(f), check_overprint(f))
+    r <- cbind(check_pdf(f, infer_wrapped = FALSE), check_overprint(f))
     r$file <- file.path("typst", r$file)
     r
   }),

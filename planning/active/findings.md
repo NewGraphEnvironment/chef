@@ -91,3 +91,10 @@ A Quarto with Typst output. The test uses the copy bundled with RStudio (Quarto 
 - The deno "Failed writing lockfile" error appears in successful renders too: noise from the
   read-only RStudio bundle.
 - Printed type size from word heights: gt and kable_html both follow the figure-level `set text`.
+
+## Correction (code-check round 3, 2026-11-13)
+
+`ids_wrapped` (id pieces > 50, tuned on #1's pagedown PDFs) mislabelled the 4 `kable_md` 13-column
+breakable runs: every id prints whole there, and the squeezed numeric columns counted as pieces (67
+and 124). The Quarto runs no longer infer it (`check_pdf(infer_wrapped = FALSE)`); all 67 breakable
+runs read 0 missing, and all 31 rows-whole runs split none.
