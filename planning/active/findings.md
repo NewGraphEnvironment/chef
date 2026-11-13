@@ -40,3 +40,22 @@ A Quarto with Typst output. The test uses the copy bundled with RStudio (Quarto 
 
 | Error | Resolution |
 |-------|------------|
+| `quarto render --to typst` refused kableExtra: "Functions that produce HTML output found in document targeting typst output … prefer-html: true" | `prefer-html` is honoured only for markdown outputs (`share/rmd/execute.R`, `is_html_prefered()`), neither via `-M` nor under `format: typst`. kableExtra recorded once at base size; `kable_html` (knitr HTML, no kable_styling) carries the HTML-table path |
+| Quarto HTML caption/xref checks false | "Table" and its number joined by U+00A0; `norm()` now folds it (checks.csv unchanged, diffed) |
+
+## Smoke findings (2026-11-13)
+
+- **An unbreakable table figure stacks its overflow.** Quarto wraps a captioned table in a Typst
+  `figure` (kind `quarto-float-tbl`), which is one unbreakable block by default. The 120-row table
+  printed rows 197380–197387 on page 2 and drew every later row on top of one another at y = 722 pt
+  (seen in the page image). `ids_missing` read 0, since the text is in the PDF: hence the new
+  `ids_stacked` and `words_overlap` columns (`checks_quarto.csv`).
+- `#show figure.where(kind: "quarto-float-tbl"): set block(breakable: true)` paginates it: 18 pages,
+  every id on its own line, header repeated on each page (Typst repeats `table.header`, which
+  Pandoc emits).
+- Quarto 1.8 ignores `lot:` for Typst; a raw `#outline(target: figure.where(kind: "quarto-float-tbl"))`
+  stands in, titled "List of Tables".
+- The pipe table's column widths follow its dash counts, so the comment takes 85% and narrow columns
+  overprint; `tbl-colwidths: false` gives equal columns (51 pages).
+- Breakable runs split rows across pages (37 on the 51-page runs); the `rowkeep` variant
+  (`#set table.cell(breakable: false)`) tests whole rows.

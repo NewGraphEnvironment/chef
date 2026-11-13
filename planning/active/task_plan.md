@@ -28,22 +28,22 @@ which print renderer chef builds first.
   this, and it is out of scope here.
 
 ## Phase 1: Harness for Quarto and Typst
-- [ ] `research/table-engine/table-engine.qmd`: the same page as #1 (`papersize: us-letter`, 30 mm
+- [x] `research/table-engine/table-engine.qmd`: the same page as #1 (`papersize: us-letter`, 30 mm
       margins, `fontsize: 10pt`). It keeps the same prose, so `xref_ok` and the `After` boundary
       still match. It has an `@tbl-engine` cross-reference before and after the table, a list of
       tables, and params for path (`kableExtra`, `kable_md`, `gt`), truncate, ncol and font.
-- [ ] `research/table-engine/run_quarto.R`: renders each configuration to `typst` and to `html` in
+- [x] `research/table-engine/run_quarto.R`: renders each configuration to `typst` and to `html` in
       its own process, with a timeout, timed. Starts with a control render of a trivial `.qmd` to
       Typst. Writes PDFs to `out/typst/`, HTML to `out/web/` (gitignored), and rows to
       `results_quarto.csv`, with the Quarto, Typst and Pandoc versions on each row.
-- [ ] Smoke-run one configuration end to end before the full grid.
+- [x] Smoke-run one configuration end to end before the full grid.
 
 ## Phase 2: Checks extended to the Typst PDF
-- [ ] Extend `check_outputs.R` to read `out/typst/*.pdf` and the Quarto HTML through the same
+- [x] Extend `check_outputs.R` to read `out/typst/*.pdf` and the Quarto HTML through the same
       `check_pdf()` and `check_web()`. Adjust only what Typst output needs: the caption and
       cross-reference text, and the LoT heading if Quarto names it differently. Every adjustment is
       stated in a comment. `checks.csv` gains rows, and #1's rows are unchanged.
-- [ ] Run it over #1's PDFs again and confirm their rows are byte-identical. This shows the
+- [x] Run it over #1's PDFs again and confirm their rows are byte-identical. This shows the
       extension did not move the earlier results.
 
 ## Phase 3: The grid
