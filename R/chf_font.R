@@ -1,0 +1,35 @@
+#' The report's type size for the output being rendered
+#'
+#' Returns the type size a report sets once for each output, read for the output the knit
+#' is rendering ([chf_output()]). It takes the place of a global `font_set` assigned per
+#' output and passed to every table.
+#'
+#' Set the sizes once in the report's setup chunk:
+#'
+#' ```r
+#' options(chef.font_paged = 9, chef.font_web = 11)
+#' ```
+#'
+#' With an option unset, the size falls back to 9 for the paged PDF and 11 for the web,
+#' the sizes the reports pass now. A Shiny app takes the web size. [chf_kable()] passes the
+#' size to kableExtra, which reads it as pixels.
+#'
+#' @return A number: `getOption("chef.font_paged", 9)` when the knit is the paged PDF,
+#'   and `getOption("chef.font_web", 11)` otherwise.
+#' @seealso [chf_kable()], which uses it as its default `font`.
+#' @export
+#'
+#' @examples
+#' # At the console, outside any knit, the web size:
+#' chf_font()
+#'
+#' # A report that wants larger type in the web book:
+#' old <- options(chef.font_web = 12)
+#' chf_font()
+#' options(old)
+chf_font <- function() {
+  if (chf_output() == "paged") {
+    return(getOption("chef.font_paged", 9))
+  }
+  getOption("chef.font_web", 11)
+}

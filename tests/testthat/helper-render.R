@@ -62,7 +62,17 @@ render_chf_kable <- function(tab, fmt, env = parent.frame()) {
     return(html)
   }
   pdf <- file.path(d, "probe.pdf")
-  pagedown::chrome_print(html, output = pdf, timeout = 120)
+  # kableExtra's kePrint.js calls jQuery to set up tooltips, and a pagedown page loads no
+  # jQuery, so Chrome reports "$ is not defined". It changes nothing in the PDF, and
+  # fpr_kable() pages raise it too. Only that warning is muffled.
+  withCallingHandlers(
+    pagedown::chrome_print(html, output = pdf, timeout = 120),
+    warning = function(w) {
+      if (grepl("$ is not defined", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
   pdf
 }
 
@@ -77,6 +87,55 @@ output_text <- function(f) {
     xml2::xml_text(xml2::xml_find_first(doc, "//body"))
   }
   gsub("[\\s ]+", " ", paste(txt, collapse = " "), perl = TRUE)
+}
+
+# Pages of the PDF that carry part of the table row before them, ported from #1's
+# research/table-engine/check_outputs.R. A row is split when words that belong only to
+# the last row on one table page (not to the next page's first row, not to the header)
+# print on the next page above its first id. On a page with no id the region ends at the
+# prose after the table ("After the table"). A count of ids cannot see this: without the
+# rule that keeps rows whole, #1's runs lost no id and split 10 rows.
+rows_split <- function(pdf, tab) {
+  ids <- as.character(tab[["stream crossing id"]])
+  cols_text <- c("stream name", "road name", "crossing type desc", "barrier result description",
+                 "habitat value desc", "assessment comment")
+  tokens <- function(x) {
+    t <- unlist(strsplit(tolower(x[!is.na(x)]), "[^a-z0-9]+"))
+    unique(t[nchar(t) >= 3])
+  }
+  row_tokens <- lapply(seq_len(nrow(tab)), function(i) tokens(unlist(tab[i, cols_text])))
+  header_tokens <- tokens(names(tab))
+  margin_pt <- 30 / 25.4 * 72
+  words <- pdftools::pdf_data(pdf)
+  id_x <- unlist(lapply(words, function(w) w$x[w$text %in% ids]))
+  left_col <- min(id_x) + 80   # comments can quote ids; they sit far right of this
+  in_col <- function(w) w$text %in% ids & w$x <= left_col
+  table_pages <- which(vapply(words, function(w) any(in_col(w)), TRUE))
+  q_from <- min(table_pages) + 1
+  q_to <- min(max(table_pages) + 1, length(words))
+  prev_page <- min(table_pages)
+  n <- 0L
+  for (q in if (q_from <= q_to) q_from:q_to else integer()) {
+    w0 <- words[[prev_page]]
+    h0 <- in_col(w0)
+    prev_row <- match(w0$text[h0][which.max(w0$y[h0])], ids)
+    w <- words[[q]]
+    h <- in_col(w)
+    first_row <- NA_integer_
+    if (any(h)) {
+      y1 <- min(w$y[h])
+      first_row <- match(w$text[h][which.min(w$y[h])], ids)
+    } else {
+      after <- w$y[w$text == "After"]
+      y1 <- if (length(after)) min(after) else Inf
+    }
+    only_prev <- setdiff(row_tokens[[prev_row]],
+                         c(if (!is.na(first_row)) row_tokens[[first_row]], header_tokens))
+    above <- tokens(w$text[w$y > margin_pt & w$y < y1])
+    if (any(only_prev %in% above)) n <- n + 1L
+    if (q %in% table_pages) prev_page <- q
+  }
+  n
 }
 
 # The crossing ids of `tab` that are not words of the PDF.

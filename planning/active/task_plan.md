@@ -19,8 +19,7 @@ It builds on `chf_output()` (#6, already on `scaffold`).
 - **The CSS rule that keeps rows whole is scoped to chef's tables** (`.chf-kable tr { break-inside: avoid; }`), not to every `tr` on the page. A report's other tables keep today's behaviour. The PDF row-count test guards that the scoped rule still works. (Mechanism, decided by the agent.)
 - **The CSS is delivered as a stylesheet**, an `htmltools::htmlDependency` registered with `knitr::knit_meta_add()`. Inline `style` on each row was not used: paged.js reads break rules from stylesheets, and the stylesheet form is the one #1 measured.
 - **`chf_font()` falls back to 9 for paged output and 11 for the web when the options are unset.** These are the reports' current `font_set` values, so a report can move to chef before it sets the options. Shiny takes the web size.
-- **`chf_kable()` always emits HTML** (`format = "html"` unless `...` passes a `format`). Both outputs are HTML. At the console, `kable()` would otherwise fall back to a pipe table, which kableExtra cannot style.
-- **The caption keeps `fpr_kable()`'s `label = NA`.** #1 measured that this numbers the caption and resolves the cross-reference in both outputs. The render test decides: if a check fails, fall back to the chunk label.
+- **`chf_kable()` writes HTML with knitr's chunk label** (corrected 2026-11-13 from the gate's `label = NA`, by the Plan review's B1 and render_book probes). `format = "html"` with `label = NA` left the caption unnumbered (`??`). No `format` numbered it, through a pipe table that `kable_styling()` rebuilds with the chunk label, but that rebuild drops `table.attr` and with it the `chf-kable` class. `format = "html"` with the chunk label numbers once and keeps the class. A caller's `format` or `table.attr` in `...` still wins, and the class is kept (`review-plan.md`).
 - **`scroll` keeps `fpr_kable()`'s `identical(scroll, TRUE)` reading** for anything that is not `NULL`. Existing calls (`scroll = F`, `scroll = gitbook_on`) behave as they do now.
 - **The fpr forwarder issue is not filed in this PR.** fpr is public and chef is private. A public issue cannot point to a private repo, and an fpr forwarder cannot depend on a package its users cannot install. It is owed for when chef goes public (below).
 
@@ -45,13 +44,13 @@ It builds on `chf_output()` (#6, already on `scaffold`).
 - [x] Render tests:
   - The 120-row table through `pagedown::html_paged` and `chrome_print()` (letter page, 30 mm margins, as #1). Read the PDF with `pdftools`. Every one of the 120 ids is present, the caption is numbered, and both cross-references resolve.
   - The same document through `bookdown::gitbook`: the caption is numbered and the cross-references resolve.
-- [ ] A render test with one row taller than a page (research "Limits"). It must print within `chrome_print()`'s timeout, and that row's id must be in the PDF. This is a measurement. If it hangs or loses the row, the test is marked `skip()` with the reason, the result goes into `research/table-engine.md` "Limits", and a chef issue is filed.
+- [x] A render test with one row taller than a page (research "Limits"). It must print within `chrome_print()`'s timeout, and that row's id must be in the PDF. This is a measurement. If it hangs or loses the row, the test is marked `skip()` with the reason, the result goes into `research/table-engine.md` "Limits", and a chef issue is filed. *Result:* rows of 3,002 and 8,986 characters hang `chrome_print()` with the rule and print without it; at 1,506 the rule is what keeps the row's id (`research/table-engine/probe_tall_row.R`). Test skipped, pointing to #13.
 
 ## Phase 2: Implement
 
-- [ ] `R/chf_font.R`: `chf_font()` returns `getOption("chef.font_paged", 9)` when `chf_output() == "paged"`, and `getOption("chef.font_web", 11)` otherwise. It has roxygen and a runnable example.
-- [ ] `inst/css/chf_kable.css` carries `.chf-kable tr { break-inside: avoid; }`. An internal `chf_kable_dependency()` (htmltools) serves it.
-- [ ] `R/chf_kable.R`: `chf_kable(dat, caption_text = "", font = chf_font(), footnote_text = NULL, scroll = NULL, scroll_box_height = "500px", col_width_min = NULL, width_min = "1.0in", ...)`. Its body follows `fpr_kable()`'s:
+- [x] `R/chf_font.R`: `chf_font()` returns `getOption("chef.font_paged", 9)` when `chf_output() == "paged"`, and `getOption("chef.font_web", 11)` otherwise. It has roxygen and a runnable example.
+- [x] `inst/css/chf_kable.css` carries `.chf-kable tr { break-inside: avoid; }`. An internal `chf_kable_dependency()` (htmltools) serves it.
+- [x] `R/chf_kable.R`: `chf_kable(dat, caption_text = "", font = chf_font(), footnote_text = NULL, scroll = NULL, scroll_box_height = "500px", col_width_min = NULL, width_min = "1.0in", ...)`. Its body follows `fpr_kable()`'s:
   - `kable(format = "html", caption, booktabs = TRUE, label = NA, table.attr = 'class="chf-kable"', ...)`;
   - `kable_styling(c("condensed", "responsive"), full_width = TRUE, font_size = font)`;
   - `footnote(symbol = )`;
@@ -60,8 +59,9 @@ It builds on `chf_output()` (#6, already on `scaffold`).
   - `knitr::knit_meta_add()` of the dependency.
 
   The roxygen `@details` names the List of Tables limit (fpr#71). A runnable example reads `head()` of the bundled CSV.
-- [ ] `DESCRIPTION`: `kableExtra` and `htmltools` in `Imports` (`knitr` is already there), and `pdftools` in `Suggests`. Update `dev/dev.R` step 7 to match.
-- [ ] `devtools::document()`; all tests pass; `lintr::lint_package()` is clean; `pkgdown::check_pkgdown()`.
+- [x] `DESCRIPTION`: `kableExtra` and `htmltools` in `Imports` (`knitr` is already there), and `pdftools` in `Suggests`. Update `dev/dev.R` step 7 to match.
+- [x] `devtools::document()`; all tests pass; `lintr::lint_package()` is clean; `pkgdown::check_pkgdown()`. *(`check_pkgdown()` stops on `url: ~`, which was there before this branch while Pages is off; there is no reference index, so new exports are not an error.)*
+- [x] Revert checks (Plan review B2, O3): with the stylesheet dropped, the 120-row test reads 9 split rows and every id present; with `fpr_kable()`'s scroll rule, ids go missing. The file was restored byte for byte (`cmp`) after each. The 120-row test also asserts 0 split rows (`rows_split()`, ported from `check_outputs.R`).
 
 ## Phase 3: Record and file
 
