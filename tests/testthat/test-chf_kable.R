@@ -49,10 +49,34 @@ test_that("scroll = TRUE in paged output is ignored, with a message naming the t
 
 test_that("with no caption, scroll = TRUE in paged output still gives the message", {
   local_mocked_bindings(chf_output = function() "paged")
-  for (cap in list(NULL, "", NA_character_)) {
+  for (cap in list(NULL, "", NA_character_, character(0), c("Part one.", "Part two."))) {
     expect_message(x <- chf_kable(dat, caption_text = cap, scroll = TRUE), "for a table in")
     expect_false(has_scroll_box(x))
   }
+})
+
+test_that("a factor caption is named in the message", {
+  local_mocked_bindings(chf_output = function() "paged")
+  expect_message(chf_kable(dat, caption_text = factor("Crossings."), scroll = TRUE),
+                 "\"Crossings.\"", fixed = TRUE)
+})
+
+test_that("table.attr of any shape kable() takes keeps the class", {
+  local_mocked_bindings(chf_output = function() "paged")
+  for (a in list(NULL, character(0), NA_character_, c('id="a"', 'data-x="b"'))) {
+    x <- chf_kable(dat, table.attr = a)
+    expect_match(x, "<table class=\"chf-kable[ \"]")
+    expect_no_match(x, " NA[ >]")
+  }
+  expect_match(chf_kable(dat, table.attr = c('id="a"', 'data-x="b"')), 'id="a" data-x="b"', fixed = TRUE)
+})
+
+test_that("a value given by position in ... reaches kable()'s format, as in fpr_kable()", {
+  local_mocked_bindings(chf_output = function() "paged")
+  expect_match(
+    chf_kable(dat, "Crossings.", 11, NULL, FALSE, "500px", NULL, "1in", "html"),
+    "<table class=\"chf-kable"
+  )
 })
 
 test_that("anything but TRUE or NULL reads as no scroll box, as fpr_kable() does", {

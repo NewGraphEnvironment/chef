@@ -80,8 +80,12 @@ chf_kable <- function(dat,
   # label = NA, so in a knit kable() writes a pipe table that kable_styling() rebuilds
   # with the chunk label; that rebuild also drops table.attr, and with it the class the
   # print stylesheet is scoped to. A caller's format or table.attr in `...` still wins,
-  # and the class is kept beside a table.attr of their own.
-  html_kable <- function(..., format = "html", table.attr = "") { # nolint: object_name_linter. kable()'s name.
+  # and the class is kept beside a table.attr of their own. format comes first, so a
+  # value given by position in `...` binds to kable()'s format, as it does in fpr_kable().
+  html_kable <- function(format = "html", ..., table.attr = "") { # nolint: object_name_linter. kable()'s name.
+    # One string, whatever was passed: kable() takes NULL or several pieces.
+    table.attr <- as.character(table.attr) # nolint: object_name_linter.
+    table.attr <- paste(table.attr[!is.na(table.attr)], collapse = " ") # nolint: object_name_linter.
     # A class attribute of its own, in either quote: not data-class or any other *class.
     own_class <- "(^|\\s)class\\s*=\\s*([\"'])"
     attrs <- if (grepl(own_class, table.attr)) {
@@ -104,11 +108,13 @@ chf_kable <- function(dat,
   if (is.null(scroll)) {
     scroll <- !paged
   } else if (identical(scroll, TRUE) && paged) {
+    # A caption names the table only when it is one string with text in it: kable()
+    # takes NULL, NA, a factor or several pieces, so none of those may stop the knit here.
+    cap <- as.character(caption_text)
     message(
       "chf_kable(): no scroll box for ",
-      # isTRUE: a NULL, NA or empty caption names no table, and kable() accepts NULL
-      if (isTRUE(nzchar(caption_text)) && !anyNA(caption_text)) {
-        paste0("\"", caption_text, "\"")
+      if (length(cap) == 1 && !is.na(cap) && nzchar(cap)) {
+        paste0("\"", cap, "\"")
       } else {
         "a table"
       },
