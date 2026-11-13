@@ -49,7 +49,8 @@ tokens <- function(x) {
 xref_ok <- function(txt) {
   t <- norm(txt)
   grepl("Table [0-9]+(\\.[0-9]+)? lists", t) && grepl("Table [0-9]+(\\.[0-9]+)? again", t) &&
-    !grepl("??", t, fixed = TRUE) && !grepl("@ref", t, fixed = TRUE) && !grepl("(#tab:", t, fixed = TRUE)
+    !grepl("??", t, fixed = TRUE) && !grepl("@ref", t, fixed = TRUE) && !grepl("(#tab:", t, fixed = TRUE) &&
+    !grepl("?@tbl", t, fixed = TRUE)   # Quarto prints an unresolved reference as ?@tbl-label
 }
 caption_num <- function(txt) grepl("Table [0-9]+(\\.[0-9]+)?: PSCIS stream crossing", norm(txt))
 
