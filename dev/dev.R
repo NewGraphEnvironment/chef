@@ -24,8 +24,12 @@ source("data-raw/make_hexsticker.R")
 #    copied to .github/workflows/
 
 # 7. Dependencies: the engine is kableExtra for print and DT for the web and Shiny
-#    (research/table-engine.md). Add each import with the function that first needs it:
-#    usethis::use_package("knitr"); usethis::use_package("kableExtra")
+#    (research/table-engine.md). Add each import with the function that first needs it.
+#    chf_output() (#6): knitr, with the packages its render tests use in Suggests.
+usethis::use_package("knitr")
+for (p in c("bookdown", "pagedown", "rmarkdown", "shiny", "withr")) usethis::use_package(p, "Suggests")
+usethis::use_package("testthat", "Suggests", min_version = "3.2.0")
+#    Still to come: usethis::use_package("kableExtra")
 #    usethis::use_package("DT"); usethis::use_package("htmltools")
 
 # 8. Build

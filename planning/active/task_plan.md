@@ -50,12 +50,12 @@ Approved by the owner at the plan gate, 2026-11-13.
 - [x] Confirm the tests fail before the function exists
 
 ## Phase 2: chf_output()
-- [ ] `R/chf_output.R`: roxygen with `@return`, `@export`, a runnable `@examples`
+- [x] `R/chf_output.R`: roxygen with `@return`, `@export`, a runnable `@examples`
       (prints `"web"` at the console, plus the chunk-header use as a comment)
-- [ ] DESCRIPTION: `Imports: knitr`; `Suggests:` shiny, bookdown, pagedown, rmarkdown, withr;
+- [x] DESCRIPTION: `Imports: knitr`; `Suggests:` shiny, bookdown, pagedown, rmarkdown, withr;
       `testthat (>= 3.2.0)` for `local_mocked_bindings(.package =)`
-- [ ] `devtools::document()`; NAMESPACE exports `chf_output`
-- [ ] `dev/dev.R` step 7: record `usethis::use_package("knitr")`
+- [x] `devtools::document()`; NAMESPACE exports `chf_output`
+- [x] `dev/dev.R` step 7: record `usethis::use_package("knitr")`
 
 ## Phase 3: Package checks and docs
 - [ ] `devtools::test()` green (count `failed` and `error`), `lintr::lint_package()` clean
