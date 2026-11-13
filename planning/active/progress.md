@@ -15,3 +15,6 @@
 - Phase 3: NEWS line; research/table-engine.md revised note for #8; filed #17 (staticimports
   forwarders for `chf_dt()` and `chf_caption()`, once chef is public); edited #8's body
   (signature, forwarder box to #17) and #9's forwarder box to name #17, kept in both bodies
+- /code-check branch round 1 (review-round1.md): 1 fragile finding, `format()` in
+  `chf_css_size()` read OutDec/digits; fixed with `sprintf("%.15g")`, test added and shown to
+  fail on the old line

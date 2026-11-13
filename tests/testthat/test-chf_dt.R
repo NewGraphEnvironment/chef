@@ -62,6 +62,13 @@ test_that("a number reads as pixels and a CSS string passes through", {
   expect_identical(js(font_size = " 11px "), font_js("11px"))
 })
 
+test_that("a fractional size is written the same whatever OutDec and digits say", {
+  js <- function(...) as.character(chf_dt(crossings(), ...)$x$options$initComplete)
+  withr::local_options(OutDec = ",", digits = 1)
+  expect_identical(js(font_size = 10.5), font_js("10.5px"))
+  expect_identical(js(font_size = 12.75), font_js("12.75px"))
+})
+
 test_that("a type size that is not one number or one CSS length is refused", {
   for (bad in list(NULL, NA, NA_real_, NA_character_, "", c(9, 11), TRUE, Inf, -1,
                    "11px'); alert(1); ('", "11\"px", list(11))) {

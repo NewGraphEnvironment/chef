@@ -89,7 +89,9 @@ chf_dt <- function(dat,
 # so anything that could close the quote is refused.
 chf_css_size <- function(x, arg = "font_size") {
   if (is.numeric(x) && length(x) == 1 && is.finite(x) && x > 0) {
-    return(paste0(format(x, scientific = FALSE, trim = TRUE), "px"))
+    # sprintf(), not format(): format() reads the session's OutDec and digits, so 10.5
+    # could come out as "10,5" or "10", which CSS drops or rounds.
+    return(paste0(sprintf("%.15g", x), "px"))
   }
   if (is.character(x) && length(x) == 1 && !is.na(x)) {
     x <- trimws(x)
