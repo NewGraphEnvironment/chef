@@ -104,7 +104,12 @@ chf_kable <- function(dat,
   } else if (identical(scroll, TRUE) && paged) {
     message(
       "chf_kable(): no scroll box for ",
-      if (nzchar(caption_text)) paste0("\"", caption_text, "\"") else "a table",
+      # isTRUE: a NULL, NA or empty caption names no table, and kable() accepts NULL
+      if (isTRUE(nzchar(caption_text)) && !anyNA(caption_text)) {
+        paste0("\"", caption_text, "\"")
+      } else {
+        "a table"
+      },
       " in the paged PDF, where it would print only the first rows. scroll = TRUE is ",
       "ignored there."
     )

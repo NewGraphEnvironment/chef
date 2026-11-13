@@ -372,7 +372,7 @@ a time.
 
   | comment | without the rule | with the rule |
   |---|---|---|
-  | 1,506 characters | ok, 3 pages, but row 5's id is missing | ok, every id printed |
+  | 1,506 characters | ok, 3 pages, but row 5's id is missing | ok, row 5's id printed |
   | 3,002 characters | ok, 4 pages | timeout at 90 s |
   | 8,986 characters | ok, 7 pages | timeout at 90 s |
 

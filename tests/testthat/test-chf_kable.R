@@ -47,6 +47,14 @@ test_that("scroll = TRUE in paged output is ignored, with a message naming the t
   expect_false(has_scroll_box(x))
 })
 
+test_that("with no caption, scroll = TRUE in paged output still gives the message", {
+  local_mocked_bindings(chf_output = function() "paged")
+  for (cap in list(NULL, "", NA_character_)) {
+    expect_message(x <- chf_kable(dat, caption_text = cap, scroll = TRUE), "for a table in")
+    expect_false(has_scroll_box(x))
+  }
+})
+
 test_that("anything but TRUE or NULL reads as no scroll box, as fpr_kable() does", {
   local_mocked_bindings(chf_output = function() "web")
   expect_false(has_scroll_box(chf_kable(dat, scroll = NA)))

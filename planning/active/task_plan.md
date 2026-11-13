@@ -51,7 +51,7 @@ It builds on `chf_output()` (#6, already on `scaffold`).
 - [x] `R/chf_font.R`: `chf_font()` returns `getOption("chef.font_paged", 9)` when `chf_output() == "paged"`, and `getOption("chef.font_web", 11)` otherwise. It has roxygen and a runnable example.
 - [x] `inst/css/chf_kable.css` carries `.chf-kable tr { break-inside: avoid; }`. An internal `chf_kable_dependency()` (htmltools) serves it.
 - [x] `R/chf_kable.R`: `chf_kable(dat, caption_text = "", font = chf_font(), footnote_text = NULL, scroll = NULL, scroll_box_height = "500px", col_width_min = NULL, width_min = "1.0in", ...)`. Its body follows `fpr_kable()`'s:
-  - `kable(format = "html", caption, booktabs = TRUE, label = NA, table.attr = 'class="chf-kable"', ...)`;
+  - `kable(format = "html", caption, booktabs = TRUE, table.attr = 'class="chf-kable"', ...)` with the chunk label (corrected from `label = NA`, see "Decided at the gate"), where a caller's `format` or `table.attr` wins and the class is kept;
   - `kable_styling(c("condensed", "responsive"), full_width = TRUE, font_size = font)`;
   - `footnote(symbol = )`;
   - `column_spec(width_min = )`;
