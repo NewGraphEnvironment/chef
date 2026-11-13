@@ -62,8 +62,8 @@ Approved by the owner at the plan gate, 2026-11-13.
 ## Phase 3: Package checks and docs
 - [ ] `devtools::test()` green (count `failed` and `error`), `lintr::lint_package()` clean
 - [ ] `pkgdown::check_pkgdown()`, `devtools::check()` 0 errors / 0 warnings
-- [ ] NEWS.md: the first function, replacing the `gitbook_on` switch
-- [ ] `research/table-engine.md`: note that `chf_output()` now carries the probe's test
+- [x] NEWS.md: the first function, replacing the `gitbook_on` switch
+- [x] `research/table-engine.md`: note that `chf_output()` now carries the probe's test
 
 ## Validation
 - [ ] Tests pass

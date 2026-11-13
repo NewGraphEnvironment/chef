@@ -1,6 +1,6 @@
 # Which table engine prints a long table cleanly in the paged PDF
 
-**Verified:** 2026-11-12 (pagedown), 2026-11-13 (Typst) · **Issues:** #1, #3 · **Produced by:**
+**Verified:** 2026-11-12 (pagedown), 2026-11-13 (Typst) · **Issues:** #1, #3, #6 · **Produced by:**
 `research/table-engine/run_engines.R`, `check_outputs.R` and `probe_output.R` (runs 2026-11-12
 19:59–20:37 UTC, `results.csv`, `checks.csv`, PDFs in `research/table-engine/out/`);
 `run_quarto.R`, `run_book.R`, `check_outputs.R`, `probe_typst_columns.R` and `probe_typst_hang.R`
@@ -274,6 +274,13 @@ arguments carry pagedown's own Lua filters, and under `bookdown::gitbook` they d
 do, and reads `TRUE` and `FALSE`. This leans on how pagedown passes its filters, not on a
 documented API, so chef tests it on every pagedown release it supports.
 
+*Revised 2026-11-13 (#6):* there is a documented way after all. pagedown 0.21 and later sets
+the `is.paged.js` knit option for every paged.js format, and its NEWS names
+`isTRUE(knitr::opts_knit$get("is.paged.js"))` as the way to detect it. The Lua filters are
+added by `html_paged()` but not by `html_resume()`, so they are the weaker signal.
+`chf_output()` reads the option, and its tests render a book both ways through
+`bookdown::render_book`, as `probe_output.R` does.
+
 ## The function names this leads to
 
 This is a proposal for the user to settle; each function gets its own issue once its name is
@@ -291,8 +298,8 @@ choices those calls now make by hand into defaults.
 
 What each one settles:
 
-- **`chf_output()`** reads the output from the knit: `"paged"` when pagedown's filters are in
-  knitr's pandoc arguments, `"shiny"` when `shiny::isRunning()`, and otherwise `"web"`. Chunk
+- **`chf_output()`** reads the output from the knit: `"paged"` when pagedown's `is.paged.js` knit
+  option is set (revised from pagedown's filters, #6), `"shiny"` when `shiny::isRunning()`, and otherwise `"web"`. Chunk
   headers use it in place of the switch: `eval = chef::chf_output() == "paged"` for
   `eval = identical(gitbook_on, FALSE)`, and `eval = chef::chf_output() != "paged"` for
   `eval = gitbook_on`. With it, the render scripts no longer rewrite `index.Rmd`.
