@@ -6,7 +6,7 @@ none reached the `!is.null(old)` arm), so the loop ends on an enumeration, not a
 **Candidate set:** every condition in `R/chf_output.R`, both functions (10). Each mutated on
 the code lines only (roxygen excluded), loaded over both the namespace and `package:chef`,
 then `tests/testthat/test-chf_output.R` run with `NOT_CRAN=true`. Baseline 14 of 14 pass.
-Produced by `planning/active/mutate_all.R`, 2026-11-13.
+Produced by `planning/archive/2026-11-issue-6-chf-output/mutate_all.R`, 2026-11-13.
 
 | Mutation | Red tests |
 |---|---|

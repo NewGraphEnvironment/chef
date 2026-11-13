@@ -69,7 +69,7 @@ Approved by the owner at the plan gate, 2026-11-13.
 - [x] Tests pass
 - [x] `/code-check branch` clean (three-round floor; ended on the enumeration in `review-enumeration.md`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion; `/gh-pr-push` with base `scaffold`
+- [x] `/planning-archive` on completion; `/gh-pr-push` with base `scaffold`
 
 Verification: the render tests are the guard on each pagedown release (the issue's own
 words); mutating the check to `FALSE` must redden the render test and the option tests, and
