@@ -106,3 +106,15 @@ test_that("a real knit with a pagedown older than 0.21 loaded stops", {
   local_mocked_bindings(chf_pagedown_version = function() "0.20")
   expect_error(render_chf_output("bookdown::gitbook"), "pagedown 0.21 or later")
 })
+
+test_that("a web knit with no pagedown loaded reads web", {
+  skip_if_not_installed("withr")
+  local_mocked_bindings(chf_pagedown_version = function() NULL)
+  withr::local_options(knitr.in.progress = TRUE)
+  expect_identical(chf_output(), "web")
+})
+
+test_that("the version reader reads a loaded namespace and NULL for one that is not", {
+  expect_identical(chf_pagedown_version("knitr"), getNamespaceVersion("knitr")[[1]])
+  expect_null(chf_pagedown_version("chef.no.such.package"))
+})

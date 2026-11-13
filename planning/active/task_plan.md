@@ -67,8 +67,8 @@ Approved by the owner at the plan gate, 2026-11-13.
 
 ## Validation
 - [x] Tests pass
-- [ ] `/code-check branch` clean (three-round floor)
-- [ ] PWF checkboxes match landed work
+- [x] `/code-check branch` clean (three-round floor; ended on the enumeration in `review-enumeration.md`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion; `/gh-pr-push` with base `scaffold`
 
 Verification: the render tests are the guard on each pagedown release (the issue's own

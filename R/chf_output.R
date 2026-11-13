@@ -15,6 +15,10 @@
 #' the PDF would quietly take the web book's chunks. During a knit with a pagedown older
 #' than 0.21 loaded, `chf_output()` stops with an error asking for a newer pagedown instead.
 #'
+#' Call it from a chunk. Outside a knit it cannot see the output and reads `"web"`; that
+#' includes a bookdown `before_chapter_script` or `after_chapter_script` under
+#' `new_session: yes`, which runs before the chapter is knit.
+#'
 #' @return `"paged"` when the knit is a pagedown paged.js format, `"shiny"` when a Shiny
 #'   app is running, and `"web"` otherwise, including outside any knit.
 #' @export
@@ -48,10 +52,10 @@ chf_output <- function() {
   "web"
 }
 
-# The version of the pagedown namespace loaded in this session, or NULL when none is.
-chf_pagedown_version <- function() {
-  if (!isNamespaceLoaded("pagedown")) {
+# The version of the `pkg` namespace loaded in this session, or NULL when none is.
+chf_pagedown_version <- function(pkg = "pagedown") {
+  if (!isNamespaceLoaded(pkg)) {
     return(NULL)
   }
-  getNamespaceVersion("pagedown")[[1]]
+  getNamespaceVersion(pkg)[[1]]
 }

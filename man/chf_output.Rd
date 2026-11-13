@@ -26,6 +26,10 @@ pagedown release.
 An older pagedown sets no such option, so a paged render would read as the web book and
 the PDF would quietly take the web book's chunks. During a knit with a pagedown older
 than 0.21 loaded, \code{chf_output()} stops with an error asking for a newer pagedown instead.
+
+Call it from a chunk. Outside a knit it cannot see the output and reads \code{"web"}; that
+includes a bookdown \code{before_chapter_script} or \code{after_chapter_script} under
+\code{new_session: yes}, which runs before the chapter is knit.
 }
 \examples{
 # At the console, outside any knit:
