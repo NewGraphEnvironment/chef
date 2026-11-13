@@ -1,0 +1,23 @@
+project:
+  type: book
+
+book:
+  title: "Table engine test book"
+  chapters:
+    - index.qmd
+    - results.qmd
+
+format:
+  html:
+    theme: default
+  typst:
+    papersize: us-letter
+    margin:
+      x: 30mm
+      y: 30mm
+    fontsize: 10pt
+
+execute:
+  echo: false
+  message: false
+  warning: false

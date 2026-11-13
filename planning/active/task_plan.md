@@ -57,23 +57,23 @@ against page images as cells continuing in place, none lost), and `caption_num`,
 pagedown stays first.
 
 ## Phase 3: The grid
-- [ ] The grid in `run_quarto.R`: paths `kable_md`, `kable_html`, `gt` (kableExtra recorded once:
+- [x] The grid in `run_quarto.R`: paths `kable_md`, `kable_html`, `gt` (kableExtra recorded once:
       Quarto refuses it in Typst) × full and cut-300 comments × {13 col 9 pt, 9 col 9 pt, 13 col
       7 pt} × {unbreakable, breakable, breakable + rowkeep} × {default widths, `tbl-colwidths:
       false`}, to Typst; HTML per path and truncation at the base size. (Plan review 19 suggested a
       smaller grid; the full grid costs about 4 s a render, so it runs whole.)
-- [ ] Check each PDF against page images where a check is borderline: a lost row, a split, or the
+- [x] Check each PDF against page images where a check is borderline: a lost row, a split, or the
       header. Include the `_c9` runs' `header_pages` (hyphenated header words can drop below
       `header_min`, review 8), any Typst run with `ids_wrapped` TRUE (the 80 pt slack and
       `id_pieces` threshold were tuned on paged.js, review 9), and the type size each path actually
       printed (gt's size comes only from the figure rule, review 17).
 - [x] Add `?@tbl` to `xref_ok`'s negative guards (an unresolved Quarto reference, review 16);
       re-diff `checks.csv`.
-- [ ] Decide which Typst PDFs to commit (#1 committed all of its PDFs) from their total size, and
+- [x] Decide which Typst PDFs to commit (#1 committed all of its PDFs) from their total size, and
       keep the kept runs' `.typ` for the `columns:` and `table.header` evidence (review 14, 24).
 
 ## Phase 4: The book case
-- [ ] A Quarto book (in a temp dir, from a committed source under `research/table-engine/book/`)
+- [x] A Quarto book (in a temp dir, from a committed source under `research/table-engine/book/`)
       that builds HTML and Typst from one source, with numbered tables and a list of tables.
       Record `caption_num`, `xref_ok` and `in_lot` for both outputs. First confirm that
       `quarto render --to typst` works on a book project in 1.8.25 at all, and record whether the

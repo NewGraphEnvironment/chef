@@ -59,3 +59,34 @@ A Quarto with Typst output. The test uses the copy bundled with RStudio (Quarto 
   overprint; `tbl-colwidths: false` gives equal columns (51 pages).
 - Breakable runs split rows across pages (37 on the 51-page runs); the `rowkeep` variant
   (`#set table.cell(breakable: false)`) tests whole rows.
+
+## Grid results (2026-11-13, runs 05:14–05:45 UTC, `results_quarto.csv`, `checks_quarto.csv`)
+
+- 104 of 111 Typst renders ok, 5 timeouts, 2 refusals (kableExtra). HTML 8/8 ok, caption and
+  cross-reference resolved in every one.
+- **Unbreakable figure (Quarto's default): every one of the 36 runs stacks 109–114 ids** at the
+  foot of page 2, 3 pages each. `ids_missing` 0 in all of them.
+- **Breakable figure: no id missing or stacked in any of the 72 breakable runs that printed**,
+  header on every table page for gt and kable_html. Rows split unless `rowkeep`: 11–37 split rows
+  without, 0 with.
+- **13 columns at 9 pt never fits.** Best (gt, breakable, rowkeep): 93 words past the right margin,
+  50 overprinted. kable_html: 177 and 266. Probe: the same `.typ` with `columns: (auto,) * 12 +
+  (1fr,)` (Pandoc writes `columns: 13`, 13 auto columns) put 1,853 words past the margin, so the
+  table's narrowest layout is wider than the text block, as #1 inferred for the pagedown hang.
+  Typst prints it overprinted instead of hanging.
+- **9 columns at 9 pt, breakable, rowkeep (gt, kable_html, either width rule; kable_md with
+  `tbl-colwidths: false`):** 0 missing, 0 stacked, 0 split, 0 overprinted, header on every page,
+  caption, xref and outline LoT TRUE. 3–4 words past the right margin by up to 12 pt (gt) or
+  32 pt (kable_html): unbreakable tokens such as "Weyrhauser" and "(40-120mm" in the narrow
+  comment column.
+- `tbl-colwidths` changes nothing for gt and kable_html (identical checks): their HTML carries no
+  widths. For kable_md it is the difference between a pipe table that overprints (default, widths
+  from dash counts) and an equal-column one.
+- **Typst hangs** (`quarto typst compile` on the kept `.typ` alone ran past 120 s) in 5 of the 12
+  runs at 7 pt with rowkeep, none at 9 pt.
+- **Book case: Quarto 1.8.25 refuses it**, "The typst format is not supported by book projects".
+  Quarto 1.9 (2026-03-24) renders books to Typst through its orange-book extension; its blog
+  post says list-of-tables support is "coming soon" (opensource.posit.co/blog/2026-03-31_typst-books-and-more).
+- The deno "Failed writing lockfile" error appears in successful renders too: noise from the
+  read-only RStudio bundle.
+- Printed type size from word heights: gt and kable_html both follow the figure-level `set text`.

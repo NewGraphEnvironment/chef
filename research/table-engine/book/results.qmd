@@ -1,0 +1,31 @@
+# Results
+
+```{r setup}
+tab <- utils::read.csv("table.csv", na.strings = "", check.names = FALSE, encoding = "UTF-8")
+names(tab) <- gsub("_", " ", tolower(names(tab)))
+# The table path and Typst rules under test, set by run_book.R from the grid's result.
+path <- Sys.getenv("CHEF_PATH", "kable_md")
+typst_rules <- Sys.getenv("CHEF_TYPST_RULES", "")
+```
+
+```{r typst-rules, results = "asis"}
+if (nzchar(typst_rules)) cat("```{=typst}\n", gsub("\\\\n", "\n", typst_rules), "\n```\n", sep = "")
+```
+
+@tbl-engine lists `r nrow(tab)` crossing assessments, rendered with
+**`r path`**. The prose before and after it checks that the cross-reference
+resolves to a number.
+
+```{r}
+#| label: tbl-engine
+#| tbl-cap: "PSCIS stream crossing assessments since 2019, rendered through the engine under test."
+switch(path,
+  kable_html = knitr::kable(tab, format = "html"),
+  kable_md = knitr::kable(tab, format = "pipe"),
+  gt = gt::gt(tab) |> gt::tab_options(table.width = gt::pct(100)),
+  stop("unknown path: ", path)
+)
+```
+
+After the table: @tbl-engine again, so a cross-reference that only
+resolves backwards shows up.
