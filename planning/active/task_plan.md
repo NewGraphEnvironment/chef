@@ -26,13 +26,13 @@ It builds on `chf_output()` (#6, already on `scaffold`).
 
 ## Phase 1: Test data and failing tests
 
-- [ ] Copy `research/table-engine/table.csv` to `inst/testdata/pscis_assessments.csv` (27 kB). Add `data-raw/testdata_pscis.R`, which copies it and names `make_table.R` as its producer, and `inst/testdata/README.md` with the source and the Open Government Licence – British Columbia attribution.
-- [ ] Move `skip_without_render()` from `test-chf_output.R` into `tests/testthat/helper-render.R`, so both test files share it. Add `skip_if_not_installed("pdftools")`, and a skip when `pagedown::find_chrome()` errors, to a print-specific skip.
-- [ ] `tests/testthat/test-chf_font.R`:
+- [x] Copy `research/table-engine/table.csv` to `inst/testdata/pscis_assessments.csv` (27 kB). Add `data-raw/testdata_pscis.R`, which copies it and names `make_table.R` as its producer, and `inst/testdata/README.md` with the source and the Open Government Licence – British Columbia attribution.
+- [x] Move `skip_without_render()` from `test-chf_output.R` into `tests/testthat/helper-render.R`, so both test files share it. Add `skip_if_not_installed("pdftools")`, and a skip when `pagedown::find_chrome()` errors, to a print-specific skip.
+- [x] `tests/testthat/test-chf_font.R`:
   - the option for each output (mock `chf_output()`);
   - the fallback to 9 or 11 when unset;
   - Shiny takes the web size.
-- [ ] `tests/testthat/test-chf_kable.R`, unit tests (mock `chf_output()`):
+- [x] `tests/testthat/test-chf_kable.R`, unit tests (mock `chf_output()`):
   - The formals equal `fpr_kable()`'s names, in order.
   - `scroll = NULL`: a scroll box on the web, none in paged output.
   - `scroll = FALSE`: none anywhere.
@@ -42,7 +42,7 @@ It builds on `chf_output()` (#6, already on `scaffold`).
   - The table carries the `chf-kable` class.
   - The dependency is registered in `knit_meta`.
   - The font size comes from `chf_font()` when `font` is not given.
-- [ ] Render tests:
+- [x] Render tests:
   - The 120-row table through `pagedown::html_paged` and `chrome_print()` (letter page, 30 mm margins, as #1). Read the PDF with `pdftools`. Every one of the 120 ids is present, the caption is numbered, and both cross-references resolve.
   - The same document through `bookdown::gitbook`: the caption is numbered and the cross-references resolve.
 - [ ] A render test with one row taller than a page (research "Limits"). It must print within `chrome_print()`'s timeout, and that row's id must be in the PDF. This is a measurement. If it hangs or loses the row, the test is marked `skip()` with the reason, the result goes into `research/table-engine.md` "Limits", and a chef issue is filed.
