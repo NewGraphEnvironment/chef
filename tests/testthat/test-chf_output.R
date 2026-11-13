@@ -81,3 +81,28 @@ test_that("paged is checked before shiny", {
   local_mocked_bindings(isRunning = function() TRUE, .package = "shiny")
   expect_identical(chf_output(), "paged")
 })
+
+test_that("a knit with a pagedown older than 0.21 loaded stops", {
+  skip_if_not_installed("withr")
+  local_mocked_bindings(chf_pagedown_version = function() "0.20")
+  withr::local_options(knitr.in.progress = TRUE)
+  expect_error(chf_output(), "pagedown 0.21 or later")
+})
+
+test_that("an old pagedown outside a knit still reads web", {
+  local_mocked_bindings(chf_pagedown_version = function() "0.20")
+  expect_identical(chf_output(), "web")
+})
+
+test_that("a current pagedown loaded in a web knit reads web", {
+  skip_if_not_installed("withr")
+  local_mocked_bindings(chf_pagedown_version = function() "0.21")
+  withr::local_options(knitr.in.progress = TRUE)
+  expect_identical(chf_output(), "web")
+})
+
+test_that("a real knit with a pagedown older than 0.21 loaded stops", {
+  skip_without_render()
+  local_mocked_bindings(chf_pagedown_version = function() "0.20")
+  expect_error(render_chf_output("bookdown::gitbook"), "pagedown 0.21 or later")
+})

@@ -11,6 +11,10 @@
 #' tests render a book both ways through `bookdown::render_book()` to check it against each
 #' pagedown release.
 #'
+#' An older pagedown sets no such option, so a paged render would read as the web book and
+#' the PDF would quietly take the web book's chunks. During a knit with a pagedown older
+#' than 0.21 loaded, `chf_output()` stops with an error asking for a newer pagedown instead.
+#'
 #' @return `"paged"` when the knit is a pagedown paged.js format, `"shiny"` when a Shiny
 #'   app is running, and `"web"` otherwise, including outside any knit.
 #' @export
@@ -27,10 +31,27 @@ chf_output <- function() {
   if (isTRUE(knitr::opts_knit$get("is.paged.js"))) {
     return("paged")
   }
+  old <- chf_pagedown_version()
+  if (isTRUE(getOption("knitr.in.progress")) && !is.null(old) &&
+        package_version(old) < "0.21") {
+    stop(
+      "chf_output() needs pagedown 0.21 or later to tell the paged PDF from the web ",
+      "book, and pagedown ", old, " is loaded. Update pagedown.",
+      call. = FALSE
+    )
+  }
   # A Shiny app cannot be running unless shiny is loaded, and asking this way keeps a knit
   # from loading shiny and its imports.
   if (isNamespaceLoaded("shiny") && shiny::isRunning()) {
     return("shiny")
   }
   "web"
+}
+
+# The version of the pagedown namespace loaded in this session, or NULL when none is.
+chf_pagedown_version <- function() {
+  if (!isNamespaceLoaded("pagedown")) {
+    return(NULL)
+  }
+  getNamespaceVersion("pagedown")[[1]]
 }

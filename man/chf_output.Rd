@@ -22,6 +22,10 @@ format set the knit option \code{is.paged.js}, and pagedown's NEWS names
 \code{isTRUE(knitr::opts_knit$get("is.paged.js"))} as the way to detect it. The package's
 tests render a book both ways through \code{bookdown::render_book()} to check it against each
 pagedown release.
+
+An older pagedown sets no such option, so a paged render would read as the web book and
+the PDF would quietly take the web book's chunks. During a knit with a pagedown older
+than 0.21 loaded, \code{chf_output()} stops with an error asking for a newer pagedown instead.
 }
 \examples{
 # At the console, outside any knit:
