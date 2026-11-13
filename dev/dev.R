@@ -29,8 +29,12 @@ source("data-raw/make_hexsticker.R")
 usethis::use_package("knitr")
 for (p in c("bookdown", "pagedown", "rmarkdown", "shiny", "withr")) usethis::use_package(p, "Suggests")
 usethis::use_package("testthat", "Suggests", min_version = "3.2.0")
-#    Still to come: usethis::use_package("kableExtra")
-#    usethis::use_package("DT"); usethis::use_package("htmltools")
+#    chf_kable() and chf_font() (#7): kableExtra, and htmltools for the print stylesheet,
+#    with pdftools and xml2 in Suggests for the render tests that read the outputs back.
+usethis::use_package("kableExtra")
+usethis::use_package("htmltools")
+for (p in c("pdftools", "xml2")) usethis::use_package(p, "Suggests")
+#    Still to come: usethis::use_package("DT")
 
 # 8. Build
 devtools::document()

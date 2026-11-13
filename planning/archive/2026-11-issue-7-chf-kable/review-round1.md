@@ -1,0 +1,26 @@
+# Code review, round 1: branch `7-chf-kable-the-print-table-on-kableextra` (base 032bd3c)
+
+## Checklist read
+
+- **code-check.md**: all 14 H3s under `## Mechanisms`, prose only (no `|` rows): A guard that fails toward pass; A fixture that cannot reach the failure mode; A proxy is not the property; Verification that reads its own output; A guard's scope, escape hatches, and remedies; A fix lands in one of two callers that share a harness; Restore the bug and prove the guard fires; A shared working tree, and what generators leave in it; A wrapper's exit is not the work; Zero-length, empty, and unset are three different things; The probe is broken before the world is; Written data outlives the fix; Serialization loses meaning silently; One fact derived twice. Not read: 24 (Rules that stand alone, Security, Spreadsheets and PDFs; none names a tool or shape this diff uses).
+- **code-check-r.md**: read 15: Tests that silently do not run; testthat counts an uncaught error under `error`, not `failed`; A `skip_if_not()` skips only its own `test_that()` block; One very long table cell hangs paged.js, and it presents as a Chrome timeout; Under `R CMD check`, tests run from a temp dir against the INSTALLED package; A duplicate knitr chunk label fails the build, and reading the diff will not find it; `R CMD build` ships every top-level directory not in `.Rbuildignore`; `tryCatch(warning = )` DISCARDS the value the expression produced; `expect_message(expr, regexp)` checks only the FIRST condition, so a progress line hides the message under test; testthat 3e `expect_message()` returns the condition, not the expression's value; `expect_message(regexp = "...$")` never matches, because `message()` appends `"\n"`; A `function(...)` mock hides arguments the real callee no longer accepts; `tempfile()` lives in the session tempdir, so a path printed in an error names a file R is about to delete; Rscript reads a script as it runs, so never edit a script while a run of it is in flight; Inserting a helper between a roxygen block and its function rebinds `@export`. Index-only checked (from the lead): `nzchar(NA)` is TRUE; A `pkg::` call in a test passes `devtools::test()` and fails `R CMD check` if `pkg` is undeclared (every `pkg::` in tests is declared: pdftools, xml2, withr, bookdown, pagedown, rmarkdown in Suggests; knitr, kableExtra, htmltools in Imports). Not read: 104.
+- **code-check-shell.md**: read 0 (the diff has no shell). Not read: 71.
+- **code-check-spatial.md**: read 0 (no spatial code). Not read: 94.
+
+## Findings
+
+- **[severity: bug]** R/chf_kable.R:107 — `if (nzchar(caption_text)) ...` errors with "argument is of length zero" when `caption_text = NULL`, so `chf_kable(dat, caption_text = NULL, scroll = TRUE)` aborts the knit of a paged PDF. `fpr_kable()` accepts `caption_text = NULL` (knitr::kable takes `caption = NULL`), and chf_kable() itself accepts it on every other path, so this is a parity break that only appears in the one output and argument combination the message exists for. Reproduced with `knitr::opts_knit$set(is.paged.js = TRUE)` under `load_all()`: `chf_kable(data.frame(a = 1), caption_text = NULL, scroll = TRUE)` -> `Error in if (nzchar(caption_text)) ... : argument is of length zero`; `fpr::fpr_kable(data.frame(a = 1), caption_text = NULL, font = 9)` succeeds. Fix shape: test `length(caption_text) == 1 && !is.na(caption_text) && nzchar(caption_text)` (or `isTRUE(nzchar(caption_text))`).
+  - **Rule:** code-check.md "Zero-length, empty, and unset are three different things"
+
+- **[severity: fragile]** research/table-engine.md:375 — the tall-row table says the 1,506-character run with the rule printed "ok, every id printed", but `probe_tall_row.R:49` records only whether row 5's id printed (`id_printed = ... [5] %in% words`). The probe never measured the other 19 ids, so "every id" is a universal claim the producer does not support. It should read "row 5's id printed" (the column beside it, "row 5's id is missing", is worded correctly). Not a runtime failure; it is a wrong statement in the durable research record that the branch adds.
+  - **Rule:** code-check.md "A guard's scope, escape hatches, and remedies"
+
+## Notes (not failures)
+
+- planning/active/task_plan.md:54 — the ticked Phase 2 box still describes the body as `kable(format = "html", ..., label = NA, table.attr = 'class="chf-kable"', ...)`. The code passes no `label` (knitr's chunk label is used) and builds `table.attr` by merging the caller's. The "Decided at the gate" section records the correction; the Phase 2 bullet contradicts it and the code.
+
+## Checked and found sound
+
+- Caption parity with `fpr_kable()` measured through `bookdown::render_book()` + gitbook under `load_all()`: an empty `caption_text` numbers an empty caption (`Table 1.1:`) in both functions, and two calls in one chunk share the chunk's `tab:` id in both. The `chf-kable` class survives `kable_styling()`.
+- `chf_kable_dependency()` resolves `inst/css` under both `load_all()` (pkgload's `system.file` shim) and an installed package; `research/`, `data-raw/`, `planning/`, `dev/` are all in `.Rbuildignore`.
+- The three ids that also appear inside a comment (6432, 7924, 57681) appear only in their own row's comment, so `ids_missing()` cannot be satisfied by another row's text.

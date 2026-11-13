@@ -1,8 +1,10 @@
 # Which table engine prints a long table cleanly in the paged PDF
 
-**Verified:** 2026-11-12 (pagedown), 2026-11-13 (Typst) · **Issues:** #1, #3, #6 · **Produced by:**
+**Verified:** 2026-11-12 (pagedown), 2026-11-13 (Typst; the tall row under "Limits") · **Issues:**
+#1, #3, #6, #7, #13 · **Produced by:**
 `research/table-engine/run_engines.R`, `check_outputs.R` and `probe_output.R` (runs 2026-11-12
 19:59–20:37 UTC, `results.csv`, `checks.csv`, PDFs in `research/table-engine/out/`);
+`probe_tall_row.R` (run 2026-11-13 18:11–18:15 UTC, `results_tall_row.csv`);
 `run_quarto.R`, `run_book.R`, `check_outputs.R`, `probe_typst_columns.R` and `probe_typst_hang.R`
 (runs 2026-11-13 05:14–06:04 UTC, the probes after, `results_quarto.csv`, `checks_quarto.csv`, PDFs in
 `research/table-engine/out/typst/`) · gt 1.3.0,
@@ -321,6 +323,19 @@ What each one settles:
     was tested here, so that check gets its own issue. `overflow-wrap: anywhere` is the
     candidate fallback that keeps such a table from hanging the build, at the cost of words
     broken mid-letter.
+
+  *Revised 2026-11-13 (#7):* what `chf_kable()` ships, where it differs from the list above.
+  - **Caption and label.** The table is written as HTML with knitr's chunk label.
+    `fpr_kable()`'s `label = NA` never numbered anything. With no `format`, `kable()` in a knit
+    writes a pipe table, and `kable_styling()` rebuilds it with the chunk label. That rebuild
+    also drops `table.attr`.
+  - **The rule is scoped.** It reads `.chf-kable tr { break-inside: avoid; }`, not a bare `tr`,
+    and it reaches the page as a stylesheet registered with the knit. Through
+    `bookdown::render_book` and `pagedown::html_paged`, the 120-row table printed with 0 ids
+    missing and 0 rows split. Without the stylesheet the same render printed every id and split
+    9 rows, so the test counts split rows as well as ids.
+  - **Scroll box.** An explicit `scroll = TRUE` in paged output is ignored, with a message. The
+    owner decided this.
 - **`chf_dt()`** keeps `my_dt_table()`'s arguments (less `style_input`, which its body never
   reads), filter, Buttons (Excel and CSV) and frozen columns.
 - **`chf_caption()`** keeps `my_tab_caption()`'s arguments and writes the `(#tab:label)`
@@ -350,8 +365,20 @@ a time.
 - Why kableExtra with a fixed layout plus `break-inside: avoid` hangs was not isolated. It hung
   with comments whole and cut to 300 characters. The same rule with `overflow-wrap: anywhere`
   and the browser's own layout printed, in kableExtra and in flextable, with the
-  1,495-character comment. A row taller than a page is still a risk for the rule chef ships,
-  so `chf_kable()`'s issue should test one.
+  1,495-character comment.
+- **A very tall row hangs the print under the rule chef ships** (#13, `probe_tall_row.R`). The
+  probe printed 20 rows the way `chf_kable()` does, with row 5's comment set to the 1,495-character
+  comment repeated:
+
+  | comment | without the rule | with the rule |
+  |---|---|---|
+  | 1,506 characters | ok, 3 pages, but row 5's id is missing | ok, row 5's id printed |
+  | 3,002 characters | ok, 4 pages | timeout at 90 s |
+  | 8,986 characters | ok, 7 pages | timeout at 90 s |
+
+  The control, a short comment, printed both ways. So the rule is needed, and it hangs once a row
+  is too tall to keep whole. That the threshold is the page's height is inferred: no run measured
+  row height.
 - `font_px` in `results.csv` is the size set for the engines under test. `fpr_kable` ignores
   it and renders at 9 px.
 - The Typst runs used one Quarto (1.8.25, with Typst 0.13.0 and Pandoc 3.6.3). Each Quarto

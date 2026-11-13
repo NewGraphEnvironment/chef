@@ -1,0 +1,145 @@
+# Skips and helpers shared by the tests that knit a document.
+
+skip_without_render <- function() {
+  skip_on_cran()
+  skip_if_not_installed("bookdown")
+  skip_if_not_installed("pagedown")
+  skip_if_not_installed("rmarkdown")
+  skip_if_not_installed("withr")
+  skip_if_not(rmarkdown::pandoc_available(), "pandoc is not available")
+}
+
+# A render that also prints the paged PDF with Chrome and reads it back.
+skip_without_print <- function() {
+  skip_without_render()
+  skip_if_not_installed("pdftools")
+  skip_if_not_installed("xml2")
+  chrome <- tryCatch(pagedown::find_chrome(), error = function(e) "")
+  skip_if(!nzchar(chrome), "Chrome is not available")
+}
+
+# The bundled 120-row test table, with the column names a report would print.
+read_pscis <- function() {
+  f <- system.file("testdata", "pscis_assessments.csv", package = "chef", mustWork = TRUE)
+  tab <- utils::read.csv(f, na.strings = "", check.names = FALSE, encoding = "UTF-8")
+  names(tab) <- gsub("_", " ", tolower(names(tab)))
+  tab
+}
+
+# Knit a one-chapter book whose table is `tab` through chf_kable(), with a cross-reference
+# before and after it, and return the output file. `fmt` is "paged" (pagedown::html_paged
+# on a letter page with 30 mm margins and a 10 pt body, as #1 measured, then
+# chrome_print() to a PDF) or "web" (bookdown::gitbook). The files live until the calling
+# test ends.
+render_chf_kable <- function(tab, fmt, env = parent.frame()) {
+  d <- withr::local_tempdir("chef-kable-", .local_envir = env)
+  saveRDS(tab, file.path(d, "tab.rds"))
+  writeLines(c(
+    "---", "title: probe", "site: bookdown::bookdown_site", "---", "",
+    "# Results", "",
+    "Table \\@ref(tab:pscis) lists the crossings.", "",
+    "```{r pscis, echo = FALSE}",
+    "chef::chf_kable(readRDS('tab.rds'), caption_text = 'PSCIS stream crossing assessments.')",
+    "```", "",
+    "After the table: Table \\@ref(tab:pscis) again."
+  ), file.path(d, "index.Rmd"))
+  writeLines(c('book_filename: "probe"', "new_session: no"), file.path(d, "_bookdown.yml"))
+  writeLines(c(
+    "@page { size: 8.5in 11in; margin: 30mm; }",
+    "body { font-family: Helvetica, Arial, sans-serif; font-size: 10pt; }",
+    "caption { break-inside: avoid; break-after: avoid; }"
+  ), file.path(d, "page.css"))
+  output_format <- switch(fmt,
+    paged = pagedown::html_paged(css = c("default-fonts", "default-page", "default", "page.css")),
+    web = bookdown::gitbook(),
+    stop("unknown fmt: ", fmt)
+  )
+  html <- withr::with_dir(d, bookdown::render_book(
+    "index.Rmd", output_format = output_format, quiet = TRUE, envir = new.env(),
+    output_dir = "_out"
+  ))
+  if (fmt == "web") {
+    return(html)
+  }
+  pdf <- file.path(d, "probe.pdf")
+  # kableExtra's kePrint.js calls jQuery to set up tooltips, and a pagedown page loads no
+  # jQuery, so Chrome reports "$ is not defined". It changes nothing in the PDF, and
+  # fpr_kable() pages raise it too. Only that warning is muffled.
+  withCallingHandlers(
+    pagedown::chrome_print(html, output = pdf, timeout = 120),
+    warning = function(w) {
+      if (grepl("$ is not defined", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+  pdf
+}
+
+# The visible text of a rendered output: every page of a PDF, the body of an HTML page.
+# Runs of white space, the no-break space included, read as one space.
+output_text <- function(f) {
+  txt <- if (grepl("\\.pdf$", f)) {
+    pdftools::pdf_text(f)
+  } else {
+    doc <- xml2::read_html(f)
+    xml2::xml_remove(xml2::xml_find_all(doc, "//script|//style"))
+    xml2::xml_text(xml2::xml_find_first(doc, "//body"))
+  }
+  gsub("[\\s ]+", " ", paste(txt, collapse = " "), perl = TRUE)
+}
+
+# Pages of the PDF that carry part of the table row before them, ported from #1's
+# research/table-engine/check_outputs.R. A row is split when words that belong only to
+# the last row on one table page (not to the next page's first row, not to the header)
+# print on the next page above its first id. On a page with no id the region ends at the
+# prose after the table ("After the table"). A count of ids cannot see this: without the
+# rule that keeps rows whole, #1's runs lost no id and split 10 rows.
+rows_split <- function(pdf, tab) {
+  ids <- as.character(tab[["stream crossing id"]])
+  cols_text <- c("stream name", "road name", "crossing type desc", "barrier result description",
+                 "habitat value desc", "assessment comment")
+  tokens <- function(x) {
+    t <- unlist(strsplit(tolower(x[!is.na(x)]), "[^a-z0-9]+"))
+    unique(t[nchar(t) >= 3])
+  }
+  row_tokens <- lapply(seq_len(nrow(tab)), function(i) tokens(unlist(tab[i, cols_text])))
+  header_tokens <- tokens(names(tab))
+  margin_pt <- 30 / 25.4 * 72
+  words <- pdftools::pdf_data(pdf)
+  id_x <- unlist(lapply(words, function(w) w$x[w$text %in% ids]))
+  left_col <- min(id_x) + 80   # comments can quote ids; they sit far right of this
+  in_col <- function(w) w$text %in% ids & w$x <= left_col
+  table_pages <- which(vapply(words, function(w) any(in_col(w)), TRUE))
+  q_from <- min(table_pages) + 1
+  q_to <- min(max(table_pages) + 1, length(words))
+  prev_page <- min(table_pages)
+  n <- 0L
+  for (q in if (q_from <= q_to) q_from:q_to else integer()) {
+    w0 <- words[[prev_page]]
+    h0 <- in_col(w0)
+    prev_row <- match(w0$text[h0][which.max(w0$y[h0])], ids)
+    w <- words[[q]]
+    h <- in_col(w)
+    first_row <- NA_integer_
+    if (any(h)) {
+      y1 <- min(w$y[h])
+      first_row <- match(w$text[h][which.min(w$y[h])], ids)
+    } else {
+      after <- w$y[w$text == "After"]
+      y1 <- if (length(after)) min(after) else Inf
+    }
+    only_prev <- setdiff(row_tokens[[prev_row]],
+                         c(if (!is.na(first_row)) row_tokens[[first_row]], header_tokens))
+    above <- tokens(w$text[w$y > margin_pt & w$y < y1])
+    if (any(only_prev %in% above)) n <- n + 1L
+    if (q %in% table_pages) prev_page <- q
+  }
+  n
+}
+
+# The crossing ids of `tab` that are not words of the PDF.
+ids_missing <- function(pdf, tab) {
+  words <- unlist(lapply(pdftools::pdf_data(pdf), `[[`, "text"))
+  setdiff(as.character(tab[["stream crossing id"]]), words)
+}

@@ -19,10 +19,14 @@ RoxygenNote: 7.3.3
 Suggests: 
     bookdown,
     pagedown (>= 0.21),
+    pdftools,
     rmarkdown,
     shiny,
     testthat (>= 3.2.0),
-    withr
+    withr,
+    xml2
 Config/testthat/edition: 3
 Imports: 
+    htmltools,
+    kableExtra,
     knitr

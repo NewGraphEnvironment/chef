@@ -27,15 +27,6 @@ local_paged_js <- function(value, env = parent.frame()) {
   withr::defer(knitr::opts_knit$set(is.paged.js = old), envir = env)
 }
 
-skip_without_render <- function() {
-  skip_on_cran()
-  skip_if_not_installed("bookdown")
-  skip_if_not_installed("pagedown")
-  skip_if_not_installed("rmarkdown")
-  skip_if_not_installed("withr")
-  skip_if_not(rmarkdown::pandoc_available(), "pandoc is not available")
-}
-
 test_that("a book knit with pagedown::html_paged reads paged", {
   skip_without_render()
   expect_identical(render_chf_output("pagedown::html_paged"), "paged")
