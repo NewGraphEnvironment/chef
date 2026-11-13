@@ -198,8 +198,10 @@ res <- do.call(rbind, c(lapply(pdfs, check_pdf), lapply(webs, check_web)))
 utils::write.csv(res, file.path(dir_eng, "checks.csv"), row.names = FALSE, na = "NA")
 print(res, row.names = FALSE)
 
-pdfs_q <- sort(list.files(file.path(dir_eng, "out", "typst"), "\\.pdf$", full.names = TRUE))
-webs_q <- sort(list.files(file.path(dir_eng, "out", "web"), "^q_.*\\.html$", full.names = TRUE))
+# radix: the order, and so checks_quarto.csv, does not depend on the locale. #1's lists
+# above keep the locale order checks.csv was written in.
+pdfs_q <- sort(list.files(file.path(dir_eng, "out", "typst"), "\\.pdf$", full.names = TRUE), method = "radix")
+webs_q <- sort(list.files(file.path(dir_eng, "out", "web"), "^q_.*\\.html$", full.names = TRUE), method = "radix")
 res_q <- do.call(rbind, c(
   lapply(pdfs_q, function(f) {
     r <- cbind(check_pdf(f), check_overprint(f))

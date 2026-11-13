@@ -149,10 +149,11 @@ Typst lays the table out itself, with no browser in the print path, so the quest
 whether it removes the pagedown failures rather than guarding against them. The same test table
 went through one Quarto page (`table-engine.qmd`: letter, 30 mm margins, 10 pt body, the table at
 9 pt, the same prose with Quarto cross-references) to Typst and to HTML. Each render ran as its own
-`quarto render` with a 300 s limit. A clean render took 2.2–4.3 s, and the control render of a
-trivial page succeeded.
+`quarto render` with a 300 s limit. A clean grid render took 2.2–4.3 s to Typst and 3.5–4.7 s to HTML,
+and the control render of a trivial page succeeded.
 
-Four switches made the grid. All 111 Typst runs are in `results_quarto.csv`.
+Four switches made the grid. All 110 of its Typst runs are in `results_quarto.csv`, with the book
+case's two renders.
 
 - **Table path.** `kable_md` is a knitr pipe table. `kable_html` is knitr's HTML table, which Quarto
   parses into a table of its own. `gt` reaches Typst the same way, as HTML. kableExtra could not
@@ -193,8 +194,9 @@ chapter) the caption was numbered and both cross-references resolved.
 What the runs show:
 
 - **Quarto's defaults lose the table.** In all 36 unbreakable runs, the rows that do not fit on
-  the table's page are drawn on top of each other at its foot. The page image shows rows 197380 to
-  197387, then a black band.
+  the table's page are drawn on top of each other at its foot. The pipe table's page image shows
+  rows 197380 to 197387 on lines of their own, then a black band; for gt and `kable_html` it is
+  rows 197380 to 197385.
 - **A breakable figure fixes that, with nothing lost.** None of the 67 breakable runs that printed
   stacks a row. 63 read 0 rows missing; in the other 4 (`kable_md` at its default widths,
   13 columns) the ids wrap, so they cannot be counted. Typst repeats the header on every table page
@@ -205,11 +207,12 @@ What the runs show:
   cell into the next, and past the right margin.
 
   The same `.typ` compiled with automatic widths and the comment given the remainder put 1,853
-  words past the margin. So the table's narrowest layout is wider than the page, which is what #1
+  words past the margin (`probe_typst_columns.R`). So the table's narrowest layout is wider than the page, which is what #1
   inferred as the cause of the pagedown hang. Typst prints it overprinted instead of hanging.
 
-  At 9 columns it fits. 3 or 4 words that cannot be broken ("Weyrhauser", "(40-120mm") run up to
-  12 pt (gt) or 32 pt (`kable_html`) past the margin in the narrow comment column.
+  At 9 columns it fits. With rows kept whole, 3 or 4 words that cannot be broken ("Weyrhauser",
+  "(40-120mm") run up to 12 pt (gt) or 32 pt (`kable_html`) past the margin in the narrow comment
+  column. With rows allowed to split there are 5, the fifth up to 16 pt and 38 pt past.
 - **Column widths matter only for the pipe table.** gt and `kable_html` carry no widths in their
   HTML, so `tbl-colwidths` changed nothing for them. The pipe table takes its widths from its dash
   counts: the 1,495-character comment gets 85% of the width, and the other columns overprint.

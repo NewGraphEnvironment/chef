@@ -1,6 +1,8 @@
 # The book case (chef#3): one Quarto book source rendered to the web book and to a
 # Typst PDF, with a numbered table, cross-references and a list of tables. The
-# table path and the Typst rules are the ones the grid (run_quarto.R) settled on.
+# table path, column count and Typst rules are the configuration that printed cleanly
+# in the grid (run_quarto.R): kable_html, 9 columns at 9 pt, breakable figure, rows
+# kept whole.
 #
 # Outputs go where check_outputs.R reads the Quarto runs: out/typst/q_book.pdf and
 # out/web/q_book.html; rows go to results_quarto.csv. Run after run_quarto.R has
@@ -13,11 +15,13 @@ dir_eng <- normalizePath("research/table-engine", mustWork = TRUE)
 quarto <- Sys.getenv("QUARTO", "/Applications/RStudio.app/Contents/Resources/app/quarto/bin/quarto")
 stopifnot(file.exists(quarto))
 
-path <- "kable_md"
-# The rules the grid settled on, as typst lines separated by a literal \n.
+path <- "kable_html"
+ncol <- 9L
+# The rules, as typst lines separated by a literal \n.
 rules <- paste(
   '#show figure.where(kind: "quarto-float-tbl"): set block(breakable: true)',
   '#show figure.where(kind: "quarto-float-tbl"): set text(size: 9pt)',
+  '#set table.cell(breakable: false)',
   sep = "\\n"
 )
 
@@ -40,7 +44,8 @@ render_book <- function(to) {
   unlink(out_file)
   t0 <- Sys.time()
   r <- processx::run(quarto, c("render", "--to", to), wd = work, timeout = 300, error_on_status = FALSE,
-                     cleanup_tree = TRUE, env = c("current", CHEF_PATH = path, CHEF_TYPST_RULES = rules))
+                     cleanup_tree = TRUE,
+                     env = c("current", CHEF_PATH = path, CHEF_NCOL = ncol, CHEF_TYPST_RULES = rules))
   render_s <- as.numeric(difftime(Sys.time(), t0, units = "secs"))
   # The PDF is named for the book's title; the table is in the results chapter's page.
   made <- if (to == "typst") list.files(file.path(work, "_book"), "\\.pdf$", full.names = TRUE) else
@@ -49,7 +54,7 @@ render_book <- function(to) {
   if (ok) file.copy(made, out_file, overwrite = TRUE)
   msg <- if (ok) "" else substr(gsub("\\s+", " ", gsub("\033\\[[0-9;]*m", "", r$stderr)), 1, 300)
   data.frame(
-    stem = "q_book", path = path, truncate = 0L, ncol = 0L, font_pt = 9, breakable = TRUE, rowkeep = FALSE,
+    stem = "q_book", path = path, truncate = 0L, ncol = ncol, font_pt = 9, breakable = TRUE, rowkeep = TRUE,
     colwidths = "default", output = to,
     status = if (isTRUE(r$timeout)) "timeout" else if (ok) "ok" else "error",
     render_s = round(render_s, 1),
@@ -61,7 +66,8 @@ render_book <- function(to) {
 
 rows <- rbind(render_book("html"), render_book("typst"))
 f_res <- file.path(dir_eng, "results_quarto.csv")
-old <- utils::read.csv(f_res, na.strings = "NA", stringsAsFactors = FALSE)
+old <- utils::read.csv(f_res, na.strings = "NA", stringsAsFactors = FALSE, colClasses = c(message = "character"))
+old$message[is.na(old$message)] <- ""
 res <- rbind(old[old$stem != "q_book", names(rows)], rows)
 res <- res[order(res$stem != "control", res$stem, res$output, res$run_utc, method = "radix"), ]
 utils::write.csv(res, f_res, row.names = FALSE, na = "NA")

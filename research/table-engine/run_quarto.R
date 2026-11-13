@@ -134,7 +134,10 @@ f_res <- file.path(dir_eng, "results_quarto.csv")
 write_row <- function(row) {
   res <- row
   if (file.exists(f_res)) {
-    old <- utils::read.csv(f_res, na.strings = "NA", stringsAsFactors = FALSE)[, names(row)]
+    # message as character: a file whose messages are all empty reads them back as NA otherwise
+    old <- utils::read.csv(f_res, na.strings = "NA", stringsAsFactors = FALSE,
+                           colClasses = c(message = "character"))[, names(row)]
+    old$message[is.na(old$message)] <- ""
     key <- function(d) ifelse(d$stem == "control", paste("control", d$run_utc), paste(d$stem, d$output))
     res <- rbind(old[!key(old) %in% key(row), ], row)
   }

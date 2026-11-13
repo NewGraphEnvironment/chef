@@ -2,9 +2,11 @@
 
 ```{r setup}
 tab <- utils::read.csv("table.csv", na.strings = "", check.names = FALSE, encoding = "UTF-8")
+# The table path, column count and Typst rules under test, set by run_book.R.
+ncol <- as.integer(Sys.getenv("CHEF_NCOL", "0"))
+if (ncol > 0) tab <- tab[, unique(c(seq_len(ncol - 1), ncol(tab)))]
 names(tab) <- gsub("_", " ", tolower(names(tab)))
-# The table path and Typst rules under test, set by run_book.R from the grid's result.
-path <- Sys.getenv("CHEF_PATH", "kable_md")
+path <- Sys.getenv("CHEF_PATH", "kable_html")
 typst_rules <- Sys.getenv("CHEF_TYPST_RULES", "")
 ```
 
