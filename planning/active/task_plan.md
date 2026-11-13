@@ -80,11 +80,11 @@ pagedown stays first.
       book numbers tables "Table 1.1" or "Table 1" (review 12). The book carries the outline LoT too.
 
 ## Phase 5: Write-up
-- [ ] `research/table-engine.md`: add a Typst section with the results table, the versions, and the
+- [x] `research/table-engine.md`: add a Typst section with the results table, the versions, and the
       verdict on which print renderer chef builds first. Revise "The answer" and update the header
       line (Verified, Issues `#1, #3`, Produced by).
-- [ ] `research/README.md`: update the row so it covers Typst.
-- [ ] If Typst wins, update the engine paragraph in `CLAUDE.md` (above the marker) and the engine
+- [x] `research/README.md`: update the row so it covers Typst.
+- [x] (n/a: Typst did not win, so CLAUDE.md and dev/dev.R keep kableExtra) If Typst wins, update the engine paragraph in `CLAUDE.md` (above the marker) and the engine
       line in `dev/dev.R`.
 - [ ] Edit issue #3's body: tick the Method boxes and link the section.
 
