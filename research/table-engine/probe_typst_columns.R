@@ -5,9 +5,10 @@
 # whole, 9 pt) with the Typst source kept. Pandoc writes `columns: 13`, 13 automatic
 # columns. The probe compiles the same source again with automatic widths for the first
 # 12 columns and the remainder for the comment, `columns: (auto,) * 12 + (1fr,)`, and
-# runs check_outputs.R's checks over both PDFs. If the comment then runs past the
-# margin, the other 12 columns alone leave it no room: the table's narrowest layout is
-# wider than the page.
+# runs check_outputs.R's checks over both PDFs. Measured: the other 12 columns at their
+# natural widths take more than the text block, so Typst narrows them and gives the
+# comment column no width, and its word fragments all print past the right margin. That
+# shows the 12 columns' natural widths are too wide, not the table's narrowest layout.
 #
 # Writes nothing into the repo. Usage, from the repo root:
 #   Rscript research/table-engine/probe_typst_columns.R

@@ -3,8 +3,9 @@
 **Verified:** 2026-11-12 (pagedown), 2026-11-13 (Typst) · **Issues:** #1, #3 · **Produced by:**
 `research/table-engine/run_engines.R`, `check_outputs.R` and `probe_output.R` (runs 2026-11-12
 19:59–20:37 UTC, `results.csv`, `checks.csv`, PDFs in `research/table-engine/out/`);
-`run_quarto.R`, `run_book.R` and `check_outputs.R` (runs 2026-11-13 05:14–05:50 UTC,
-`results_quarto.csv`, `checks_quarto.csv`, PDFs in `research/table-engine/out/typst/`) · gt 1.3.0,
+`run_quarto.R`, `run_book.R`, `check_outputs.R`, `probe_typst_columns.R` and `probe_typst_hang.R`
+(runs 2026-11-13 05:14–06:14 UTC, `results_quarto.csv`, `checks_quarto.csv`, PDFs in
+`research/table-engine/out/typst/`) · gt 1.3.0,
 flextable 0.10.4, kableExtra 1.4.0, knitr 1.52, pagedown 0.24, bookdown 0.47, DT 0.34.0, Chrome on
 macOS; Quarto 1.8.25 with Typst 0.13.0 and Pandoc 3.6.3 (the copy bundled with RStudio).
 
@@ -203,24 +204,37 @@ What the runs show:
   in every gt and `kable_html` run. It splits rows across pages unless they are kept whole (up to
   37 rows); on the page images a split row's cells carry on in place under the repeated header. Kept whole, no readable run split a row.
 - **13 columns at 9 pt does not fit the text block, in Typst either.** Pandoc writes 13 automatic
-  columns, and Typst narrows each one until its longest word sticks out. Text then runs out of its
-  cell into the next, and past the right margin.
+  columns. Typst narrows them to share the text width, and words that do not fit a narrowed column
+  run into the next one and past the right margin. In the breakable gt and `kable_html` runs,
+  92–246 words were past the margin and 50–266 overprinted.
 
-  The same `.typ` compiled with automatic widths and the comment given the remainder put 1,853
-  words past the margin (`probe_typst_columns.R`). So the table's narrowest layout is wider than the page, which is what #1
-  inferred as the cause of the pagedown hang. Typst prints it overprinted instead of hanging.
+  Giving the comment column the remaining width does not help (`probe_typst_columns.R`). The
+  other 12 columns at their natural widths already take more than the text block, so Typst
+  narrows them and gives the comment no width at all. Its 1,853 word fragments then print past the
+  margin.
 
-  At 9 columns it fits. With rows kept whole, 3 or 4 words that cannot be broken ("Weyrhauser",
-  "(40-120mm") run up to 12 pt (gt) or 32 pt (`kable_html`) past the margin in the narrow comment
-  column. With rows allowed to split there are 5, the fifth up to 16 pt and 38 pt past.
+  #1 inferred that a table wider than the page caused the pagedown hang, and this fits that, though
+  neither run measures the table's narrowest layout directly. Typst prints such a table overprinted
+  instead of hanging.
+
+  **9 columns fit for gt, `kable_html`, and the pipe table with `tbl-colwidths: false`.** A few
+  words that cannot be broken ("Weyrhauser", "(40-120mm") still run past the margin in the narrow
+  comment column:
+
+  - with rows kept whole, 3 or 4 words, up to 12 pt (gt) or 32 pt (`kable_html`) past;
+  - with rows allowed to split and comments in full, 5 words, the fifth up to 16 pt and 38 pt past.
+
+  The pipe table at its default widths does not fit even at 9 columns: in its breakable runs
+  152–188 words are past the margin and 666–1,852 overprinted.
 - **Column widths matter only for the pipe table.** gt and `kable_html` carry no widths in their
   HTML, so `tbl-colwidths` changed nothing for them. The pipe table takes its widths from its dash
   counts: the 1,495-character comment gets 85% of the width, and the other columns overprint.
   With `tbl-colwidths: false` it prints like the other two.
 - **Typst hung with rows kept whole at 7 pt.** 5 of the 6 full-comment runs hung, and none of the
-  runs with comments cut to 300. Compiling the kept `.typ` with `quarto typst compile` alone also
-  ran past 120 s, so the hang is in Typst, not in Quarto or knitr. At 9 pt, rows kept whole never
-  hung.
+  runs with comments cut to 300. `probe_typst_hang.R` compiled one hung run's kept `.typ` with
+  `quarto typst compile` alone: it ran past 120 s. The same file without the
+  `table.cell(breakable: false)` line compiled in 0.6 s. So the hang is in Typst, on that rule, not
+  in Quarto or knitr. At 9 pt, rows kept whole never hung.
 - **No book.** A Quarto book with the same chapter rendered to HTML, but Quarto 1.8.25 refuses
   Typst for a book project: "The typst format is not supported by book projects". Quarto 1.9
   (2026-03-24) renders books to Typst through its bundled orange-book extension; its release notes
