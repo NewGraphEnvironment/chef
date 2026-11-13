@@ -79,10 +79,10 @@ It builds on `chf_output()` (#6, already on `scaffold`).
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] Tests pass
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`): plan review, then 3 rounds; round 1 one bug, round 2 Clean with a note fixed, round 3 three edges in the B1 helper and the caption message, ended by enumeration (19 places, `review-round3.md`)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved:
 
