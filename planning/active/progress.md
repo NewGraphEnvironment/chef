@@ -6,3 +6,4 @@
 - Created branch `6-chf-output-read-whether-the-knit-is-the` off origin/scaffold (the repo's integration branch; origin/main holds only the initial commit)
 - Scaffolded PWF baseline from issue #6 with approved phases
 - Next: start Phase 1
+- Phase 1: `tests/testthat/test-chf_output.R`, 8 tests (two renders, no-leak, outside a knit, pagedown's own filter, a path naming pagedown, shiny mocked, paged before shiny). Before the function: 8 of 8 error, as expected.

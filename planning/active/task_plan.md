@@ -38,16 +38,16 @@ Approved by the owner at the plan gate, 2026-11-13.
 - No override option (`options(chef.output =)`): not asked for.
 
 ## Phase 1: Tests first
-- [ ] `tests/testthat/test-chf_output.R`, a helper writing a one-chapter book to a temp dir
+- [x] `tests/testthat/test-chf_output.R`, a helper writing a one-chapter book to a temp dir
       whose chunk prints `chef::chf_output()` (shape of `probe_output.R`, `new_session: no`)
-- [ ] Renders with `pagedown::html_paged` → `"paged"`, with `bookdown::gitbook` → `"web"`
-- [ ] Outside a knit → `"web"`; `shiny::isRunning` mocked TRUE → `"shiny"`
-- [ ] After a paged render returns, `chf_output()` in the calling session → `"web"` (no leak)
-- [ ] A pandoc-args value holding a path with `pagedown` in a folder name but not pagedown's
+- [x] Renders with `pagedown::html_paged` → `"paged"`, with `bookdown::gitbook` → `"web"`
+- [x] Outside a knit → `"web"`; `shiny::isRunning` mocked TRUE → `"shiny"`
+- [x] After a paged render returns, `chf_output()` in the calling session → `"web"` (no leak)
+- [x] A pandoc-args value holding a path with `pagedown` in a folder name but not pagedown's
       Lua dir → not `"paged"` (set through `knitr::opts_knit` and restored)
-- [ ] Skips: `skip_if_not_installed()` for bookdown, pagedown, rmarkdown, withr, shiny;
+- [x] Skips: `skip_if_not_installed()` for bookdown, pagedown, rmarkdown, withr, shiny;
       `skip_if_not(rmarkdown::pandoc_available())`
-- [ ] Confirm the tests fail before the function exists
+- [x] Confirm the tests fail before the function exists
 
 ## Phase 2: chf_output()
 - [ ] `R/chf_output.R`: roxygen with `@return`, `@export`, a runnable `@examples`
