@@ -30,6 +30,12 @@ proposed in that file and settled one issue per function.
 **pkgdown:** `_pkgdown.yml` exists, but there is no pkgdown workflow and GitHub Pages is off
 while the repo is private, since Pages from a private repo can still serve publicly.
 
+**Branches:** `scaffold` is the integration branch. Cut each issue's branch from
+`origin/scaffold` and open its PR into `scaffold`. `main` holds only the initial commit until
+the first release merges `scaffold` into it. Merges into `scaffold` cut no release: no version
+bump, no tag, and no `CITATION.cff` yet. Closing keywords do nothing there, so close each issue
+by hand after its merge. R CMD check runs on PRs only, because its push trigger is `main`.
+
 <!-- BEGIN SOUL CONVENTIONS — DO NOT EDIT BELOW THIS LINE -->
 
 
