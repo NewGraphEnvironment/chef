@@ -55,7 +55,9 @@ The type size comes from \code{\link[=chf_font]{chf_font()}}, so a report sets i
 
 A caption given as \code{caption} in \code{...} is DT's own and is not numbered by bookdown.
 
-In a Shiny app, return the table from \code{\link[DT:dataTableOutput]{DT::renderDT()}}.
+In a Shiny app, return the table from \code{DT::renderDT(chf_dt(dat), server = FALSE)}. With
+\code{renderDT()}'s default, \code{server = TRUE}, the browser holds one page of rows at a time, so
+the buttons export only the page on screen.
 
 Limits:
 \itemize{

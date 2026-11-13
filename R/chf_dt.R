@@ -17,7 +17,9 @@
 #'
 #' A caption given as `caption` in `...` is DT's own and is not numbered by bookdown.
 #'
-#' In a Shiny app, return the table from [DT::renderDT()].
+#' In a Shiny app, return the table from `DT::renderDT(chf_dt(dat), server = FALSE)`. With
+#' `renderDT()`'s default, `server = TRUE`, the browser holds one page of rows at a time, so
+#' the buttons export only the page on screen.
 #'
 #' Limits:
 #'

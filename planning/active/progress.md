@@ -27,3 +27,6 @@
   option sets. Two instances, both reproduced. (1) The lengthMenu labels `c(5, ..., "All")`
   read scipen: fixed with string literals, test fails on the old line. (2) DT 0.34.0 writes the
   filter slider's data-min/max with OutDec: upstream, filed as #19, not worked around
+- /code-check branch round 4 (review-round4.md): the round 3 fix holds and its test fires. One
+  doc finding, confirmed: `renderDT()` defaults to server-side processing, where the buttons
+  export only the page on screen; roxygen now gives `server = FALSE` for Shiny
