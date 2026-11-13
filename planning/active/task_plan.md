@@ -29,11 +29,13 @@ What exploration found:
 Approved by the owner at the plan gate, 2026-11-13.
 
 - Base and PR target: `scaffold` (repo practice, above), not `main` as `/planning-init` defaults to.
-- Detection: an argument starting with pagedown's own Lua directory,
-  `system.file("resources", "lua", package = "pagedown")`, not `grepl("pagedown")`. A substring
-  match fires on any path containing the word (a project folder named `pagedown-…`); the
-  directory survives pagedown renaming a filter. No pagedown installed means never paged.
-- Order as the issue gives it: paged, then shiny (`requireNamespace("shiny") && shiny::isRunning()`), then web.
+- ~~Detection: an argument starting with pagedown's own Lua directory~~. **Corrected after
+  the plan review (`review-plan.md`, finding 2):** pagedown 0.21 sets the `is.paged.js` knit
+  option for every paged.js format and documents `isTRUE(knitr::opts_knit$get("is.paged.js"))`
+  as the way to detect it. The Lua-filter check missed `pagedown::html_resume`, which adds no
+  filters. chf_output() reads the option. Mechanism, not stored data, so corrected in-run and
+  reported; the issue body and `research/table-engine.md` are updated to match.
+- Order as the issue gives it: paged, then shiny (`isNamespaceLoaded("shiny") && shiny::isRunning()`, review finding 4), then web.
   Outside any knit the answer is `"web"`.
 - No override option (`options(chef.output =)`): not asked for.
 
@@ -43,8 +45,8 @@ Approved by the owner at the plan gate, 2026-11-13.
 - [x] Renders with `pagedown::html_paged` → `"paged"`, with `bookdown::gitbook` → `"web"`
 - [x] Outside a knit → `"web"`; `shiny::isRunning` mocked TRUE → `"shiny"`
 - [x] After a paged render returns, `chf_output()` in the calling session → `"web"` (no leak)
-- [x] A pandoc-args value holding a path with `pagedown` in a folder name but not pagedown's
-      Lua dir → not `"paged"` (set through `knitr::opts_knit` and restored)
+- [x] ~~A path naming pagedown is not paged~~, replaced after the correction by
+      `is.paged.js` TRUE → `"paged"` and FALSE → `"web"` (set and restored through `knitr::opts_knit`)
 - [x] Skips: `skip_if_not_installed()` for bookdown, pagedown, rmarkdown, withr, shiny;
       `skip_if_not(rmarkdown::pandoc_available())`
 - [x] Confirm the tests fail before the function exists
@@ -70,6 +72,7 @@ Approved by the owner at the plan gate, 2026-11-13.
 - [ ] `/planning-archive` on completion; `/gh-pr-push` with base `scaffold`
 
 Verification: the render tests are the guard on each pagedown release (the issue's own
-words); restore the substring match and the folder-name test must go red; CI on the PR goes
+words); mutating the check to `FALSE` must redden the render test and the option tests, and
+to `!is.null()` must redden the FALSE-option test; CI on the PR goes
 green for the first time on this repo.
 

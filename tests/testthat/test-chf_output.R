@@ -1,6 +1,6 @@
-# chf_output() reads the output from knitr's pandoc arguments, which is how pagedown passes
-# its filters, not a documented API. The render tests below are the guard on each pagedown
-# release: they knit a one-chapter book through bookdown::render_book, as the reports do.
+# chf_output() reads pagedown's `is.paged.js` knit option (pagedown 0.21 and later). The
+# render tests below are the guard on each pagedown release: they knit a one-chapter book
+# through bookdown::render_book, as the reports do.
 
 # Render a one-chapter book with `fmt` and return what chf_output() said inside the knit.
 render_chf_output <- function(fmt) {
@@ -20,14 +20,15 @@ render_chf_output <- function(fmt) {
   sub(".*CHEF_OUTPUT\\s+(\\S+).*", "\\1", seen)
 }
 
-# Set knitr's pandoc arguments for the calling test and restore them after it.
-local_pandoc_args <- function(args, env = parent.frame()) {
-  old <- knitr::opts_knit$get("rmarkdown.pandoc.args")
-  knitr::opts_knit$set(rmarkdown.pandoc.args = args)
-  withr::defer(knitr::opts_knit$set(rmarkdown.pandoc.args = old), envir = env)
+# Set pagedown's knit option for the calling test and restore it after it.
+local_paged_js <- function(value, env = parent.frame()) {
+  old <- knitr::opts_knit$get("is.paged.js")
+  knitr::opts_knit$set(is.paged.js = value)
+  withr::defer(knitr::opts_knit$set(is.paged.js = old), envir = env)
 }
 
 skip_without_render <- function() {
+  skip_on_cran()
   skip_if_not_installed("bookdown")
   skip_if_not_installed("pagedown")
   skip_if_not_installed("rmarkdown")
@@ -55,18 +56,15 @@ test_that("outside a knit the answer is web", {
   expect_identical(chf_output(), "web")
 })
 
-test_that("pagedown's own Lua filter reads paged without a render", {
-  skip_if_not_installed("pagedown")
+test_that("pagedown's is.paged.js option reads paged", {
   skip_if_not_installed("withr")
-  lua <- system.file("resources", "lua", "loft.lua", package = "pagedown")
-  skip_if_not(nzchar(lua), "pagedown ships no loft.lua")
-  local_pandoc_args(c("--lua-filter", lua))
+  local_paged_js(TRUE)
   expect_identical(chf_output(), "paged")
 })
 
-test_that("a path that only names pagedown is not paged", {
+test_that("is.paged.js set to anything but TRUE is not paged", {
   skip_if_not_installed("withr")
-  local_pandoc_args(c("--lua-filter", "/home/someone/pagedown-report/filters/loft.lua"))
+  local_paged_js(FALSE)
   expect_identical(chf_output(), "web")
 })
 
@@ -77,12 +75,9 @@ test_that("a running Shiny app reads shiny", {
 })
 
 test_that("paged is checked before shiny", {
-  skip_if_not_installed("pagedown")
   skip_if_not_installed("shiny")
   skip_if_not_installed("withr")
-  lua <- system.file("resources", "lua", "loft.lua", package = "pagedown")
-  skip_if_not(nzchar(lua), "pagedown ships no loft.lua")
-  local_pandoc_args(c("--lua-filter", lua))
+  local_paged_js(TRUE)
   local_mocked_bindings(isRunning = function() TRUE, .package = "shiny")
   expect_identical(chf_output(), "paged")
 })

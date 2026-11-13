@@ -8,3 +8,4 @@
 - Next: start Phase 1
 - Phase 1: `tests/testthat/test-chf_output.R`, 8 tests (two renders, no-leak, outside a knit, pagedown's own filter, a path naming pagedown, shiny mocked, paged before shiny). Before the function: 8 of 8 error, as expected.
 - Phase 2: `R/chf_output.R`; DESCRIPTION Imports knitr, Suggests bookdown, pagedown, rmarkdown, shiny, withr, testthat (>= 3.2.0). 8 of 8 tests pass, none skipped. Mutations: the substring match `grepl("pagedown")` fails only the folder-name test; never-paged fails the render test and both filter tests.
+- Plan review returned (`review-plan.md`). Finding 2 confirmed: pagedown 0.21 documents the `is.paged.js` knit option, and the Lua-filter check missed `html_resume`. Detection switched to the option; shiny check to `isNamespaceLoaded()`; `skip_on_cran()` on render tests. 8 of 8 pass. Mutations: `FALSE` reddens the html_paged render, the option test and paged-before-shiny; `!is.null()` reddens the FALSE-option test.

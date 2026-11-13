@@ -27,7 +27,24 @@ Chunk headers then use `eval = chef::chf_output() == "paged"` in place of `eval 
 Background: `research/table-engine.md`, "What the reports already do" and "The function names this leads to" (the names were agreed 2026-11-13).
 
 
+## Detection: pagedown documents `is.paged.js` (2026-11-13)
+
+The issue and `research/table-engine.md` called the detection undocumented. It is not:
+pagedown 0.21 NEWS, "Use `isTRUE(knitr::opts_knit$get("is.paged.js"))` to detect it", and
+`pagedown:::html_format()` sets `fmt$knitr$opts_knit[["is.paged.js"]] = TRUE` whenever
+`.pagedjs`. `rmarkdown::render()` applies a format's `opts_knit` before knitting and
+restores `opts_knit` on exit, so the option is set inside the knit only. The Lua filters the
+plan first keyed on are added by `html_paged()` but not by `html_resume()`.
+
+## Mutation harness
+
+A mutant of an exported function must replace the binding in both the namespace and the
+attached `package:chef` environment under `load_all()`: tests calling `chf_output()` directly
+go through `package:chef`, while a rendered chunk's `chef::chf_output()` goes through the
+namespace. Replacing only the namespace copy made a mutation look caught by one test alone.
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
+| `check_pkgdown()` aborts "url is missing" | `url: ~` is deliberate while private; no `reference:` section, so no missing-topic error is possible |

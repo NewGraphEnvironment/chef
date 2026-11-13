@@ -7,8 +7,8 @@
 chf_output()
 }
 \value{
-\code{"paged"} when pagedown's filters are in knitr's pandoc arguments, \code{"shiny"} when
-a Shiny app is running, and \code{"web"} otherwise, including outside any knit.
+\code{"paged"} when the knit is a pagedown paged.js format, \code{"shiny"} when a Shiny
+app is running, and \code{"web"} otherwise, including outside any knit.
 }
 \description{
 Reads from the knit itself whether a chunk is rendering the paged PDF, the web book or a
@@ -16,12 +16,12 @@ Shiny app, so a report needs no switch of its own (such as a \code{gitbook_on} v
 before each build).
 }
 \details{
-The paged PDF and the web book both report \code{"html"} to \code{\link[knitr:output_type]{knitr::pandoc_to()}}, so the two
-are told apart by the pandoc arguments knitr holds during the knit: \code{pagedown::html_paged()}
-and every pagedown format built on it add Lua filters from pagedown's own installed
-\code{resources/lua} directory, and \code{bookdown::gitbook()} adds none. This follows how pagedown
-passes its filters rather than a documented interface, and the package's tests render a
-book both ways to check it against each pagedown release.
+The paged PDF and the web book both report \code{"html"} to \code{\link[knitr:output_type]{knitr::pandoc_to()}}. pagedown
+(0.21 and later) tells them apart: \code{pagedown::html_paged()} and every other paged.js
+format set the knit option \code{is.paged.js}, and pagedown's NEWS names
+\code{isTRUE(knitr::opts_knit$get("is.paged.js"))} as the way to detect it. The package's
+tests render a book both ways through \code{bookdown::render_book()} to check it against each
+pagedown release.
 }
 \examples{
 # At the console, outside any knit:

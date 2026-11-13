@@ -4,15 +4,15 @@
 #' Shiny app, so a report needs no switch of its own (such as a `gitbook_on` value rewritten
 #' before each build).
 #'
-#' The paged PDF and the web book both report `"html"` to [knitr::pandoc_to()], so the two
-#' are told apart by the pandoc arguments knitr holds during the knit: `pagedown::html_paged()`
-#' and every pagedown format built on it add Lua filters from pagedown's own installed
-#' `resources/lua` directory, and `bookdown::gitbook()` adds none. This follows how pagedown
-#' passes its filters rather than a documented interface, and the package's tests render a
-#' book both ways to check it against each pagedown release.
+#' The paged PDF and the web book both report `"html"` to [knitr::pandoc_to()]. pagedown
+#' (0.21 and later) tells them apart: `pagedown::html_paged()` and every other paged.js
+#' format set the knit option `is.paged.js`, and pagedown's NEWS names
+#' `isTRUE(knitr::opts_knit$get("is.paged.js"))` as the way to detect it. The package's
+#' tests render a book both ways through `bookdown::render_book()` to check it against each
+#' pagedown release.
 #'
-#' @return `"paged"` when pagedown's filters are in knitr's pandoc arguments, `"shiny"` when
-#'   a Shiny app is running, and `"web"` otherwise, including outside any knit.
+#' @return `"paged"` when the knit is a pagedown paged.js format, `"shiny"` when a Shiny
+#'   app is running, and `"web"` otherwise, including outside any knit.
 #' @export
 #'
 #' @examples
@@ -24,24 +24,13 @@
 #' # and one that belongs everywhere else:
 #' #   ```{r, eval = chef::chf_output() != "paged"}
 chf_output <- function() {
-  if (chf_output_paged()) {
+  if (isTRUE(knitr::opts_knit$get("is.paged.js"))) {
     return("paged")
   }
-  if (requireNamespace("shiny", quietly = TRUE) && shiny::isRunning()) {
+  # A Shiny app cannot be running unless shiny is loaded, and asking this way keeps a knit
+  # from loading shiny and its imports.
+  if (isNamespaceLoaded("shiny") && shiny::isRunning()) {
     return("shiny")
   }
   "web"
-}
-
-# TRUE when an argument in knitr's pandoc arguments is a file in pagedown's Lua directory.
-chf_output_paged <- function() {
-  args <- knitr::opts_knit$get("rmarkdown.pandoc.args")
-  if (length(args) == 0) {
-    return(FALSE)
-  }
-  lua <- system.file("resources", "lua", package = "pagedown")
-  if (!nzchar(lua)) {
-    return(FALSE)
-  }
-  any(startsWith(as.character(args), paste0(lua, "/")), na.rm = TRUE)
 }
