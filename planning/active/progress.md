@@ -18,3 +18,7 @@
 - /code-check branch round 1 (review-round1.md): 1 fragile finding, `format()` in
   `chf_css_size()` read OutDec/digits; fixed with `sprintf("%.15g")`, test added and shown to
   fail on the old line
+- /code-check branch round 2 (review-round2.md): the diff is clean, and the round 1 fix holds
+  (shown to fail on the old line). One fragile finding outside the diff: `chf_kable()` writes a
+  fractional font through kableExtra's `paste0()`, which follows OutDec. Reproduced and filed as
+  #18, outside #8's scope
