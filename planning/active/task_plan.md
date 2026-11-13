@@ -65,11 +65,12 @@ It builds on `chf_output()` (#6, already on `scaffold`).
 
 ## Phase 3: Record and file
 
-- [ ] `NEWS.md`: one line for `chf_kable()` and `chf_font()`.
-- [ ] `research/table-engine.md`:
+- [x] `NEWS.md`: one line for `chf_kable()` and `chf_font()`.
+- [x] `research/table-engine.md`:
   - a dated revision note on what `chf_kable()` ships (the scoped rule, `scroll`);
   - the result of the tall-row measurement, in "Limits".
-- [ ] File a chef issue: the List of Tables is empty for raw-HTML tables in every engine. fpr#71 moves here as a known limit, `loft.lua` reads only pandoc tables, and the issue says what a fix would take.
+- [x] File a chef issue (#12): the List of Tables is empty for raw-HTML tables in every engine. fpr#71 moves here as a known limit, `loft.lua` reads only pandoc tables, and the issue says what a fix would take.
+- [x] File the tall-row hang (#13), from Phase 1's measurement.
 
 ## Owed at the end (reported, done after merge)
 

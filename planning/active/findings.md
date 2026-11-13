@@ -44,7 +44,18 @@ Background: `research/table-engine.md`, "The answer" and "The function names thi
 - Installed: knitr 1.52, kableExtra 1.4.0, htmltools 0.5.9, pagedown 0.24, bookdown 0.47, pdftools 3.9.1, rmarkdown 2.32; Chrome found by `pagedown::find_chrome()`.
 - fpr is PUBLIC, chef PRIVATE: the forwarder issue in fpr waits for chef to go public.
 
+## Implementation findings (2026-11-13)
+
+- **`label = NA` never numbered a table.** In a `render_book` knit, `format = "html"` with `label = NA` reads `Table ??`. With no `format`, `kable()` writes a pipe table. `kable_styling()` rebuilds it with the chunk label, which numbers it, but it drops `table.attr`. `format = "html"` with the chunk label numbers once and keeps the class. Probes are in the session scratchpad; the unit test "in a bookdown knit the caption carries the chunk label" pins it.
+- **The id count cannot see split rows.** With the stylesheet dropped, the 120-row render printed every id and split 9 rows.
+- **A very tall row hangs the print under the rule** (#13; `research/table-engine/probe_tall_row.R`, `results_tall_row.csv`).
+- **kableExtra's `kePrint.js` calls jQuery, and pagedown pages load none.** Chrome warns `$ is not defined`. The PDF is unaffected, and `fpr_kable()` raises it too. The test helper muffles only that warning. Not filed upstream.
+- **`pkgdown::check_pkgdown()` stops on `url: ~`.** This was there before the branch, deliberate while Pages is off.
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
+| The tall-row probe hung even with no long comment | It kept the raw column names (`BARRIER_RESULT_DESCRIPTION`), unbreakable words that made the table too wide; renamed as reports print them |
+| Without `format`, the class never reached the page | `format = "html"` with the chunk label (Plan review B1) |
+| The shell refused a heredoc plus Python in one command (bash 3.2) | Wrote files with the file tools |
