@@ -44,6 +44,19 @@ the `w$x$container` HTML; `buttons` as a list in `w$x$options`; escape as
 DT's own `caption` is not numbered by bookdown. The reports number a DT table with
 `my_tab_caption()`, which `chf_caption()` (#9) replaces, so numbering is tested there.
 
+## Validation (2026-11-13)
+
+- `devtools::test()`: 131 pass, 1 skip (chf_kable's tall row, #13), 0 fail.
+- `lintr::lint_package()`: 0 lints.
+- `devtools::check()`: 0 errors, 0 warnings, 1 NOTE, "No news entries found" in NEWS.md.
+  It predates this branch: `tools:::.build_news_db_from_package_NEWS_md()` finds no entries in
+  `origin/scaffold`'s NEWS.md either, because the "(development version)" heading carries no
+  version number. Examples and tests run under check.
+- Visual: the 120-row table, rendered through `bookdown::gitbook` and captured by headless
+  Chrome at 1400x900, shows the length menu, the filter row and three frozen left columns on a
+  solid background over the scrolling columns. The buttons sit below the table (`dom` ends in
+  `B`), outside the capture.
+
 ## Errors Encountered
 
 | Error | Resolution |

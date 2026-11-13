@@ -84,7 +84,7 @@ lengthMenu 5/10/25/50/All, colReorder, initComplete JS setting the container's f
 
 ## Validation
 
-- [ ] Tests pass (`devtools::test()`), lintr clean, `devtools::check()` gives no new
+- [x] Tests pass (`devtools::test()`), lintr clean, `devtools::check()` gives no new
   NOTE/WARNING
 - [ ] `/code-check branch` clean
 - [ ] PWF checkboxes match landed work
