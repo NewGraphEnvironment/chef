@@ -88,7 +88,7 @@ lengthMenu 5/10/25/50/All, colReorder, initComplete JS setting the container's f
   NOTE/WARNING
 - [x] `/code-check branch` clean
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion, then `/gh-pr-push` into `scaffold`
+- [x] `/planning-archive` on completion, then `/gh-pr-push` into `scaffold`
 
 How each change is proved:
 - Behaviour parity: the `$x` identity check against the canonical `my_dt_table()`, plus one
