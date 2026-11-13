@@ -86,8 +86,8 @@ lengthMenu 5/10/25/50/All, colReorder, initComplete JS setting the container's f
 
 - [x] Tests pass (`devtools::test()`), lintr clean, `devtools::check()` gives no new
   NOTE/WARNING
-- [ ] `/code-check branch` clean
-- [ ] PWF checkboxes match landed work
+- [x] `/code-check branch` clean
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion, then `/gh-pr-push` into `scaffold`
 
 How each change is proved:

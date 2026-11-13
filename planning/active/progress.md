@@ -30,3 +30,7 @@
 - /code-check branch round 4 (review-round4.md): the round 3 fix holds and its test fires. One
   doc finding, confirmed: `renderDT()` defaults to server-side processing, where the buttons
   export only the page on screen; roxygen now gives `server = FALSE` for Shiny
+- /code-check branch round 5 (review-round5.md): Clean. It checked 15 behaviour claims across
+  roxygen, NEWS and research against every output each names. The loop ended on a clean round
+  from round 3 on, with no round finding a defect inside a previous fix. 5 rounds plus the plan
+  review: 6 reviewer agents
