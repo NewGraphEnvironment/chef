@@ -6,3 +6,5 @@
 - Created branch `8-chf-dt-the-interactive-table-on-dt-repla` off origin/scaffold
 - Scaffolded PWF baseline from issue #8 with approved phases
 - Next: start Phase 1
+- Phase 1: wrote `tests/testthat/test-chf_dt.R`; before `chf_dt()` exists, all 8 unit tests
+  error and the knit test skips under `test_file()` (no `NOT_CRAN`)

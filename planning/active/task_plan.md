@@ -41,7 +41,7 @@ lengthMenu 5/10/25/50/All, colReorder, initComplete JS setting the container's f
 
 ## Phase 1: Tests first
 
-- [ ] `tests/testthat/test-chf_dt.R`:
+- [x] `tests/testthat/test-chf_dt.R`:
   - the arguments are `my_dt_table()`'s, by name and in order, less `style_input`
   - defaults: a `datatables` htmlwidget with `filter = "top"`, no row names, the three
     extensions, `pageLength` 10, `fixedColumns$leftColumns` 3, buttons excel and csv, `dom`
@@ -56,7 +56,7 @@ lengthMenu 5/10/25/50/All, colReorder, initComplete JS setting the container's f
   - a knit (`rmarkdown::render` to `html_document`, or `bookdown::gitbook` through a small
     helper beside `render_chf_kable()`) writes the widget and loads DT's Buttons and
     FixedColumns libraries
-- [ ] Confirm the new tests fail (no `chf_dt()` yet)
+- [x] Confirm the new tests fail (no `chf_dt()` yet)
 
 ## Phase 2: The function
 
