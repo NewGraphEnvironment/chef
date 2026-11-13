@@ -1,0 +1,10 @@
+# Research
+
+What is known, kept current: one topic file per question, revised in place. Git history is
+the dated record.
+
+Naming: `<topic>.md`, revised in place, from 2026-11-12.
+
+| file | covers |
+|---|---|
+| [table-engine.md](table-engine.md) | Which engine (gt, flextable, kableExtra) prints a long, wide table cleanly in the paged PDF, why, and the `chf_` names that follow. Harness and PDFs in `table-engine/` |

@@ -1,0 +1,105 @@
+---
+title: "Table engine test"
+params:
+  engine: "kableExtra"
+  truncate: 0
+  font_px: 12
+  ncol: 0
+  row_avoid: false
+  fixed_layout: false
+  wrap_anywhere: false
+lot: true
+toc: false
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+# flextable writes its HTML into a shadow DOM by default; the _flat variant turns
+# that off, so the paginator can see the rows.
+if (params$engine == "flextable_flat") knitr::opts_chunk$set(ft.shadow = FALSE)
+tab <- utils::read.csv("table.csv", na.strings = "", check.names = FALSE, encoding = "UTF-8")
+if (params$truncate > 0) {
+  tab$ASSESSMENT_COMMENT <- substr(tab$ASSESSMENT_COMMENT, 1, params$truncate)
+}
+# ncol > 0 keeps the first ncol columns and the comment, to test whether width alone decides.
+if (params$ncol > 0) tab <- tab[, unique(c(seq_len(params$ncol - 1), ncol(tab)))]
+names(tab) <- gsub("_", " ", tolower(names(tab)))
+cap <- "PSCIS stream crossing assessments since 2019, rendered through the engine under test."
+# One type size for every engine under test, 9 pt (12 px) unless font_px says
+# otherwise. fpr_kable is run as shipped, so it keeps the reports' font_set of 9,
+# which kableExtra reads as px.
+font_px <- params$font_px
+font_pt <- font_px * 0.75
+is_dt <- params$engine == "DT"
+```
+
+```{css row-avoid, eval = isTRUE(params$row_avoid), echo = FALSE}
+/* keep each row on one page */
+tr { break-inside: avoid; }
+```
+
+```{css fixed-layout, eval = isTRUE(params$fixed_layout), echo = FALSE}
+/* columns share the text width and long words wrap, so the table can never be wider than the page.
+   flextable's own class rule sets table-layout: auto and wins, so for flextable only the wrap applies. */
+table { table-layout: fixed; width: 100%; }
+th, td { overflow-wrap: anywhere; }
+```
+
+```{css wrap-anywhere, eval = isTRUE(params$wrap_anywhere), echo = FALSE}
+/* any word may break, so the narrowest layout shrinks; the browser still sizes columns to content */
+th, td { overflow-wrap: anywhere; }
+```
+
+# Results
+
+Table \@ref(tab:engine-table) lists `r nrow(tab)` crossing assessments, rendered with
+**`r params$engine`**. The prose before and after it checks that the cross-reference
+resolves to a number.
+
+```{r engine-table, eval = !is_dt}
+switch(params$engine,
+  kableExtra = knitr::kable(tab, format = "html", caption = cap, booktabs = TRUE) |>
+    kableExtra::kable_styling(c("condensed", "responsive"), full_width = TRUE, font_size = font_px),
+  fpr_kable = fpr::fpr_kable(tab, caption_text = cap, font = 9),
+  fpr_kable_noscroll = fpr::fpr_kable(tab, caption_text = cap, font = 9, scroll = FALSE),
+  gt = gt::gt(tab, caption = cap) |>
+    gt::tab_options(
+      table.font.size = gt::px(font_px), table.width = gt::pct(100),
+      container.overflow.x = FALSE, container.overflow.y = FALSE
+    ),
+  # gt wraps the table in a div with overflow hidden, which paged.js will not split;
+  # gt_visible overrides that one rule.
+  gt_visible = gt::gt(tab, caption = cap, id = "engine-gt") |>
+    gt::tab_options(
+      table.font.size = gt::px(font_px), table.width = gt::pct(100),
+      container.overflow.x = FALSE, container.overflow.y = FALSE
+    ) |>
+    gt::opt_css("#engine-gt { overflow-x: visible !important; overflow-y: visible !important; }"),
+  flextable = ,
+  flextable_flat = flextable::flextable(tab) |>
+    flextable::set_caption(caption = cap) |>
+    flextable::fontsize(size = font_pt, part = "all") |>
+    flextable::set_table_properties(layout = "autofit", width = 1),
+  stop("unknown engine: ", params$engine)
+)
+```
+
+```{r engine-table-dt-caption, eval = is_dt, results = "asis"}
+# my_tab_caption() as the reports use it: a raw caption carrying the label of the
+# chunk bookdown should number. Written with the label inline here, because
+# my_tab_caption() reads it from the current chunk.
+cat("<table>", paste0("<caption>(#tab:engine-table)", cap, "</caption>"), "</table>", sep = "\n")
+```
+
+```{r engine-table-dt, eval = is_dt}
+# my_dt_table() as the reports use it, trimmed to the options that shape the table.
+DT::datatable(
+  tab, class = "cell-border stripe", filter = "top", rownames = FALSE,
+  extensions = c("Buttons", "FixedColumns"),
+  options = list(scrollX = TRUE, pageLength = 10, dom = "lrtipB", buttons = c("excel", "csv"),
+                 fixedColumns = list(leftColumns = 3))
+)
+```
+
+After the table: Table \@ref(tab:engine-table) again, so a cross-reference that only
+resolves backwards shows up.

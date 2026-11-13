@@ -1,0 +1,14 @@
+/* The pagedown rules that touch tables in our reports, written fresh for chef#1:
+   letter page, 30 mm margins, 10 pt body, captions kept with their table. */
+@page {
+  size: 8.5in 11in;
+  margin: 30mm;
+}
+body {
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 10pt;
+}
+caption {
+  break-inside: avoid;
+  break-after: avoid;
+}
