@@ -66,4 +66,6 @@ directory.
 - When chef is public, file fpr's forwarder issue. `fpr_kable()` would warn once and call `chef::chf_kable()`. The issue closes fpr#96 and fpr#129, and moves fpr#71 to chef. It is #7's fourth "Done when" box, which stays open until then.
 - Close #7 by hand after the merge into `scaffold`, because closing keywords act only on the default branch. #6 is still open for the same reason.
 
+Update 2026-11-13, after the merge (PR #14, `8b1636f`): #7 is closed by hand, and the forwarder moved to its own issue, #15, which waits for chef to go public.
+
 Closed by: PR into `scaffold` (branch `7-chf-kable-the-print-table-on-kableextra`)
