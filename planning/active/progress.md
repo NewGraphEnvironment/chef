@@ -22,3 +22,8 @@
   (shown to fail on the old line). One fragile finding outside the diff: `chf_kable()` writes a
   fractional font through kableExtra's `paste0()`, which follows OutDec. Reproduced and filed as
   #18, outside #8's scope
+- /code-check branch round 3 (review-round3.md): named the mechanism (a number turned into
+  text reads OutDec/scipen/digits) and enumerated every value `chf_dt()` writes, built under six
+  option sets. Two instances, both reproduced. (1) The lengthMenu labels `c(5, ..., "All")`
+  read scipen: fixed with string literals, test fails on the old line. (2) DT 0.34.0 writes the
+  filter slider's data-min/max with OutDec: upstream, filed as #19, not worked around

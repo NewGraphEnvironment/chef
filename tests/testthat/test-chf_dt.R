@@ -69,6 +69,11 @@ test_that("a fractional size is written the same whatever OutDec and digits say"
   expect_identical(js(font_size = 12.75), font_js("12.75px"))
 })
 
+test_that("the rows-per-page menu reads the same whatever scipen says", {
+  withr::local_options(scipen = -5)
+  expect_identical(chf_dt(crossings())$x$options$lengthMenu[[2]], c("5", "10", "25", "50", "All"))
+})
+
 test_that("a type size that is not one number or one CSS length is refused", {
   for (bad in list(NULL, NA, NA_real_, NA_character_, "", c(9, 11), TRUE, Inf, -1,
                    "11px'); alert(1); ('", "11\"px", list(11))) {

@@ -74,7 +74,9 @@ chf_dt <- function(dat,
       dom = "lrtipB",
       buttons = c("excel", "csv"),
       fixedColumns = list(leftColumns = cols_freeze_left),
-      lengthMenu = list(c(5, 10, 25, 50, -1), c(5, 10, 25, 50, "All")),
+      # The labels as strings: c(5, ..., "All") coerces through as.character(), which
+      # reads scipen, so a session could label the menu "1e+01".
+      lengthMenu = list(c(5, 10, 25, 50, -1), c("5", "10", "25", "50", "All")),
       colReorder = TRUE,
       initComplete = DT::JS(paste0(
         "function(settings, json) { $(this.api().table().container()).css({'font-size': '",
