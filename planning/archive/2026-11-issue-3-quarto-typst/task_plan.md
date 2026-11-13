@@ -96,7 +96,7 @@ pagedown stays first.
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
 - [x] `R CMD build` still ships no `research/` (`.Rbuildignore` already lists `^research$`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
 Verification: the claims in the Typst section come from `checks.csv` and `results_quarto.csv`
 rows, each spot-checked against page images. Every quantifier in the verdict ("every row", "all
