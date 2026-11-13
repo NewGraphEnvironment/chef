@@ -60,13 +60,13 @@ Approved by the owner at the plan gate, 2026-11-13.
 - [x] `dev/dev.R` step 7: record `usethis::use_package("knitr")`
 
 ## Phase 3: Package checks and docs
-- [ ] `devtools::test()` green (count `failed` and `error`), `lintr::lint_package()` clean
-- [ ] `pkgdown::check_pkgdown()`, `devtools::check()` 0 errors / 0 warnings
+- [x] `devtools::test()` green (count `failed` and `error`), `lintr::lint_package()` clean
+- [x] `pkgdown::check_pkgdown()`, `devtools::check()` 0 errors / 0 warnings
 - [x] NEWS.md: the first function, replacing the `gitbook_on` switch
 - [x] `research/table-engine.md`: note that `chf_output()` now carries the probe's test
 
 ## Validation
-- [ ] Tests pass
+- [x] Tests pass
 - [ ] `/code-check branch` clean (three-round floor)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion; `/gh-pr-push` with base `scaffold`
