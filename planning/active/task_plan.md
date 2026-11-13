@@ -86,15 +86,15 @@ pagedown stays first.
 - [x] `research/README.md`: update the row so it covers Typst.
 - [x] (n/a: Typst did not win, so CLAUDE.md and dev/dev.R keep kableExtra) If Typst wins, update the engine paragraph in `CLAUDE.md` (above the marker) and the engine
       line in `dev/dev.R`.
-- [ ] Edit issue #3's body: tick the Method boxes and link the section.
+- [x] Edit issue #3's body: tick the Method boxes and link the section.
 
 ## Validation
 
-- [ ] Every configuration has a row in `results_quarto.csv`, including timeouts and errors
-- [ ] `checks.csv` rows for #1's PDFs are unchanged (diffed)
-- [ ] Tests pass (none yet: no package code on this branch)
+- [x] Every configuration has a row in `results_quarto.csv`, including timeouts and errors
+- [x] `checks.csv` rows for #1's PDFs are unchanged (diffed)
+- [x] Tests pass (none yet: no package code on this branch)
 - [ ] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] `R CMD build` still ships no `research/` (`.Rbuildignore` already lists `^research$`)
+- [x] `R CMD build` still ships no `research/` (`.Rbuildignore` already lists `^research$`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
