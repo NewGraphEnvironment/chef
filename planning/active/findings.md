@@ -66,9 +66,10 @@ A Quarto with Typst output. The test uses the copy bundled with RStudio (Quarto 
   cross-reference resolved in every one.
 - **Unbreakable figure (Quarto's default): every one of the 36 runs stacks 109–114 ids** at the
   foot of page 2, 3 pages each. `ids_missing` 0 in all of them.
-- **Breakable figure: no id missing or stacked in any of the 72 breakable runs that printed**,
-  header on every table page for gt and kable_html. Rows split unless `rowkeep`: 11–37 split rows
-  without, 0 with.
+- **Breakable figure: of the 67 breakable runs that printed (72 less the 5 timeouts), none stacks
+  an id; 63 read `ids_missing` 0, and the other 4 (kable_md at default widths, 13 columns) wrap
+  their ids so the id columns are NA.** Header on every table page in every gt and kable_html run.
+  Split rows: 0–37 without `rowkeep`; 0 in all 29 readable `rowkeep` runs.
 - **13 columns at 9 pt never fits.** Best (gt, breakable, rowkeep): 93 words past the right margin,
   50 overprinted. kable_html: 177 and 266. Probe: the same `.typ` with `columns: (auto,) * 12 +
   (1fr,)` (Pandoc writes `columns: 13`, 13 auto columns) put 1,853 words past the margin, so the
