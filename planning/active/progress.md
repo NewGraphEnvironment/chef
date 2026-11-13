@@ -12,3 +12,6 @@
   131 pass, 1 skip (chf_kable tall row, #13), 0 lints. Parity with `my_dt_table()` identical on 4
   calls (findings.md). Plan review delivered (review-plan.md): no blocker; folded a
   dependency check and two Phase 3 additions
+- Phase 3: NEWS line; research/table-engine.md revised note for #8; filed #17 (staticimports
+  forwarders for `chf_dt()` and `chf_caption()`, once chef is public); edited #8's body
+  (signature, forwarder box to #17) and #9's forwarder box to name #17, kept in both bodies

@@ -73,13 +73,13 @@ lengthMenu 5/10/25/50/All, colReorder, initComplete JS setting the container's f
 
 ## Phase 3: Docs and issues
 
-- [ ] `NEWS.md`: one line for `chf_dt()`
-- [ ] `research/table-engine.md`: a short *Revised (#8)* note under `chf_dt()` recording the
+- [x] `NEWS.md`: one line for `chf_dt()`
+- [x] `research/table-engine.md`: a short *Revised (#8)* note under `chf_dt()` recording the
   `chf_font()` default
-- [ ] File the chef tracking issue for the staticimports forwarders of `chf_dt()` and
+- [x] File the chef tracking issue for the staticimports forwarders of `chf_dt()` and
   `chf_caption()`, to be done once chef is public, modelled on #15; it notes that a forwarded
   call passing `style_input` or a 6th positional argument now errors (plan review, finding 2)
-- [ ] Edit #8's body so the forwarder box points to that issue, and its signature reads
+- [x] Edit #8's body so the forwarder box points to that issue, and its signature reads
   `font_size = chf_font()` (plan review, finding 8)
 
 ## Validation

@@ -338,6 +338,10 @@ What each one settles:
     owner decided this.
 - **`chf_dt()`** keeps `my_dt_table()`'s arguments (less `style_input`, which its body never
   reads), filter, Buttons (Excel and CSV) and frozen columns.
+
+  *Revised 2026-11-13 (#8):* `font_size` defaults to `chf_font()`, not `"11px"`, so one option
+  sets the web type size for both tables; a number reads as pixels. The owner decided this at the
+  gate. Otherwise the widget is `identical()` to `my_dt_table()`'s on the calls the reports make.
 - **`chf_caption()`** keeps `my_tab_caption()`'s arguments and writes the `(#tab:label)`
   caption that bookdown needs to number a widget. It takes the label as an argument and
   defaults to the current chunk's label.
