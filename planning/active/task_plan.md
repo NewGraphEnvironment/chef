@@ -93,9 +93,9 @@ pagedown stays first.
 - [x] Every configuration has a row in `results_quarto.csv`, including timeouts and errors
 - [x] `checks.csv` rows for #1's PDFs are unchanged (diffed)
 - [x] Tests pass (none yet: no package code on this branch)
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
 - [x] `R CMD build` still ships no `research/` (`.Rbuildignore` already lists `^research$`)
-- [ ] PWF checkboxes match landed work
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 Verification: the claims in the Typst section come from `checks.csv` and `results_quarto.csv`
