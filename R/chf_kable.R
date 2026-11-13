@@ -82,8 +82,10 @@ chf_kable <- function(dat,
   # print stylesheet is scoped to. A caller's format or table.attr in `...` still wins,
   # and the class is kept beside a table.attr of their own.
   html_kable <- function(..., format = "html", table.attr = "") { # nolint: object_name_linter. kable()'s name.
-    attrs <- if (grepl("class\\s*=\\s*\"", table.attr)) {
-      sub("class\\s*=\\s*\"", "class=\"chf-kable ", table.attr)
+    # A class attribute of its own, in either quote: not data-class or any other *class.
+    own_class <- "(^|\\s)class\\s*=\\s*([\"'])"
+    attrs <- if (grepl(own_class, table.attr)) {
+      sub(own_class, "\\1class=\\2chf-kable ", table.attr)
     } else {
       trimws(paste('class="chf-kable"', table.attr))
     }

@@ -125,6 +125,10 @@ test_that("a table.attr of the caller's keeps the chf-kable class", {
   local_mocked_bindings(chf_output = function() "paged")
   expect_match(chf_kable(dat, table.attr = 'id="t1"'), "<table class=\"chf-kable[^>]*id=\"t1\"")
   expect_match(chf_kable(dat, table.attr = 'class="mine"'), "<table class=\"chf-kable mine")
+  expect_match(chf_kable(dat, table.attr = "class='mine'"), "<table class=\"chf-kable[^\"]*mine")
+  x <- chf_kable(dat, table.attr = 'data-class="x"')
+  expect_match(x, "<table class=\"chf-kable[ \"]")
+  expect_match(x, "data-class=\"x\"", fixed = TRUE)
 })
 
 test_that("outside a knit nothing is registered", {
