@@ -28,12 +28,14 @@ test_that("by default the table has my_dt_table()'s filter, buttons and frozen c
   expect_true(o$scrollX)
   expect_identical(o$pageLength, 10)
   expect_identical(o$dom, "lrtipB")
-  expect_identical(o$buttons, c("excel", "csv"))
+  expect_identical(unlist(o$buttons), c("excel", "csv"))
   expect_identical(o$fixedColumns, list(leftColumns = 3))
   expect_identical(o$lengthMenu, list(c(5, 10, 25, 50, -1), c("5", "10", "25", "50", "All")))
   expect_true(o$colReorder)
   expect_identical(o$columnDefs[[1]]$className, "dt-center")
   expect_identical(o$columnDefs[[1]]$targets, "_all")
+  deps <- vapply(w$dependencies, `[[`, "", "name")
+  expect_true(all(c("dt-ext-buttons", "dt-ext-fixedcolumns", "dt-ext-colreorder") %in% deps))
 })
 
 test_that("cols_freeze_left, page_length and col_align reach the options", {

@@ -60,14 +60,14 @@ lengthMenu 5/10/25/50/All, colReorder, initComplete JS setting the container's f
 
 ## Phase 2: The function
 
-- [ ] `R/chf_dt.R`: the body is `my_dt_table()`'s, with `DT::JS()` in place of
+- [x] `R/chf_dt.R`: the body is `my_dt_table()`'s, with `DT::JS()` in place of
   `htmlwidgets::JS()` and `sprintf()`/`paste0()` in place of `glue::glue()`, so the only new
   import is DT. The font size is checked and normalised before it goes into the JS string.
   roxygen covers what it replaces, its outputs (web book and Shiny, with `DT::renderDT()`), the
   limits above, and a runnable example on `inst/testdata/pscis_assessments.csv`.
-- [ ] `DESCRIPTION`: `DT` in `Imports`
-- [ ] `devtools::document()`, then confirm `NAMESPACE` exports `chf_dt`
-- [ ] Tests pass. A one-off check confirms that `chf_dt(x)$x` is identical to the canonical
+- [x] `DESCRIPTION`: `DT` in `Imports`
+- [x] `devtools::document()`, then confirm `NAMESPACE` exports `chf_dt`
+- [x] Tests pass. A one-off check confirms that `chf_dt(x)$x` is identical to the canonical
   `my_dt_table(x)$x`, sourced from staticimports into a scratch session; the result goes in
   `findings.md`
 
@@ -77,8 +77,10 @@ lengthMenu 5/10/25/50/All, colReorder, initComplete JS setting the container's f
 - [ ] `research/table-engine.md`: a short *Revised (#8)* note under `chf_dt()` recording the
   `chf_font()` default
 - [ ] File the chef tracking issue for the staticimports forwarders of `chf_dt()` and
-  `chf_caption()`, to be done once chef is public, modelled on #15
-- [ ] Edit #8's body so the forwarder box points to that issue
+  `chf_caption()`, to be done once chef is public, modelled on #15; it notes that a forwarded
+  call passing `style_input` or a 6th positional argument now errors (plan review, finding 2)
+- [ ] Edit #8's body so the forwarder box points to that issue, and its signature reads
+  `font_size = chf_font()` (plan review, finding 8)
 
 ## Validation
 

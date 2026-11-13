@@ -8,3 +8,7 @@
 - Next: start Phase 1
 - Phase 1: wrote `tests/testthat/test-chf_dt.R`; before `chf_dt()` exists, all 8 unit tests
   error and the knit test skips under `test_file()` (no `NOT_CRAN`)
+- Phase 2: `R/chf_dt.R` (with `chf_css_size()`), `DT` in Imports, `chf_dt` exported; full suite
+  131 pass, 1 skip (chf_kable tall row, #13), 0 lints. Parity with `my_dt_table()` identical on 4
+  calls (findings.md). Plan review delivered (review-plan.md): no blocker; folded a
+  dependency check and two Phase 3 additions
