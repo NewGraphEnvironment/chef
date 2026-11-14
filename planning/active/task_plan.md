@@ -38,13 +38,13 @@ Found while exploring (bookdown 0.47 source; not yet rendered):
     exists (console, Shiny), the text goes to DT's own unnumbered caption.
 
 ## Phase 1: Measure the mechanisms (scratch renders, recorded in findings.md)
-- [ ] gitbook render: `chf_caption()`-style tag in its own chunk without `results = "asis"`. Does it read "Table 1:", and do the cross-references before and after it resolve?
-- [ ] Same with `cat()` under `results = "asis"` (`my_tab_caption()`'s way), as the control
-- [ ] Caption added to the widget with `htmlwidgets::prependContent()`, in the DT chunk: numbered and both refs resolved?
-- [ ] DT's own `caption = "(#tab:x) ..."`: confirm the source reading (literal label, ref still numbered)
-- [ ] A label with `_`: confirm it is not numbered
-- [ ] How to detect a Quarto knit (knitr's internal `is_quarto()` vs an exported signal); one `quarto render` probe (RStudio's Quarto 1.8.25)
-- [ ] Record verdicts; if prependContent fails, Phase 3 is dropped and noted in the issue
+- [x] gitbook render: `chf_caption()`-style tag in its own chunk without `results = "asis"`. Does it read "Table 1:", and do the cross-references before and after it resolve?
+- [x] Same with `cat()` under `results = "asis"` (`my_tab_caption()`'s way), as the control
+- [x] Caption added to the widget with `htmlwidgets::prependContent()`, in the DT chunk: numbered and both refs resolved?
+- [x] DT's own `caption = "(#tab:x) ..."`: confirm the source reading (literal label, ref still numbered)
+- [x] A label with `_`: confirm it is not numbered
+- [x] How to detect a Quarto knit (knitr's internal `is_quarto()` vs an exported signal); one `quarto render` probe (RStudio's Quarto 1.8.25)
+- [x] Record verdicts; if prependContent fails, Phase 3 is dropped and noted in the issue (it numbered: Phase 3 goes ahead; findings.md)
 
 ## Phase 2: chf_caption()
 - [ ] Tests first, `tests/testthat/test-chf_caption.R`: the caption HTML for a given text/label; tip on/off and custom tip; label defaults to the chunk's; a label naming another chunk; refusal of NULL, `""`, `NA`, `a_b`, `a.b`; stop under Quarto

@@ -35,6 +35,34 @@ Background: `research/table-engine.md`, "The function names this leads to" (name
 - knitr 1.52 has an internal `is_quarto()` (`isTRUE(.knitEnv$is_quarto)`), not exported.
 - htmlwidgets has `prependContent()`.
 
+## Phase 1: which captions bookdown numbers (2026-11-14)
+
+**Produced by:** `research/table-engine/probe_caption.R` (bookdown 0.47, DT 0.34.0,
+htmlwidgets 1.6.4, knitr 1.52, pandoc 3.9.0.2). Each case is a one-chapter gitbook with a
+cross-reference before and after the table.
+
+| case | caption numbered | refs before / after | what the page shows |
+|---|---|---|---|
+| htmltools tag in its own chunk, no `results = "asis"` | yes, "Table 1.1:" | 1.1 / 1.1 | `<caption><span id="tab:cap-a">Table 1.1: </span>Caption A.` |
+| `cat()` raw HTML under `results = "asis"` (`my_tab_caption()`'s way, control) | yes | 1.1 / 1.1 | same, with newlines inside `<caption>` |
+| tag put in front of the widget by `htmlwidgets::prependContent()`, label from the DT chunk itself | yes | 1.1 / 1.1 | `<caption><span id="tab:dt-c">Table 1.1: </span>Caption C.` |
+| DT's own `caption = "(#tab:dt-d)..."` | **no**: `(#tab:dt-d)` stays literal in the widget JSON | 1.1 / 1.1 | refs numbered, caption not: confirms the source reading |
+| label with `_` (`cap_e`) | **no** | literal `@ref(tab:cap_e)` | nothing resolves, nothing warns |
+
+So all three static-HTML routes work. Phase 3 (`chf_dt(caption_text =)` through
+`prependContent()`) goes ahead.
+
+**Shiny:** `htmlwidgets::shinyRenderWidget()` drops prepended content with the warning
+"Ignoring prepended content; prependContent can't be used in a Shiny render call" (read from
+htmlwidgets 1.6.4 source). So outside a knit `chf_dt()` must use DT's own caption, as planned;
+with no chunk label in Shiny that path is taken anyway.
+
+**Quarto detection:** under `quarto render` (RStudio's Quarto 1.8.25) `knitr::opts_knit$get("quarto.version")`
+is set (numeric, `1`) and `knitr:::is_quarto()` is TRUE; under `rmarkdown::render()` the option
+is NULL. knitr's own `knit()` sets `.knitEnv$is_quarto = !is.null(opts_knit$get("quarto.version")) || ...`,
+so the exported `opts_knit` read is the signal to use. `QUARTO_*` env vars are also set under
+Quarto but could leak into a nested render, so they are not used.
+
 ## Errors Encountered
 
 | Error | Resolution |
