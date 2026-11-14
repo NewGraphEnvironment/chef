@@ -47,10 +47,10 @@ Found while exploring (bookdown 0.47 source; not yet rendered):
 - [x] Record verdicts; if prependContent fails, Phase 3 is dropped and noted in the issue (it numbered: Phase 3 goes ahead; findings.md)
 
 ## Phase 2: chf_caption()
-- [ ] Tests first, `tests/testthat/test-chf_caption.R`: the caption HTML for a given text/label; tip on/off and custom tip; label defaults to the chunk's; a label naming another chunk; refusal of NULL, `""`, `NA`, `a_b`, `a.b`; stop under Quarto
-- [ ] Render test (`skip_without_render()`, reusing `tests/testthat/helper-render.R`): web book reads "Table 1:" and both cross-references resolve (no `??`, no `(#tab:`), with `chf_caption(label = )` naming the `chf_dt()` chunk
-- [ ] `R/chf_caption.R` with roxygen and a runnable example (`label =` given, since the console has no chunk)
-- [ ] `devtools::document()`, lintr clean
+- [x] Tests first, `tests/testthat/test-chf_caption.R`: the caption HTML for a given text/label; tip on/off and custom tip; label defaults to the chunk's; a label naming another chunk; refusal of NULL, `""`, `NA`, `a_b`, `a.b`; stop under Quarto
+- [x] Render test (`skip_without_render()`, reusing `tests/testthat/helper-render.R`): web book reads "Table 1:" and both cross-references resolve (no `??`, no `(#tab:`), with `chf_caption(label = )` naming the `chf_dt()` chunk
+- [x] `R/chf_caption.R` with roxygen and a runnable example (`label =` given, since the console has no chunk)
+- [x] `devtools::document()`, lintr clean
 
 ## Phase 3: chf_dt(caption_text =) (only if Phase 1 shows it numbered)
 - [ ] Tests: `caption_text = NULL` leaves `$x` and `$dependencies` identical; render test reads "Table 1:" and resolved refs from one chunk; outside a knit the text lands in DT's caption

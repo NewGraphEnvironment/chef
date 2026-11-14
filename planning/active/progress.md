@@ -11,3 +11,7 @@
   `cat()` under asis, and a tag prepended to the widget are all numbered; DT's own caption and a
   `_` label are not. Quarto is detected through `opts_knit$get("quarto.version")`. Plan review
   (Plan agent) spawned 16:41Z, running in the background.
+- Phase 2: `chf_caption()` returns an htmltools tag; refuses a NULL, non-string or
+  bookdown-unreadable label, and stops under Quarto. 40 expectations pass, including a gitbook
+  render reading "Table 1.1:" and both references. Each guard (label pattern, NULL label,
+  Quarto, tip_flag) mutated away in a scratch copy turns one test red.
