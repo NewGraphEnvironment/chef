@@ -35,3 +35,9 @@
   (3) A bad chunk label from `chf_dt()` named a `label` argument it does not have; it now asks
   for the chunk to be renamed. Each new branch turns one test red when mutated away. 75
   expectations in test-chf_dt.R.
+- `/code-check branch` round 2: Clean (also rendered pagedown::html_paged: both captions
+  numbered). Round 3: 2 prose findings, one inside round 1's fix (research said DT's caption
+  "outside a bookdown knit", false for Quarto). Fixed in research, NEWS and chf_dt roxygen;
+  the loop ended on an enumeration of every statement of the label rule and the numbering
+  scope (table in `review-round3.md`), which found one more overstated line in chf_caption's
+  roxygen, fixed. 42 + 75 expectations pass, 0 lints.

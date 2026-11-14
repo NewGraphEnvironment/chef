@@ -21,7 +21,9 @@
 #' without its tip, in front of the widget. Anywhere else, such as a plain R Markdown page, a
 #' Shiny app or the console, the text becomes DT's own caption, unnumbered, as bookdown is
 #' not there to number it. In a Quarto knit it stops with an error, as [chf_caption()] does.
-#' For the tip, write the caption with [chf_caption()] in a chunk of its own. A caption given
+#' The label is the chunk's, so a chunk draws one captioned table: two in one chunk would both
+#' read as the same number. For the tip, write the caption with [chf_caption()] in a chunk of
+#' its own. A caption given
 #' as `caption` in `...` is DT's own and is not numbered by bookdown, so `caption` and
 #' `caption_text` together stop with an error.
 #'

@@ -67,8 +67,8 @@ tip, and the fallback caption is passed to DT as HTML.
 - [x] Edit #9's body to the settled signature and the `chf_dt()` caption; edit #17's body: the `my_tab_caption()` forwarder is `cat(as.character(chef::chf_caption(caption_text = my_caption, ...)))`, so existing results="asis" chunks behave as now
 
 ## Validation
-- [ ] Tests pass
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] Tests pass
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 

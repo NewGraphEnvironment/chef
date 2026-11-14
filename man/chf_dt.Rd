@@ -64,7 +64,9 @@ label) refers to it, as for \code{\link[=chf_kable]{chf_kable()}}: the caption i
 without its tip, in front of the widget. Anywhere else, such as a plain R Markdown page, a
 Shiny app or the console, the text becomes DT's own caption, unnumbered, as bookdown is
 not there to number it. In a Quarto knit it stops with an error, as \code{\link[=chf_caption]{chf_caption()}} does.
-For the tip, write the caption with \code{\link[=chf_caption]{chf_caption()}} in a chunk of its own. A caption given
+The label is the chunk's, so a chunk draws one captioned table: two in one chunk would both
+read as the same number. For the tip, write the caption with \code{\link[=chf_caption]{chf_caption()}} in a chunk of
+its own. A caption given
 as \code{caption} in \code{...} is DT's own and is not numbered by bookdown, so \code{caption} and
 \code{caption_text} together stop with an error.
 

@@ -11,7 +11,7 @@
 #' The label defaults to the current chunk's. Give `label` to name another chunk, such as
 #' the one that draws the table, so a cross-reference reads `\@ref(tab:` and that chunk's
 #' label. To keep the caption in the same chunk as the table, pass `caption_text` to
-#' [chf_dt()] instead, which calls `chf_caption()` itself.
+#' [chf_dt()] instead, which in a bookdown knit calls `chf_caption()` itself.
 #'
 #' `caption_text` and `tip_text` are read as HTML, as in `my_tab_caption()`, so `<i>` sets
 #' italics and a literal `<` or `&` is written `&lt;` or `&amp;`.
