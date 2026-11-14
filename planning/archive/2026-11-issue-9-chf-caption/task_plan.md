@@ -69,8 +69,8 @@ tip, and the fallback caption is passed to DT as HTML.
 ## Validation
 - [x] Tests pass
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved: Phase 1 verdicts come from rendered gitbook HTML read with
 `output_text()`. Every refusal test is checked to fail with the guard removed. The render
