@@ -1,6 +1,7 @@
 # #9, Phase 1: which ways of writing a caption does bookdown (gitbook) number?
 # Each case renders its own one-chapter book; the page text is read back.
-# Run: Rscript --vanilla research/table-engine/probe_caption.R <out_dir>out_root <- commandArgs(trailingOnly = TRUE)[1]
+# Run: Rscript --vanilla research/table-engine/probe_caption.R <out_dir>
+out_root <-commandArgs(trailingOnly = TRUE)[1]
 dir.create(out_root, showWarnings = FALSE, recursive = TRUE)
 
 d5 <- head(datasets::mtcars, 5)
