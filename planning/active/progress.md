@@ -28,3 +28,10 @@
   `caption = "Cap"`). The whole object differs only in `preRenderHook`, a closure that also
   differs between two calls of the old function.
 - Phase 4: NEWS, research/table-engine.md (revised 2026-11-14 block, header provenance), #9 and #17 bodies edited.
+- `/code-check branch` round 1 (`review-round1.md`): 3 findings, all fixed. (1) `chf_dt()`'s
+  doc still allowed `/` in a label. (2) The numbered caption was chosen in any knit, but only
+  bookdown numbers it (confirmed: knitr's `create_label()` writes a label only under
+  `bookdown.internal.label`); now gated on that option, with Quarto still routed to the stop.
+  (3) A bad chunk label from `chf_dt()` named a `label` argument it does not have; it now asks
+  for the chunk to be renamed. Each new branch turns one test red when mutated away. 75
+  expectations in test-chf_dt.R.

@@ -360,7 +360,9 @@ What each one settles:
     reaches; chef accepts ASCII letters, digits and `-` only.
   - Quarto does not read `(#tab:)`; it numbers a chunk with `#| label: tbl-` and `#| tbl-cap:`.
     A Quarto knit sets knitr's `quarto.version` option, which `chf_caption()` reads to stop.
-  - A Shiny render drops prepended content, so outside a knit `chf_dt()` uses DT's caption.
+  - A Shiny render drops prepended content, and outside bookdown nothing numbers `(#tab:)`
+    (knitr writes a label only when bookdown sets `bookdown.internal.label`), so outside a
+    bookdown knit `chf_dt()` uses DT's caption.
 
   So `chf_caption()` returns an HTML tag (no `results = "asis"`), and `chf_dt()` takes
   `caption_text`, after `...` because before it R would partially match `caption =` to it, and

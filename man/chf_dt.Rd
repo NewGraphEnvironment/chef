@@ -32,9 +32,9 @@ the output being rendered.}
 \item{...}{Passed to \code{\link[DT:datatable]{DT::datatable()}}, such as \code{escape = FALSE} to show HTML in cells,
 or \code{colnames}.}
 
-\item{caption_text}{The caption, as one string of HTML, or \code{NULL} for none. In a knit
-bookdown numbers it by the chunk's label, which must be made of letters, digits, \code{-}
-and \code{/} (see \code{\link[=chf_caption]{chf_caption()}}).}
+\item{caption_text}{The caption, as one string of HTML, or \code{NULL} for none. In a bookdown
+knit it is numbered by the chunk's label, which must then be made of ASCII letters,
+digits and \code{-} (see \code{\link[=chf_caption]{chf_caption()}}).}
 }
 \value{
 An HTML widget of class \code{datatables}, which prints in a knit as the table.
@@ -58,13 +58,15 @@ in order, so an existing call works unchanged. The one exception is \code{style_
 The type size comes from \code{\link[=chf_font]{chf_font()}}, so a report sets it once for \code{chf_dt()} and
 \code{\link[=chf_kable]{chf_kable()}} together.
 
-\code{caption_text} gives the table a caption that bookdown numbers, so a cross-reference to the
-chunk's label (\verb{tab:} and the label) refers to it, as for \code{\link[=chf_kable]{chf_kable()}}. In a knit the
-caption is written by \code{\link[=chf_caption]{chf_caption()}}, without its tip, in front of the widget; outside a
-knit, such as in a Shiny app, there is no chunk label, and the text becomes DT's own
-caption, unnumbered. For the tip, write the caption with \code{\link[=chf_caption]{chf_caption()}} in a chunk of its
-own. A caption given as \code{caption} in \code{...} is DT's own and is not numbered by bookdown, so
-\code{caption} and \code{caption_text} together stop with an error.
+\code{caption_text} gives the table a caption. In a bookdown knit (the web book or the paged
+PDF) bookdown numbers it, and a cross-reference to the chunk's label (\verb{tab:} and the
+label) refers to it, as for \code{\link[=chf_kable]{chf_kable()}}: the caption is written by \code{\link[=chf_caption]{chf_caption()}},
+without its tip, in front of the widget. Anywhere else, such as a plain R Markdown page, a
+Shiny app or the console, the text becomes DT's own caption, unnumbered, as bookdown is
+not there to number it. In a Quarto knit it stops with an error, as \code{\link[=chf_caption]{chf_caption()}} does.
+For the tip, write the caption with \code{\link[=chf_caption]{chf_caption()}} in a chunk of its own. A caption given
+as \code{caption} in \code{...} is DT's own and is not numbered by bookdown, so \code{caption} and
+\code{caption_text} together stop with an error.
 
 In a Shiny app, return the table from \code{DT::renderDT(chf_dt(dat), server = FALSE)}. With
 \code{renderDT()}'s default, \code{server = TRUE}, the browser holds one page of rows at a time, so

@@ -15,13 +15,15 @@
 #' The type size comes from [chf_font()], so a report sets it once for `chf_dt()` and
 #' [chf_kable()] together.
 #'
-#' `caption_text` gives the table a caption that bookdown numbers, so a cross-reference to the
-#' chunk's label (`tab:` and the label) refers to it, as for [chf_kable()]. In a knit the
-#' caption is written by [chf_caption()], without its tip, in front of the widget; outside a
-#' knit, such as in a Shiny app, there is no chunk label, and the text becomes DT's own
-#' caption, unnumbered. For the tip, write the caption with [chf_caption()] in a chunk of its
-#' own. A caption given as `caption` in `...` is DT's own and is not numbered by bookdown, so
-#' `caption` and `caption_text` together stop with an error.
+#' `caption_text` gives the table a caption. In a bookdown knit (the web book or the paged
+#' PDF) bookdown numbers it, and a cross-reference to the chunk's label (`tab:` and the
+#' label) refers to it, as for [chf_kable()]: the caption is written by [chf_caption()],
+#' without its tip, in front of the widget. Anywhere else, such as a plain R Markdown page, a
+#' Shiny app or the console, the text becomes DT's own caption, unnumbered, as bookdown is
+#' not there to number it. In a Quarto knit it stops with an error, as [chf_caption()] does.
+#' For the tip, write the caption with [chf_caption()] in a chunk of its own. A caption given
+#' as `caption` in `...` is DT's own and is not numbered by bookdown, so `caption` and
+#' `caption_text` together stop with an error.
 #'
 #' In a Shiny app, return the table from `DT::renderDT(chf_dt(dat), server = FALSE)`. With
 #' `renderDT()`'s default, `server = TRUE`, the browser holds one page of rows at a time, so
@@ -44,9 +46,9 @@
 #' @param font_size The type size. A number reads as pixels, and a string is used as a CSS
 #'   length, such as `"11px"` or `"0.8em"`. Defaults to [chf_font()], the report's size for
 #'   the output being rendered.
-#' @param caption_text The caption, as one string of HTML, or `NULL` for none. In a knit
-#'   bookdown numbers it by the chunk's label, which must be made of letters, digits, `-`
-#'   and `/` (see [chf_caption()]).
+#' @param caption_text The caption, as one string of HTML, or `NULL` for none. In a bookdown
+#'   knit it is numbered by the chunk's label, which must then be made of ASCII letters,
+#'   digits and `-` (see [chf_caption()]).
 #' @param ... Passed to [DT::datatable()], such as `escape = FALSE` to show HTML in cells,
 #'   or `colnames`.
 #'
@@ -87,8 +89,21 @@ chf_dt <- function(dat,
         call. = FALSE
       )
     }
-    if (isTRUE(getOption("knitr.in.progress"))) {
+    # bookdown is what turns `(#tab:label)` into a number, and it says it is knitting by
+    # setting `bookdown.internal.label`, the option knitr reads before writing a kable's
+    # label. A Quarto knit goes to chf_caption() too, which stops there.
+    if (isTRUE(getOption("knitr.in.progress")) &&
+          (isTRUE(knitr::opts_knit$get("bookdown.internal.label")) ||
+             !is.null(knitr::opts_knit$get("quarto.version")))) {
       label <- knitr::opts_current$get("label")
+      if (is.null(knitr::opts_knit$get("quarto.version")) && !chf_label_ok(label)) {
+        stop(
+          "The chunk label \"", label, "\" must be made of ASCII letters, digits and `-` ",
+          "for bookdown to number `caption_text` by it and resolve references to it. ",
+          "Rename the chunk.",
+          call. = FALSE
+        )
+      }
     }
   }
   dt <- function(...) {

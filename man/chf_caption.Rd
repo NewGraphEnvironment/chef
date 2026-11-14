@@ -54,8 +54,9 @@ instead.
 error; there the chunk numbers its table itself with \verb{#| label: tbl-} and a name, and
 \verb{#| tbl-cap:}.
 \item Each label is one table. Two captions with the same label both read as the same number.
-\item The caption is for the web book. In the paged PDF it would caption no table, so gate its
-chunk with \code{eval = chef::chf_output() != "paged"}. A Shiny app does not number it.
+\item Only bookdown numbers the caption. In a plain R Markdown page or a Shiny app the label
+prints as text, and in the paged PDF it would caption no table, so it belongs in the web
+book: gate its chunk with \code{eval = chef::chf_output() != "paged"}.
 }
 }
 \examples{

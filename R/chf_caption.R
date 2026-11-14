@@ -26,8 +26,9 @@
 #'   error; there the chunk numbers its table itself with `#| label: tbl-` and a name, and
 #'   `#| tbl-cap:`.
 #' * Each label is one table. Two captions with the same label both read as the same number.
-#' * The caption is for the web book. In the paged PDF it would caption no table, so gate its
-#'   chunk with `eval = chef::chf_output() != "paged"`. A Shiny app does not number it.
+#' * Only bookdown numbers the caption. In a plain R Markdown page or a Shiny app the label
+#'   prints as text, and in the paged PDF it would caption no table, so it belongs in the web
+#'   book: gate its chunk with `eval = chef::chf_output() != "paged"`.
 #'
 #' @param caption_text The caption, as one string of HTML.
 #' @param tip_flag `TRUE` to add `tip_text` after the caption.
@@ -78,11 +79,7 @@ chf_caption <- function(caption_text,
       call. = FALSE
     )
   }
-  # Explicit ASCII ranges: bookdown numbers a caption by `[-/[:alnum:]]` but resolves a
-  # reference by `[-:[:alnum:]]`, and `[:alnum:]` follows the locale, so only what both read
-  # in every locale is let through.
-  if (!(is.character(label) && length(label) == 1 && !is.na(label) &&
-          grepl("^[A-Za-z0-9-]+$", label))) {
+  if (!chf_label_ok(label)) {
     stop(
       "`label` must be one string of ASCII letters, digits and `-`. With any other ",
       "character bookdown numbers neither the caption nor its cross-references, and ",
@@ -93,6 +90,14 @@ chf_caption <- function(caption_text,
   htmltools::tags$table(htmltools::tags$caption(htmltools::HTML(paste0(
     "(#tab:", label, ")", caption_text, if (tip_flag) tip_text
   ))))
+}
+
+# Whether `label` is one string bookdown both numbers a caption by and resolves a reference
+# to. Explicit ASCII ranges: bookdown numbers by `[-/[:alnum:]]` but resolves by
+# `[-:[:alnum:]]`, and `[:alnum:]` follows the locale, so only what both read in every locale
+# passes.
+chf_label_ok <- function(label) {
+  is.character(label) && length(label) == 1 && !is.na(label) && grepl("^[A-Za-z0-9-]+$", label)
 }
 
 # Stop unless `x` is one string that is not NA.

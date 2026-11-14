@@ -3,6 +3,14 @@ crossings <- function() {
   utils::read.csv(f, check.names = FALSE)[1:5, c(1:4, 10)]
 }
 
+# Knit `text` as bookdown would, with the option bookdown sets to have labels written.
+knit_bookdown <- function(text, env = parent.frame()) {
+  old <- knitr::opts_knit$get("bookdown.internal.label")
+  knitr::opts_knit$set(bookdown.internal.label = TRUE)
+  on.exit(knitr::opts_knit$set(bookdown.internal.label = old))
+  knitr::knit(text = text, quiet = TRUE, envir = env)
+}
+
 # The JS that sets the table's type size, as my_dt_table() writes it.
 font_js <- function(size) {
   paste0("function(settings, json) { $(this.api().table().container()).css({'font-size': '",
@@ -129,10 +137,22 @@ test_that("outside a knit caption_text becomes DT's own caption, read as HTML", 
   expect_no_match(w$x$caption, "(#tab:", fixed = TRUE)
 })
 
-test_that("in a knit DT's own caption stays DT's: caption = is not taken for caption_text", {
-  md <- knitr::knit(text = c(
+test_that("in a bookdown knit DT's own caption stays DT's: caption = is not taken for caption_text", {
+  md <- knit_bookdown(c(
     "```{r sites, echo = FALSE, results = 'asis'}",
     "w <- chf_dt(crossings(), caption = 'Sites.')",
+    "cat('prepended:', length(w$prepend), '\\n')",
+    "cat('dt caption:', w$x$caption, '\\n')",
+    "```"
+  ))
+  expect_match(md, "prepended: 0", fixed = TRUE)
+  expect_match(md, "dt caption: <caption>Sites.</caption>", fixed = TRUE)
+})
+
+test_that("in a plain knit, which bookdown does not number, caption_text is DT's caption", {
+  md <- knitr::knit(text = c(
+    "```{r sites, echo = FALSE, results = 'asis'}",
+    "w <- chf_dt(crossings(), caption_text = 'Sites.')",
     "cat('prepended:', length(w$prepend), '\\n')",
     "cat('dt caption:', w$x$caption, '\\n')",
     "```"
@@ -141,15 +161,34 @@ test_that("in a knit DT's own caption stays DT's: caption = is not taken for cap
   expect_match(md, "dt caption: <caption>Sites.</caption>", fixed = TRUE)
 })
 
-test_that("in a knit caption_text goes in front of the widget, numbered by the chunk's label", {
-  md <- knitr::knit(text = c(
+test_that("in a bookdown knit a chunk label bookdown cannot read is refused, naming the chunk", {
+  expect_error(knit_bookdown(c(
+    "```{r my_table, echo = FALSE, error = FALSE}",
+    "w <- chf_dt(crossings(), caption_text = 'Sites.')",
+    "```"
+  )), "Rename the chunk")
+})
+
+test_that("in a Quarto knit caption_text stops, as chf_caption() does", {
+  old <- knitr::opts_knit$get("quarto.version")
+  knitr::opts_knit$set(quarto.version = numeric_version("1.8.25"))
+  withr::defer(knitr::opts_knit$set(quarto.version = old))
+  expect_error(knitr::knit(text = c(
+    "```{r sites, echo = FALSE, error = FALSE}",
+    "w <- chf_dt(crossings(), caption_text = 'Sites.')",
+    "```"
+  ), quiet = TRUE, envir = environment()), "tbl-cap")
+})
+
+test_that("in a bookdown knit caption_text goes in front of the widget, numbered by the chunk's label", {
+  md <- knit_bookdown(c(
     "```{r sites, echo = FALSE, results = 'asis'}",
     "w <- chf_dt(crossings(), caption_text = 'Sites.')",
     "cat('prepended:', length(w$prepend), '\\n')",
     "cat('dt caption:', is.null(w$x$caption), '\\n')",
     "cat(as.character(w$prepend[[1]]))",
     "```"
-  ), quiet = TRUE, envir = environment())
+  ))
   expect_match(md, "prepended: 1", fixed = TRUE)
   expect_match(md, "dt caption: TRUE", fixed = TRUE)
   expect_match(md, "<caption>(#tab:sites)Sites.</caption>", fixed = TRUE)
