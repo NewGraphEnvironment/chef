@@ -91,30 +91,32 @@ chf_dt <- function(dat,
       label <- knitr::opts_current$get("label")
     }
   }
-  dt <- function(...) DT::datatable(
-    dat,
-    ...,
-    class = "cell-border stripe",
-    filter = "top",
-    extensions = c("Buttons", "FixedColumns", "ColReorder"),
-    rownames = FALSE,
-    options = list(
-      scrollX = TRUE,
-      columnDefs = list(list(className = col_align, targets = "_all")),
-      pageLength = page_length,
-      dom = "lrtipB",
-      buttons = c("excel", "csv"),
-      fixedColumns = list(leftColumns = cols_freeze_left),
-      # The labels as strings: c(5, ..., "All") coerces through as.character(), which
-      # reads scipen, so a session could label the menu "1e+01".
-      lengthMenu = list(c(5, 10, 25, 50, -1), c("5", "10", "25", "50", "All")),
-      colReorder = TRUE,
-      initComplete = DT::JS(paste0(
-        "function(settings, json) { $(this.api().table().container()).css({'font-size': '",
-        size, "'}); }"
-      ))
+  dt <- function(...) {
+    DT::datatable(
+      dat,
+      ...,
+      class = "cell-border stripe",
+      filter = "top",
+      extensions = c("Buttons", "FixedColumns", "ColReorder"),
+      rownames = FALSE,
+      options = list(
+        scrollX = TRUE,
+        columnDefs = list(list(className = col_align, targets = "_all")),
+        pageLength = page_length,
+        dom = "lrtipB",
+        buttons = c("excel", "csv"),
+        fixedColumns = list(leftColumns = cols_freeze_left),
+        # The labels as strings: c(5, ..., "All") coerces through as.character(), which
+        # reads scipen, so a session could label the menu "1e+01".
+        lengthMenu = list(c(5, 10, 25, 50, -1), c("5", "10", "25", "50", "All")),
+        colReorder = TRUE,
+        initComplete = DT::JS(paste0(
+          "function(settings, json) { $(this.api().table().container()).css({'font-size': '",
+          size, "'}); }"
+        ))
+      )
     )
-  )
+  }
   if (is.null(caption_text)) {
     return(dt(...))
   }

@@ -22,3 +22,8 @@
 - Phase 3: `chf_dt(caption_text =)`. In a knit, prepends `chf_caption(tip_flag = FALSE)`
   labelled by the chunk; outside one, DT's caption as HTML. 42 + 71 expectations pass; B1,
   the HTML fallback and the label pattern each turn a test red when mutated away.
+- Lint: wrapped `chf_dt()`'s inner `dt()` in braces. Parity against origin/scaffold's
+  `chf_dt()` on the 120-row testdata: `$x` and `$dependencies` identical on 4 calls (defaults;
+  `cols_freeze_left = 0, page_length = 20`; `cols_freeze_left = 1, escape = FALSE`;
+  `caption = "Cap"`). The whole object differs only in `preRenderHook`, a closure that also
+  differs between two calls of the old function.
