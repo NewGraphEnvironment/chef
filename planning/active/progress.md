@@ -27,3 +27,4 @@
   `cols_freeze_left = 0, page_length = 20`; `cols_freeze_left = 1, escape = FALSE`;
   `caption = "Cap"`). The whole object differs only in `preRenderHook`, a closure that also
   differs between two calls of the old function.
+- Phase 4: NEWS, research/table-engine.md (revised 2026-11-14 block, header provenance), #9 and #17 bodies edited.
