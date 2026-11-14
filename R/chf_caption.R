@@ -51,7 +51,11 @@
 #' #   ```
 chf_caption <- function(caption_text,
                         tip_flag = TRUE,
-                        tip_text = " <b>NOTE: To view all columns in the table - please click on one of the sort arrows within column headers before scrolling to the right.</b>",
+                        tip_text = paste(
+                          " <b>NOTE: To view all columns in the table - please click on",
+                          "one of the sort arrows within column headers before scrolling",
+                          "to the right.</b>"
+                        ),
                         label = knitr::opts_current$get("label")) {
   if (!is.null(knitr::opts_knit$get("quarto.version"))) {
     stop(

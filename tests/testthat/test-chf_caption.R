@@ -8,7 +8,7 @@ cap_html <- function(x) gsub("\\s*\n\\s*", "", as.character(x))
 
 test_that("the arguments are my_tab_caption()'s, with the label added", {
   expect_identical(names(formals(chf_caption)), c("caption_text", "tip_flag", "tip_text", "label"))
-  expect_identical(formals(chf_caption)$tip_text, tip)
+  expect_identical(eval(formals(chf_caption)$tip_text), tip)
 })
 
 test_that("the caption carries the label bookdown numbers, the text and the tip", {
