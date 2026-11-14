@@ -18,20 +18,23 @@
 #'
 #' Limits:
 #'
-#' * bookdown reads a label made of letters, digits, `-` and `/` only. With any other
-#'   character, such as `_` or `.`, neither the caption nor its cross-references would be
-#'   numbered, and nothing would say so, so `chf_caption()` stops with an error instead.
+#' * The label must be made of ASCII letters, digits and `-`. bookdown numbers nothing
+#'   whose label holds `_` or `.`, and resolves no cross-reference to one holding `/` or a
+#'   non-ASCII letter, and says nothing either way, so `chf_caption()` stops with an error
+#'   instead.
 #' * Quarto does not read `(#tab:)`. In a Quarto document `chf_caption()` stops with an
 #'   error; there the chunk numbers its table itself with `#| label: tbl-` and a name, and
 #'   `#| tbl-cap:`.
-#' * The caption is for the web book. The paged PDF and a Shiny app show its label as text.
+#' * Each label is one table. Two captions with the same label both read as the same number.
+#' * The caption is for the web book. In the paged PDF it would caption no table, so gate its
+#'   chunk with `eval = chef::chf_output() != "paged"`. A Shiny app does not number it.
 #'
 #' @param caption_text The caption, as one string of HTML.
 #' @param tip_flag `TRUE` to add `tip_text` after the caption.
 #' @param tip_text A note added after the caption, as one string of HTML. The default tells
 #'   the reader how to see every column of a wide interactive table.
-#' @param label The label bookdown numbers the caption by, without `tab:`. Defaults to the
-#'   current chunk's label.
+#' @param label The label bookdown numbers the caption by, without `tab:`, made of ASCII
+#'   letters, digits and `-`. Defaults to the current chunk's label.
 #'
 #' @return An HTML tag (class `shiny.tag`), which prints in a knit as the caption.
 #' @seealso [chf_dt()], which takes `caption_text` and writes this caption itself.
@@ -71,12 +74,15 @@ chf_caption <- function(caption_text,
       call. = FALSE
     )
   }
+  # Explicit ASCII ranges: bookdown numbers a caption by `[-/[:alnum:]]` but resolves a
+  # reference by `[-:[:alnum:]]`, and `[:alnum:]` follows the locale, so only what both read
+  # in every locale is let through.
   if (!(is.character(label) && length(label) == 1 && !is.na(label) &&
-          grepl("^[-/[:alnum:]]+$", label))) {
+          grepl("^[A-Za-z0-9-]+$", label))) {
     stop(
-      "`label` must be one string of letters, digits, `-` and `/`, the characters bookdown ",
-      "reads in a label; with any other it numbers neither the caption nor its ",
-      "cross-references.",
+      "`label` must be one string of ASCII letters, digits and `-`. With any other ",
+      "character bookdown numbers neither the caption nor its cross-references, and ",
+      "says nothing.",
       call. = FALSE
     )
   }

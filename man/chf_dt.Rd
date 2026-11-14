@@ -10,7 +10,8 @@ chf_dt(
   page_length = 10,
   col_align = "dt-center",
   font_size = chf_font(),
-  ...
+  ...,
+  caption_text = NULL
 )
 }
 \arguments{
@@ -30,6 +31,10 @@ the output being rendered.}
 
 \item{...}{Passed to \code{\link[DT:datatable]{DT::datatable()}}, such as \code{escape = FALSE} to show HTML in cells,
 or \code{colnames}.}
+
+\item{caption_text}{The caption, as one string of HTML, or \code{NULL} for none. In a knit
+bookdown numbers it by the chunk's label, which must be made of letters, digits, \code{-}
+and \code{/} (see \code{\link[=chf_caption]{chf_caption()}}).}
 }
 \value{
 An HTML widget of class \code{datatables}, which prints in a knit as the table.
@@ -38,7 +43,7 @@ An HTML widget of class \code{datatables}, which prints in a knit as the table.
 Builds an interactive table with DT, the table a report puts in the web book or a Shiny
 app. It replaces \code{my_dt_table()} from staticimports and takes its arguments, by name and
 in order, so an existing call works unchanged. The one exception is \code{style_input}, which
-\code{my_dt_table()} never read. The table it builds is \code{my_dt_table()}'s:
+\code{my_dt_table()} never read. It adds \code{caption_text}, after \code{...}, so it must be named. The table it builds is \code{my_dt_table()}'s:
 }
 \details{
 \itemize{
@@ -53,7 +58,13 @@ in order, so an existing call works unchanged. The one exception is \code{style_
 The type size comes from \code{\link[=chf_font]{chf_font()}}, so a report sets it once for \code{chf_dt()} and
 \code{\link[=chf_kable]{chf_kable()}} together.
 
-A caption given as \code{caption} in \code{...} is DT's own and is not numbered by bookdown.
+\code{caption_text} gives the table a caption that bookdown numbers, so a cross-reference to the
+chunk's label (\verb{tab:} and the label) refers to it, as for \code{\link[=chf_kable]{chf_kable()}}. In a knit the
+caption is written by \code{\link[=chf_caption]{chf_caption()}}, without its tip, in front of the widget; outside a
+knit, such as in a Shiny app, there is no chunk label, and the text becomes DT's own
+caption, unnumbered. For the tip, write the caption with \code{\link[=chf_caption]{chf_caption()}} in a chunk of its
+own. A caption given as \code{caption} in \code{...} is DT's own and is not numbered by bookdown, so
+\code{caption} and \code{caption_text} together stop with an error.
 
 In a Shiny app, return the table from \code{DT::renderDT(chf_dt(dat), server = FALSE)}. With
 \code{renderDT()}'s default, \code{server = TRUE}, the browser holds one page of rows at a time, so
@@ -78,6 +89,9 @@ chf_dt(crossings)
 # One frozen column, 20 rows to a page, and links in a cell shown as links:
 crossings$map <- "<a href='https://www.openstreetmap.org/'>map</a>"
 chf_dt(crossings, cols_freeze_left = 1, page_length = 20, escape = FALSE)
+
+# A caption bookdown numbers in a report; at the console it is DT's own caption.
+chf_dt(crossings, caption_text = "Stream crossings assessed in 2019.")
 }
 \seealso{
 \code{\link[=chf_kable]{chf_kable()}}, the table for the paged PDF, and \code{\link[=chf_output]{chf_output()}}.

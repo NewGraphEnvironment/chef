@@ -53,8 +53,13 @@ Found while exploring (bookdown 0.47 source; not yet rendered):
 - [x] `devtools::document()`, lintr clean
 
 ## Phase 3: chf_dt(caption_text =) (only if Phase 1 shows it numbered)
-- [ ] Tests: `caption_text = NULL` leaves `$x` and `$dependencies` identical; render test reads "Table 1:" and resolved refs from one chunk; outside a knit the text lands in DT's caption
-- [ ] Add the argument to `R/chf_dt.R`, with roxygen updated (the "not numbered by bookdown" line changes)
+
+Revised after the plan review (review-plan.md): `caption_text` sits after `...` (before it, R
+partially matches `caption =` to it), the label check is ASCII `[A-Za-z0-9-]` (bookdown's
+reference pattern has no `/` and its `[:alnum:]` follows the locale), chf_dt's caption carries no
+tip, and the fallback caption is passed to DT as HTML.
+- [x] Tests: `caption_text = NULL` leaves `$x` and `$dependencies` identical; render test reads "Table 1:" and resolved refs from one chunk; outside a knit the text lands in DT's caption
+- [x] Add the argument to `R/chf_dt.R`, with roxygen updated (the "not numbered by bookdown" line changes)
 
 ## Phase 4: Docs and issues
 - [ ] NEWS.md entry

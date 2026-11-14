@@ -20,8 +20,8 @@ chf_caption(
 \item{tip_text}{A note added after the caption, as one string of HTML. The default tells
 the reader how to see every column of a wide interactive table.}
 
-\item{label}{The label bookdown numbers the caption by, without \verb{tab:}. Defaults to the
-current chunk's label.}
+\item{label}{The label bookdown numbers the caption by, without \verb{tab:}, made of ASCII
+letters, digits and \code{-}. Defaults to the current chunk's label.}
 }
 \value{
 An HTML tag (class \code{shiny.tag}), which prints in a knit as the caption.
@@ -46,13 +46,16 @@ italics and a literal \code{<} or \code{&} is written \verb{&lt;} or \verb{&amp;
 
 Limits:
 \itemize{
-\item bookdown reads a label made of letters, digits, \code{-} and \code{/} only. With any other
-character, such as \verb{_} or \code{.}, neither the caption nor its cross-references would be
-numbered, and nothing would say so, so \code{chf_caption()} stops with an error instead.
+\item The label must be made of ASCII letters, digits and \code{-}. bookdown numbers nothing
+whose label holds \verb{_} or \code{.}, and resolves no cross-reference to one holding \code{/} or a
+non-ASCII letter, and says nothing either way, so \code{chf_caption()} stops with an error
+instead.
 \item Quarto does not read \verb{(#tab:)}. In a Quarto document \code{chf_caption()} stops with an
 error; there the chunk numbers its table itself with \verb{#| label: tbl-} and a name, and
 \verb{#| tbl-cap:}.
-\item The caption is for the web book. The paged PDF and a Shiny app show its label as text.
+\item Each label is one table. Two captions with the same label both read as the same number.
+\item The caption is for the web book. In the paged PDF it would caption no table, so gate its
+chunk with \code{eval = chef::chf_output() != "paged"}. A Shiny app does not number it.
 }
 }
 \examples{

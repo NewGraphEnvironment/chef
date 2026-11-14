@@ -57,11 +57,12 @@ test_that("outside a knit, with no label given, it stops and asks for one", {
 })
 
 test_that("a label bookdown cannot number is refused", {
-  for (bad in list(NULL, NA, NA_character_, "", " ", "a_b", "a.b", "a b", c("a", "b"), 1, TRUE)) {
+  for (bad in list(NULL, NA, NA_character_, "", " ", "a_b", "a.b", "a b", "a/b", "\u00e9t\u00e9",
+                   c("a", "b"), 1, TRUE)) {
     expect_error(chf_caption("Crossings.", label = bad), "label", info = deparse(bad))
   }
-  # Letters, digits, "-" and "/" are what bookdown reads.
-  expect_match(cap_html(chf_caption("x", label = "ch-2/tab-1")), "(#tab:ch-2/tab-1)", fixed = TRUE)
+  # ASCII letters, digits and "-" are what bookdown both numbers and resolves.
+  expect_match(cap_html(chf_caption("x", label = "Ch-2-tab-1")), "(#tab:Ch-2-tab-1)", fixed = TRUE)
 })
 
 test_that("caption_text, tip_flag and tip_text must each be one value", {
@@ -85,25 +86,13 @@ test_that("in a Quarto knit it stops and points to Quarto's own table caption", 
 
 test_that("in a web book the caption is numbered and both cross-references resolve", {
   skip_without_render()
-  skip_if_not_installed("xml2")
-  d <- withr::local_tempdir("chef-caption-")
-  saveRDS(read_pscis()[1:5, 1:4], file.path(d, "tab.rds"))
-  writeLines(c(
-    "---", "title: probe", "site: bookdown::bookdown_site", "---", "",
-    "# Results", "",
-    "Before the table: Table \\@ref(tab:crossings) lists the crossings.", "",
+  html <- render_web_book(read_pscis()[1:5, 1:4], c(
     "```{r crossings-cap, echo = FALSE}",
     "chef::chf_caption('PSCIS stream crossing assessments.', tip_flag = FALSE, label = 'crossings')",
     "```", "",
     "```{r crossings, echo = FALSE}",
     "chef::chf_dt(readRDS('tab.rds'))",
-    "```", "",
-    "After the table: Table \\@ref(tab:crossings) again."
-  ), file.path(d, "index.Rmd"))
-  writeLines(c('book_filename: "probe"', "new_session: no"), file.path(d, "_bookdown.yml"))
-  html <- withr::with_dir(d, bookdown::render_book(
-    "index.Rmd", output_format = bookdown::gitbook(), quiet = TRUE, envir = new.env(),
-    output_dir = "_out"
+    "```"
   ))
   txt <- output_text(html)
   expect_match(txt, "Table 1.1: PSCIS stream crossing assessments.", fixed = TRUE)

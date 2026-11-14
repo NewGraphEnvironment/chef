@@ -15,3 +15,10 @@
   bookdown-unreadable label, and stops under Quarto. 40 expectations pass, including a gitbook
   render reading "Table 1.1:" and both references. Each guard (label pattern, NULL label,
   Quarto, tip_flag) mutated away in a scratch copy turns one test red.
+- Plan review returned (written to `review-plan.md`). Blocker B1 confirmed by probe: with
+  `caption_text` before `...`, `chf_dt(d, caption = "x")` bound to it. Moved after `...`. G1
+  confirmed: refs resolve by `[-:[:alnum:]]`, no `/`; label check tightened to ASCII
+  `[A-Za-z0-9-]`. Shared `render_web_book()` helper added.
+- Phase 3: `chf_dt(caption_text =)`. In a knit, prepends `chf_caption(tip_flag = FALSE)`
+  labelled by the chunk; outside one, DT's caption as HTML. 42 + 71 expectations pass; B1,
+  the HTML fallback and the label pattern each turn a test red when mutated away.

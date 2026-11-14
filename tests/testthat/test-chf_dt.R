@@ -9,10 +9,10 @@ font_js <- function(size) {
          size, "'}); }")
 }
 
-test_that("the arguments are my_dt_table()'s, by name and in order, less style_input", {
+test_that("the arguments are my_dt_table()'s, by name and in order, less style_input, then caption_text", {
   expect_identical(
     names(formals(chf_dt)),
-    c("dat", "cols_freeze_left", "page_length", "col_align", "font_size", "...")
+    c("dat", "cols_freeze_left", "page_length", "col_align", "font_size", "...", "caption_text")
   )
 })
 
@@ -113,4 +113,70 @@ test_that("in a web book the widget is written with DT's Buttons and FixedColumn
   expect_match(page, "dt-ext-buttons", fixed = TRUE)
   expect_match(page, "dt-ext-fixedcolumns", fixed = TRUE)
   expect_match(page, "lrtipB", fixed = TRUE)
+})
+
+test_that("with no caption_text the widget has no caption and nothing in front of it", {
+  w <- chf_dt(crossings())
+  expect_null(w$prepend)
+  expect_null(w$x$caption)
+  expect_identical(chf_dt(crossings(), caption_text = NULL), w)
+})
+
+test_that("outside a knit caption_text becomes DT's own caption, read as HTML", {
+  w <- chf_dt(crossings(), caption_text = "Crossings on <i>Bear Creek</i>.")
+  expect_null(w$prepend)
+  expect_match(w$x$caption, "Crossings on <i>Bear Creek</i>.", fixed = TRUE)
+  expect_no_match(w$x$caption, "(#tab:", fixed = TRUE)
+})
+
+test_that("in a knit DT's own caption stays DT's: caption = is not taken for caption_text", {
+  md <- knitr::knit(text = c(
+    "```{r sites, echo = FALSE, results = 'asis'}",
+    "w <- chf_dt(crossings(), caption = 'Sites.')",
+    "cat('prepended:', length(w$prepend), '\\n')",
+    "cat('dt caption:', w$x$caption, '\\n')",
+    "```"
+  ), quiet = TRUE, envir = environment())
+  expect_match(md, "prepended: 0", fixed = TRUE)
+  expect_match(md, "dt caption: <caption>Sites.</caption>", fixed = TRUE)
+})
+
+test_that("in a knit caption_text goes in front of the widget, numbered by the chunk's label", {
+  md <- knitr::knit(text = c(
+    "```{r sites, echo = FALSE, results = 'asis'}",
+    "w <- chf_dt(crossings(), caption_text = 'Sites.')",
+    "cat('prepended:', length(w$prepend), '\\n')",
+    "cat('dt caption:', is.null(w$x$caption), '\\n')",
+    "cat(as.character(w$prepend[[1]]))",
+    "```"
+  ), quiet = TRUE, envir = environment())
+  expect_match(md, "prepended: 1", fixed = TRUE)
+  expect_match(md, "dt caption: TRUE", fixed = TRUE)
+  expect_match(md, "<caption>(#tab:sites)Sites.</caption>", fixed = TRUE)
+})
+
+test_that("caption_text must be one string, and not given with DT's caption", {
+  for (bad in list(NA_character_, c("a", "b"), 1)) {
+    expect_error(chf_dt(crossings(), caption_text = bad), "caption_text", info = deparse(bad))
+  }
+  expect_error(chf_dt(crossings(), caption_text = "A.", caption = "B."), "not both")
+})
+
+test_that("in a web book a chf_dt() caption is numbered and both cross-references resolve", {
+  skip_without_render()
+  html <- render_web_book(crossings(), c(
+    "```{r crossings, echo = FALSE}",
+    "chef::chf_dt(readRDS('tab.rds'), caption_text = 'PSCIS stream crossing assessments.')",
+    "```"
+  ))
+  txt <- output_text(html)
+  expect_match(txt, "Table 1.1: PSCIS stream crossing assessments.", fixed = TRUE)
+  expect_match(txt, "Before the table: Table 1.1 lists", fixed = TRUE)
+  expect_match(txt, "After the table: Table 1.1 again", fixed = TRUE)
+  expect_no_match(txt, "??", fixed = TRUE)
+  expect_no_match(txt, "(#tab:", fixed = TRUE)
+  # Once in the page: not also as DT's caption in the widget's JSON, which the text omits.
+  page <- paste(readLines(html, warn = FALSE), collapse = "\n")
+  expect_match(page, 'class="datatables html-widget', fixed = TRUE)
+  expect_length(gregexpr("PSCIS stream crossing assessments.", page, fixed = TRUE)[[1]], 1)
 })
