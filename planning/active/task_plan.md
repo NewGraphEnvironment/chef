@@ -62,8 +62,8 @@ tip, and the fallback caption is passed to DT as HTML.
 - [x] Add the argument to `R/chf_dt.R`, with roxygen updated (the "not numbered by bookdown" line changes)
 
 ## Phase 4: Docs and issues
-- [ ] NEWS.md entry
-- [ ] `research/table-engine.md`: revise the `chf_caption()` lines with the Phase 1 verdicts (DT's caption, label pattern, Quarto)
+- [x] NEWS.md entry
+- [x] `research/table-engine.md`: revise the `chf_caption()` lines with the Phase 1 verdicts (DT's caption, label pattern, Quarto)
 - [ ] Edit #9's body to the settled signature and the `chf_dt()` caption; edit #17's body: the `my_tab_caption()` forwarder is `cat(as.character(chef::chf_caption(caption_text = my_caption, ...)))`, so existing results="asis" chunks behave as now
 
 ## Validation
