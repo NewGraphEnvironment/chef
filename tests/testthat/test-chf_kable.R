@@ -115,6 +115,16 @@ test_that("the type size is chf_font()'s unless font is given", {
   expect_match(chf_kable(dat, font = 12), "font-size: 12px", fixed = TRUE)
 })
 
+test_that("a fractional size is written the same whatever OutDec and digits say", {
+  skip_if_not_installed("withr")
+  local_mocked_bindings(chf_output = function() "paged")
+  withr::local_options(OutDec = ",", digits = 1)
+  expect_match(chf_kable(dat, font = 10.5), "font-size: 10.5px;", fixed = TRUE)
+  expect_match(chf_kable(dat, font = 12.75), "font-size: 12.75px;", fixed = TRUE)
+  withr::local_options(chef.font_paged = 10.5)
+  expect_match(chf_kable(dat), "font-size: 10.5px;", fixed = TRUE)
+})
+
 test_that("in a knit the print stylesheet is registered with the document", {
   skip_if_not_installed("withr")
   local_mocked_bindings(chf_output = function() "paged")

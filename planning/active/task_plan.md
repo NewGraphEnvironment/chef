@@ -30,11 +30,11 @@ Approved by the owner at the plan gate, 2026-11-15.
 
 ## Phase 1: Test that fails on the current code
 
-- [ ] In `tests/testthat/test-chf_kable.R`, add a test under
+- [x] In `tests/testthat/test-chf_kable.R`, add a test under
   `withr::local_options(OutDec = ",", digits = 1)` with `chf_output` mocked to `"paged"`:
   `font = 10.5` writes `font-size: 10.5px`, `font = 12.75` writes `font-size: 12.75px`,
   and `chef.font_paged = 10.5` read through `chf_font()` writes `font-size: 10.5px`
-- [ ] Run the file with `NOT_CRAN=true` and record in `progress.md` that it fails on the current code
+- [x] Run the file with `NOT_CRAN=true` and record in `progress.md` that it fails on the current code
 
 ## Phase 2: Fix
 
