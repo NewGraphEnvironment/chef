@@ -130,8 +130,9 @@ chf_dt <- function(dat,
     # noUiSlider throws: no column gets its slider. OutDec is "." only while DT builds the
     # widget, until DT writes the bounds itself. scipen is left alone, because the browser
     # reads e-notation. The data and every argument are evaluated first, in the caller's
-    # settings, so only what DT formats is written with a point: the bounds, and a numeric
-    # `colnames` or `caption` given in `...`. The cells are written at print time, outside.
+    # settings, so only what DT formats is written with a point: the bounds, and a number in
+    # `colnames`, `caption` or a `container` given in `...`. The cells are written at print
+    # time, outside.
     force(dat)
     list(...)
     old <- options(OutDec = ".")

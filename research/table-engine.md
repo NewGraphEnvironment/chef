@@ -374,8 +374,8 @@ What each one settles:
     `OutDec = "."`, and only that, while `DT::datatable()` runs. The data, the options and every
     argument in `...` are evaluated before it, in the caller's settings, and the cells are written
     at print time, outside it. Of a plain widget, the comma changes only `filterHTML`, so the pin
-    changes the bounds, plus a numeric `colnames` or `caption`, which DT itself formats and which
-    is now written with a point. Probe: unfixed, 3 / 0 / 0 sliders for `.` / `,` /
+    changes the bounds, plus a number in `colnames`, `caption` or a `container`, which DT itself
+    formats and which is now written with a point. Probe: unfixed, 3 / 0 / 0 sliders for `.` / `,` /
     `,` with `scipen = -5`; pinned, 3 / 3 / 3, nothing thrown.
   - The pin goes when DT writes the bounds itself. A fix and a draft report are on our fork
     (`NewGraphEnvironment/DT`, branch `slider-bounds-outdec`, issue 1), not yet sent upstream.

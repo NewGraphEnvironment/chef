@@ -114,3 +114,14 @@ build 3 sliders with ranges `125..1050`, `1..10` and the dates, and throw nothin
   rest of DT's testit suite passes (`pkgload::load_all(); testit::test_pkg("DT", "tests/testit")`).
 - Draft: fork issue NewGraphEnvironment/DT#1, in a fenced block so nothing in it links or pings.
   Not sent.
+
+## Code-check round 1 (2026-11-15, reviewer spawned 22:27 UTC; `review-round1.md`)
+
+- **DT fork, bug, fixed (f01d97b):** `sprintf('%.15g', p$min)` does not dispatch on class, so a
+  `bit64::integer64` column's bounds were written from its storage bits. Reproduced:
+  `4.94065645841247e-323` without the fix, `3`/`10` with `as.numeric()` first (OutDec ","). Not
+  covered by a DT test: bit64 is not in DT's Suggests; checked by the one-off probe both ways.
+- **Probe, fragile, fixed:** with no CSV, `prev` stayed `NULL` and `fill(NULL)` wrote an NA row.
+  Now starts from `res[0, ]`; a two-pass stand-in run writes 1 row each pass.
+- **Comment scope:** a number in a caller's `container` tag is also formatted by DT under the pin;
+  the code comment and research block now say so.
