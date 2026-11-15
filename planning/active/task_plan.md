@@ -86,15 +86,15 @@ only while kableExtra styled (`R/chf_kable.R:100-112`). The branch is cut from `
       full suite with `NOT_CRAN=true`
 
 ## Phase 4: The DT report, drafted
-- [ ] Homework for a DT entry in soul's `research/upstream-projects.md`: maintainers, stated
+- [x] Homework for a DT entry in soul's `research/upstream-projects.md`: maintainers, stated
       contribution policy and stance on AI-assisted work, whether a Claude co-authored commit
       has been merged, open-issue load, response pace
-- [ ] Fork `rstudio/DT` to `NewGraphEnvironment/DT`; a branch from upstream's `main` that writes
+- [x] Fork `rstudio/DT` to `NewGraphEnvironment/DT`; a branch from upstream's `main` that writes
       the slider bounds with a decimal point whatever `OutDec` says, with a test in DT's own
       style; no planning files and no `#N` in its commits
-- [ ] A fork issue labelled `upstream-draft`: about 200 words, thanks, the reprex, the options as
+- [x] A fork issue labelled `upstream-draft`: about 200 words, thanks, the reprex, the options as
       we see them, an offer of the pull request, and a sentence that Claude Code helped
-- [ ] Nothing posted to `rstudio/DT`: the draft goes in the final report for the owner
+- [x] Nothing posted to `rstudio/DT`: the draft goes in the final report for the owner
 
 ## Phase 5: Record
 - [ ] `research/table-engine.md`: a DT block beside the kableExtra one (what DT writes, what the

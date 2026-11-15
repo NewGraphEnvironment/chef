@@ -49,6 +49,7 @@ JSON and trims it to its text.
 | Error | Resolution |
 |-------|------------|
 | probe `rbind()` of old rows without the new `scipen` column errored after printing, so two runs wrote nothing (hidden by a `grep` on the output) | fill missing columns with NA before binding; print the rows written; re-ran base from a worktree of 6d2a2cf |
+| `gh repo fork --org NewGraphEnvironment` HTTP 422 (a user account) | plain `gh repo fork`, logged in as that account |
 | probe callback `$ operator is invalid for atomic vectors` hid the page exception | read the CDP message through `jsonlite::toJSON()`, assume no field |
 
 ## Phase 2: tests on the unfixed code (2026-11-15)
@@ -97,3 +98,19 @@ Browser probe on the fix at 66d7108 (Chrome 157, DT 0.34.0): `.`, `,` and `,` wi
 build 3 sliders with ranges `125..1050`, `1..10` and the dates, and throw nothing.
 `results_dt_outdec.csv` holds 12f3394 (Phase 1, scipen not recorded), 6d2a2cf (3 / 0 / 0) and
 66d7108 (3 / 3 / 3).
+
+## Phase 4: the DT report, drafted (2026-11-15)
+
+- Homework in soul `research/upstream-projects.md` (`rstudio/DT`, soul d5de3c0): Yihui Xie main
+  author; issue template demands reprex, `xfun::session_info('DT')`, dev-version try and three
+  boxes; CONTRIBUTING asks a signed contributor agreement for significant changes; no AI policy,
+  no Claude co-authored commit; ~207 open items; `#515`/`#516` (2018) fixed the same class.
+- `NewGraphEnvironment` is a user account, not an org: `gh repo fork --org NewGraphEnvironment`
+  fails with HTTP 422; a plain `gh repo fork` (gh is logged in as that account) made
+  `NewGraphEnvironment/DT`. Issues were off on the fork; turned on, label `upstream-draft` added.
+- Fix on fork branch `slider-bounds-outdec` (e51d349, from upstream `main` 6f957f3):
+  `columnFilterRow()` writes `data-min`/`data-max` with `sprintf('%.15g', ...)`. testit test
+  under `OutDec = ","`, `scipen = -5`: fails 4 assertions on `main`, passes on the branch; the
+  rest of DT's testit suite passes (`pkgload::load_all(); testit::test_pkg("DT", "tests/testit")`).
+- Draft: fork issue NewGraphEnvironment/DT#1, in a fenced block so nothing in it links or pings.
+  Not sent.
