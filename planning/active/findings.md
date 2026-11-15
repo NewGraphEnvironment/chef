@@ -24,7 +24,28 @@ Whole numbers and a default session (`OutDec = "."`) are unaffected. The defect 
 - [ ] chef's choice recorded here: wait for DT's fix, or pin `OutDec` around `DT::datatable()` in `chf_dt()` until it lands
 
 
+## Browser confirmation (Phase 1, 2026-11-15 22:20 UTC)
+
+`research/table-engine/probe_dt_outdec.R source` at 12f3394 (code identical to 7f4a5ed), DT 0.34.0,
+Chrome 157.0.8103.78 headless through chromote 0.5.1. Table: a fractional, a whole-number and a
+Date column, `chf_dt(tab, cols_freeze_left = 0)`, saved with `htmlwidgets::saveWidget()`.
+
+| OutDec | bounds written | sliders built | exception |
+|---|---|---|---|
+| `.` | `1.25`/`10.5`, `1`/`10`, ms dates | 3 (ranges `125..1050`, `1..10`, dates) | none |
+| `,` | `1,25`/`10,5`, `1`/`10`, ms dates | **0** | `Uncaught Error: noUiSlider: 'range' value isn't numeric.` |
+
+So the issue's reading of the source was right, and the damage is wider than the fractional
+column: the throw happens in the loop that builds the filter row, so no column gets a slider, the
+whole-number and Date columns included. The rows still render (3 of 3). Nothing is logged as a
+console error; the failure is an uncaught exception only.
+
+Probe wrong turn: the first capture callback assumed fields of the CDP message and itself errored
+(`$ operator is invalid for atomic vectors`), which hid the exception; it now keeps the message as
+JSON and trims it to its text.
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
+| probe callback `$ operator is invalid for atomic vectors` hid the page exception | read the CDP message through `jsonlite::toJSON()`, assume no field |

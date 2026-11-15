@@ -43,13 +43,13 @@ only while kableExtra styled (`R/chf_kable.R:100-112`). The branch is cut from `
   owner's word on the draft.
 
 ## Phase 1: Confirm in a browser
-- [ ] Install `chromote` with `pak` (a probe dependency only, not added to `DESCRIPTION`)
-- [ ] `research/table-engine/probe_dt_outdec.R`: save `chf_dt()` of a table with a fractional
+- [x] Install `chromote` with `pak` (a probe dependency only, not added to `DESCRIPTION`)
+- [x] `research/table-engine/probe_dt_outdec.R`: save `chf_dt()` of a table with a fractional
       column, a whole-number column and a Date column with `htmlwidgets::saveWidget()` under
       `OutDec = "."` and `","`, load each page in headless Chrome through chromote, and record
       the exceptions thrown (`Runtime.exceptionThrown`), the console errors, and whether each
       filter's slider was built (`.noUi-target` count), to `results_dt_outdec.csv`
-- [ ] Record the result, the error or its absence, in `findings.md`
+- [x] Record the result, the error or its absence, in `findings.md`
 
 ## Phase 2: Tests that fail on the unfixed code (`tests/testthat/test-chf_dt.R`)
 - [ ] Under `OutDec = ","` a fractional column's filter bounds are written `1.25` and `10.5`
