@@ -26,3 +26,8 @@
 - Full suite: 211 passed, 0 failed, 1 skip. lintr clean. Mutants in a worktree: the old guard
   turns the LaTeX-knit test red; dropping `on.exit` turns the OutDec-restore test red; dropping
   the pin turns the OutDec and LaTeX tests red.
+- Code-check round 4 (`review-round4.md`): Clean, with an enumeration of everything evaluated
+  while `OutDec` is "." (18 items) and after `styled()` (5): no cell is re-formatted on any
+  path, and `OutDec` comes back on return, error and `warn = 2`. That enumeration ends the loop.
+- Round 4's note, reproduced: `scipen = -5` writes `\fontsize{1.05e+01}` in LaTeX, as on the
+  base commit. Filed as #22 rather than widening this branch.

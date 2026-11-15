@@ -66,8 +66,8 @@ Approved by the owner at the plan gate, 2026-11-15.
 - [x] Tests pass (`devtools::test()`, FAIL and ERROR counts)
 - [x] `lintr::lint_package()` adds nothing on the touched files
 - [x] `devtools::document()` changes nothing (no roxygen edit expected)
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion, then `/gh-pr-push` with the PR opened into `scaffold`
 
 How each change is proved: the issue's own reprex
