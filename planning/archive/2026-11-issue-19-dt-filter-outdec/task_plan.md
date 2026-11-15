@@ -106,7 +106,7 @@ only while kableExtra styled (`R/chf_kable.R:100-112`). The branch is cut from `
       with the fork issue linked), and record the choice under `## Decisions`
 
 ## Owed at the end (reported, done after merge)
-- [ ] Post the upstream DT issue once the owner approves the draft, then number the pin's comment
+- [x] Post the upstream DT issue once the owner approves the draft, then number the pin's comment
 - [ ] Close #19 by hand after the merge into `scaffold`
 
 ## Validation

@@ -377,8 +377,9 @@ What each one settles:
     changes the bounds, plus a number in `colnames`, `caption` or a `container`, which DT itself
     formats and which is now written with a point. Probe: unfixed, 3 / 0 / 0 sliders for `.` / `,` /
     `,` with `scipen = -5`; pinned, 3 / 3 / 3, nothing thrown.
-  - The pin goes when DT writes the bounds itself. A fix and a draft report are on our fork
-    (`NewGraphEnvironment/DT`, branch `slider-bounds-outdec`, issue 1), not yet sent upstream.
+  - The pin goes when DT writes the bounds itself. Reported upstream as `rstudio/DT#1184`
+    (2026-11-15), with the tested fix inline; the fix and a test are on our fork
+    (`NewGraphEnvironment/DT`, branch `slider-bounds-outdec`).
 - **`chf_caption()`** keeps `my_tab_caption()`'s arguments and writes the `(#tab:label)`
   caption that bookdown needs to number a widget. It takes the label as an argument and
   defaults to the current chunk's label.

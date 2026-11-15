@@ -128,7 +128,7 @@ chf_dt <- function(dat,
     # DT 0.34.0 writes each filter slider's bounds into the HTML with as.character(), which
     # reads OutDec, so a comma session writes "1,25", the browser reads it as NaN, and
     # noUiSlider throws: no column gets its slider. OutDec is "." only while DT builds the
-    # widget, until DT writes the bounds itself. scipen is left alone, because the browser
+    # widget, until DT writes the bounds itself (reported as rstudio/DT#1184). scipen is left alone, because the browser
     # reads e-notation. The data and every argument are evaluated first, in the caller's
     # settings, so only what DT formats is written with a point: the bounds, and a number in
     # `colnames`, `caption` or a `container` given in `...`. The cells are written at print

@@ -49,6 +49,7 @@ and in soul's `research/upstream-projects.md` (`rstudio/DT`).
 ## Owed
 
 - Post the upstream DT issue once the owner approves the draft, then number the pin's comment
+  (done 2026-11-15 before the merge: `rstudio/DT#1184`, and the comment in `chf_dt()` names it)
 - Close #19 by hand after the merge into `scaffold`
 
 Closed by: PR into `scaffold` (number added at merge)
