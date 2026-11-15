@@ -346,9 +346,11 @@ What each one settles:
   - Which of the two it writes is decided inside `kable_styling()`: a pipe or markdown kable is
     re-parsed and rebuilt with `kbl()`, which picks LaTeX in a LaTeX knit. So a fix that
     formats the size before the call has to guess the renderer. Two did, and both broke a case.
-    `chf_kable()` instead passes the number unchanged and sets `OutDec = "."` only while
-    `kable_styling()` runs. No cell is re-formatted in that window: `kable()` wrote them before it.
-  - Not pinned: `scipen`. A strongly negative one still writes `\fontsize{1.05e+01}` (#22).
+    `chf_kable()` instead passes the number unchanged and sets `OutDec = "."` and `scipen = 0`
+    only while `kable_styling()` runs. No cell is re-formatted in that window: `kable()` wrote
+    them before it.
+  - *Revised 2026-11-15 (#22):* `scipen` is pinned too. Under `scipen = -5` kableExtra wrote
+    `\fontsize{1.05e+01}{1.25e+01}` in LaTeX, which LaTeX cannot read, and `1.05e+01px` in HTML.
 - **`chf_dt()`** keeps `my_dt_table()`'s arguments (less `style_input`, which its body never
   reads), filter, Buttons (Excel and CSV) and frozen columns.
 

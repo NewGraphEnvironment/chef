@@ -128,13 +128,29 @@ test_that("a fractional size is written the same whatever OutDec and digits say"
 test_that("the caller's OutDec is back once the table is styled", {
   skip_if_not_installed("withr")
   local_mocked_bindings(chf_output = function() "paged")
-  withr::local_options(OutDec = ",")
+  withr::local_options(OutDec = ",", scipen = -5)
   chf_kable(dat, font = 10.5)
   expect_identical(getOption("OutDec"), ",")
+  expect_identical(getOption("scipen"), -5L)
   # And when styling fails partway.
   local_mocked_bindings(kable_styling = function(...) stop("styling failed"), .package = "kableExtra")
   expect_error(chf_kable(dat, font = 10.5), "styling failed")
   expect_identical(getOption("OutDec"), ",")
+  expect_identical(getOption("scipen"), -5L)
+})
+
+test_that("a negative scipen does not write the size in e-notation", {
+  skip_if_not_installed("withr")
+  local_mocked_bindings(chf_output = function() "paged")
+  withr::local_options(scipen = -5)
+  expect_match(chf_kable(dat, font = 10.5), "font-size: 10.5px;", fixed = TRUE)
+  expect_match(chf_kable(dat, format = "latex", font = 10.5), "\\fontsize{10.5}{12.5}", fixed = TRUE)
+  # In a LaTeX knit kableExtra rebuilds a pipe table as LaTeX.
+  old <- knitr::opts_knit$get("rmarkdown.pandoc.to")
+  knitr::opts_knit$set(rmarkdown.pandoc.to = "latex")
+  withr::defer(knitr::opts_knit$set(rmarkdown.pandoc.to = old))
+  expect_match(chf_kable(dat, format = "pipe", font = 10.5, scroll = FALSE),
+               "\\fontsize{10.5}{12.5}", fixed = TRUE)
 })
 
 test_that("a table kableExtra styles as LaTeX still takes a numeric size", {

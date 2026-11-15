@@ -97,13 +97,14 @@ chf_kable <- function(dat,
                  table.attr = attrs, ...)
   }
   out <- html_kable(...)
-  # kableExtra writes a numeric size with paste0(), which reads the session's OutDec, so
-  # 10.5 could reach the CSS as "10,5px", which CSS drops. The number stays a number,
-  # because kableExtra chooses HTML or LaTeX after this point (a pipe table in a LaTeX knit
-  # becomes LaTeX, where it adds to the size), and OutDec is "." only while it styles. The
-  # cells were written by kable() above, in the caller's OutDec.
+  # kableExtra writes a numeric size with paste0(), which reads the session's OutDec and
+  # scipen, so 10.5 could reach the CSS as "10,5px", which CSS drops, or LaTeX as
+  # "\fontsize{1.05e+01}", which LaTeX cannot read. The number stays a number, because
+  # kableExtra chooses HTML or LaTeX after this point (a pipe table in a LaTeX knit becomes
+  # LaTeX, where it adds to the size), and both options are pinned only while it styles.
+  # The cells were written by kable() above, in the caller's settings.
   styled <- function(x) {
-    old <- options(OutDec = ".")
+    old <- options(OutDec = ".", scipen = 0)
     on.exit(options(old))
     x
   }
