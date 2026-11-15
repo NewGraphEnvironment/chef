@@ -159,3 +159,29 @@ saves both. Fixed: DT suite all pass; upstream `main`: 4 assertions fail.
   frames): no file; other rows with fewer or the same columns; only this run's rows with fewer or
   the same columns; an empty file; mixed rows. 7 of 7 write the expected rows, none all-NA. The
   round-1 line fails "only this run's rows, fewer cols" with the reviewer's error.
+
+## Code-check round 3 (2026-11-15, reviewer spawned 22:40 UTC; `review-round3.md`)
+
+- **Probe, bug, on an axis the round-2 enumeration did not cover (values, not shapes):**
+  `read.csv()` turned a column of `""` into logical `NA` and the merge wrote it back, so a
+  measured "no console error" read `NA` ("not recorded"). Reproduced in the committed CSV: rows
+  for 12f3394 and 6d2a2cf had `console_errors` `NA`. Fixed: read back with
+  `colClasses = "character"`. The CSV was rebuilt from runs, not edited: 65478da's file (the
+  12f3394 rows, written before any merge), then the fixed probe run in worktrees of 6d2a2cf and
+  66d7108. Same verdicts as before (3/0/0 unfixed, 3/3/3 fixed), every `console_errors` `""`.
+- **Mechanism (reviewer's, accepted over mine):** each fix was checked against the inputs its
+  symptom showed, not everything the code receives (code-check.md "A fixture that cannot reach
+  the failure mode"): doubles of 15 digits on the DT side; row and column shapes on the probe
+  side, never the values a read-back returns.
+- **Reviewer's 16-place walk, verdicts kept:** clean except the finding above. Not filed:
+  `OutDec = ""` (R warns it will become an error) makes the fork's `num()` fail with a
+  zero-length pattern where upstream wrote `125`; an integer64 `font_size` in `chf_css_size()`
+  (predates the branch); a caller's fractional `width` written at print time outside the pin;
+  upstream's own 15-digit cut under a negative scipen and in `doGlobalSearch()`.
+
+### Enumeration, value axis (ends the loop with the round-2 enumeration)
+
+The script's own merge lines run twice over the real CSV with a new run label: every earlier
+cell comes back identical (2 `NA` cells, the unrecorded scipen, and 16 `""` cells, before and
+after). With the old `read.csv(stringsAsFactors = FALSE)` the same run gives 10 `NA` and 8 `""`.
+The 7 row-state cases still pass.

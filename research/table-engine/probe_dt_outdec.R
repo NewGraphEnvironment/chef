@@ -88,7 +88,9 @@ print(t(res))
 out <- file.path("research", "table-engine", "results_dt_outdec.csv")
 # With no earlier file, the earlier rows are none: a zero-row frame, not NULL, which fill()
 # would turn into a row of NA.
-prev <- if (file.exists(out)) utils::read.csv(out, stringsAsFactors = FALSE) else res[0, ]
+# Every column read back as text: read.csv() would turn a column of "" (nothing thrown) into
+# NA, which here means "not recorded", and write that back.
+prev <- if (file.exists(out)) utils::read.csv(out, colClasses = "character") else res[0, ]
 prev <- prev[!prev$from %in% from, , drop = FALSE]
 # Rows from a run with fewer columns get NA in the newer ones: the setting was not recorded.
 cols <- union(names(prev), names(res))
