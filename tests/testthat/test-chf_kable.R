@@ -115,6 +115,43 @@ test_that("the type size is chf_font()'s unless font is given", {
   expect_match(chf_kable(dat, font = 12), "font-size: 12px", fixed = TRUE)
 })
 
+test_that("a fractional size is written the same whatever OutDec and digits say", {
+  skip_if_not_installed("withr")
+  local_mocked_bindings(chf_output = function() "paged")
+  withr::local_options(OutDec = ",", digits = 1)
+  expect_match(chf_kable(dat, font = 10.5), "font-size: 10.5px;", fixed = TRUE)
+  expect_match(chf_kable(dat, font = 12.75), "font-size: 12.75px;", fixed = TRUE)
+  withr::local_options(chef.font_paged = 10.5)
+  expect_match(chf_kable(dat), "font-size: 10.5px;", fixed = TRUE)
+})
+
+test_that("the caller's OutDec is back once the table is styled", {
+  skip_if_not_installed("withr")
+  local_mocked_bindings(chf_output = function() "paged")
+  withr::local_options(OutDec = ",")
+  chf_kable(dat, font = 10.5)
+  expect_identical(getOption("OutDec"), ",")
+  # And when styling fails partway.
+  local_mocked_bindings(kable_styling = function(...) stop("styling failed"), .package = "kableExtra")
+  expect_error(chf_kable(dat, font = 10.5), "styling failed")
+  expect_identical(getOption("OutDec"), ",")
+})
+
+test_that("a table kableExtra styles as LaTeX still takes a numeric size", {
+  skip_if_not_installed("withr")
+  local_mocked_bindings(chf_output = function() "paged")
+  withr::local_options(OutDec = ",")
+  expect_match(chf_kable(dat, format = "latex", font = 10.5), "\\fontsize{10.5}", fixed = TRUE)
+  # In a LaTeX knit kableExtra rebuilds a pipe or markdown table as LaTeX.
+  old <- knitr::opts_knit$get("rmarkdown.pandoc.to")
+  knitr::opts_knit$set(rmarkdown.pandoc.to = "latex")
+  withr::defer(knitr::opts_knit$set(rmarkdown.pandoc.to = old))
+  for (fmt in c("pipe", "markdown")) {
+    expect_match(chf_kable(dat, format = fmt, font = 10.5, scroll = FALSE),
+                 "\\fontsize{10.5}", fixed = TRUE, info = fmt)
+  }
+})
+
 test_that("in a knit the print stylesheet is registered with the document", {
   skip_if_not_installed("withr")
   local_mocked_bindings(chf_output = function() "paged")

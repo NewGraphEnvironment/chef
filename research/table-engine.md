@@ -1,7 +1,7 @@
 # Which table engine prints a long table cleanly in the paged PDF
 
 **Verified:** 2026-11-12 (pagedown), 2026-11-13 (Typst; the tall row under "Limits"), 2026-11-14
-(widget captions) · **Issues:** #1, #3, #6, #7, #9, #13 · **Produced by:**
+(widget captions), 2026-11-15 (kableExtra type size) · **Issues:** #1, #3, #6, #7, #9, #13, #18, #22 · **Produced by:**
 `research/table-engine/probe_caption.R` for the widget captions (2026-11-14);
 `research/table-engine/run_engines.R`, `check_outputs.R` and `probe_output.R` (runs 2026-11-12
 19:59–20:37 UTC, `results.csv`, `checks.csv`, PDFs in `research/table-engine/out/`);
@@ -337,6 +337,18 @@ What each one settles:
     9 rows, so the test counts split rows as well as ids.
   - **Scroll box.** An explicit `scroll = TRUE` in paged output is ignored, with a message. The
     owner decided this.
+
+  *Revised 2026-11-15 (#18):* the type size, read from kableExtra 1.4.0's source and probed.
+  - kableExtra writes a numeric `font_size` with `paste0()`: `"<n>px"` in HTML, and
+    `\fontsize{<n>}{<n + 2>}` in LaTeX, where it adds to the number. `paste0()` follows the
+    session's `OutDec` and `scipen`, not `digits`, so under `OutDec = ","` 10.5 reached the CSS
+    as `10,5px`, which a browser drops.
+  - Which of the two it writes is decided inside `kable_styling()`: a pipe or markdown kable is
+    re-parsed and rebuilt with `kbl()`, which picks LaTeX in a LaTeX knit. So a fix that
+    formats the size before the call has to guess the renderer. Two did, and both broke a case.
+    `chf_kable()` instead passes the number unchanged and sets `OutDec = "."` only while
+    `kable_styling()` runs. No cell is re-formatted in that window: `kable()` wrote them before it.
+  - Not pinned: `scipen`. A strongly negative one still writes `\fontsize{1.05e+01}` (#22).
 - **`chf_dt()`** keeps `my_dt_table()`'s arguments (less `style_input`, which its body never
   reads), filter, Buttons (Excel and CSV) and frozen columns.
 
