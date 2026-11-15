@@ -38,10 +38,14 @@ Approved by the owner at the plan gate, 2026-11-15.
 
 ## Phase 2: Fix
 
-- [ ] In `R/chf_kable.R`, format a numeric `font` with `sprintf("%.15g", font)` plus `"px"`
+- [x] In `R/chf_kable.R`, format a numeric `font` with `sprintf("%.15g", font)` plus `"px"`
   before `kable_styling()`, with a one-line comment on why (`OutDec`, as in `chf_css_size()`)
-- [ ] The new test passes, and the existing `"font-size: 7px"` / `"12px"` assertions still pass
-- [ ] Put the old line back to confirm the new test goes red, then restore the fix
+- [x] Plan correction (Plan review, Blocker): leave the number as is when a caller's
+  `format = "latex"` in `...` reaches `kable_styling()`, whose LaTeX path adds to it
+  (`row_height <- font_size + 2`); test that `format = "latex", font = 10` still returns a
+  `knitr_kable`
+- [x] The new test passes, and the existing `"font-size: 7px"` / `"12px"` assertions still pass
+- [x] Put the old line back to confirm the new test goes red, then restore the fix
 
 ## Owed at the end (reported, done after merge)
 
@@ -49,9 +53,9 @@ Approved by the owner at the plan gate, 2026-11-15.
 
 ## Validation
 
-- [ ] Tests pass (`devtools::test()`, FAIL and ERROR counts)
-- [ ] `lintr::lint_package()` adds nothing on the touched files
-- [ ] `devtools::document()` changes nothing (no roxygen edit expected)
+- [x] Tests pass (`devtools::test()`, FAIL and ERROR counts)
+- [x] `lintr::lint_package()` adds nothing on the touched files
+- [x] `devtools::document()` changes nothing (no roxygen edit expected)
 - [ ] `/code-check` clean (once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion, then `/gh-pr-push` with the PR opened into `scaffold`

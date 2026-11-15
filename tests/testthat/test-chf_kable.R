@@ -125,6 +125,11 @@ test_that("a fractional size is written the same whatever OutDec and digits say"
   expect_match(chf_kable(dat), "font-size: 10.5px;", fixed = TRUE)
 })
 
+test_that("a caller's format = \"latex\" still takes a numeric size", {
+  local_mocked_bindings(chf_output = function() "paged")
+  expect_s3_class(chf_kable(dat, format = "latex", font = 10), "knitr_kable")
+})
+
 test_that("in a knit the print stylesheet is registered with the document", {
   skip_if_not_installed("withr")
   local_mocked_bindings(chf_output = function() "paged")

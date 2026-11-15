@@ -97,8 +97,15 @@ chf_kable <- function(dat,
                  table.attr = attrs, ...)
   }
   out <- html_kable(...)
+  # A number is written here, not by kableExtra, whose paste0() reads the session's OutDec
+  # and could write 10.5 as "10,5px", which CSS drops. sprintf() as in chf_css_size().
+  # A caller's format = "latex" keeps the number: kableExtra adds to it there.
+  font_size <- font
+  if (is.numeric(font) && !identical(attr(out, "format"), "latex")) {
+    font_size <- paste0(sprintf("%.15g", font), "px")
+  }
   out <- kableExtra::kable_styling(out, c("condensed", "responsive"), full_width = TRUE,
-                                   font_size = font)
+                                   font_size = font_size)
   if (!is.null(footnote_text)) {
     out <- kableExtra::footnote(out, symbol = footnote_text)
   }
