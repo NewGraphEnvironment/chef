@@ -113,7 +113,7 @@ only while kableExtra styled (`R/chf_kable.R:100-112`). The branch is cut from `
 - [x] Tests pass
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
 How each change is proved:
 - The bug: the Phase 1 probe shows the comma page's console error, or its absence, in Chrome.
