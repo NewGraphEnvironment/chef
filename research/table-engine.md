@@ -1,8 +1,9 @@
 # Which table engine prints a long table cleanly in the paged PDF
 
 **Verified:** 2026-11-12 (pagedown), 2026-11-13 (Typst; the tall row under "Limits"), 2026-11-14
-(widget captions), 2026-11-15 (kableExtra type size) · **Issues:** #1, #3, #6, #7, #9, #13, #18, #22 · **Produced by:**
+(widget captions), 2026-11-15 (kableExtra type size; DT filter sliders) · **Issues:** #1, #3, #6, #7, #9, #13, #18, #19, #22 · **Produced by:**
 `research/table-engine/probe_caption.R` for the widget captions (2026-11-14);
+`probe_dt_outdec.R` for the DT filter sliders (runs 2026-11-15, `results_dt_outdec.csv`);
 `research/table-engine/run_engines.R`, `check_outputs.R` and `probe_output.R` (runs 2026-11-12
 19:59–20:37 UTC, `results.csv`, `checks.csv`, PDFs in `research/table-engine/out/`);
 `probe_tall_row.R` (run 2026-11-13 18:11–18:15 UTC, `results_tall_row.csv`);
@@ -356,7 +357,28 @@ What each one settles:
 
   *Revised 2026-11-13 (#8):* `font_size` defaults to `chf_font()`, not `"11px"`, so one option
   sets the web type size for both tables; a number reads as pixels. The owner decided this at the
-  gate. Otherwise the widget is `identical()` to `my_dt_table()`'s on the calls the reports make.
+  gate. Otherwise the widget is `identical()` to `my_dt_table()`'s on the calls the reports make,
+  in a session whose `OutDec` is `"."`.
+
+  *Revised 2026-11-15 (#19):* the filter sliders under a comma `OutDec`, measured with
+  `table-engine/probe_dt_outdec.R` (DT 0.34.0, Chrome 157 through chromote 0.5.1;
+  `results_dt_outdec.csv`).
+  - DT writes each numeric column's slider bounds into the filter row's HTML through htmltools,
+    which formats them with `as.character()`, and that follows `OutDec`. Under `OutDec = ","` a
+    fractional column's bounds read `1,25`, `datatables.js` reads them with unary `+` as `NaN`,
+    and noUiSlider throws `'range' value isn't numeric`. The throw stops the filter row, so **no**
+    column gets its slider, whole-number and Date columns included; the rows still show. With a
+    negative `scipen` the whole-number and Date bounds take the comma too (`1,5e+05`). DT's
+    `main` (0.34.1.9000) writes them the same way.
+  - `scipen` alone breaks nothing: the browser reads `1.25e+00`. So `chf_dt()` sets
+    `OutDec = "."`, and only that, while `DT::datatable()` runs. The data, the options and every
+    argument in `...` are evaluated before it, in the caller's settings, and the cells are written
+    at print time, outside it. Of a plain widget, the comma changes only `filterHTML`, so the pin
+    changes the bounds, plus a numeric `colnames` or `caption`, which DT itself formats and which
+    is now written with a point. Probe: unfixed, 3 / 0 / 0 sliders for `.` / `,` /
+    `,` with `scipen = -5`; pinned, 3 / 3 / 3, nothing thrown.
+  - The pin goes when DT writes the bounds itself. A fix and a draft report are on our fork
+    (`NewGraphEnvironment/DT`, branch `slider-bounds-outdec`, issue 1), not yet sent upstream.
 - **`chf_caption()`** keeps `my_tab_caption()`'s arguments and writes the `(#tab:label)`
   caption that bookdown needs to number a widget. It takes the label as an argument and
   defaults to the current chunk's label.

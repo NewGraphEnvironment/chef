@@ -97,11 +97,11 @@ only while kableExtra styled (`R/chf_kable.R:100-112`). The branch is cut from `
 - [x] Nothing posted to `rstudio/DT`: the draft goes in the final report for the owner
 
 ## Phase 5: Record
-- [ ] `research/table-engine.md`: a DT block beside the kableExtra one (what DT writes, what the
+- [x] `research/table-engine.md`: a DT block beside the kableExtra one (what DT writes, what the
       browser did, the pin and its scope), with a `Verified:` date, and the README row if needed
-- [ ] Revise `research/table-engine.md`'s sentence that the widget is `identical()` to
+- [x] Revise `research/table-engine.md`'s sentence that the widget is `identical()` to
       `my_dt_table()`'s, no longer true under a comma `OutDec` (review item 8)
-- [ ] Edit #19's body: correct "whole numbers are unaffected" (every slider fails, and a
+- [x] Edit #19's body: correct "whole numbers are unaffected" (every slider fails, and a
       negative `scipen` breaks whole-number and Date bounds too); tick the browser box with its result, the draft box (drafted, not sent,
       with the fork issue linked), and record the choice under `## Decisions`
 
