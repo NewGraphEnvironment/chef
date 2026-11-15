@@ -76,6 +76,26 @@ render_chf_kable <- function(tab, fmt, env = parent.frame()) {
   pdf
 }
 
+# Knit a one-chapter web book (bookdown::gitbook) whose chunks are `chunk_lines`, with
+# `tab` saved as tab.rds beside it and a cross-reference to `tab:crossings` before and after
+# the chunks, and return the HTML file. The files live until the calling test ends.
+render_web_book <- function(tab, chunk_lines, env = parent.frame()) {
+  d <- withr::local_tempdir("chef-web-", .local_envir = env)
+  saveRDS(tab, file.path(d, "tab.rds"))
+  writeLines(c(
+    "---", "title: probe", "site: bookdown::bookdown_site", "---", "",
+    "# Results", "",
+    "Before the table: Table \\@ref(tab:crossings) lists the crossings.", "",
+    chunk_lines, "",
+    "After the table: Table \\@ref(tab:crossings) again."
+  ), file.path(d, "index.Rmd"))
+  writeLines(c('book_filename: "probe"', "new_session: no"), file.path(d, "_bookdown.yml"))
+  withr::with_dir(d, bookdown::render_book(
+    "index.Rmd", output_format = bookdown::gitbook(), quiet = TRUE, envir = new.env(),
+    output_dir = "_out"
+  ))
+}
+
 # The visible text of a rendered output: every page of a PDF, the body of an HTML page.
 # Runs of white space, the no-break space included, read as one space.
 output_text <- function(f) {

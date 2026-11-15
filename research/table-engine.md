@@ -1,7 +1,8 @@
 # Which table engine prints a long table cleanly in the paged PDF
 
-**Verified:** 2026-11-12 (pagedown), 2026-11-13 (Typst; the tall row under "Limits") · **Issues:**
-#1, #3, #6, #7, #13 · **Produced by:**
+**Verified:** 2026-11-12 (pagedown), 2026-11-13 (Typst; the tall row under "Limits"), 2026-11-14
+(widget captions) · **Issues:** #1, #3, #6, #7, #9, #13 · **Produced by:**
+`research/table-engine/probe_caption.R` for the widget captions (2026-11-14);
 `research/table-engine/run_engines.R`, `check_outputs.R` and `probe_output.R` (runs 2026-11-12
 19:59–20:37 UTC, `results.csv`, `checks.csv`, PDFs in `research/table-engine/out/`);
 `probe_tall_row.R` (run 2026-11-13 18:11–18:15 UTC, `results_tall_row.csv`);
@@ -296,7 +297,7 @@ choices those calls now make by hand into defaults.
 | `chf_output()`: `"paged"`, `"web"` or `"shiny"` | the `gitbook_on` switch and the script that rewrites it | none | all |
 | `chf_kable(dat, caption_text = "", font = chf_font(), footnote_text = NULL, scroll = NULL, scroll_box_height = "500px", col_width_min = NULL, width_min = "1.0in", ...)` | `fpr::fpr_kable()` | kableExtra | paged PDF, web book |
 | `chf_dt(dat, cols_freeze_left = 3, page_length = 10, col_align = "dt-center", font_size = "11px", ...)` | `my_dt_table()` (staticimports) | DT | web book, Shiny |
-| `chf_caption(caption_text, tip_flag = TRUE, tip_text = ..., label = knitr::opts_current$get("label"))` | `my_tab_caption()` (staticimports) | raw HTML caption | web book |
+| `chf_caption(caption_text, tip_flag = TRUE, tip_text = ..., label = knitr::opts_current$get("label"))`; `chf_dt(..., caption_text = NULL)` writes it from the table's own chunk (#9) | `my_tab_caption()` (staticimports) | raw HTML caption | web book |
 
 What each one settles:
 
@@ -345,13 +346,36 @@ What each one settles:
 - **`chf_caption()`** keeps `my_tab_caption()`'s arguments and writes the `(#tab:label)`
   caption that bookdown needs to number a widget. It takes the label as an argument and
   defaults to the current chunk's label.
+
+  *Revised 2026-11-14 (#9):* measured with `table-engine/probe_caption.R` (bookdown 0.47,
+  DT 0.34.0, htmlwidgets 1.6.4) in a gitbook:
+  - bookdown numbers a table caption only on an HTML line starting `<caption` (or the line
+    after one). A tag printed in its own chunk, raw HTML `cat()` under `results = "asis"`, and
+    a tag put in front of the widget with `htmlwidgets::prependContent()` were all numbered,
+    with references before and after resolved.
+  - DT's own `caption =` is not numbered: the label stays literal in the widget's JSON while
+    references to it still get the number.
+  - A label with `_` numbers nothing and leaves `@ref()` literal. References resolve by
+    `[-:[:alnum:]]`, so a label with `/` or a non-ASCII letter gets a number no reference
+    reaches; chef accepts ASCII letters, digits and `-` only.
+  - Quarto does not read `(#tab:)`; it numbers a chunk with `#| label: tbl-` and `#| tbl-cap:`.
+    A Quarto knit sets knitr's `quarto.version` option, which `chf_caption()` reads to stop.
+  - A Shiny render drops prepended content, and outside bookdown nothing numbers `(#tab:)`
+    (knitr writes a label only when bookdown sets `bookdown.internal.label`), so in a plain
+    R Markdown knit, a Shiny app or at the console `chf_dt()` uses DT's caption, unnumbered.
+    In a Quarto knit it stops, as `chf_caption()` does.
+
+  So `chf_caption()` returns an HTML tag (no `results = "asis"`), and `chf_dt()` takes
+  `caption_text`, after `...` because before it R would partially match `caption =` to it, and
+  writes the numbered caption in front of the widget. The owner set backwards compatibility
+  aside as a constraint: the reports keep their own copies, and the forwarder (#17) adapts.
 - **Forwarders.**
   - fpr keeps `fpr_kable()`, which warns once and passes its arguments to `chef::chf_kable()`.
   - staticimports copies its functions into each report when the report calls
     `staticimports::import()`, so its copies become calls to `chf_dt()` and `chf_caption()`.
     The once-per-session warning lives in the copy.
-- **Imports.** `knitr`, `kableExtra` and `DT` in `Imports`, plus `htmltools` for the page CSS;
-  `shiny` in `Suggests`, for `chf_output()`.
+- **Imports.** `knitr`, `kableExtra` and `DT` in `Imports`, plus `htmltools` for the page CSS
+  and `htmlwidgets` for `chf_dt()`'s caption; `shiny` in `Suggests`, for `chf_output()`.
 - **fpr issues.** The move closes fpr#96 and fpr#129. fpr#71 (the List of Tables) moves to chef
   as a known limit.
 
