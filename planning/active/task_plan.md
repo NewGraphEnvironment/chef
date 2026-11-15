@@ -52,24 +52,36 @@ only while kableExtra styled (`R/chf_kable.R:100-112`). The branch is cut from `
 - [x] Record the result, the error or its absence, in `findings.md`
 
 ## Phase 2: Tests that fail on the unfixed code (`tests/testthat/test-chf_dt.R`)
-- [ ] Under `OutDec = ","` a fractional column's filter bounds are written `1.25` and `10.5`
+- [x] Under `OutDec = ","` a fractional column's filter bounds are written `1.25` and `10.5`
       (read from `$x$filterHTML`)
-- [ ] `OutDec` is the caller's again after `chf_dt()` returns
-- [ ] An argument in `...` is evaluated in the caller's settings, not the pin's:
+- [x] `OutDec` is the caller's again after `chf_dt()` returns
+- [x] An argument in `...` is evaluated in the caller's settings, not the pin's:
       `colnames = paste("a", 1.5)` reads `"a 1,5"` under `OutDec = ","`
-- [ ] Measure whether `scipen` changes the written bounds (as it did for kableExtra in #22); if it
-      does, add a test and pin it too, and if not, pin only `OutDec` and say so in the comment
-- [ ] Watch the new tests fail on the base commit
+- [x] Measure whether `scipen` changes the written bounds (as it did for kableExtra in #22); if it
+      does, add a test and pin it too, and if not, pin only `OutDec` and say so in the comment.
+      *Revised after the plan review:* it does change them (`1.25e+00` under scipen -5), but
+      JavaScript's unary `+` reads e-notation, so only `OutDec` is pinned. The question is
+      whether the browser reads the bound, not whether the string changed.
+- [x] `dat` is evaluated in the caller's settings: `data.frame(x = format(1.5))` stays `"1,5"`
+      (review item 1)
+- [x] `OutDec` is the caller's again after an error raised under the pin (`options` given twice)
+- [x] Under `OutDec = ","` with `scipen = -5`, every bound (fractional, whole-number, Date) parses
+      as a number (review item 4)
+- [x] Watch the bounds tests fail on the base commit; the restore and caller-settings tests pass
+      there (base has no pin) and are proved by mutants instead
 
 ## Phase 3: The pin in `chf_dt()` (`R/chf_dt.R`)
-- [ ] Force `...` (`list(...)`) before the pin, so the caller's promises are evaluated in the
+- [ ] Force `dat`, the option scalars and `...` (`list(...)`, inside `dt()` so the caption
+      promise is forced too) before the pin, so the caller's promises are evaluated in the
       caller's settings and then passed on already evaluated
 - [ ] Wrap the `DT::datatable()` call in `dt()` in `options(OutDec = ".")`, restored with
       `on.exit()`, with a comment saying why and that it comes out when DT writes the bounds
       itself (the upstream item described in words, numbered only after it exists)
-- [ ] List what runs under the pin (cells go through jsonlite, which does not read `OutDec`;
-      the caption and `...` were evaluated before it) and record it in `findings.md`
-- [ ] Re-run the Phase 1 probe on the branch: the comma page builds its sliders with no error
+- [ ] List what runs under the pin (cells go through jsonlite at print time, outside it; the
+      caller's arguments were evaluated before it; a numeric `colnames` or `caption` that DT
+      itself formats is now written with a point) and record it in `findings.md`
+- [ ] Re-run the Phase 1 probe on the branch: the comma page builds its sliders with no error,
+      with `scipen` negative as well
 - [ ] `devtools::document()`, `lintr::lint_package()` (compared per file against the base),
       full suite with `NOT_CRAN=true`
 
@@ -87,7 +99,10 @@ only while kableExtra styled (`R/chf_kable.R:100-112`). The branch is cut from `
 ## Phase 5: Record
 - [ ] `research/table-engine.md`: a DT block beside the kableExtra one (what DT writes, what the
       browser did, the pin and its scope), with a `Verified:` date, and the README row if needed
-- [ ] Edit #19's body: tick the browser box with its result, the draft box (drafted, not sent,
+- [ ] Revise `research/table-engine.md`'s sentence that the widget is `identical()` to
+      `my_dt_table()`'s, no longer true under a comma `OutDec` (review item 8)
+- [ ] Edit #19's body: correct "whole numbers are unaffected" (every slider fails, and a
+      negative `scipen` breaks whole-number and Date bounds too); tick the browser box with its result, the draft box (drafted, not sent,
       with the fork issue linked), and record the choice under `## Decisions`
 
 ## Owed at the end (reported, done after merge)

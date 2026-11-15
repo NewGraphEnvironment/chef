@@ -49,3 +49,18 @@ JSON and trims it to its text.
 | Error | Resolution |
 |-------|------------|
 | probe callback `$ operator is invalid for atomic vectors` hid the page exception | read the CDP message through `jsonlite::toJSON()`, assume no field |
+
+## Phase 2: tests on the unfixed code (2026-11-15)
+
+`test-chf_dt.R` at 65478da plus the new tests: the two bounds tests fail (1 and 2 expectations:
+`1,25`/`10,5`, and under scipen -5 every bound carries a comma); the restore and caller-settings
+tests pass, since base has no pin. They are proved by mutants in Phase 3.
+
+`scipen` measured (DT 0.34.0, R 4.5.2): under scipen -5, `1.25` is written `1.25e+00`; under 10,
+`1e+05` is written `100000`. JS `+"1.25e+00"` is 1.25, so scipen alone breaks nothing; with a comma
+OutDec and a negative scipen, whole-number and Date bounds break too (`1,5e+05`,
+`1,7040672e+12`). Only `OutDec` is pinned.
+
+Everything a comma OutDec changes in a plain `DT::datatable(filter = "top")` widget, by
+`all.equal()` of the two widgets: `filterHTML`, stored in `x`, `preRenderHook`'s environment and its
+`params`. The cells (`x$data`) are the same and are serialised at print time.

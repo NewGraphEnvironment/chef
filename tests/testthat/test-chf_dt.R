@@ -82,6 +82,52 @@ test_that("the rows-per-page menu reads the same whatever scipen says", {
   expect_identical(chf_dt(crossings())$x$options$lengthMenu[[2]], c("5", "10", "25", "50", "All"))
 })
 
+# The filter sliders' bounds, as DT writes them into the filter row's HTML.
+slider_bounds <- function(w) {
+  h <- w$x$filterHTML
+  m <- regmatches(h, gregexpr('data-(min|max)="[^"]*"', h))[[1]]
+  sub('^data-(min|max)="([^"]*)"$', "\\2", m)
+}
+
+# A table with every kind of column DT gives a slider: fractional, whole-number and Date.
+slider_tab <- function() {
+  data.frame(
+    fractional = c(1.25, 10.5),
+    whole = c(150000, 250000),
+    day = as.Date(c("2020-01-01", "2021-06-30"))
+  )
+}
+
+test_that("a fractional column's slider bounds are written with a point whatever OutDec says", {
+  withr::local_options(OutDec = ",")
+  expect_identical(slider_bounds(chf_dt(slider_tab()))[1:2], c("1.25", "10.5"))
+})
+
+test_that("every slider bound is a number the browser can read, whatever OutDec and scipen say", {
+  withr::local_options(OutDec = ",", scipen = -5)
+  b <- slider_bounds(chf_dt(slider_tab()))
+  expect_length(b, 6)
+  # DT reads a bound with JavaScript's unary +, which takes e-notation but no comma.
+  expect_true(all(grepl("^-?[0-9]+(\\.[0-9]+)?(e[+-][0-9]+)?$", b)), info = paste(b, collapse = " "))
+  expect_identical(as.numeric(b[1:2]), c(1.25, 10.5))
+})
+
+test_that("the caller's OutDec is back once the table is built, and after an error", {
+  withr::local_options(OutDec = ",")
+  chf_dt(slider_tab())
+  expect_identical(getOption("OutDec"), ",")
+  # Given twice, `options` stops R matching the call to DT::datatable(), under the pin.
+  expect_error(chf_dt(slider_tab(), options = list()))
+  expect_identical(getOption("OutDec"), ",")
+})
+
+test_that("the data and the arguments in ... are evaluated in the caller's OutDec", {
+  withr::local_options(OutDec = ",")
+  w <- chf_dt(data.frame(x = format(1.5)), colnames = paste("a", 1.5))
+  expect_identical(w$x$data$x, "1,5")
+  expect_match(w$x$container, "<th>a 1,5</th>", fixed = TRUE)
+})
+
 test_that("a type size that is not one number or one CSS length is refused", {
   for (bad in list(NULL, NA, NA_real_, NA_character_, "", c(9, 11), TRUE, Inf, -1,
                    "11px'); alert(1); ('", "11\"px", list(11))) {
