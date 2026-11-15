@@ -125,3 +125,37 @@ build 3 sliders with ranges `125..1050`, `1..10` and the dates, and throw nothin
   Now starts from `res[0, ]`; a two-pass stand-in run writes 1 row each pass.
 - **Comment scope:** a number in a caller's `container` tag is also formatted by DT under the pin;
   the code comment and research block now say so.
+
+## Code-check round 2 (2026-11-15, reviewer spawned 22:32 UTC; `review-round2.md`)
+
+All three reproduced; two sit inside round 1's fixes, so the loop now ends on an enumeration.
+
+- **DT fork, bug inside round 1's fix:** `sprintf('%.15g')` cut a 16-digit whole number
+  (`1234567890123456` -> `1.23456789012346e+15`, above the column's minimum), and
+  `as.numeric()` did the same to integer64. **Mechanism:** each fix *replaced* `as.character()`
+  with another formatter, and each replacement dropped a property `as.character()` had (class
+  dispatch, then exact digits). Fixed at the mechanism (4a3daa4): keep `as.character()` and turn
+  `OutDec`'s mark back into a point (`num()`), so the digits are upstream's exactly. integer64
+  `9007199254740993` is written in full.
+- **DT fork, fragile:** the slider box's `opacity` was written `0,5` under a comma (CSS drops it).
+  Now through `num()` too.
+- **Probe, fragile inside round 1's fix:** a zero-row `prev` with a column to add raised
+  "replacement has 1 row, data has 0". `rep(NA, nrow(x))`.
+
+Fork test rewritten (the `sprintf` version asserted `100000` under scipen -5, which
+`as.character()` writes `1e+05`, read fine by JS): exact strings at scipen 0, including 16 digits
+and the opacity; no comma and correct values at scipen -5. My first version leaked `scipen = -5`
+into the later test files (`op` saved only OutDec), which showed as 6 failures elsewhere; `op` now
+saves both. Fixed: DT suite all pass; upstream `main`: 4 assertions fail.
+
+### Enumeration (ends the loop)
+
+- **DT, every value the filter row writes into HTML** (`columnFilterRow()`, `columnFilters()`,
+  by grep of `paste0|sprintf|data-|style|toJSON|as.character`): 3 numbers from R values,
+  `opacity`, `data-min`, `data-max`, all through `num()`; `data-scale` is an R integer
+  (`i = 0L`, `+ 1L`), which as.character() writes with no decimal mark; `data-options` is JSON of
+  strings; `data-type` is a string; the rest are literals. Nothing above its source.
+- **Probe, every starting state of the CSV** (the script's own merge lines, eval'd over stand-in
+  frames): no file; other rows with fewer or the same columns; only this run's rows with fewer or
+  the same columns; an empty file; mixed rows. 7 of 7 write the expected rows, none all-NA. The
+  round-1 line fails "only this run's rows, fewer cols" with the reviewer's error.

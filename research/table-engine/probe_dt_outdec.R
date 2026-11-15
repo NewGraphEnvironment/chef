@@ -93,7 +93,8 @@ prev <- prev[!prev$from %in% from, , drop = FALSE]
 # Rows from a run with fewer columns get NA in the newer ones: the setting was not recorded.
 cols <- union(names(prev), names(res))
 fill <- function(x) {
-  x[setdiff(cols, names(x))] <- NA
+  # rep(), not a bare NA, which a zero-row frame refuses as a one-row column.
+  x[setdiff(cols, names(x))] <- rep(NA, nrow(x))
   x[cols]
 }
 utils::write.csv(rbind(fill(prev), fill(res)), out, row.names = FALSE)
