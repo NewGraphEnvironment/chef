@@ -25,6 +25,11 @@ Approved by the owner at the plan gate, 2026-11-15.
   through `chf_css_size()`: that helper refuses `NULL`, non-positive and non-finite sizes,
   which `chf_kable()` accepts today, so it would change `chf_kable()`'s contract beyond
   this issue. The comment points at `chf_css_size()` so the two stay in step.
+  **Superseded by code-check rounds 2 and 3 (2026-11-15):** formatting the size in chf_kable()
+  needs to know which renderer kableExtra will use, and kableExtra picks it after
+  chf_kable() looks (a pipe or markdown table in a LaTeX knit becomes LaTeX). The landed fix
+  passes `font` unchanged and sets `OutDec = "."` only while `kable_styling()` runs, restored
+  on exit. Any value still goes to kableExtra unchanged, so the contract is as approved.
 - **No NEWS line**: `chf_kable()` has not been released (NEWS is still "development
   version"), so the bug never reached a user. The existing `chf_kable()` entry stays as is.
 
@@ -44,6 +49,11 @@ Approved by the owner at the plan gate, 2026-11-15.
   `format = "latex"` in `...` reaches `kable_styling()`, whose LaTeX path adds to it
   (`row_height <- font_size + 2`); test that `format = "latex", font = 10` still returns a
   `knitr_kable`
+- [x] Code-check correction (rounds 2 and 3, Bug, reproduced): the format guard let a
+  pipe or markdown table in a LaTeX knit through, which errors. Replaced the guard with
+  `OutDec = "."` scoped to `kable_styling()`; tests for the caller's OutDec coming back
+  (also when styling errors) and for `\fontsize{10.5}` in a LaTeX table and in a pipe or
+  markdown table in a LaTeX knit
 - [x] The new test passes, and the existing `"font-size: 7px"` / `"12px"` assertions still pass
 - [x] Put the old line back to confirm the new test goes red, then restore the fix
 

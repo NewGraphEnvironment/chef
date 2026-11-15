@@ -33,3 +33,15 @@ A browser drops `10,5px` without a word, so the table prints at the page's own s
 
 | Error | Resolution |
 |-------|------------|
+| `chf_kable(dat, format = "latex", font = 10)`: `non-numeric argument to binary operator` after formatting the size as `"10px"` (plan review) | kableExtra's LaTeX path does `font_size + 2`; first guarded on `attr(out, "format")` |
+| Same error for `format = "pipe"`/`"markdown"` in a LaTeX knit (code-check rounds 2 and 3) | kableExtra re-parses pipe/markdown with `kbl()`, which picks LaTeX when `knitr::is_latex_output()`, after the guard looked. Replaced the guard: `font` passed unchanged, `OutDec = "."` while `kable_styling()` runs |
+
+## Where kableExtra reads font_size (kableExtra 1.4.0, code-check round 3)
+
+- `attr(out, "format")` after `knitr::kable()` is one of html, latex, pipe, simple, rst, jira, org.
+- Only `htmlTable_styling()` (`paste0(font_size, "px")` for a number) and `pdfTable_styling()` via
+  `styling_latex_font_size()` (`font_size + 2`) read it. pipe/markdown are rebuilt by `md_table_parser()`
+  with `kbl()` and no format, so they become HTML, or LaTeX in a LaTeX knit. simple/rst/jira/org: kableExtra
+  warns and returns the table unstyled, as on the base commit.
+- Pinning `OutDec = "."` around `kable_styling()` also fixes `\fontsize{10,5}` in a LaTeX table, which
+  the plan had left out of scope.

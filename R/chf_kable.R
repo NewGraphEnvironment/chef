@@ -97,15 +97,18 @@ chf_kable <- function(dat,
                  table.attr = attrs, ...)
   }
   out <- html_kable(...)
-  # A number is written here, not by kableExtra, whose paste0() reads the session's OutDec
-  # and could write 10.5 as "10,5px", which CSS drops. sprintf() as in chf_css_size().
-  # A caller's format = "latex" keeps the number: kableExtra adds to it there.
-  font_size <- font
-  if (is.numeric(font) && !identical(attr(out, "format"), "latex")) {
-    font_size <- paste0(sprintf("%.15g", font), "px")
+  # kableExtra writes a numeric size with paste0(), which reads the session's OutDec, so
+  # 10.5 could reach the CSS as "10,5px", which CSS drops. The number stays a number,
+  # because kableExtra chooses HTML or LaTeX after this point (a pipe table in a LaTeX knit
+  # becomes LaTeX, where it adds to the size), and OutDec is "." only while it styles. The
+  # cells were written by kable() above, in the caller's OutDec.
+  styled <- function(x) {
+    old <- options(OutDec = ".")
+    on.exit(options(old))
+    x
   }
-  out <- kableExtra::kable_styling(out, c("condensed", "responsive"), full_width = TRUE,
-                                   font_size = font_size)
+  out <- styled(kableExtra::kable_styling(out, c("condensed", "responsive"),
+                                          full_width = TRUE, font_size = font))
   if (!is.null(footnote_text)) {
     out <- kableExtra::footnote(out, symbol = footnote_text)
   }

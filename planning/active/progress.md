@@ -18,3 +18,11 @@
 - Restore-the-bug for the OutDec test: the Phase 1 run was against the unfixed line and failed 3/3.
 - Full suite (`NOT_CRAN=true devtools::test()`): 206 passed, 0 failed, 0 errors, 1 skip (an existing
   render test). lintr: no lints on either touched file. `document()`: no changes.
+- Code-check round 1 (`review-round1.md`): Clean. Rounds 2 and 3 run concurrently, as round 1
+  changed nothing. Both found the same Bug inside the LaTeX guard (`review-round2.md`,
+  `review-round3.md`): a pipe or markdown table in a LaTeX knit errors at HEAD, works at base.
+  Reproduced (4/4 cases). Replaced the guard with `OutDec = "."` around `kable_styling()`
+  (round 3's first recommendation, probed in a scratch session first).
+- Full suite: 211 passed, 0 failed, 1 skip. lintr clean. Mutants in a worktree: the old guard
+  turns the LaTeX-knit test red; dropping `on.exit` turns the OutDec-restore test red; dropping
+  the pin turns the OutDec and LaTeX tests red.
