@@ -110,9 +110,9 @@ only while kableExtra styled (`R/chf_kable.R:100-112`). The branch is cut from `
 - [ ] Close #19 by hand after the merge into `scaffold`
 
 ## Validation
-- [ ] Tests pass
+- [x] Tests pass
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 How each change is proved:
