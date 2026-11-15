@@ -71,18 +71,18 @@ only while kableExtra styled (`R/chf_kable.R:100-112`). The branch is cut from `
       there (base has no pin) and are proved by mutants instead
 
 ## Phase 3: The pin in `chf_dt()` (`R/chf_dt.R`)
-- [ ] Force `dat`, the option scalars and `...` (`list(...)`, inside `dt()` so the caption
+- [x] Force `dat`, the option scalars and `...` (`list(...)`, inside `dt()` so the caption
       promise is forced too) before the pin, so the caller's promises are evaluated in the
       caller's settings and then passed on already evaluated
-- [ ] Wrap the `DT::datatable()` call in `dt()` in `options(OutDec = ".")`, restored with
+- [x] Wrap the `DT::datatable()` call in `dt()` in `options(OutDec = ".")`, restored with
       `on.exit()`, with a comment saying why and that it comes out when DT writes the bounds
       itself (the upstream item described in words, numbered only after it exists)
-- [ ] List what runs under the pin (cells go through jsonlite at print time, outside it; the
+- [x] List what runs under the pin (cells go through jsonlite at print time, outside it; the
       caller's arguments were evaluated before it; a numeric `colnames` or `caption` that DT
       itself formats is now written with a point) and record it in `findings.md`
 - [ ] Re-run the Phase 1 probe on the branch: the comma page builds its sliders with no error,
       with `scipen` negative as well
-- [ ] `devtools::document()`, `lintr::lint_package()` (compared per file against the base),
+- [x] `devtools::document()`, `lintr::lint_package()` (compared per file against the base),
       full suite with `NOT_CRAN=true`
 
 ## Phase 4: The DT report, drafted

@@ -64,3 +64,30 @@ OutDec and a negative scipen, whole-number and Date bounds break too (`1,5e+05`,
 Everything a comma OutDec changes in a plain `DT::datatable(filter = "top")` widget, by
 `all.equal()` of the two widgets: `filterHTML`, stored in `x`, `preRenderHook`'s environment and its
 `params`. The cells (`x$data`) are the same and are serialised at print time.
+
+## Phase 3: the pin (2026-11-15)
+
+What runs under the pin, `OutDec = "."` only, inside `dt()`:
+- `DT::datatable()` itself. Of a plain widget's output, the comma changed only `filterHTML`
+  (Phase 2 `all.equal()`), so the pin changes the slider bounds.
+- Caller values DT formats with `as.character()`: a numeric `colnames` (`tableHeader()` ->
+  `<th>`) and a numeric `caption`. Pinned, `1,5` is written `1.5`. Reproduced on base with
+  `colnames = c(1.5, 2), caption = 2.5` -> `<th>1,5</th>`, `2,5`. Named in the code comment.
+- Not under it: `dat`, the options list and every `...` argument, forced before it (`force(dat)`,
+  `opts` built first, `list(...)`), and the cells, serialised at print time.
+
+Verification at the fix (before commit): full suite `NOT_CRAN=true devtools::test()` 225 passed, 0
+failed, 1 skip (the existing tall-row render test). `lintr::lint_package()` 0 lints on base
+(7f4a5ed, worktree) and branch; the probe script lints clean.
+
+Mutants, each in a worktree of 6d2a2cf with the fixed `chf_dt.R` and one part removed:
+
+| mutant | red test |
+|---|---|
+| no pin | both bounds tests |
+| `options(old)` after the call, not `on.exit()` | OutDec restored after an error |
+| no `force(dat)` | data and `...` in the caller's OutDec (the `x$data` assertion) |
+| no `list(...)` | data and `...` in the caller's OutDec (the `colnames` assertion) |
+
+Browser probe on the unfixed code at 6d2a2cf, now with a comma plus `scipen = -5` case: 3 / 0 / 0
+sliders, the two comma pages throwing `noUiSlider: 'range' value isn't numeric.`

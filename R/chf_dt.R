@@ -109,6 +109,33 @@ chf_dt <- function(dat,
     }
   }
   dt <- function(...) {
+    opts <- list(
+      scrollX = TRUE,
+      columnDefs = list(list(className = col_align, targets = "_all")),
+      pageLength = page_length,
+      dom = "lrtipB",
+      buttons = c("excel", "csv"),
+      fixedColumns = list(leftColumns = cols_freeze_left),
+      # The labels as strings: c(5, ..., "All") coerces through as.character(), which
+      # reads scipen, so a session could label the menu "1e+01".
+      lengthMenu = list(c(5, 10, 25, 50, -1), c("5", "10", "25", "50", "All")),
+      colReorder = TRUE,
+      initComplete = DT::JS(paste0(
+        "function(settings, json) { $(this.api().table().container()).css({'font-size': '",
+        size, "'}); }"
+      ))
+    )
+    # DT 0.34.0 writes each filter slider's bounds into the HTML with as.character(), which
+    # reads OutDec, so a comma session writes "1,25", the browser reads it as NaN, and
+    # noUiSlider throws: no column gets its slider. OutDec is "." only while DT builds the
+    # widget, until DT writes the bounds itself. scipen is left alone, because the browser
+    # reads e-notation. The data and every argument are evaluated first, in the caller's
+    # settings, so only what DT formats is written with a point: the bounds, and a numeric
+    # `colnames` or `caption` given in `...`. The cells are written at print time, outside.
+    force(dat)
+    list(...)
+    old <- options(OutDec = ".")
+    on.exit(options(old))
     DT::datatable(
       dat,
       ...,
@@ -116,22 +143,7 @@ chf_dt <- function(dat,
       filter = "top",
       extensions = c("Buttons", "FixedColumns", "ColReorder"),
       rownames = FALSE,
-      options = list(
-        scrollX = TRUE,
-        columnDefs = list(list(className = col_align, targets = "_all")),
-        pageLength = page_length,
-        dom = "lrtipB",
-        buttons = c("excel", "csv"),
-        fixedColumns = list(leftColumns = cols_freeze_left),
-        # The labels as strings: c(5, ..., "All") coerces through as.character(), which
-        # reads scipen, so a session could label the menu "1e+01".
-        lengthMenu = list(c(5, 10, 25, 50, -1), c("5", "10", "25", "50", "All")),
-        colReorder = TRUE,
-        initComplete = DT::JS(paste0(
-          "function(settings, json) { $(this.api().table().container()).css({'font-size': '",
-          size, "'}); }"
-        ))
-      )
+      options = opts
     )
   }
   if (is.null(caption_text)) {

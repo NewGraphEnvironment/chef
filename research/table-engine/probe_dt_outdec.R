@@ -2,12 +2,12 @@
 # (chef#19) DT writes a numeric column's slider bounds as HTML attributes through
 # as.character(), which follows OutDec, so under OutDec = "," a fractional bound reads "1,25".
 # This saves chf_dt() of a table with a fractional, a whole-number and a Date column under
-# each OutDec, loads each page in headless Chrome, and records what the page threw, what it
+# each OutDec (and a comma with a negative scipen, which writes e-notation), loads each page in headless Chrome, and records what the page threw, what it
 # logged as an error, how many sliders noUiSlider built, and the range each slider holds.
 #
 # Usage: Rscript research/table-engine/probe_dt_outdec.R [installed|source]
 #   installed (default) runs the installed chef; source runs pkgload::load_all() on this tree.
-# Writes research/table-engine/results_dt_outdec.csv: one row per OutDec and run, a run
+# Writes research/table-engine/results_dt_outdec.csv: one row per setting and run, a run
 # replacing an earlier one of the same source and commit.
 
 args <- commandArgs(trailingOnly = TRUE)
@@ -27,9 +27,9 @@ tab <- data.frame(
 d <- tempfile("chef-dt-outdec-")
 dir.create(d)
 
-probe <- function(outdec) {
-  page <- file.path(d, paste0("outdec_", if (outdec == ",") "comma" else "point", ".html"))
-  old <- options(OutDec = outdec)
+probe <- function(outdec, scipen = 0) {
+  page <- file.path(d, paste0("outdec_", if (outdec == ",") "comma" else "point", "_scipen", scipen, ".html"))
+  old <- options(OutDec = outdec, scipen = scipen)
   w <- chf_dt(tab, cols_freeze_left = 0)
   options(old)
   bounds <- regmatches(w$x$filterHTML, gregexpr('data-(min|max)="[^"]*"', w$x$filterHTML))[[1]]
@@ -69,6 +69,7 @@ probe <- function(outdec) {
   data.frame(
     from = from,
     outdec = outdec,
+    scipen = scipen,
     bounds_written = paste(bounds, collapse = " "),
     sliders_built = js("document.querySelectorAll('.noUi-target').length"),
     slider_ranges = ranges,
@@ -81,7 +82,7 @@ probe <- function(outdec) {
   )
 }
 
-res <- do.call(rbind, lapply(c(".", ","), probe))
+res <- rbind(probe("."), probe(","), probe(",", scipen = -5))
 print(t(res))
 
 out <- file.path("research", "table-engine", "results_dt_outdec.csv")
