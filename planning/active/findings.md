@@ -48,6 +48,7 @@ JSON and trims it to its text.
 
 | Error | Resolution |
 |-------|------------|
+| probe `rbind()` of old rows without the new `scipen` column errored after printing, so two runs wrote nothing (hidden by a `grep` on the output) | fill missing columns with NA before binding; print the rows written; re-ran base from a worktree of 6d2a2cf |
 | probe callback `$ operator is invalid for atomic vectors` hid the page exception | read the CDP message through `jsonlite::toJSON()`, assume no field |
 
 ## Phase 2: tests on the unfixed code (2026-11-15)
@@ -91,3 +92,8 @@ Mutants, each in a worktree of 6d2a2cf with the fixed `chf_dt.R` and one part re
 
 Browser probe on the unfixed code at 6d2a2cf, now with a comma plus `scipen = -5` case: 3 / 0 / 0
 sliders, the two comma pages throwing `noUiSlider: 'range' value isn't numeric.`
+
+Browser probe on the fix at 66d7108 (Chrome 157, DT 0.34.0): `.`, `,` and `,` with scipen -5 each
+build 3 sliders with ranges `125..1050`, `1..10` and the dates, and throw nothing.
+`results_dt_outdec.csv` holds 12f3394 (Phase 1, scipen not recorded), 6d2a2cf (3 / 0 / 0) and
+66d7108 (3 / 3 / 3).

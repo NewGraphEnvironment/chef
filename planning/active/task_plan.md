@@ -80,7 +80,7 @@ only while kableExtra styled (`R/chf_kable.R:100-112`). The branch is cut from `
 - [x] List what runs under the pin (cells go through jsonlite at print time, outside it; the
       caller's arguments were evaluated before it; a numeric `colnames` or `caption` that DT
       itself formats is now written with a point) and record it in `findings.md`
-- [ ] Re-run the Phase 1 probe on the branch: the comma page builds its sliders with no error,
+- [x] Re-run the Phase 1 probe on the branch: the comma page builds its sliders with no error,
       with `scipen` negative as well
 - [x] `devtools::document()`, `lintr::lint_package()` (compared per file against the base),
       full suite with `NOT_CRAN=true`
