@@ -1,4 +1,4 @@
-# chef (development version)
+# chef 0.0.0.9000 (development version)
 
 * `chf_kable()` warns in the paged PDF when a table cannot fit the text block on a page: when its header and widest row, each column as narrow as its longest word, are together wider than the text block. It names the table and lets any word in it break, so the table fits the page instead of running past the margin or hanging `pagedown::chrome_print()`, which a header too wide for the page did in chef's tests. The text block is a letter page's with 30 mm margins unless `options(chef.width_paged = )` gives its width in px.
 * `chf_caption()` writes the caption bookdown numbers for an interactive table, replacing `my_tab_caption()` from staticimports. It prints as HTML, so its chunk needs no `results = "asis"`, and takes the label as an argument. `chf_dt()` takes `caption_text` and, in a bookdown knit, writes that caption from the table's own chunk; in a plain R Markdown page, a Shiny app or at the console the text becomes DT's own caption, unnumbered. A label bookdown cannot number or reference, or a Quarto knit, stops with an error instead of leaving a caption silently unnumbered.
