@@ -34,12 +34,12 @@ cell padding is unknown and could reverse the 570 case, so Chrome measures the r
 
 ## Phase 1: Measure the narrowest width in Chrome
 
-- [ ] `research/table-engine/probe_table_width.R`: render #1's plain-layout kableExtra configurations
+- [x] `research/table-engine/probe_table_width.R`: render #1's plain-layout kableExtra configurations
       (13 columns at 12 px, which hung; 9 columns at 12 px, 13 columns at 9 px, 9 px with rows kept
       whole, `fpr_kable(scroll = FALSE)`, which printed; comments full and cut to 300) to
       `pagedown::html_paged` with #1's page CSS, with no print. Open each in Chrome (chromote) and
       read the table's min-content width and each column's, plus the cell padding and borders
-- [ ] Write `results_table_width.csv`; check that the measured width is above 589 px for every
+- [x] Write `results_table_width.csv`; check that the measured width is above 589 px for every
       configuration that hung and at or below it for every one that printed. If it is not, stop and
       report: the inference in #1 is then wrong and the measure must be rethought before any code
 

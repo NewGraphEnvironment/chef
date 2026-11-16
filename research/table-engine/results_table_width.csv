@@ -1,0 +1,11 @@
+"engine","truncate","font_px","ncol","row_avoid","print_1","chrome_min_px","cols_px","cell_pad_px","cell_border_px","cell_font","border_collapse","border_spacing","font_family","run_utc","text_width_px","over"
+"kableExtra",0,12,13,FALSE,"timeout",751.6,"52 64 62.7 70.7 65.4 52 38 34.7 41.4 34 66.7 44.7 97.4",2,0,"12px","separate","2px","Helvetica, Arial, sans-serif","2026-11-15T23:56:05Z",589.2,TRUE
+"kableExtra",300,12,13,FALSE,"timeout",741.7,"52 64 62.7 70.7 65.4 52 38 34.7 41.4 34 66.7 44.7 87.4",2,0,"12px","separate","2px","Helvetica, Arial, sans-serif","2026-11-15T23:56:07Z",589.2,TRUE
+"kableExtra",0,12,9,FALSE,"ok",556.9,"52 64 62.7 70.7 65.4 52 38 34.7 97.4",2,0,"12px","separate","2px","Helvetica, Arial, sans-serif","2026-11-15T23:56:09Z",589.2,FALSE
+"kableExtra",300,12,9,FALSE,"ok",546.9,"52 64 62.7 70.7 65.4 52 38 34.7 87.4",2,0,"12px","separate","2px","Helvetica, Arial, sans-serif","2026-11-15T23:56:11Z",589.2,FALSE
+"kableExtra",0,9,13,FALSE,"ok",577.3,"39.5 48.5 47.5 53.5 49.5 39.5 29 26.5 31.5 26 50.5 34 73.5",2,0,"9px","separate","2px","Helvetica, Arial, sans-serif","2026-11-15T23:56:13Z",589.2,FALSE
+"kableExtra",300,9,13,FALSE,"ok",569.8,"39.5 48.5 47.5 53.5 49.5 39.5 29 26.5 31.5 26 50.5 34 66",2,0,"9px","separate","2px","Helvetica, Arial, sans-serif","2026-11-15T23:56:15Z",589.2,FALSE
+"kableExtra",0,9,13,TRUE,"ok",577.3,"39.5 48.5 47.5 53.5 49.5 39.5 29 26.5 31.5 26 50.5 34 73.5",2,0,"9px","separate","2px","Helvetica, Arial, sans-serif","2026-11-15T23:56:17Z",589.2,FALSE
+"kableExtra",300,9,13,TRUE,"ok",569.8,"39.5 48.5 47.5 53.5 49.5 39.5 29 26.5 31.5 26 50.5 34 66",2,0,"9px","separate","2px","Helvetica, Arial, sans-serif","2026-11-15T23:56:20Z",589.2,FALSE
+"fpr_kable_noscroll",0,9,13,FALSE,"ok",577.3,"39.5 48.5 47.5 53.5 49.5 39.5 29 26.5 31.5 26 50.5 34 73.5",2,0,"9px","separate","2px","Helvetica, Arial, sans-serif","2026-11-15T23:56:25Z",589.2,FALSE
+"fpr_kable_noscroll",300,9,13,FALSE,"ok",569.8,"39.5 48.5 47.5 53.5 49.5 39.5 29 26.5 31.5 26 50.5 34 66",2,0,"9px","separate","2px","Helvetica, Arial, sans-serif","2026-11-15T23:56:27Z",589.2,FALSE
