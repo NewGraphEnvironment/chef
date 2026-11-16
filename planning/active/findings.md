@@ -91,7 +91,7 @@ every column of the test table. ICU kept: Chrome's breaking is built on it, so i
 hold for text the test table lacks (`and/or` breaks after the slash; a non-breaking space does
 not break). The pandoc abbreviation join stays, since ICU cannot know pandoc.
 
-**Error.** The estimate is 2.8–4.0 px over Chrome in all 18 rows of `results_table_width.csv`
+**Error.** *(Before review round 2:)* The estimate is 2.8–4.0 px over Chrome in all 18 rows of `results_table_width.csv`
 (about 0.5%, Helvetica's AFM metrics against macOS's Helvetica), so it errs toward warning. The
 `col_width_min = 1` row (`min-width: 1in` on column 1's body cells) is 3 px over Chrome too:
 Chrome honours `min-width` on a cell, content-box, so the floor adds to the padding as modelled.
@@ -118,8 +118,10 @@ widest row (`est_page_px`), and of the header alone:
 
 | configuration | print | whole | header alone | header + widest row |
 |---|---|---|---|---|
-| 13 col, 12 px, full / cut | timeout | 756 / 745 | **656** | **712 / 710** |
-| every configuration that printed (14 rows) | ok | 550–604 | 464–519 | 515–563 |
+| 13 col, 12 px, full / cut | timeout | 753 / 742 | **656** | **709 / 707** |
+| every configuration that printed (14 rows) | ok | 547–601 | 464–519 | 512–560 |
+
+*(Figures after review round 2's hyphen fix; before it they read 3 px higher.)*
 
 *Corrected:* a first pass gave the header-and-row figures about 24 px wider (736 for the table
 that hung): a one-row slice `tab[k, ]` keeps its row name, and kable printed it as an extra
@@ -128,13 +130,14 @@ column. The figures above come from the whole table's HTML (`chf_kable_width()[[
 ## The wide row (`probe_wide_row.R`, `results_wide_row.csv`, PDFs `out/wide_row/`)
 
 9 columns at 12 px (header 464 px), one comment in row 40 given an unbreakable word of 30 or 40
-characters, so the header with that row needs 598 or 658 px. Runs 2026-11-16 00:10–00:24 UTC.
+characters, so the header with that row needs 598 or 658 px. Re-run 2026-11-16 00:50–01:00 UTC
+after review round 2 (same outcomes; the estimates moved with the hyphen fix).
 
 | word | rows whole | comments | header + widest row | print | words past margin |
 |---|---|---|---|---|---|
-| none / 30 / 40 | no | full | 517 / 598 / 658 | ok, 4.3–4.5 s | 0 / 5 / 12 |
-| none / 30 / 40 | yes | full | 517 / 598 / 658 | **timeout** all three | |
-| none / 30 / 40 | yes | cut 300 | 515 / 598 / 658 | ok, 3.9–4.3 s | 0 / 6 / 11 |
+| none / 30 / 40 | no | full | 514 / 598 / 658 | ok, 4.4–4.9 s | 0 / 5 / 12 |
+| none / 30 / 40 | yes | full | 514 / 598 / 658 | **timeout** all three | |
+| none / 30 / 40 | yes | cut 300 | 512 / 598 / 658 | ok, 3.8–4.1 s | 0 / 6 / 11 |
 
 - **One row too wide does not hang the print**, with or without rows kept whole: it prints and
   runs past the right margin on its page.
@@ -145,7 +148,7 @@ characters, so the header with that row needs 598 or 658 px. Runs 2026-11-16 00:
 - So, by the evidence: a **header** wider than the text block hangs the print (#1's table: every
   page is too wide); a **row** too wide with the header prints past the margin; a table wider only
   **as a whole** prints cleanly. Warning on the header with the widest row catches the first two
-  and spares the third. Its nearest printed case is 26 px under 589 (562.5), where the whole-table
+  and spares the third. Its nearest printed case is 29 px under 589 (560.0), where the whole-table
   measure left `chf_kable()`'s own default 9 px under.
 
 ## Review round 1: the break rule, measured over strings the test table lacks
@@ -157,6 +160,27 @@ split after a hyphen between letters or digits matches Chrome on 34 of 35; `ab--
 against 23.1. The test table's estimates did not move (no column's widest run has either
 case). pandoc 3.9.0.2 joins an abbreviation after `(`, `/`, a quote or `-`, not after a letter
 or digit, and not across a line break: the join now uses those rules.
+
+## Review round 2: the whole population of break cases (`probe_breaks.R`, `results_breaks.csv`)
+
+Round 1's fix patched ICU at two points found on a sample, and round 2 found more points where
+the patched ICU still differed from Chrome. So the rule was derived from Chrome over the whole
+population: each printable ASCII punctuation mark and 16 common non-ASCII ones, between letters,
+between digits, mixed, and with a space before or after, 288 strings. Against the round 1 rule
+34 disagreed:
+
+- Chrome breaks at every space; ICU applies Unicode's LB13/LB14 across a space (no break before
+  `) , . / : ; ] ! ?`, none after `( [ {`). Fix: split at spaces first, ICU inside each word.
+- Chrome does not break after `!`, `|`, `}` either (with `/` and `+`).
+- Chrome keeps a word-initial en dash on its word (`–efgh`), and breaks after a word-initial
+  hyphen before a letter (`-` `efgh`, `-5` whole).
+- A soft hyphen ends a run and Chrome draws a hyphen there.
+
+After the fixes all 288 agree within 0.5 px. Round 2 also found that R's Latin-1 encoding
+measures `-` as a minus sign (9.34 px at 16 px; the hyphen is 5.33): substituting the soft
+hyphen's glyph brought the error against Chrome from 2.8–4.0 px to 0.5–1.0 px. The earlier
+explanation, Helvetica's AFM against macOS's Helvetica, was wrong: 11 of 13 columns already
+matched within 0.3 px, and the road column's 3 px was the hyphen in `Chuchinka-`.
 
 ## Errors Encountered
 

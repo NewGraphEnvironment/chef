@@ -301,7 +301,7 @@ test_that("a size in px or pt is measured, NULL is the body's 10 pt, and others 
   tab <- read_pscis()
   expect_warning(chf_kable(tab, font = "12px"), "589 px")
   expect_warning(chf_kable(tab, font = "9pt"), "589 px")
-  # NULL leaves the body's 10 pt, 13.33 px: the 9-column table then fits (570 px), the 13 does not.
+  # NULL leaves the body's 10 pt, 13.33 px: the 9-column table then fits (567 px), the 13 does not.
   expect_warning(chf_kable(tab, font = NULL), "589 px")
   expect_no_warning(chf_kable(pscis_9(tab), font = NULL))
   for (f in list("0.8em", "small")) {
@@ -337,14 +337,32 @@ test_that("pandoc's abbreviations join the next word, as pandoc writes them", {
                    list(character(0), character(0), character(0)))
 })
 
-# Measured in Chrome 157 (research/table-engine.md): ICU alone breaks after a slash and keeps
-# a date whole; Chrome does the opposite.
+# Measured in Chrome 157 over every printable ASCII punctuation mark
+# (research/table-engine/probe_breaks.R): Chrome breaks at every space, and inside a word
+# differs from ICU's line breaker after / + ! | }, at an en dash or hyphen that starts a word,
+# and after a hyphen between digits.
 test_that("runs break where Chrome breaks", {
   expect_identical(
-    chf_unbreakable(c("Chuchinka-Colbourne", "2019-07-09", "culvert/bridge", "C++", "foo?bar")),
+    chf_unbreakable(c("Chuchinka-Colbourne", "2019-07-09", "culvert/bridge", "C++", "foo?bar",
+                      "abcd ,efgh", "length / width", "abc|def", "abc!def", "a}b", "\u2013efgh",
+                      "-efgh", "-5", "abc\u00addef")),
     list(c("Chuchinka-", "Colbourne"), c("2019-", "07-", "09"), "culvert/bridge", "C++",
-         c("foo?", "bar"))
+         c("foo?", "bar"), c("abcd", ",efgh"), c("length", "/", "width"), "abc|def", "abc!def",
+         "a}b", "\u2013efgh", c("-", "efgh"), "-5", c("abc\u00ad", "def"))
   )
+})
+
+test_that("a hyphen is measured as Chrome draws it, not as a minus sign", {
+  # Chrome 157: "abc" with a hyphen after it is 31.125 px at 16 px Helvetica.
+  px <- chf_text_px(c("abc-", "abc\u00ad"), character(), 16)$regular
+  expect_equal(unname(px), c(31.125, 31.125), tolerance = 0.05 / 31)
+})
+
+test_that("pandoc joins no abbreviation across a line break in a cell", {
+  width <- function(x) {
+    chf_kable_width(knitr::kable(data.frame(x = x), format = "html", escape = FALSE), 12)[["table"]]
+  }
+  expect_equal(width("e.g.<br>Electrofishing"), width("x<br>Electrofishing"))
 })
 
 test_that("the session's pdf.options() do not change the estimate", {

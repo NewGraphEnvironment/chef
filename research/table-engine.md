@@ -3,8 +3,9 @@
 **Verified:** 2026-11-12 (pagedown), 2026-11-13 (Typst; the tall row under "Limits"), 2026-11-14
 (widget captions), 2026-11-15 (kableExtra type size; DT filter sliders), 2026-11-16 (table width)
 · **Issues:** #1, #3, #6, #7, #9, #10, #13, #18, #19, #22 · **Produced by:**
-`research/table-engine/probe_table_width.R` and `probe_wide_row.R` for the table width (runs
-2026-11-16 00:05–00:25 UTC, `results_table_width.csv`, `results_wide_row.csv`, three more
+`research/table-engine/probe_table_width.R`, `probe_wide_row.R` and `probe_breaks.R` for the
+table width (runs 2026-11-16 00:05–01:00 UTC, `results_table_width.csv`, `results_wide_row.csv`,
+`results_breaks.csv`, three more
 `run_engines.R` invocations in `results.csv`, PDFs in `out/` and `out/wide_row/`);
 `research/table-engine/probe_caption.R` for the widget captions (2026-11-14);
 `probe_dt_outdec.R` for the DT filter sliders (runs 2026-11-15, `results_dt_outdec.csv`);
@@ -343,20 +344,29 @@ What each one settles:
       scripts off, moved into a zero-width box). The tables that hung are 742–752 px at their
       narrowest, those that printed 547–577 px. A column is as wide as its widest run Chrome
       cannot break plus the browser's 1 px cell padding each side, with 2 px border-spacing
-      between and around the columns. Three things set the runs: header cells are bold; Chrome
-      breaks after a hyphen between letters or digits (`Chuchinka-` / `Colbourne`, `2019-` /
-      `07-` / `09`) but not after `/` or `+` (`culvert/bridge`, `C++`); and pandoc's `smart`
-      extension writes a non-breaking space after an abbreviation in its list (`Ltd.`, `e.g.`)
-      where no letter or digit precedes it, inside the kable's raw HTML too, so
+      between and around the columns. Three things set the runs: header cells are bold;
+      Chrome's line breaking (below); and pandoc's `smart` extension, which writes a
+      non-breaking space after an abbreviation in its list (`Ltd.`, `e.g.`) where no letter or
+      digit precedes it and spaces follow, inside the kable's raw HTML too, so
       `Ltd. Electrofishing` and `(e.g. Ford)` are one run each.
+    - **Where Chrome breaks** (`probe_breaks.R`, `results_breaks.csv`: every printable ASCII
+      punctuation mark and 16 common non-ASCII ones, each between letters, between digits, mixed,
+      and beside a space, 288 strings). Chrome breaks at every space, even before a `)` or `,`
+      or after a `(`, where Unicode's rules would not. Inside a word it breaks as ICU's line
+      breaker does, but four ways: not after `/`, `+`, `!`, `|` or `}` (`culvert/bridge`, `C++`);
+      not after an en dash that starts the word; after a hyphen between letters or digits
+      (`Chuchinka-` / `Colbourne`, `2019-` / `07-` / `09`); and after a hyphen that starts a word
+      before a letter (`-` / `efgh`, but `-5` whole). A soft hyphen ends a run and prints as a
+      hyphen.
     - **chef's estimate** (`chf_kable_width()`) reads the kable's HTML, joins pandoc's 80
-      abbreviations, splits each cell with ICU's line breaker (stringi), re-joins after `/` and
-      `+` and splits after a hyphen between letters or digits, and measures with the Helvetica
-      metrics R's PDF device carries. ICU alone breaks after a slash and keeps a date whole,
-      the opposite of Chrome; with the two corrections the runs match Chrome's on 34 of 35
-      test strings (`ab--cd` reads 5 px wide). It is 2.8–4.0 px over Chrome in all 18 probe
-      rows. R's PDF device rounds a size to a whole point, through `ps` or `cex` alike, so words
-      are measured at 12 pt and scaled.
+      abbreviations, splits each cell at spaces and then with ICU's line breaker (stringi),
+      corrected the four ways above, and measures with the Helvetica metrics R's PDF device
+      carries. Its runs match Chrome's in all 288 strings of `results_breaks.csv`, to within
+      0.5 px (kerning across a curly apostrophe moves 0.3 px). Its widths are 0.5–1.0 px over
+      Chrome in all 18 rows of `results_table_width.csv`. Two things in R's device had to be
+      worked around: it rounds a size to a whole point, through `ps` or `cex` alike, so words are
+      measured at 12 pt and scaled; and its Latin-1 encoding gives `-` the minus sign's width
+      (0.584 em, not the hyphen's 0.333), so a hyphen is measured as the soft hyphen's glyph.
     - **What has to fit.** Three tables just over the text width, printed through `run_engines.R`
       (`ncol=10` at 12 px, `font=11 ncol=11`, `font=10 ncol=12`, 587–600 px in Chrome), all printed
       in 4–5 s, every word inside the margins: each page holds only some rows. `probe_wide_row.R`
@@ -365,15 +375,15 @@ What each one settles:
 
       | the table | needs (header + widest row) | outcome |
       |---|---|---|
-      | 13 columns, 12 px (header alone 656 px) | 710–712 px | hangs |
+      | 13 columns, 12 px (header alone 656 px) | 707–709 px | hangs |
       | one row too wide, header fits | 598–658 px | prints past the margin |
-      | every table that printed cleanly (14 runs) | 515–563 px | prints |
+      | every table that printed cleanly (14 runs) | 512–560 px | prints |
 
     - **The check.** In paged output `chf_kable()` warns when the header and the widest row need
       more than the text block (589 px, or `options(chef.width_paged = )`), naming the table, and
       adds `chf-kable-wrap` to the table, whose rule is `overflow-wrap: anywhere`. The owner chose
       warning and wrapping over warning alone (2026-11-15), so the PDF builds and the broken words
-      show. #1's table at 12 px now prints. The nearest table that printed cleanly is 26 px under
+      show. #1's table at 12 px now prints. The nearest table that printed cleanly is 29 px under
       the limit.
 
   *Revised 2026-11-13 (#7):* what `chf_kable()` ships, where it differs from the list above.

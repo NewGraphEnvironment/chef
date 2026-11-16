@@ -36,3 +36,8 @@
 - Code check round 1 (`review-round1.md`): 4 findings, all fixed. ICU breaks after `/` and keeps
   `2019-07-09` whole, the opposite of Chrome; pandoc joins abbreviations after `(`, `/` and quotes;
   the PDF device took its family from `pdf.options()`; a run count read 12 for 14
+- Code check round 2 (`review-round2.md`): 3 findings, all fixed; the first was inside round 1's
+  fix (ICU patched on a sample still differed from Chrome). `probe_breaks.R` derived the rule from
+  Chrome over the whole population (288 strings); all agree after the fix. `<br>` now becomes a
+  line break, so no abbreviation joins across it. R measured `-` as a minus sign: the estimate's
+  error against Chrome went from 2.8–4.0 px to 0.5–1.0 px. Width and wide-row probes re-run

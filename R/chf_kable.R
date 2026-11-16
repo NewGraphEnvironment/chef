@@ -234,8 +234,9 @@ chf_font_px <- function(font) {
 # under those columns' body cells.
 chf_kable_width <- function(kable_html, font, col_width_min = NULL, width_min = "1.0in") {
   none <- c(table = 0, page = 0)
-  # A line break in a cell (escape = FALSE) is somewhere to break, as a space is.
-  html <- gsub("<br[[:space:]]*/?>", " ", paste(kable_html, collapse = "\n"), ignore.case = TRUE)
+  # A line break in a cell (escape = FALSE) is somewhere to break, as a line break in the text
+  # is, and pandoc joins no abbreviation across it.
+  html <- gsub("<br[[:space:]]*/?>", "\n", paste(kable_html, collapse = "\n"), ignore.case = TRUE)
   # The table that holds the rows: kable() writes a caption of several pieces as tables
   # nested around it, each holding one piece.
   table <- xml2::xml_find_first(xml2::read_html(html), "(//table[thead or tbody])[1]")
@@ -283,40 +284,52 @@ chf_kable_width <- function(kable_html, font, col_width_min = NULL, width_min = 
   c(table = sum(apply(with_header, 2, max)), page = max(rowSums(with_header))) + edges
 }
 
-# For each string in `x`, the runs Chrome cannot break, measured against Chrome
-# (research/table-engine.md). ICU's line breaker (Unicode's rules) splits at white space,
-# after a dash or `?`, and not at a non-breaking space, as Chrome does. Chrome differs from it
-# twice: it does not break after `/` or `+` (`culvert/bridge`, `C++`), and it does break after
-# a hyphen between letters or digits (`Chuchinka-` `Colbourne`, `2019-` `07-` `09`). pandoc's
-# smart extension first joins an abbreviation in its list to the next word with a
-# non-breaking space, inside the kable's HTML too, wherever no letter or digit comes before it
-# and spaces, not a line break, come after: "Ltd. Electrofishing" and "(e.g. Ford)" are one
-# run each.
+# For each string in `x`, the runs Chrome cannot break, checked against Chrome 157 over every
+# printable ASCII punctuation mark and the common non-ASCII ones, between letters and digits
+# and beside a space (research/table-engine/probe_breaks.R). Chrome breaks at every ASCII
+# space. Inside the words between, ICU's line breaker (Unicode's rules) gives Chrome's breaks
+# but four: Chrome does not break after `/`, `+`, `!`, `|` or `}` (`culvert/bridge`, `C++`);
+# it keeps an en dash that starts a word on the word after it; and it does break after a hyphen
+# between letters or digits (`Chuchinka-` `Colbourne`, `2019-` `07-` `09`), and after one that
+# starts a word before a letter. pandoc's smart
+# extension first joins an abbreviation in its list to the next word with a non-breaking space,
+# inside the kable's HTML too, wherever no letter or digit comes before it and spaces, not a
+# line break, come after: "Ltd. Electrofishing" and "(e.g. Ford)" are one run each.
 chf_unbreakable <- function(x) {
   abbr <- gsub(".", "\\.", chf_pandoc_abbreviations, fixed = TRUE)
   joined <- gsub(
     paste0("(?<![\\p{L}\\p{N}])(", paste(abbr, collapse = "|"), ")[ \t]+(?=[^ \t\n\r\f])"),
     "\\1\u00a0", x, perl = TRUE
   )
-  lapply(stringi::stri_split_boundaries(joined, type = "line"), function(r) {
-    r <- r[!is.na(r)]
-    # A run ICU ends at `/` or `+`, with no space after, goes on into the next.
-    out <- character()
-    carry <- ""
-    for (piece in r) {
-      piece <- paste0(carry, piece)
-      if (grepl("[/+]$", piece)) {
-        carry <- piece
-      } else {
-        out <- c(out, piece)
-        carry <- ""
-      }
+  joined[is.na(joined)] <- ""
+  words <- strsplit(joined, "[ \t\n\r\f]+")
+  lapply(words, function(w) {
+    w <- w[nzchar(w)]
+    if (length(w) == 0) {
+      return(character())
     }
-    out <- c(out, carry)
-    out <- sub("[ \t\n\r\f]+$", "", out)
-    out <- unlist(strsplit(out, "(?<=[\\p{L}\\p{N}]-)(?=[\\p{L}\\p{N}])", perl = TRUE),
-                  use.names = FALSE)
-    out[nzchar(out)]
+    unlist(lapply(stringi::stri_split_boundaries(w, type = "line"), function(r) {
+      out <- character()
+      carry <- ""
+      for (i in seq_along(r)) {
+        piece <- paste0(carry, r[i])
+        # Chrome goes on past these where ICU breaks: after / + ! | }, and after an en dash
+        # that starts the word.
+        if (grepl("[/+!|}]$", piece) || (i == 1 && piece == "\u2013")) {
+          carry <- piece
+        } else {
+          out <- c(out, piece)
+          carry <- ""
+        }
+      }
+      out <- c(out, carry)
+      # And after a hyphen between letters or digits, or one that starts the word before a
+      # letter (-efgh), but not before a digit (-5).
+      out <- unlist(strsplit(out, paste0("(?:(?<=[\\p{L}\\p{N}]-)(?=[\\p{L}\\p{N}])|",
+                                         "(?<=^-)(?=\\p{L}))"), perl = TRUE),
+                    use.names = FALSE)
+      out[nzchar(out)]
+    }), use.names = FALSE)
   })
 }
 
@@ -338,6 +351,9 @@ chf_text_px <- function(regular, bold, font) {
     # A character outside Latin-1 has no Helvetica metric here; "M", the widest letter, stands
     # in for it, so the table reads wider, not narrower.
     latin1 <- gsub("[^\\x{01}-\\x{FF}]", "M", words, perl = TRUE)
+    # The device's encoding gives "-" the width of a minus sign; Chrome draws a hyphen, which is
+    # the soft hyphen's glyph here. A soft hyphen ends a run, where Chrome shows it as a hyphen.
+    latin1 <- gsub("-", "\u00ad", latin1, fixed = TRUE)
     w <- graphics::strwidth(latin1, units = "inches", cex = 1, font = face) * 96 * font / 16
     stats::setNames(w, words)
   }
