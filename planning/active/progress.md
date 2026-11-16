@@ -48,3 +48,5 @@
   end-to-end probe (107 values, 54 sequences: only a code span, 6.9 px, and a 0.9 px case stay
   narrow) and `probe_breaks.R` (288 of 288). Code spans, HTML cells and later styling are
   documented limits; pandoc's Markdown reading of cells filed as #26
+- `/code-check branch` complete: 3 rounds (4, 3 and 1 findings plus round 3's enumeration), ended
+  by the enumeration. Full suite 2026-11-16 01:18 UTC: 100 tests, 0 failed, 0 errors, 1 skipped

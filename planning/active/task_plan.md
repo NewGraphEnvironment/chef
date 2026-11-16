@@ -115,8 +115,8 @@ cell padding is unknown and could reverse the 570 case, so Chrome measures the r
 ## Validation
 
 - [x] Tests pass (`devtools::test()`, with the print tests run locally where Chrome is)
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 How each change is proved: Chrome's measured width against the hang/print outcome from #1
