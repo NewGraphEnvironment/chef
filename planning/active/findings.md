@@ -111,16 +111,40 @@ inside the margins (and, in these runs without the rows-whole rule, the displace
 already found).
 
 So the whole table's width is the wrong measure: it would warn and break words in tables that
-print cleanly. By chef's estimate:
+print cleanly. chef's estimate of the widest any one page's piece can be, the header with the
+widest row (`est_page_px`), and of the header alone:
 
-| configuration | print | whole | header alone | header + widest single row |
+| configuration | print | whole | header alone | header + widest row |
 |---|---|---|---|---|
-| 13 col, 12 px | timeout | 756 / 745 | **656** | 736 / 734 |
-| every configuration that printed (10 cases) | ok | 550–604 | 464–519 | 539–584 |
+| 13 col, 12 px, full / cut | timeout | 756 / 745 | **656** | **712 / 710** |
+| every configuration that printed (12 rows) | ok | 550–604 | 464–519 | 515–563 |
 
-The table that hung cannot fit any page: its header alone is 656 px. Every table that printed
-fits its header with each single row. `probe_wide_row.R` tests the case between: a header that
-fits with one row that does not.
+*Corrected:* a first pass gave the header-and-row figures about 24 px wider (736 for the table
+that hung): a one-row slice `tab[k, ]` keeps its row name, and kable printed it as an extra
+column. The figures above come from the whole table's HTML (`chf_kable_width()[["page"]]`).
+
+## The wide row (`probe_wide_row.R`, `results_wide_row.csv`, PDFs `out/wide_row/`)
+
+9 columns at 12 px (header 464 px), one comment in row 40 given an unbreakable word of 30 or 40
+characters, so the header with that row needs 598 or 658 px. Runs 2026-11-16 00:10–00:24 UTC.
+
+| word | rows whole | comments | header + widest row | print | words past margin |
+|---|---|---|---|---|---|
+| none / 30 / 40 | no | full | 517 / 598 / 658 | ok, 4.3–4.5 s | 0 / 5 / 12 |
+| none / 30 / 40 | yes | full | 517 / 598 / 658 | **timeout** all three | |
+| none / 30 / 40 | yes | cut 300 | 515 / 598 / 658 | ok, 3.9–4.3 s | 0 / 6 / 11 |
+
+- **One row too wide does not hang the print**, with or without rows kept whole: it prints and
+  runs past the right margin on its page.
+- **The rows-whole runs with full comments hang even with no long word**, so that is the tall row
+  of #13, not width: at 12 px with 9 columns the 1,495-character comment in its narrow column
+  makes a row too tall to keep whole. A new data point for #13 (#1 printed 13 columns at 9 px
+  with rows whole).
+- So, by the evidence: a **header** wider than the text block hangs the print (#1's table: every
+  page is too wide); a **row** too wide with the header prints past the margin; a table wider only
+  **as a whole** prints cleanly. Warning on the header with the widest row catches the first two
+  and spares the third. Its nearest printed case is 26 px under 589 (562.5), where the whole-table
+  measure left `chf_kable()`'s own default 9 px under.
 
 ## Errors Encountered
 

@@ -21,3 +21,7 @@
   inside the margins: the whole table's width over-warns. Header alone 656 px in the table that
   hung; header + widest row ≤ 584 px in every table that printed. `probe_wide_row.R` running to
   test one too-wide row under a header that fits
+- Measure corrected by evidence: `probe_wide_row.R` showed one too-wide row prints past the margin
+  rather than hanging; a too-wide header hangs. The check now uses the header with the widest row
+  (`chf_kable_width()[["page"]]`): 710–712 px for the table that hung, 515–563 for every table
+  that printed. Full-comment rows-whole runs at 9 col 12 px hang from the tall row (#13)

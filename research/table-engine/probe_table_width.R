@@ -11,7 +11,9 @@
 # gives column 1 the `min-width: 1in` that chf_kable(col_width_min = 1) writes.
 #
 # Beside Chrome's width, `est_px` is chef's own estimate (chf_kable_width(), loaded from the
-# source tree) for the same table, and `err_px` how far it is from Chrome.
+# source tree) for the same table, and `err_px` how far it is from Chrome. `est_page_px` is
+# chef's estimate of the widest the table can be on one page: the header with its widest row,
+# which paged.js cannot lay out narrower; Chrome is not asked for it.
 #
 # Usage, from the repo root:
 #   Rscript research/table-engine/probe_table_width.R
@@ -113,11 +115,13 @@ for (i in seq_len(nrow(cfg))) {
   b$Page$navigate(paste0("file://", html), wait_ = FALSE)
   b$wait_for(p)
   mincol <- if (is.na(r$col_width_min)) 0L else r$col_width_min
+  est <- estimate(r)
   v <- jsonlite::fromJSON(b$Runtime$evaluate(gsub("MINCOL", mincol, js, fixed = TRUE))$result$value)
   out[[i]] <- data.frame(
     engine = r$engine, truncate = r$truncate, font_px = r$font_px,
     ncol = length(v$cols), row_avoid = r$row_avoid, col_width_min = r$col_width_min,
-    print = r$print, chrome_min_px = round(v$table, 1), est_px = round(estimate(r), 1),
+    print = r$print, chrome_min_px = round(v$table, 1), est_px = round(est[["table"]], 1),
+    est_page_px = round(est[["page"]], 1),
     cols_px = paste(round(v$cols, 1), collapse = " "),
     cell_pad_px = v$pad, cell_border_px = v$border, cell_font = v$font,
     border_collapse = v$collapse, border_spacing = v$spacing, font_family = v$family,
@@ -132,5 +136,6 @@ out$text_width_px <- round(8.5 * 96 - 2 * 30 / 25.4 * 96, 1)
 out$err_px <- round(out$est_px - out$chrome_min_px, 1)
 out$over <- out$chrome_min_px > out$text_width_px
 out$est_over <- out$est_px > out$text_width_px
+out$page_over <- out$est_page_px > out$text_width_px
 utils::write.csv(out, f_out, row.names = FALSE)
 cat("\nwrote", f_out, "\n")

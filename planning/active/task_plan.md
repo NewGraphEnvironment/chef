@@ -61,6 +61,10 @@ cell padding is unknown and could reverse the 570 case, so Chrome measures the r
 - [x] *(review A1)* Bracket the hang: print with `run_engines.R` at widths just over 589 px
       (`kableExtra ncol=10`, `ncol=11`, `font=10`), and record whether each hangs
 
+- [x] *(measured, not in the approved plan)* The bracket prints disproved the whole table's
+      width as the measure; `probe_wide_row.R` tested one row too wide under a header that fits.
+      The check uses the header with the widest row (`findings.md`, "The wide row")
+
 ## Phase 3: Tests first (`tests/testthat/test-chf_kable.R`)
 
 - [ ] In paged output, the bundled 120-row table with 13 columns at 12 px warns, naming the
