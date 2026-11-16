@@ -7,4 +7,4 @@ Naming: `<topic>.md`, revised in place, from 2026-11-12.
 
 | file | covers |
 |---|---|
-| [table-engine.md](table-engine.md) | Which engine (gt, flextable, kableExtra) prints a long, wide table cleanly in the paged PDF, whether Quarto with Typst does better, why, and the `chf_` names that follow. Harness and PDFs in `table-engine/` |
+| [table-engine.md](table-engine.md) | Which engine (gt, flextable, kableExtra) prints a long, wide table cleanly in the paged PDF, whether Quarto with Typst does better, why, the `chf_` names that follow, and what has to fit a page for a table to print (#10). Harness, probes and PDFs in `table-engine/` |
