@@ -283,21 +283,40 @@ chf_kable_width <- function(kable_html, font, col_width_min = NULL, width_min = 
   c(table = sum(apply(with_header, 2, max)), page = max(rowSums(with_header))) + edges
 }
 
-# For each string in `x`, the runs a browser cannot break, by ICU's line breaker (Unicode's
-# line-breaking rules, which Chrome's breaking is built on): it breaks at white space and after
-# a hyphen followed by a letter (Chuchinka-Colbourne), not inside a date or range
-# (2019-07-09), nor at a non-breaking space. pandoc's smart extension first joins an
-# abbreviation in its list to the next word with a non-breaking space, inside the kable's
-# HTML too, so "Ltd. Electrofishing" is one run.
+# For each string in `x`, the runs Chrome cannot break, measured against Chrome
+# (research/table-engine.md). ICU's line breaker (Unicode's rules) splits at white space,
+# after a dash or `?`, and not at a non-breaking space, as Chrome does. Chrome differs from it
+# twice: it does not break after `/` or `+` (`culvert/bridge`, `C++`), and it does break after
+# a hyphen between letters or digits (`Chuchinka-` `Colbourne`, `2019-` `07-` `09`). pandoc's
+# smart extension first joins an abbreviation in its list to the next word with a
+# non-breaking space, inside the kable's HTML too, wherever no letter or digit comes before it
+# and spaces, not a line break, come after: "Ltd. Electrofishing" and "(e.g. Ford)" are one
+# run each.
 chf_unbreakable <- function(x) {
   abbr <- gsub(".", "\\.", chf_pandoc_abbreviations, fixed = TRUE)
   joined <- gsub(
-    paste0("(?<![^ \t\n\r\f])(", paste(abbr, collapse = "|"), ")[ \t\n\r\f]+(?=[^ \t\n\r\f])"),
+    paste0("(?<![\\p{L}\\p{N}])(", paste(abbr, collapse = "|"), ")[ \t]+(?=[^ \t\n\r\f])"),
     "\\1\u00a0", x, perl = TRUE
   )
   lapply(stringi::stri_split_boundaries(joined, type = "line"), function(r) {
-    r <- sub("[ \t\n\r\f]+$", "", r)
-    r[!is.na(r) & nzchar(r)]
+    r <- r[!is.na(r)]
+    # A run ICU ends at `/` or `+`, with no space after, goes on into the next.
+    out <- character()
+    carry <- ""
+    for (piece in r) {
+      piece <- paste0(carry, piece)
+      if (grepl("[/+]$", piece)) {
+        carry <- piece
+      } else {
+        out <- c(out, piece)
+        carry <- ""
+      }
+    }
+    out <- c(out, carry)
+    out <- sub("[ \t\n\r\f]+$", "", out)
+    out <- unlist(strsplit(out, "(?<=[\\p{L}\\p{N}]-)(?=[\\p{L}\\p{N}])", perl = TRUE),
+                  use.names = FALSE)
+    out[nzchar(out)]
   })
 }
 
@@ -308,7 +327,8 @@ chf_unbreakable <- function(x) {
 # measures as 7), so words are measured at 12 pt, which is 16 px, and scaled.
 chf_text_px <- function(regular, bold, font) {
   old <- grDevices::dev.cur()
-  grDevices::pdf(NULL, pointsize = 12)
+  # The family and encoding are named, so the session's pdf.options() cannot change them.
+  grDevices::pdf(NULL, pointsize = 12, family = "Helvetica", encoding = "ISOLatin1.enc")
   on.exit({
     grDevices::dev.off()
     if (old > 1) grDevices::dev.set(old)

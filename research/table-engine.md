@@ -344,13 +344,17 @@ What each one settles:
       narrowest, those that printed 547–577 px. A column is as wide as its widest run Chrome
       cannot break plus the browser's 1 px cell padding each side, with 2 px border-spacing
       between and around the columns. Three things set the runs: header cells are bold; Chrome
-      breaks after a hyphen before a letter (`Chuchinka-` / `Colbourne`) but not inside
-      `2019-07-09`; and pandoc's `smart` extension writes a non-breaking space after an
-      abbreviation in its list (`Ltd.`, `e.g.`), inside the kable's raw HTML too, so
-      `Ltd. Electrofishing` is one 95 px run.
-    - **chef's estimate** (`chf_kable_width()`) reads the kable's HTML, splits each cell with
-      ICU's line breaker (stringi), joins pandoc's 80 abbreviations, and measures with the
-      Helvetica metrics R's PDF device carries. It is 2.8–4.0 px over Chrome in all 18 probe
+      breaks after a hyphen between letters or digits (`Chuchinka-` / `Colbourne`, `2019-` /
+      `07-` / `09`) but not after `/` or `+` (`culvert/bridge`, `C++`); and pandoc's `smart`
+      extension writes a non-breaking space after an abbreviation in its list (`Ltd.`, `e.g.`)
+      where no letter or digit precedes it, inside the kable's raw HTML too, so
+      `Ltd. Electrofishing` and `(e.g. Ford)` are one run each.
+    - **chef's estimate** (`chf_kable_width()`) reads the kable's HTML, joins pandoc's 80
+      abbreviations, splits each cell with ICU's line breaker (stringi), re-joins after `/` and
+      `+` and splits after a hyphen between letters or digits, and measures with the Helvetica
+      metrics R's PDF device carries. ICU alone breaks after a slash and keeps a date whole,
+      the opposite of Chrome; with the two corrections the runs match Chrome's on 34 of 35
+      test strings (`ab--cd` reads 5 px wide). It is 2.8–4.0 px over Chrome in all 18 probe
       rows. R's PDF device rounds a size to a whole point, through `ps` or `cex` alike, so words
       are measured at 12 pt and scaled.
     - **What has to fit.** Three tables just over the text width, printed through `run_engines.R`
@@ -363,7 +367,7 @@ What each one settles:
       |---|---|---|
       | 13 columns, 12 px (header alone 656 px) | 710–712 px | hangs |
       | one row too wide, header fits | 598–658 px | prints past the margin |
-      | every table that printed cleanly (12 runs) | 515–563 px | prints |
+      | every table that printed cleanly (14 runs) | 515–563 px | prints |
 
     - **The check.** In paged output `chf_kable()` warns when the header and the widest row need
       more than the text block (589 px, or `options(chef.width_paged = )`), naming the table, and

@@ -322,14 +322,39 @@ test_that("a line break is a break, and characters outside Latin-1 do not narrow
   expect_equal(width("\u4e2d\u6587\u4e2d\u6587"), width("M"))
 })
 
-test_that("pandoc's abbreviations join the next word, hyphens before letters break", {
+test_that("pandoc's abbreviations join the next word, as pandoc writes them", {
   expect_identical(
-    chf_unbreakable("Triton Ltd. Electrofishing Chuchinka-Colbourne 2019-07-09 e.g. i.e. x e.g.")[[1]],
-    c("Triton", "Ltd.\u00a0Electrofishing", "Chuchinka-", "Colbourne", "2019-07-09",
-      "e.g.\u00a0i.e.\u00a0x", "e.g.")
+    chf_unbreakable("Triton Ltd. Electrofishing e.g. i.e. x e.g.")[[1]],
+    c("Triton", "Ltd.\u00a0Electrofishing", "e.g.\u00a0i.e.\u00a0x", "e.g.")
+  )
+  # After a bracket, a slash or a quote too (pandoc 3.9 writes all three with a non-breaking
+  # space), but not after a letter, nor across a line break.
+  expect_identical(
+    chf_unbreakable(c("(e.g. Ford)", "x/Co. y", "\u201cDr. Who\u201d", "xCo. y", "e.g.\nFord")),
+    list("(e.g.\u00a0Ford)", "x/Co.\u00a0y", "\u201cDr.\u00a0Who\u201d", c("xCo.", "y"), c("e.g.", "Ford"))
   )
   expect_identical(chf_unbreakable(c("  ", "", NA_character_)),
                    list(character(0), character(0), character(0)))
+})
+
+# Measured in Chrome 157 (research/table-engine.md): ICU alone breaks after a slash and keeps
+# a date whole; Chrome does the opposite.
+test_that("runs break where Chrome breaks", {
+  expect_identical(
+    chf_unbreakable(c("Chuchinka-Colbourne", "2019-07-09", "culvert/bridge", "C++", "foo?bar")),
+    list(c("Chuchinka-", "Colbourne"), c("2019-", "07-", "09"), "culvert/bridge", "C++",
+         c("foo?", "bar"))
+  )
+})
+
+test_that("the session's pdf.options() do not change the estimate", {
+  skip_if_not_installed("withr")
+  k <- knitr::kable(read_pscis(), format = "html")
+  base <- chf_kable_width(k, 9)
+  old <- grDevices::pdf.options()
+  withr::defer(do.call(grDevices::pdf.options, old))
+  grDevices::pdf.options(family = "Courier")
+  expect_identical(chf_kable_width(k, 9), base)
 })
 
 test_that("a column's minimum width is a floor under it", {

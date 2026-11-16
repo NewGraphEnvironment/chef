@@ -65,7 +65,9 @@ What sets the width, each checked in Chrome:
   separate`) between and outside columns: `sum(col) + 2 * (ncol + 1)` = the table's width exactly.
 - **Headers are bold** (`th`): "assessment" bold at 12 px is 68.7 px against 64.0 regular.
 - **Chrome breaks after a hyphen followed by a letter** (`Chuchinka-Colbourne`, road name column
-  62.7 px, not 119; `boulder-dominated`). Dates and ranges (`2019-07-09`, `0.3-0.5m`) stay whole.
+  62.7 px, not 119; `boulder-dominated`). *Corrected in review round 1:* it also breaks after a
+  hyphen before a digit (`2019-` `07-` `09`), which the test table could not show, since its date
+  column's width is set by the bold header.
 - **pandoc's `smart` extension writes a non-breaking space (U+00A0) after an abbreviation in
   its list** (`Ltd.`, `e.g.`, `Inc.`, … 80 entries, `pandoc --print-default-data-file abbreviations`,
   pandoc 3.9.0.2), even inside the kable's raw HTML, because pandoc parses markdown in HTML
@@ -117,7 +119,7 @@ widest row (`est_page_px`), and of the header alone:
 | configuration | print | whole | header alone | header + widest row |
 |---|---|---|---|---|
 | 13 col, 12 px, full / cut | timeout | 756 / 745 | **656** | **712 / 710** |
-| every configuration that printed (12 rows) | ok | 550–604 | 464–519 | 515–563 |
+| every configuration that printed (14 rows) | ok | 550–604 | 464–519 | 515–563 |
 
 *Corrected:* a first pass gave the header-and-row figures about 24 px wider (736 for the table
 that hung): a one-row slice `tab[k, ]` keeps its row name, and kable printed it as an extra
@@ -145,6 +147,16 @@ characters, so the header with that row needs 598 or 658 px. Runs 2026-11-16 00:
   **as a whole** prints cleanly. Warning on the header with the widest row catches the first two
   and spares the third. Its nearest printed case is 26 px under 589 (562.5), where the whole-table
   measure left `chf_kable()`'s own default 9 px under.
+
+## Review round 1: the break rule, measured over strings the test table lacks
+
+ICU (stringi 1.8.9) is not Chrome's breaker. Over 35 strings in Chrome 157 at 16 px, ICU alone
+breaks after `/` and `+` (`culvert/bridge` 51.6 px against Chrome's 96.0) and keeps a hyphen
+between digits whole (`2019-07-09` 81.8 against 40.9). ICU with `/` and `+` re-joined and a
+split after a hyphen between letters or digits matches Chrome on 34 of 35; `ab--cd` reads 28.5
+against 23.1. The test table's estimates did not move (no column's widest run has either
+case). pandoc 3.9.0.2 joins an abbreviation after `(`, `/`, a quote or `-`, not after a letter
+or digit, and not across a line break: the join now uses those rules.
 
 ## Errors Encountered
 

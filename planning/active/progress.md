@@ -33,3 +33,6 @@
 - Phase 5: `research/table-engine.md` revised (header, answer item 3, the Width bullet, Limits,
   invocation count); NEWS line. Full suite 2026-11-16 00:26 UTC: 94 tests, 0 failed, 0 errors,
   1 skipped (#13)
+- Code check round 1 (`review-round1.md`): 4 findings, all fixed. ICU breaks after `/` and keeps
+  `2019-07-09` whole, the opposite of Chrome; pandoc joins abbreviations after `(`, `/` and quotes;
+  the PDF device took its family from `pdf.options()`; a run count read 12 for 14
