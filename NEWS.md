@@ -1,4 +1,4 @@
-# chef (development version)
+# chef 0.0.0.9000 (development version)
 
 * `chf_caption()` writes the caption bookdown numbers for an interactive table, replacing `my_tab_caption()` from staticimports. It prints as HTML, so its chunk needs no `results = "asis"`, and takes the label as an argument. `chf_dt()` takes `caption_text` and, in a bookdown knit, writes that caption from the table's own chunk; in a plain R Markdown page, a Shiny app or at the console the text becomes DT's own caption, unnumbered. A label bookdown cannot number or reference, or a Quarto knit, stops with an error instead of leaving a caption silently unnumbered.
 * `chf_dt()` is the interactive table for the web book and Shiny, replacing `my_dt_table()` from staticimports with the same arguments, less `style_input`, which it never read. It keeps the filter row, the Excel and CSV buttons and the frozen left columns, and takes its type size from `chf_font()`, so one option sets it for both tables.
