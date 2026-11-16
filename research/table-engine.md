@@ -345,10 +345,13 @@ What each one settles:
       narrowest, those that printed 547–577 px. A column is as wide as its widest run Chrome
       cannot break plus the browser's 1 px cell padding each side, with 2 px border-spacing
       between and around the columns. Three things set the runs: header cells are bold;
-      Chrome's line breaking (below); and pandoc's `smart` extension, which writes a
-      non-breaking space after an abbreviation in its list (`Ltd.`, `e.g.`) where no letter or
-      digit precedes it and spaces follow, inside the kable's raw HTML too, so
-      `Ltd. Electrofishing` and `(e.g. Ford)` are one run each.
+      Chrome's line breaking (below); and pandoc, which reads the text of every cell in the
+      kable's raw HTML as Markdown. Its `smart` extension writes a non-breaking space after an
+      abbreviation in its list (`Ltd.`, `e.g.`) where no letter or digit precedes it and spaces
+      follow, so `Ltd. Electrofishing` and `(e.g. Ford)` are one run each, and turns `--`,
+      `---` and `...` into dashes and an ellipsis. And a cell that starts with a list marker
+      (`-`, `+`, `*`, `1.`, `2019.`, `a)`, `(1)`) becomes a list, which Chrome indents by 40 px:
+      `- - -` is three lists, 120 px.
     - **Where Chrome breaks** (`probe_breaks.R`, `results_breaks.csv`: every printable ASCII
       punctuation mark and 16 common non-ASCII ones, each between letters, between digits, mixed,
       and beside a space, 288 strings). Chrome breaks at every space, even before a `)` or `,`
@@ -504,6 +507,13 @@ a time.
   The control, a short comment, printed both ways. So the rule is needed, and it hangs once a row
   is too tall to keep whole. That the threshold is the page's height is inferred: no run measured
   row height.
+- The width check (#10) does not allow for inline formatting pandoc renders in a cell (a code
+  span is monospace: `` `code_value_long` `` reads 6.9 px narrow at 12 px), for HTML under
+  `escape = FALSE`, or for kableExtra styling added after `chf_kable()` returns (bold, indent).
+  Each of these can print wider than estimated (#26 asks whether pandoc should leave cell text
+  alone). The break rule was measured with stringi's ICU
+  71.1 (Unicode 14); a stringi built with a newer ICU may break differently, which the
+  break-rule tests would show. The abbreviation list is pandoc 3.9.0.2's.
 - The width check (#10) assumes what the probes used: Helvetica (Arial's widths are close), the
   browser's own cell padding and spacing, and no hyphenation. pagedown's CSS sets
   `hyphens: auto`, which applies only with a `lang`; with `lang="en"` Chrome hyphenated

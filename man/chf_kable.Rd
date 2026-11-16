@@ -76,6 +76,13 @@ that changes any of these can see a warning for a table that fits, or none for o
 does not. Only an HTML table is measured, at a size kableExtra writes in px or pt: a
 number, \code{"12px"}, \code{"9pt"}, or \code{NULL}, which leaves the body's 10 pt.
 
+pandoc reads each cell's text as Markdown. The estimate allows for what that does to a
+cell's width: a leading list marker (\code{-}, \code{1.}, \verb{a)}) makes the cell an indented list, and
+\verb{--}, \verb{---} and \code{...} become dashes and an ellipsis. It does not allow for formatting
+pandoc renders inside a cell, such as \code{`code`} in a monospace font, nor for HTML in a
+cell under \code{escape = FALSE} or styling added after \code{chf_kable()} returns, such as
+\code{kableExtra::row_spec(bold = TRUE)}: such a cell can print wider than estimated.
+
 The caption comes from \code{caption_text}. bookdown numbers it, and a cross-reference to the
 chunk's label (\verb{tab:} and the label) refers to it, as it does for \code{fpr_kable()}.
 

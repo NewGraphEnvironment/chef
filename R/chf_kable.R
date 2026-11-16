@@ -32,6 +32,13 @@
 #' does not. Only an HTML table is measured, at a size kableExtra writes in px or pt: a
 #' number, `"12px"`, `"9pt"`, or `NULL`, which leaves the body's 10 pt.
 #'
+#' pandoc reads each cell's text as Markdown. The estimate allows for what that does to a
+#' cell's width: a leading list marker (`-`, `1.`, `a)`) makes the cell an indented list, and
+#' `--`, `---` and `...` become dashes and an ellipsis. It does not allow for formatting
+#' pandoc renders inside a cell, such as `` `code` `` in a monospace font, nor for HTML in a
+#' cell under `escape = FALSE` or styling added after `chf_kable()` returns, such as
+#' `kableExtra::row_spec(bold = TRUE)`: such a cell can print wider than estimated.
+#'
 #' The caption comes from `caption_text`. bookdown numbers it, and a cross-reference to the
 #' chunk's label (`tab:` and the label) refers to it, as it does for `fpr_kable()`.
 #'
@@ -253,15 +260,15 @@ chf_kable_width <- function(kable_html, font, col_width_min = NULL, width_min = 
   col <- xml2::xml_find_num(cells, "count(preceding-sibling::*)") + 1
   head <- xml2::xml_find_lgl(cells, "boolean(ancestor::thead)")
   row <- xml2::xml_find_num(cells, "count(../preceding-sibling::tr)") + 1
-  runs <- chf_unbreakable(xml2::xml_text(cells))
+  lists <- chf_pandoc_lists(xml2::xml_text(cells))
+  runs <- chf_unbreakable(lists$text)
   # Header cells are bold (the browser's default for th), body cells regular.
   px <- chf_text_px(unlist(runs[!head]), unlist(runs[head]), font)
   cell_px <- vapply(seq_along(cells), function(i) {
     r <- runs[[i]]
-    if (length(r) == 0) {
-      return(0)
-    }
-    max((if (head[i]) px$bold else px$regular)[r])
+    words <- if (length(r) == 0) 0 else max((if (head[i]) px$bold else px$regular)[r])
+    # Each list pandoc made of the cell indents it by the browser's 40 px.
+    words + 40 * lists$depth[i]
   }, numeric(1))
   ncol <- max(col)
   header <- numeric(ncol)
@@ -284,6 +291,28 @@ chf_kable_width <- function(kable_html, font, col_width_min = NULL, width_min = 
   c(table = sum(apply(with_header, 2, max)), page = max(rowSums(with_header))) + edges
 }
 
+# pandoc reads the text of each cell in the kable's raw HTML as Markdown, so a cell that starts
+# with a list marker (`-`, `+`, `*`, `1.`, `2019.`, `a)`, `(1)`) becomes a list, which the browser
+# indents by 40 px; `- - -` is three lists, one in another. Returns the text with the markers
+# taken off and how many lists each cell became. A capital letter and a period make a list only
+# with two spaces after them, as pandoc reads initials ("B. Russell" stays text).
+chf_pandoc_lists <- function(x) {
+  x[is.na(x)] <- ""
+  marker <- paste0(
+    "^[ \t\n\r\f]*(?:[-+*]|\\((?:[0-9]+|[A-Za-z]|[ivxlcdmIVXLCDM]+)\\)|",
+    "(?:[0-9]+|[a-z]|[ivxlcdmIVXLCDM]+)[.)]|[A-Z]\\)|[A-Z]\\.(?=[ \t]{2}|[ \t]*$))",
+    "(?=[ \t\n\r\f]|$)"
+  )
+  depth <- integer(length(x))
+  repeat {
+    hit <- grepl(marker, x, perl = TRUE)
+    if (!any(hit)) break
+    depth[hit] <- depth[hit] + 1L
+    x[hit] <- sub(marker, "", x[hit], perl = TRUE)
+  }
+  list(text = x, depth = depth)
+}
+
 # For each string in `x`, the runs Chrome cannot break, checked against Chrome 157 over every
 # printable ASCII punctuation mark and the common non-ASCII ones, between letters and digits
 # and beside a space (research/table-engine/probe_breaks.R). Chrome breaks at every ASCII
@@ -302,6 +331,10 @@ chf_unbreakable <- function(x) {
     "\\1\u00a0", x, perl = TRUE
   )
   joined[is.na(joined)] <- ""
+  # And its dashes and ellipsis: `---` is an em dash, `--` an en dash, `...` an ellipsis.
+  joined <- gsub("---", "\u2014", joined, fixed = TRUE)
+  joined <- gsub("--", "\u2013", joined, fixed = TRUE)
+  joined <- gsub("...", "\u2026", joined, fixed = TRUE)
   words <- strsplit(joined, "[ \t\n\r\f]+")
   lapply(words, function(w) {
     w <- w[nzchar(w)]
@@ -323,10 +356,10 @@ chf_unbreakable <- function(x) {
         }
       }
       out <- c(out, carry)
-      # And after a hyphen between letters or digits, or one that starts the word before a
-      # letter (-efgh), but not before a digit (-5).
+      # And after a hyphen between letters or digits, or one that starts the word before an
+      # ASCII letter (-efgh), but not before a digit (-5) or another letter (-ete).
       out <- unlist(strsplit(out, paste0("(?:(?<=[\\p{L}\\p{N}]-)(?=[\\p{L}\\p{N}])|",
-                                         "(?<=^-)(?=\\p{L}))"), perl = TRUE),
+                                         "(?<=^-)(?=[A-Za-z]))"), perl = TRUE),
                     use.names = FALSE)
       out[nzchar(out)]
     }), use.names = FALSE)
@@ -348,9 +381,10 @@ chf_text_px <- function(regular, bold, font) {
   }, add = TRUE)
   measure <- function(words, face) {
     words <- unique(words)
-    # A character outside Latin-1 has no Helvetica metric here; "M", the widest letter, stands
-    # in for it, so the table reads wider, not narrower.
-    latin1 <- gsub("[^\\x{01}-\\x{FF}]", "M", words, perl = TRUE)
+    # A character outside Latin-1 has no Helvetica metric here. Helvetica's AE ligature, one em
+    # wide, stands in for it: as wide as an em dash, an ellipsis or an ideograph, and wider than
+    # most other letters, so the table reads wider, not narrower.
+    latin1 <- gsub("[^\\x{01}-\\x{FF}]", "\u00c6", words, perl = TRUE)
     # The device's encoding gives "-" the width of a minus sign; Chrome draws a hyphen, which is
     # the soft hyphen's glyph here. A soft hyphen ends a run, where Chrome shows it as a hyphen.
     latin1 <- gsub("-", "\u00ad", latin1, fixed = TRUE)

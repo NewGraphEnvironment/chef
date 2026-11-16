@@ -182,6 +182,32 @@ hyphen's glyph brought the error against Chrome from 2.8–4.0 px to 0.5–1.0 p
 explanation, Helvetica's AFM against macOS's Helvetica, was wrong: 11 of 13 columns already
 matched within 0.3 px, and the road column's 3 px was the hyphen in `Chuchinka-`.
 
+## Review round 3: what pandoc does to a cell, enumerated (`review-round3.md`)
+
+The mechanism behind rounds 1 to 3: `chf_kable_width()` models two external systems, pandoc's
+reading of each cell as Markdown and Chrome's breaking and measuring, and each defect was a
+place where the model was fitted to the one bundled table. Round 3 enumerated every
+transformation between kable's HTML and Chrome's glyphs and measured each end to end (kable,
+kableExtra, `pagedown::html_paged` with pandoc 3.9.0.2, Chrome 157), over 107 cell values and
+54 mark sequences. Narrow (the direction that misses a warning), before and after the fixes:
+
+| member | before | after |
+|---|---|---|
+| a leading list marker (`-`, `1.`, `a)`, `2019.`, `- - -`) | −30 to −116 px | 0 (40 px per list) |
+| `--abc` (pandoc's en dash, kept whole by Chrome) | −6.7 | 0 |
+| `-été` (word-initial hyphen before a non-ASCII letter) | −4.0 | 0 |
+| `…` and `—` (measured as "M", 0.833 em) | −2.0 | 0 (Æ, 1 em) |
+| `...` at a word's end (pandoc's ellipsis) | −2.0 | 0 |
+| a code span (monospace) | −6.9 | −6.9, documented |
+| `Mr.  Twospaces` | −0.9 | −0.9, within kerning |
+
+Everything else agrees within 0.8 px or reads wide. Not measured, documented as limits: HTML
+under `escape = FALSE`, kableExtra styling added after `chf_kable()` returns, and a stringi built
+with a newer ICU. The reviewer's other route, passing the kable to pandoc as a raw HTML block so
+pandoc leaves cell text alone, would also stop a cell of `-` printing as a bullet, but it changes
+what every report table prints (the reports' `--` NA placeholder would stay `--`), so it went to
+its own issue, #26.
+
 ## Errors Encountered
 
 | Error | Resolution |

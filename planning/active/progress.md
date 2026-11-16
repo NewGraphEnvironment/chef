@@ -41,3 +41,10 @@
   Chrome over the whole population (288 strings); all agree after the fix. `<br>` now becomes a
   line break, so no abbreviation joins across it. R measured `-` as a minus sign: the estimate's
   error against Chrome went from 2.8–4.0 px to 0.5–1.0 px. Width and wide-row probes re-run
+- Code check round 3 (`review-round3.md`): enumerated every transformation between kable's HTML
+  and Chrome's glyphs, end to end. Fixed the narrow members: a leading list marker (pandoc makes
+  a list, 40 px per level), pandoc's `--` `---` `...`, a word-initial hyphen before a non-ASCII
+  letter, the stand-in for non-Latin-1 characters (Æ, 1 em). Re-verified with the reviewer's
+  end-to-end probe (107 values, 54 sequences: only a code span, 6.9 px, and a 0.9 px case stay
+  narrow) and `probe_breaks.R` (288 of 288). Code spans, HTML cells and later styling are
+  documented limits; pandoc's Markdown reading of cells filed as #26

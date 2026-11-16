@@ -318,8 +318,9 @@ test_that("a line break is a break, and characters outside Latin-1 do not narrow
                width("Electrofishing Electrofishing"))
   expect_gte(width("Ts\u0302ilhqot\u2019in"), width("Tsilhqotin"))
   expect_gte(width("\u041f\u0440\u0438\u0432\u0435\u0442"), width("MMMMMM"))
-  # A browser may break between any two ideographs, so each is a run of its own.
-  expect_equal(width("\u4e2d\u6587\u4e2d\u6587"), width("M"))
+  # A browser may break between any two ideographs, so each is a run of its own, one em wide.
+  expect_equal(width("\u4e2d\u6587\u4e2d\u6587"), width("\u00c6"))
+  expect_gte(width("\u2014"), width("\u00c6"))
 })
 
 test_that("pandoc's abbreviations join the next word, as pandoc writes them", {
@@ -350,6 +351,29 @@ test_that("runs break where Chrome breaks", {
          c("foo?", "bar"), c("abcd", ",efgh"), c("length", "/", "width"), "abc|def", "abc!def",
          "a}b", "\u2013efgh", c("-", "efgh"), "-5", c("abc\u00ad", "def"))
   )
+})
+
+test_that("pandoc's dashes and ellipsis are measured as pandoc writes them", {
+  expect_identical(chf_unbreakable(c("--abc", "etc...", "-\u00e9t\u00e9")),
+                   list("\u2013abc", "etc\u2026", "-\u00e9t\u00e9"))
+})
+
+# pandoc reads a cell that starts with a list marker as a list, and the browser indents it by
+# 40 px (measured end to end through pagedown and Chrome 157 in review round 3).
+test_that("a cell pandoc makes a list is indented by the browser's 40 px", {
+  width <- function(x) {
+    chf_kable_width(knitr::kable(data.frame(x = x), format = "html"), 12)[["table"]]
+  }
+  word <- width("Electrofishing")
+  for (cell in c("- Electrofishing", "* Electrofishing", "1. Electrofishing", "a) Electrofishing",
+                 "(1) Electrofishing", "2019. Electrofishing", "A.  Electrofishing")) {
+    expect_equal(width(cell) - word, 40, info = cell)
+  }
+  expect_equal(width("- - - Electrofishing") - word, 120)
+  expect_identical(chf_pandoc_lists("- - -")$depth, 3L)
+  for (cell in c("B. Electrofishing", "-5", "1.5", "x - y")) {
+    expect_identical(chf_pandoc_lists(cell)$depth, 0L, info = cell)
+  }
 })
 
 test_that("a hyphen is measured as Chrome draws it, not as a minus sign", {
