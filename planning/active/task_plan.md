@@ -45,20 +45,20 @@ cell padding is unknown and could reverse the 570 case, so Chrome measures the r
 
 ## Phase 2: An estimate R can make before printing
 
-- [ ] For each column: the widest unbreakable word over its cells and header, as kable wrote them
+- [x] For each column: the widest unbreakable word over its cells and header, as kable wrote them
       (read from the kable HTML with xml2, so `digits`, `col.names` and `escape` are honoured),
       measured with Helvetica metrics at the table's type size via `grDevices::pdf(NULL)` +
       `strwidth()` (base R, the same on every machine), plus the per-cell padding and border from
       Phase 1; a `col_width_min` column counts at least `width_min`
-- [ ] Add the estimate beside Chrome's in `results_table_width.csv`; it must put every hung
+- [x] Add the estimate beside Chrome's in `results_table_width.csv`; it must put every hung
       configuration above 589 px and every printed one at or below, and the error against Chrome
       is recorded. Settle in the CSV how hyphens are treated (Chrome may break after `-`)
-- [ ] *(review B1, O1, AC1)* Compare the break rule per column against Chrome: the regex (white
+- [x] *(review B1, O1, AC1)* Compare the break rule per column against Chrome: the regex (white
       space, a hyphen before a letter, pandoc's abbreviations) and ICU's line breaker
       (`stringi::stri_split_boundaries(type = "line")`); keep the closer, and record the largest
       per-configuration error against Chrome
-- [ ] *(review G4)* Add a `col_width_min` configuration to the probe, so the floor is measured
-- [ ] *(review A1)* Bracket the hang: print with `run_engines.R` at widths just over 589 px
+- [x] *(review G4)* Add a `col_width_min` configuration to the probe, so the floor is measured
+- [x] *(review A1)* Bracket the hang: print with `run_engines.R` at widths just over 589 px
       (`kableExtra ncol=10`, `ncol=11`, `font=10`), and record whether each hangs
 
 ## Phase 3: Tests first (`tests/testthat/test-chf_kable.R`)

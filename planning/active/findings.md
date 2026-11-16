@@ -67,7 +67,7 @@ What sets the width, each checked in Chrome:
 - **Chrome breaks after a hyphen followed by a letter** (`Chuchinka-Colbourne`, road name column
   62.7 px, not 119; `boulder-dominated`). Dates and ranges (`2019-07-09`, `0.3-0.5m`) stay whole.
 - **pandoc's `smart` extension writes a non-breaking space (U+00A0) after an abbreviation in
-  its list** (`Ltd.`, `e.g.`, `Inc.`, … 87 entries, `pandoc --print-default-data-file abbreviations`,
+  its list** (`Ltd.`, `e.g.`, `Inc.`, … 80 entries, `pandoc --print-default-data-file abbreviations`,
   pandoc 3.9.0.2), even inside the kable's raw HTML, because pandoc parses markdown in HTML
   blocks. So `Ltd. Electrofishing` is one 95 px run in the page while the R data has a plain
   space: the comment column is 97.4 px, not the 88.7 of its widest word. The rendered page has
@@ -77,7 +77,50 @@ What sets the width, each checked in Chrome:
   the estimate errs toward warning.
 - **Text scales linearly in Chrome** (`assessment` 64.03 px at 12, 48.03 at 9). R's
   `par(ps = )` rounds the point size down to a whole number (6.75 → 6), which made the planning
-  estimate at 9 px 11% short; measure at a fixed size and scale with `cex`.
+  estimate at 9 px 11% short. `cex` does not escape it: the device rounds `ps * cex` too (6.75 →
+  7, the 9 px estimate 22 px over Chrome). So words are measured at 12 pt (16 px) and the result
+  scaled by `font / 16`.
+
+## Phase 2: the estimate against Chrome, and the bracket prints
+
+**Break rule.** ICU's line breaker (`stringi::stri_split_boundaries(type = "line")`, stringi
+1.8.9, ICU 71.1) and the regex (white space, hyphen before a letter) give the same width for
+every column of the test table. ICU kept: Chrome's breaking is built on it, so it should also
+hold for text the test table lacks (`and/or` breaks after the slash; a non-breaking space does
+not break). The pandoc abbreviation join stays, since ICU cannot know pandoc.
+
+**Error.** The estimate is 2.8–4.0 px over Chrome in all 18 rows of `results_table_width.csv`
+(about 0.5%, Helvetica's AFM metrics against macOS's Helvetica), so it errs toward warning. The
+`col_width_min = 1` row (`min-width: 1in` on column 1's body cells) is 3 px over Chrome too:
+Chrome honours `min-width` on a cell, content-box, so the floor adds to the padding as modelled.
+
+**Bracket (review A1).** Three configurations just over the text width, printed through
+`run_engines.R` on 2026-11-16 00:05–00:06 UTC (`results.csv`, PDFs `out/kableExtra_c10*`,
+`*_f11_c11*`, `*_f10_c12*`):
+
+| configuration | Chrome min, full / cut | print |
+|---|---|---|
+| 11 col, 11 px | 587.1 / 578.0 | ok, 4.3 / 4.4 s |
+| 10 col, 12 px | 600.2 / 590.3 | ok, 4.8 / 4.4 s |
+| 12 col, 10 px | 595.8 / 587.5 | ok, 4.2 / 4.5 s |
+
+**Tables up to 600 px wide printed, and no word in any of them is past the margin** (rightmost
+word 526 pt, text edge 527 pt). paged.js splits the table, so each page's piece holds only its own
+rows and the repeated header, and is only as wide as they are. The page images show the table
+inside the margins (and, in these runs without the rows-whole rule, the displaced split row #1
+already found).
+
+So the whole table's width is the wrong measure: it would warn and break words in tables that
+print cleanly. By chef's estimate:
+
+| configuration | print | whole | header alone | header + widest single row |
+|---|---|---|---|---|
+| 13 col, 12 px | timeout | 756 / 745 | **656** | 736 / 734 |
+| every configuration that printed (10 cases) | ok | 550–604 | 464–519 | 539–584 |
+
+The table that hung cannot fit any page: its header alone is 656 px. Every table that printed
+fits its header with each single row. `probe_wide_row.R` tests the case between: a header that
+fits with one row that does not.
 
 ## Errors Encountered
 
@@ -86,3 +129,4 @@ What sets the width, each checked in Chrome:
 | `Rscript -e '...'` with `"\\s+"`: R read `'\s'` as an unrecognized escape | `[[:space:]]+` |
 | Planning estimate at 9 px 60 px short of Chrome | `par(ps = 6.75)` is 6 pt; scale with `cex` from a whole size |
 | Comment column 9 px wider than any word or pair | pandoc's non-breaking space after `Ltd.`, found by bisecting the cell in Chrome |
+| Estimate at 9 px 22 px over Chrome after the `ps` fix | the device rounds `ps * cex` as well; measure at 12 pt and scale |

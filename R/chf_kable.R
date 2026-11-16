@@ -143,6 +143,126 @@ chf_kable <- function(dat,
   out
 }
 
+# The narrowest width, in CSS px, a table written by knitr::kable() as HTML can be laid out
+# at in the paged PDF: for each column, its widest run of text Chrome cannot break, plus the
+# cell's padding, and the spacing between and around the columns. Measured against Chrome in
+# research/table-engine.md (#10). `font` is the type size in px; `col_width_min` and
+# `width_min` are chf_kable()'s, a floor under those columns.
+chf_kable_width <- function(kable_html, font, col_width_min = NULL, width_min = "1.0in") {
+  doc <- xml2::read_html(paste(kable_html, collapse = "\n"))
+  table <- xml2::xml_find_first(doc, "//table")
+  if (inherits(table, "xml_missing")) {
+    return(0)
+  }
+  cols <- list()
+  for (part in c("thead", "tbody")) {
+    for (row in xml2::xml_find_all(table, paste0("./", part, "/tr"))) {
+      cells <- xml2::xml_find_all(row, "./th|./td")
+      for (j in seq_along(cells)) {
+        # A cell spanning columns narrows each of them less than its own width; it is left out.
+        span <- suppressWarnings(as.integer(xml2::xml_attr(cells[[j]], "colspan")))
+        if (!is.na(span) && span > 1) next
+        if (j > length(cols)) cols[[j]] <- list(regular = character(), bold = character())
+        face <- if (xml2::xml_name(cells[[j]]) == "th") "bold" else "regular"
+        cols[[j]][[face]] <- c(cols[[j]][[face]], chf_unbreakable(xml2::xml_text(cells[[j]])))
+      }
+    }
+  }
+  if (length(cols) == 0) {
+    return(0)
+  }
+  widest <- chf_text_px(lapply(cols, `[[`, "regular"), lapply(cols, `[[`, "bold"), font)
+  floor_px <- chf_css_px(width_min, font)
+  if (!is.null(col_width_min) && !is.na(floor_px)) {
+    hit <- intersect(as.integer(col_width_min), seq_along(widest))
+    widest[hit] <- pmax(widest[hit], floor_px)
+  }
+  # The browser's defaults, which neither kableExtra nor pagedown changes: 1 px of padding on
+  # each side of a cell, and border-spacing of 2 px between the columns and at both edges.
+  sum(widest + 2) + 2 * (length(widest) + 1)
+}
+
+# The runs of `x` a browser cannot break, by ICU's line breaker (Unicode's line-breaking
+# rules, which Chrome's breaking is built on): at white space and after a hyphen followed by
+# a letter (Chuchinka-Colbourne), not inside a date or range (2019-07-09), nor at a
+# non-breaking space. pandoc's smart extension first joins an abbreviation in its list to the
+# next word with a non-breaking space, inside the kable's HTML too, so "Ltd. Electrofishing"
+# is one run.
+chf_unbreakable <- function(x) {
+  words <- strsplit(x, "[ \t\n\r\f]+")[[1]]
+  words <- words[nzchar(words)]
+  if (length(words) == 0) {
+    return(character())
+  }
+  i <- 1
+  while (i < length(words)) {
+    if (words[i] %in% chf_pandoc_abbreviations) {
+      words[i] <- paste(words[i], words[i + 1], sep = " ")
+      words <- words[-(i + 1)]
+    } else {
+      i <- i + 1
+    }
+  }
+  runs <- stringi::stri_split_boundaries(paste(words, collapse = " "), type = "line")[[1]]
+  runs <- stringi::stri_trim_right(runs)
+  runs[nzchar(runs)]
+}
+
+# The widest of each column's words, in px at `font` px, with the metrics of Helvetica that
+# R's PDF device carries, so the result is the same on every machine. A PDF device is opened
+# for it and closed after, and the caller's device is made current again. The device rounds a
+# size to a whole point, whether it comes from `ps` or `cex` (6.75 pt measures as 7), so words
+# are measured at 12 pt, which is 16 px, and scaled.
+chf_text_px <- function(regular, bold, font) {
+  old <- grDevices::dev.cur()
+  grDevices::pdf(NULL, pointsize = 12)
+  on.exit({
+    grDevices::dev.off()
+    if (old > 1) grDevices::dev.set(old)
+  }, add = TRUE)
+  measure <- function(words, face) {
+    if (length(words) == 0) {
+      return(0)
+    }
+    words <- unique(words)
+    # A character outside Latin-1 has no Helvetica metric here; "M", the widest letter, stands
+    # in for it, so the table reads wider, not narrower.
+    words <- gsub("[^\\x{01}-\\x{FF}]", "M", words, perl = TRUE)
+    max(graphics::strwidth(words, units = "inches", cex = 1, font = face)) * 96 * font / 16
+  }
+  vapply(seq_along(regular), function(j) {
+    max(measure(regular[[j]], 1L), measure(bold[[j]], 2L))
+  }, numeric(1))
+}
+
+# A CSS length as px at `font` px type, or NA for a unit that depends on the layout (%).
+chf_css_px <- function(x, font) {
+  if (!is.character(x) || length(x) != 1 || is.na(x)) {
+    return(NA_real_)
+  }
+  m <- regmatches(x, regexec(
+    "^[[:space:]]*([0-9]*\\.?[0-9]+)[[:space:]]*(px|in|cm|mm|pt|pc|em)?[[:space:]]*$", x
+  ))[[1]]
+  if (length(m) == 0) {
+    return(NA_real_)
+  }
+  unit <- if (nzchar(m[3])) m[3] else "px"
+  as.numeric(m[2]) * switch(unit, px = 1, `in` = 96, cm = 96 / 2.54, mm = 96 / 25.4,
+                            pt = 96 / 72, pc = 16, em = font)
+}
+
+# pandoc's default abbreviations (pandoc 3.9.0.2, `pandoc --print-default-data-file
+# abbreviations`): its smart extension writes a non-breaking space after each.
+chf_pandoc_abbreviations <- c(
+  "aet.", "aetat.", "al.", "Apr.", "Aug.", "bk.", "Bros.", "c.", "Capt.", "cf.", "ch.", "chap.",
+  "chs.", "Co.", "col.", "Corp.", "cp.", "d.", "Dec.", "Dr.", "e.g.", "ed.", "eds.", "esp.", "f.",
+  "fasc.", "Feb.", "ff.", "fig.", "fl.", "fol.", "fols.", "Fr.", "Gen.", "Gov.", "Hon.", "i.e.",
+  "ill.", "Inc.", "incl.", "Jan.", "Jr.", "Jul.", "Jun.", "Ltd.", "M.A.", "M.D.", "Mar.", "Mr.",
+  "Mrs.", "Ms.", "n.", "n.b.", "nn.", "No.", "Nov.", "Oct.", "p.", "Ph.D.", "pp.", "Pres.",
+  "Prof.", "pt.", "q.v.", "Rep.", "Rev.", "s.v.", "s.vv.", "saec.", "sec.", "Sen.", "Sep.",
+  "Sept.", "Sgt.", "Sr.", "St.", "univ.", "viz.", "vol.", "vs."
+)
+
 # The stylesheet that keeps a chf_kable() table's rows whole across pages.
 chf_kable_dependency <- function() {
   htmltools::htmlDependency(

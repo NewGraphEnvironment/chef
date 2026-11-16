@@ -14,3 +14,10 @@
 - Plan review (Plan agent, spawned 23:55Z) delivered after Phase 1: `review-plan.md`. B2, B3 and
   G1 were already settled by Phase 1's measurements; B1, B4, G4–G9, A1, O2 and AC1–AC2 folded into
   Phases 2–4 as checkboxes; S1 (pin cell padding) not taken, since it changes the look
+- Phase 2: `chf_kable_width()` (internal) estimates the narrowest width from the kable's HTML:
+  ICU line breaks, pandoc's abbreviation joins, Helvetica AFM via a PDF device at 12 pt scaled,
+  bold headers, browser padding and spacing. 2.8–4.0 px over Chrome in all 18 probe rows.
+  Bracket prints (10 col 12 px, 11 col 11 px, 12 col 10 px, up to 600 px in Chrome) all printed
+  inside the margins: the whole table's width over-warns. Header alone 656 px in the table that
+  hung; header + widest row ≤ 584 px in every table that printed. `probe_wide_row.R` running to
+  test one too-wide row under a header that fits
