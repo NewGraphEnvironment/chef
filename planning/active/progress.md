@@ -25,3 +25,8 @@
   rather than hanging; a too-wide header hangs. The check now uses the header with the widest row
   (`chf_kable_width()[["page"]]`): 710–712 px for the table that hung, 515–563 for every table
   that printed. Full-comment rows-whole runs at 9 col 12 px hang from the tall row (#13)
+- Phases 3–4: tests for the warning, the wrap class, the option, non-HTML tables, type sizes,
+  line breaks, non-Latin-1 text, devices, the stylesheet and two print tests (the 12 px table
+  now prints, with the warning in the document; the default prints with none). `chf_kable_fit()`
+  warns and marks the table; `chf_font_px()` reads the size; roxygen states the check and its
+  assumptions. Unit run: 0 failures

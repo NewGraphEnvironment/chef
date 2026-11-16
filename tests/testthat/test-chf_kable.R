@@ -182,6 +182,199 @@ test_that("in a knit the print stylesheet is registered with the document", {
   expect_match(css, "\\.chf-kable tr\\s*\\{\\s*break-inside: avoid;")
 })
 
+# A table too wide for the paged PDF (#10). #1's 13-column table hung chrome_print() at
+# 12 px and printed at 9 px, and with 9 columns at 12 px. Chrome measured those tables'
+# narrowest layouts at 751.6, 577.3 and 556.9 px against a 589 px text block
+# (research/table-engine/results_table_width.csv). paged.js lays a table out a page at a
+# time, so what has to fit is the header with each row: 10 columns at 12 px, 600 px wide as
+# a whole, printed inside the margins.
+pscis_9 <- function(tab) tab[, c(1:8, 13)]
+pscis_10 <- function(tab) tab[, c(1:9, 13)]
+pscis_cut <- function(tab) {
+  tab[["assessment comment"]] <- substr(tab[["assessment comment"]], 1, 300)
+  tab
+}
+has_wrap <- function(x) grepl("chf-kable-wrap", x, fixed = TRUE)
+
+test_that("the estimate is within a few px of Chrome's width for #1's tables", {
+  tab <- read_pscis()
+  width <- function(t, font) chf_kable_width(knitr::kable(t, format = "html"), font)[["table"]]
+  expect_lt(abs(width(tab, 12) - 751.6), 6)
+  expect_lt(abs(width(pscis_9(tab), 12) - 556.9), 6)
+  expect_lt(abs(width(tab, 9) - 577.3), 6)
+  expect_lt(abs(width(pscis_cut(tab), 12) - 741.7), 6)
+  expect_lt(abs(width(pscis_cut(tab), 9) - 569.8), 6)
+})
+
+test_that("in paged output the table that hung warns, naming it and both widths, and wraps", {
+  local_mocked_bindings(chf_output = function() "paged")
+  tab <- read_pscis()
+  for (t in list(tab, pscis_cut(tab))) {
+    expect_warning(x <- chf_kable(t, caption_text = "Crossings.", font = 12),
+                   "\"Crossings\\.\".* [0-9]+ px .*589 px")
+    expect_true(has_wrap(x))
+    expect_match(x, "<table class=\"chf-kable[ \"]")
+  }
+})
+
+test_that("the tables that printed are quiet and do not wrap", {
+  local_mocked_bindings(chf_output = function() "paged")
+  tab <- read_pscis()
+  for (t in list(pscis_9(tab), pscis_9(pscis_cut(tab)))) {
+    expect_no_warning(x <- chf_kable(t, font = 12))
+    expect_false(has_wrap(x))
+  }
+  for (t in list(tab, pscis_cut(tab))) {
+    expect_no_warning(x <- chf_kable(t, font = 9))
+    expect_false(has_wrap(x))
+  }
+  # Wider than the text block as a whole, but the header fits with each row.
+  expect_gt(chf_kable_width(knitr::kable(pscis_10(tab), format = "html"), 12)[["table"]], 589)
+  expect_no_warning(x <- chf_kable(pscis_10(tab), font = 12))
+  expect_false(has_wrap(x))
+})
+
+test_that("one row too wide for the page warns, though the header fits", {
+  local_mocked_bindings(chf_output = function() "paged")
+  tab <- pscis_9(read_pscis())
+  tab[["assessment comment"]][40] <- paste("Row forty:", paste0("Culvert_", strrep("x", 32)), "end.")
+  w <- chf_kable_width(knitr::kable(tab, format = "html"), 12)
+  expect_lt(chf_kable_width(knitr::kable(tab[0, ], format = "html"), 12)[["page"]], 589)
+  expect_gt(w[["page"]], 589)
+  expect_warning(x <- chf_kable(tab, font = 12), "589 px")
+  expect_true(has_wrap(x))
+})
+
+test_that("the web book and Shiny never warn or wrap", {
+  for (out in c("web", "shiny")) {
+    local_mocked_bindings(chf_output = function() out)
+    expect_no_warning(x <- chf_kable(read_pscis(), font = 12))
+    expect_false(has_wrap(x))
+  }
+})
+
+test_that("chef.width_paged sets the text width, and is checked in paged output only", {
+  skip_if_not_installed("withr")
+  local_mocked_bindings(chf_output = function() "paged")
+  tab <- read_pscis()
+  withr::local_options(chef.width_paged = 800)
+  expect_no_warning(chf_kable(tab, font = 12))
+  withr::local_options(chef.width_paged = 500)
+  expect_warning(chf_kable(tab, font = 9), "500 px")
+  for (w in list("wide", -1, 0, c(600, 700), NA_real_, Inf)) {
+    withr::local_options(chef.width_paged = w)
+    expect_error(chf_kable(dat), "chef.width_paged")
+  }
+  local_mocked_bindings(chf_output = function() "web")
+  expect_no_error(chf_kable(dat))
+})
+
+test_that("with no caption the warning still names a table", {
+  local_mocked_bindings(chf_output = function() "paged")
+  tab <- read_pscis()
+  for (cap in list(NULL, "", NA_character_, character(0), c("Part one.", "Part two."))) {
+    expect_warning(x <- chf_kable(tab, caption_text = cap, font = 12), "^chf_kable\\(\\): a table ")
+    # Every table tag is marked: kable() writes a caption of two pieces as two tables.
+    expect_identical(lengths(regmatches(x, gregexpr("<table", x))),
+                     lengths(regmatches(x, gregexpr("<table[^>]*chf-kable-wrap", x))))
+  }
+})
+
+test_that("a table that is not HTML is never measured", {
+  skip_if_not_installed("withr")
+  local_mocked_bindings(chf_output = function() "paged")
+  tab <- read_pscis()
+  expect_no_warning(x <- chf_kable(tab, format = "latex", font = 12))
+  expect_false(has_wrap(x))
+  old <- knitr::opts_knit$get("rmarkdown.pandoc.to")
+  withr::defer(knitr::opts_knit$set(rmarkdown.pandoc.to = old))
+  knitr::opts_knit$set(rmarkdown.pandoc.to = "latex")
+  expect_no_warning(chf_kable(tab, format = "pipe", font = 12, scroll = FALSE))
+  # In an HTML knit kableExtra rebuilds a pipe table as HTML, without chef's class.
+  knitr::opts_knit$set(rmarkdown.pandoc.to = "html")
+  expect_warning(x <- chf_kable(tab, format = "pipe", font = 12), "589 px")
+  expect_true(has_wrap(x))
+})
+
+test_that("a size in px or pt is measured, NULL is the body's 10 pt, and others are not", {
+  local_mocked_bindings(chf_output = function() "paged")
+  tab <- read_pscis()
+  expect_warning(chf_kable(tab, font = "12px"), "589 px")
+  expect_warning(chf_kable(tab, font = "9pt"), "589 px")
+  # NULL leaves the body's 10 pt, 13.33 px: the 9-column table then fits (570 px), the 13 does not.
+  expect_warning(chf_kable(tab, font = NULL), "589 px")
+  expect_no_warning(chf_kable(pscis_9(tab), font = NULL))
+  for (f in list("0.8em", "small")) {
+    expect_no_warning(x <- chf_kable(tab, font = f))
+    expect_false(has_wrap(x))
+  }
+})
+
+test_that("a line break is a break, and characters outside Latin-1 do not narrow the table", {
+  width <- function(x, ...) {
+    chf_kable_width(knitr::kable(data.frame(x = x), format = "html", ...), 12)[["table"]]
+  }
+  expect_equal(width("Electrofishing<br>Electrofishing", escape = FALSE),
+               width("Electrofishing Electrofishing"))
+  expect_gte(width("Ts\u0302ilhqot\u2019in"), width("Tsilhqotin"))
+  expect_gte(width("\u041f\u0440\u0438\u0432\u0435\u0442"), width("MMMMMM"))
+  # A browser may break between any two ideographs, so each is a run of its own.
+  expect_equal(width("\u4e2d\u6587\u4e2d\u6587"), width("M"))
+})
+
+test_that("pandoc's abbreviations join the next word, hyphens before letters break", {
+  expect_identical(
+    chf_unbreakable("Triton Ltd. Electrofishing Chuchinka-Colbourne 2019-07-09 e.g. i.e. x e.g.")[[1]],
+    c("Triton", "Ltd.\u00a0Electrofishing", "Chuchinka-", "Colbourne", "2019-07-09",
+      "e.g.\u00a0i.e.\u00a0x", "e.g.")
+  )
+  expect_identical(chf_unbreakable(c("  ", "", NA_character_)),
+                   list(character(0), character(0), character(0)))
+})
+
+test_that("a column's minimum width is a floor under it", {
+  k <- knitr::kable(dat, format = "html")
+  w <- function(...) chf_kable_width(k, 9, col_width_min = 2, ...)
+  # Both floors are wider than the column's words, so they differ by exactly 1 in.
+  expect_equal(w(width_min = "4in") - w(width_min = "3in"), c(table = 96, page = 96))
+  expect_equal(w(width_min = "1px"), chf_kable_width(k, 9))
+  expect_equal(w(width_min = "50%"), chf_kable_width(k, 9))
+})
+
+test_that("the page width is the header with its widest row, and the header alone with no rows", {
+  d <- data.frame(a = c("x", "Electrofishing"), b = c("Electrofishing", "x"))
+  w <- chf_kable_width(knitr::kable(d, format = "html"), 12)
+  expect_lt(w[["page"]], w[["table"]])
+  expect_identical(names(chf_kable_width(knitr::kable(d[0, ], format = "html"), 12)), c("table", "page"))
+  h <- chf_kable_width(knitr::kable(d[0, ], format = "html"), 12)
+  expect_equal(h[["page"]], h[["table"]])
+})
+
+test_that("measuring leaves the caller's graphics devices as they were", {
+  skip_if_not_installed("withr")
+  local_mocked_bindings(chf_output = function() "paged")
+  if (grDevices::dev.cur() == 1) {
+    chf_kable(read_pscis(), font = 9)
+    expect_null(grDevices::dev.list())
+  }
+  f <- withr::local_tempfile(fileext = ".png")
+  grDevices::png(f)
+  d1 <- grDevices::dev.cur()
+  grDevices::png(withr::local_tempfile(fileext = ".png"))
+  d2 <- grDevices::dev.cur()
+  withr::defer(for (d in c(d2, d1)) if (d %in% grDevices::dev.list()) grDevices::dev.off(d))
+  grDevices::dev.set(d1)
+  chf_kable(read_pscis(), font = 9)
+  expect_identical(grDevices::dev.cur(), d1)
+  expect_setequal(unname(grDevices::dev.list()), unname(c(d1, d2)))
+})
+
+test_that("the stylesheet lets any word break in a table marked too wide", {
+  dep <- chf_kable_dependency()
+  css <- paste(readLines(file.path(dep$src$file, dep$stylesheet)), collapse = " ")
+  expect_match(css, "\\.chf-kable-wrap th,\\s*\\.chf-kable-wrap td\\s*\\{\\s*overflow-wrap: anywhere;")
+})
+
 # fpr_kable() reached its label through a pipe table that kable_styling() rebuilds, and
 # the rebuild drops table.attr. chf_kable() writes HTML with the chunk label itself.
 test_that("in a bookdown knit the caption carries the chunk label and the table its class", {
@@ -232,6 +425,22 @@ test_that("the 120-row table prints to the paged PDF with every row and a number
   expect_match(txt, "Table [0-9]+(\\.[0-9]+)? again")
   expect_no_match(txt, "??", fixed = TRUE)
   expect_no_match(txt, "@ref", fixed = TRUE)
+  # At the default 9 px the table fits its page (#10), so nothing warns and no word breaks.
+  expect_no_match(txt, "text block", fixed = TRUE)
+})
+
+# #1's table at 12 px hung chrome_print(). chf_kable() now warns and lets its words break,
+# so it prints. A warning raised inside the render reaches only the document, so the test
+# reads it there. Its ids break mid-number, so they cannot be counted.
+test_that("the table that hung at 12 px prints, with the warning in the document", {
+  skip_without_print()
+  withr::local_options(chef.font_paged = 12)
+  pdf <- render_chf_kable(read_pscis(), "paged")
+  expect_gt(pdftools::pdf_info(pdf)$pages, 1)
+  # knitr prints the warning as output, wrapping it with "## " at the start of each line.
+  txt <- gsub(" ## ", " ", output_text(pdf), fixed = TRUE)
+  expect_match(txt, "needs at least [0-9]+ px for its header and widest row")
+  expect_match(txt, "Table [0-9]+(\\.[0-9]+)?: PSCIS stream crossing assessments")
 })
 
 test_that("in the web book the caption is numbered and both cross-references resolve", {

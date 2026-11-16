@@ -59,6 +59,23 @@ cells. The rule applies only to tables made by \code{chf_kable()}.
 \item \strong{Type size per output}, from \code{\link[=chf_font]{chf_font()}}.
 }
 
+\strong{A table too wide for the page.} paged.js lays a long table out a page at a time, so what
+has to fit the text block is the header with the widest row, each column as narrow as its
+longest word. In the paged PDF \code{chf_kable()} estimates that width, and where it is wider
+than the text block it warns, naming the table, and lets any word in that table break so
+the table fits. Ids, names and roads then break mid-word, so fewer columns or smaller type
+are the fix. In chef's tests a header too wide for the page hung
+\code{pagedown::chrome_print()}, and a row too wide printed past the margin
+(\code{research/table-engine.md} in the source repository).
+The text block is 589 px wide, a letter page with 30 mm margins; a report on another page
+sets its width once, in px, with \code{options(chef.width_paged = )}.
+
+The estimate uses Helvetica's widths (Arial's are nearly the same), the browser's own cell
+padding and spacing, and no hyphenation, as in a document that sets no \code{lang}. A report
+that changes any of these can see a warning for a table that fits, or none for one that
+does not. Only an HTML table is measured, at a size kableExtra writes in px or pt: a
+number, \code{"12px"}, \code{"9pt"}, or \code{NULL}, which leaves the body's 10 pt.
+
 The caption comes from \code{caption_text}. bookdown numbers it, and a cross-reference to the
 chunk's label (\verb{tab:} and the label) refers to it, as it does for \code{fpr_kable()}.
 
@@ -66,7 +83,9 @@ The table is always HTML, so it belongs in an HTML output: the paged PDF, the we
 or a Shiny app.
 
 The \code{scroll = TRUE} message goes where knitr sends messages, which is the document
-itself unless the chunk sets \code{message = FALSE}.
+itself unless the chunk sets \code{message = FALSE}. The warning for a table too wide goes
+where knitr sends warnings, the document unless the chunk sets \code{warning = FALSE}, in
+which case only the broken words show it.
 
 The stylesheet joins the document when the chunk runs, so a chunk with \code{cache = TRUE}
 that is read back from the cache does not bring it, and its rows can split again.
@@ -77,8 +96,6 @@ Limits:
 that list from pandoc's own tables, and kableExtra writes raw HTML, as every other
 table engine tested does
 (\href{https://github.com/NewGraphEnvironment/chef/issues/12}{chef#12}).
-\item A table too wide for the page can hang \code{pagedown::chrome_print()}. Keep the columns
-few enough, or the type small enough, to fit the text block.
 \item A row too tall to fit on one page, such as a cell of a few thousand characters in a
 narrow column, also hangs \code{pagedown::chrome_print()}, because the row cannot be kept
 whole (\href{https://github.com/NewGraphEnvironment/chef/issues/13}{chef#13}).

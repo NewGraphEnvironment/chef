@@ -67,39 +67,41 @@ cell padding is unknown and could reverse the 570 case, so Chrome measures the r
 
 ## Phase 3: Tests first (`tests/testthat/test-chf_kable.R`)
 
-- [ ] In paged output, the bundled 120-row table with 13 columns at 12 px warns, naming the
+- [x] In paged output, the bundled 120-row table with 13 columns at 12 px warns, naming the
       caption and both widths, and its table carries `chf-kable-wrap`
-- [ ] 9 columns at 12 px, and 13 columns at 9 px, are quiet and carry no `chf-kable-wrap`
-- [ ] Web and Shiny never warn or add the class
-- [ ] `chef.width_paged` moves the threshold; a value that is not one positive number errors
-- [ ] The caller's graphics device is the current one afterwards (`dev.cur()` unchanged)
-- [ ] The stylesheet carries the `.chf-kable-wrap` rule
-- [ ] Print test (`skip_without_print()`): the 13-column 12 px table, which hung in #1, now prints
+- [x] 9 columns at 12 px, and 13 columns at 9 px, are quiet and carry no `chf-kable-wrap`
+- [x] Web and Shiny never warn or add the class
+- [x] `chef.width_paged` moves the threshold; a value that is not one positive number errors
+- [x] The caller's graphics device is the current one afterwards (`dev.cur()` unchanged)
+- [x] The stylesheet carries the `.chf-kable-wrap` rule
+- [x] Print test (`skip_without_print()`): the 13-column 12 px table, which hung in #1, now prints
       through `render_chf_kable()` to a PDF with pages, and with a warning
-- [ ] *(review B4)* A table that is not HTML (`format = "latex"`, a pipe table in a LaTeX knit)
+- [x] *(review B4)* A table that is not HTML (`format = "latex"`, a pipe table in a LaTeX knit)
       is never measured and never warns; a pipe table in an HTML knit is measured
-- [ ] *(review G5)* `font` as `"12px"` and `"9pt"` is measured; `NULL` reads as 13.33 px; `"0.8em"`
+- [x] *(review G5)* `font` as `"12px"` and `"9pt"` is measured; `NULL` reads as 13.33 px; `"0.8em"`
       and `"small"` skip the check
-- [ ] *(review G8, G9)* `<br>` under `escape = FALSE` is a break; a character outside Latin-1 does
+- [x] *(review G8, G9)* `<br>` under `escape = FALSE` is a break; a character outside Latin-1 does
       not narrow the table; a table with no caption still gets a warning; `chef.width_paged` is
       validated in paged output only
-- [ ] *(review G7)* With no device open none is left open; with a device other than the last
+- [x] *(review G7)* With no device open none is left open; with a device other than the last
       current, it stays current
-- [ ] *(review O2, AC2)* The existing default print test (13 columns, 9 px, 574 px estimated)
+- [x] *(review O2, AC2)* The existing default print test (13 columns, 9 px, 574 px estimated)
       shows no warning text and no `chf-kable-wrap`; the cut-to-300 tables are tested too; the print
       test asserts on the PDF and sets `chef.font_paged = 12` with withr (review G6)
 
 ## Phase 4: Implement
 
-- [ ] Internal helper in `R/chf_kable.R` returning the estimated narrowest width in px; `chf_kable()`
+- [x] Internal helper in `R/chf_kable.R` returning the estimated narrowest width in px; `chf_kable()`
       calls it in paged output only, compares with `getOption("chef.width_paged", 589)`, and on
       excess raises `warning()` and adds the `chf-kable-wrap` class beside `chf-kable`
-- [ ] `inst/css/chf_kable.css`: `.chf-kable-wrap th, .chf-kable-wrap td { overflow-wrap: anywhere; }`
-- [ ] `xml2` from Suggests to Imports (already a kableExtra import, so nothing new is installed);
+      (*as built:* it compares the header with the widest row, and marks every `<table>` tag,
+      since kable writes a caption of several pieces as nested tables)
+- [x] `inst/css/chf_kable.css`: `.chf-kable-wrap th, .chf-kable-wrap td { overflow-wrap: anywhere; }`
+- [x] `xml2` from Suggests to Imports (already a kableExtra import, so nothing new is installed);
       `stringi` too if Phase 2 keeps ICU (review O3)
-- [ ] Roxygen: replace the "too wide" Limits bullet with the check, the fallback and
+- [x] Roxygen: replace the "too wide" Limits bullet with the check, the fallback and
       `chef.width_paged`; `devtools::document()`; lintr clean
-- [ ] *(review G2, G6, G10, G11)* The roxygen states what the check assumes (Helvetica, the
+- [x] *(review G2, G6, G10, G11)* The roxygen states what the check assumes (Helvetica, the
       browser's cell padding, no `lang` hyphenation) and that the warning goes where knitr sends
       warnings, so `warning = FALSE` hides it while the broken words still show
 
