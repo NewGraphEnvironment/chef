@@ -30,3 +30,6 @@
   now prints, with the warning in the document; the default prints with none). `chf_kable_fit()`
   warns and marks the table; `chf_font_px()` reads the size; roxygen states the check and its
   assumptions. Unit run: 0 failures
+- Phase 5: `research/table-engine.md` revised (header, answer item 3, the Width bullet, Limits,
+  invocation count); NEWS line. Full suite 2026-11-16 00:26 UTC: 94 tests, 0 failed, 0 errors,
+  1 skipped (#13)

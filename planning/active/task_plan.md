@@ -107,14 +107,14 @@ cell padding is unknown and could reverse the 570 case, so Chrome measures the r
 
 ## Phase 5: Record
 
-- [ ] `research/table-engine.md`: a *Revised 2026-11-…(#10)* entry under chf_kable's Width bullet
+- [x] `research/table-engine.md`: a *Revised 2026-11-…(#10)* entry under chf_kable's Width bullet
       and under answer item 3 (the inference measured or corrected), header Verified/Issues/
       Produced-by updated with the probe and CSV
-- [ ] `NEWS.md` line for the warning, the fallback and the option
+- [x] `NEWS.md` line for the warning, the fallback and the option
 
 ## Validation
 
-- [ ] Tests pass (`devtools::test()`, with the print tests run locally where Chrome is)
+- [x] Tests pass (`devtools::test()`, with the print tests run locally where Chrome is)
 - [ ] `/code-check` clean (once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
