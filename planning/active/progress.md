@@ -11,3 +11,6 @@
   Chrome. Hung 742–752 px, printed 547–577 px, text width 589 px: the inference holds. Found what
   sets the width (bold headers, breaks after a hyphen before a letter, pandoc's non-breaking space
   after abbreviations, browser padding and spacing) — `findings.md`
+- Plan review (Plan agent, spawned 23:55Z) delivered after Phase 1: `review-plan.md`. B2, B3 and
+  G1 were already settled by Phase 1's measurements; B1, B4, G4–G9, A1, O2 and AC1–AC2 folded into
+  Phases 2–4 as checkboxes; S1 (pin cell padding) not taken, since it changes the look

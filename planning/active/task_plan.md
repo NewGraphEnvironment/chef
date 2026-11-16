@@ -53,6 +53,13 @@ cell padding is unknown and could reverse the 570 case, so Chrome measures the r
 - [ ] Add the estimate beside Chrome's in `results_table_width.csv`; it must put every hung
       configuration above 589 px and every printed one at or below, and the error against Chrome
       is recorded. Settle in the CSV how hyphens are treated (Chrome may break after `-`)
+- [ ] *(review B1, O1, AC1)* Compare the break rule per column against Chrome: the regex (white
+      space, a hyphen before a letter, pandoc's abbreviations) and ICU's line breaker
+      (`stringi::stri_split_boundaries(type = "line")`); keep the closer, and record the largest
+      per-configuration error against Chrome
+- [ ] *(review G4)* Add a `col_width_min` configuration to the probe, so the floor is measured
+- [ ] *(review A1)* Bracket the hang: print with `run_engines.R` at widths just over 589 px
+      (`kableExtra ncol=10`, `ncol=11`, `font=10`), and record whether each hangs
 
 ## Phase 3: Tests first (`tests/testthat/test-chf_kable.R`)
 
@@ -65,6 +72,18 @@ cell padding is unknown and could reverse the 570 case, so Chrome measures the r
 - [ ] The stylesheet carries the `.chf-kable-wrap` rule
 - [ ] Print test (`skip_without_print()`): the 13-column 12 px table, which hung in #1, now prints
       through `render_chf_kable()` to a PDF with pages, and with a warning
+- [ ] *(review B4)* A table that is not HTML (`format = "latex"`, a pipe table in a LaTeX knit)
+      is never measured and never warns; a pipe table in an HTML knit is measured
+- [ ] *(review G5)* `font` as `"12px"` and `"9pt"` is measured; `NULL` reads as 13.33 px; `"0.8em"`
+      and `"small"` skip the check
+- [ ] *(review G8, G9)* `<br>` under `escape = FALSE` is a break; a character outside Latin-1 does
+      not narrow the table; a table with no caption still gets a warning; `chef.width_paged` is
+      validated in paged output only
+- [ ] *(review G7)* With no device open none is left open; with a device other than the last
+      current, it stays current
+- [ ] *(review O2, AC2)* The existing default print test (13 columns, 9 px, 574 px estimated)
+      shows no warning text and no `chf-kable-wrap`; the cut-to-300 tables are tested too; the print
+      test asserts on the PDF and sets `chef.font_paged = 12` with withr (review G6)
 
 ## Phase 4: Implement
 
@@ -72,9 +91,13 @@ cell padding is unknown and could reverse the 570 case, so Chrome measures the r
       calls it in paged output only, compares with `getOption("chef.width_paged", 589)`, and on
       excess raises `warning()` and adds the `chf-kable-wrap` class beside `chf-kable`
 - [ ] `inst/css/chf_kable.css`: `.chf-kable-wrap th, .chf-kable-wrap td { overflow-wrap: anywhere; }`
-- [ ] `xml2` from Suggests to Imports (already a kableExtra import, so nothing new is installed)
+- [ ] `xml2` from Suggests to Imports (already a kableExtra import, so nothing new is installed);
+      `stringi` too if Phase 2 keeps ICU (review O3)
 - [ ] Roxygen: replace the "too wide" Limits bullet with the check, the fallback and
       `chef.width_paged`; `devtools::document()`; lintr clean
+- [ ] *(review G2, G6, G10, G11)* The roxygen states what the check assumes (Helvetica, the
+      browser's cell padding, no `lang` hyphenation) and that the warning goes where knitr sends
+      warnings, so `warning = FALSE` hides it while the broken words still show
 
 ## Phase 5: Record
 
