@@ -64,7 +64,7 @@ That fallback is mechanism, chosen by the probe and reported in the PR.
 - [x] `render_chf_kable()`: wrap the `chrome_print()` call in
       `withr::with_envvar(c(TMPDIR = d), ...)`, keeping the existing `$ is not defined`
       muffle; update the helper's comment to say why.
-- [ ] `devtools::test()` green locally (`NOT_CRAN=true`), paged tests included; lintr clean
+- [x] `devtools::test()` green locally (`NOT_CRAN=true`), paged tests included; lintr clean
       on the touched files.
 
 ## Phase 3: Verify on CI and close out
