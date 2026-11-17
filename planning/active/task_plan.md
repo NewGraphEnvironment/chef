@@ -20,14 +20,14 @@ Revised after the plan review (`review-plan.md`); each item names the finding it
 
 - [x] Book list-of-tables variant (B3, O3). `book/index.qmd`'s raw `#outline` is switchable (`CHEF_LOT=raw|quarto`, default raw), and `run_book.R` renders `q_book` (raw outline, as in 1.8.25) and `q_book_lotq` (no raw outline, `-M lot:true`), HTML once, replacing every earlier book row.
 - [x] kableExtra refusal re-checked at source: `execute.R` is identical in 1.8.25 and 1.10.19; comments that named 1.8 updated.
-- [ ] Keep the book's Typst source (`-M keep-typ:true`) and copy it to `out/typst/q_book*.typ` (G4, A2, A1): it shows whether `lot: true` reached orange-book's `list-of-table-title`, what each outline targets, and the figure kind.
-- [ ] `run_quarto.R`: a control row from another Quarto version is dropped when this run's control is written, so the file holds one version (B2).
-- [ ] `check_outputs.R` (G2-G5):
+- [x] Keep the book's Typst source (`-M keep-typ:true`) and copy it to `out/typst/q_book*.typ` (G4, A2, A1): it shows whether `lot: true` reached orange-book's `list-of-table-title`, what each outline targets, and the figure kind.
+- [x] `run_quarto.R`: a control row from another Quarto version is dropped when this run's control is written, so the file holds one version (B2).
+- [x] `check_outputs.R` (G2-G5):
   - `header_tokens` from the columns the stem prints (`_c9`, the book's 9), not all 13;
   - a new `overflow_table_words` column, counted on table pages only, beside the all-pages count;
   - `in_lot` matched case-insensitively on the normalised text;
-  - `caption_num` true only when the caption occurs beyond its List of Tables entry (more matches than the list accounts for).
-- [ ] Re-baseline 1.8.25 under the changed checks, before anything is overwritten: copy the main checkout's gitignored `out/web/*.html` into this worktree (B1), run `check_outputs.R` on the 1.8.25 PDFs, confirm `checks.csv` is byte-identical, and commit `checks_quarto.csv`. The later diff then shows only what the Quarto version moved.
+  - `caption_num` unchanged: G5 disproved, since Typst's list prints its entry as "Table 1 PSCIS ..." with no colon, so the colon form matches the caption alone.
+- [x] Re-baseline 1.8.25 under the changed checks, before anything is overwritten: copy the main checkout's gitignored `out/web/*.html` into this worktree (B1), run `check_outputs.R` on the 1.8.25 PDFs, confirm `checks.csv` is byte-identical, and commit `checks_quarto.csv`. The later diff then shows only what the Quarto version moved.
 
 Measured from orange-book at v1.10.19 (findings, "orange-book's page"): A4 paper, 3 cm side margins and 10 pt, whatever `_quarto.yml` says, because Quarto's show template passes none of them to `book()`. So the side margins equal `margin_pt`; the text block is about 17 pt narrower than the grid's letter page. Its own list of tables targets `figure.where(kind: table)`, not `quarto-float-tbl`.
 
@@ -36,7 +36,7 @@ Measured from orange-book at v1.10.19 (findings, "orange-book's page"): A4 paper
 - [ ] Before the run (A1, A7): `echo $QUARTO` is empty, the version line printed is 1.10.19, and a smoke render of `q_book` shows the figure kind is still `quarto-float-tbl` in its kept `.typ` (A4).
 - [ ] Confirm nothing else on the machine is printing through Chrome or Quarto (`ps`), note `date -u` as the start, and re-check before each re-run.
 - [ ] `Rscript research/table-engine/run_quarto.R`: the grid plus the control, in place, about 35 min. If 1.10.19 accepts kableExtra for Typst, lift `run_quarto.R`'s base-size-only line and run its whole grid (G7).
-- [ ] Then `run_book.R`, then `check_outputs.R`. `checks.csv` stays byte-identical. Every `ok` Typst row's PDF is newer than the start, and every other row has none (A8).
+- [ ] Then `run_book.R`, then `check_outputs.R`. `checks.csv` gains no change to an existing row (it is stale by #10's six PDFs, findings), and is restored. Every `ok` Typst row's PDF is newer than the start, and every other row has none (A8).
 - [ ] Compare old and new by script, not by eye (review, Coverage): join `checks_quarto.csv` and `results_quarto.csv` on stem and output against the re-baseline commit's copies, write the table of what moved to `findings.md`, and commit the outputs.
 - [ ] Look at the book's table and List of Tables pages as images before the write-up (G5, A5): the caption's form, a running header or page number counted as a split row or overflow, hyphenated header words.
 

@@ -129,16 +129,19 @@ row_of <- function(r, run) {
 }
 
 # Each row is written to results_quarto.csv as soon as its run ends, replacing an
-# earlier row for the same stem and output (control rows are all kept), so a crash
-# loses nothing.
+# earlier row for the same stem and output (control rows from this Quarto version are
+# all kept), so a crash loses nothing.
 f_res <- file.path(dir_eng, "results_quarto.csv")
 write_row <- function(row) {
   res <- row
   if (file.exists(f_res)) {
     # message as character: a file whose messages are all empty reads them back as NA otherwise
     old <- utils::read.csv(f_res, na.strings = "NA", stringsAsFactors = FALSE,
-                           colClasses = c(message = "character"))[, names(row)]
+                           colClasses = c(message = "character", quarto = "character"))[, names(row)]
     old$message[is.na(old$message)] <- ""
+    # A control row from another Quarto version goes (chef#4): the grid rows it vouched
+    # for are being replaced, and the file should hold one version.
+    old <- old[!(old$stem == "control" & old$quarto != row$quarto), ]
     key <- function(d) ifelse(d$stem == "control", paste("control", d$run_utc), paste(d$stem, d$output))
     res <- rbind(old[!key(old) %in% key(row), ], row)
   }

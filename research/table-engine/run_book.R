@@ -48,7 +48,8 @@ render_book <- function(to, lot = "raw") {
     file.path(dir_eng, "out", "web", paste0(stem, ".html"))
   unlink(out_file)
   t0 <- Sys.time()
-  r <- processx::run(quarto, c("render", "--to", to, if (lot == "quarto") c("-M", "lot:true")), wd = work,
+  r <- processx::run(quarto, c("render", "--to", to, if (lot == "quarto") c("-M", "lot:true"),
+                               if (to == "typst") c("-M", "keep-typ:true")), wd = work,
                      timeout = 300, error_on_status = FALSE, cleanup_tree = TRUE,
                      env = c("current", CHEF_PATH = path, CHEF_NCOL = ncol, CHEF_TYPST_RULES = rules,
                              CHEF_LOT = lot))
@@ -58,6 +59,16 @@ render_book <- function(to, lot = "raw") {
     file.path(work, "_book", "results.html")
   ok <- identical(r$status, 0L) && !isTRUE(r$timeout) && length(made) == 1 && file.exists(made)
   if (ok) file.copy(made, out_file, overwrite = TRUE)
+  # The Typst source, kept beside the PDF (chef#4): it shows what each outline targets,
+  # the figure kind, and whether `lot: true` reached the book format.
+  if (to == "typst") {
+    f_typ <- sub("\\.pdf$", ".typ", out_file)
+    unlink(f_typ)
+    typ <- list.files(work, "\\.typ$", recursive = TRUE, full.names = TRUE)
+    typ <- typ[!grepl("(^|/)(_extensions|\\.quarto)/", sub(work, "", typ, fixed = TRUE))]
+    if (length(typ) == 1) file.copy(typ, f_typ) else
+      warning(stem, ": expected one kept .typ, found ", length(typ), call. = FALSE)
+  }
   msg <- if (ok) "" else substr(gsub("\\s+", " ", gsub("\033\\[[0-9;]*m", "", r$stderr)), 1, 300)
   data.frame(
     stem = stem, path = path, truncate = 0L, ncol = ncol, font_pt = 9, breakable = TRUE, rowkeep = TRUE,

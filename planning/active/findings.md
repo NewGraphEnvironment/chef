@@ -58,7 +58,18 @@ Source: `src/resources/extension-subtrees/orange-book/_extensions/orange-book/` 
 - It draws a running header (`:351`) and sets `par(justify: true)` for body text (`:614`, `:620`), so justified text hyphenates.
 - Its lists (`:606`, `:608`) target `figure.where(kind: image)` and `figure.where(kind: table)`. Quarto's tables are figures of kind `quarto-float-tbl` (`src/resources/filters/customnodes/floatreftarget.lua:1014`, `"quarto-float-" .. ref`), so its list of tables is expected to come out titled but empty for them. To confirm from `q_book_lotq`.
 
+## Re-baseline of 1.8.25 under the changed checks (2026-11-17 22:18-22:19 UTC)
+
+`check_outputs.R` on the 103 1.8.25 Typst PDFs and the 9 `q_*` web pages copied from the main checkout's gitignored `out/web/`. Compared column by column against the committed `checks_quarto.csv` by script:
+
+- `header_pages` moved for 6 rows, all pipe tables at 9 columns and default widths: `q_kable_md_c9` 0 -> 1, `_c9_brk` 1 -> 17, `_c9_brk_keep` 0 -> 17, `_cut300_c9` 0 -> 1, `_cut300_c9_brk` 0 -> 16, `_cut300_c9_brk_keep` 0 -> 16. Page 3 of `q_kable_md_c9_brk_keep.pdf`, rendered at 80 dpi, shows the header repeated, overprinted and hyphenated ("stream cross- ing id"). The zeros were the check, not the PDF (review G3).
+- No other existing column moved. `overflow_table_words` (new) equals `overflow_words` in 83 of 103 PDFs.
+- G5 disproved: page 1 of `q_gt_c9_brk_keep.pdf` reads "List of Tables Table 1 PSCIS stream crossing ..." for the list's entry and "Table 1: PSCIS stream crossing ..." for the caption, so the colon form matches the caption alone. `caption_num` is unchanged.
+
+`checks.csv` came out with 12 more rows and none changed: 6 kableExtra PDFs and 6 web pages (`kableExtra_c10`, `_cut300_c10`, `_f10_c12`, `_cut300_f10_c12`, `_f11_c11`, `_cut300_f11_c11`) that #10 committed (49fe09d) after `checks.csv` was last written (16f01eb). That is outside #4, so `checks.csv` was restored with `git checkout`; the byte-identity check for Phase 2 is "no existing row changes".
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
+| `checks.csv` not byte-identical after `check_outputs.R` | #10's six PDFs were never counted in it; restored with `git checkout`, and the check is now that no existing row changes |
