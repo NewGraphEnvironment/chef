@@ -32,12 +32,20 @@
 #' does not. Only an HTML table is measured, at a size kableExtra writes in px or pt: a
 #' number, `"12px"`, `"9pt"`, or `NULL`, which leaves the body's 10 pt.
 #'
-#' pandoc reads each cell's text as Markdown. The estimate allows for what that does to a
-#' cell's width: a leading list marker (`-`, `1.`, `a)`) makes the cell an indented list, and
-#' `--`, `---` and `...` become dashes and an ellipsis. It does not allow for formatting
-#' pandoc renders inside a cell, such as `` `code` `` in a monospace font, nor for HTML in a
-#' cell under `escape = FALSE` or styling added after `chf_kable()` returns, such as
-#' `kableExtra::row_spec(bold = TRUE)`: such a cell can print wider than estimated.
+#' **A cell is read as Markdown.** pandoc reads the text of each cell as Markdown, so a cell
+#' that starts with a list marker (`-`, `+`, `*`, `1.`, `2019.`, `a)`, `(1)`) would print as a
+#' list without its marker, and one that starts with `|` as a line block that takes the next
+#' cell into it. `chf_kable()` wraps the text of such a cell, header cells included, in a
+#' `<span>`, so it prints as written. Markdown inside a cell still applies: `*text*` prints in
+#' italics, `H~2~O` and `m^3^/s` as subscript and superscript, and `--` as an en dash, so
+#' `options(knitr.kable.NA = "--")` still prints a dash for a missing value.
+#'
+#' The width estimate allows for what pandoc does to a cell's text: `--`, `---` and `...`
+#' become dashes and an ellipsis, and an abbreviation such as `e.g.` joins the next word. It
+#' does not allow for formatting pandoc renders inside a cell, such as `` `code` `` in a
+#' monospace font, nor for HTML in a cell under `escape = FALSE` or styling added after
+#' `chf_kable()` returns, such as `kableExtra::row_spec(bold = TRUE)`: such a cell can print
+#' wider than estimated.
 #'
 #' The caption comes from `caption_text`. bookdown numbers it, and a cross-reference to the
 #' chunk's label (`tab:` and the label) refers to it, as it does for `fpr_kable()`.

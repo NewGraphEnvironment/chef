@@ -1,8 +1,11 @@
 # Which table engine prints a long table cleanly in the paged PDF
 
 **Verified:** 2026-11-12 (pagedown), 2026-11-13 (Typst; the tall row under "Limits"), 2026-11-14
-(widget captions), 2026-11-15 (kableExtra type size; DT filter sliders), 2026-11-16 (table width)
-· **Issues:** #1, #3, #6, #7, #9, #10, #13, #18, #19, #22 · **Produced by:**
+(widget captions), 2026-11-15 (kableExtra type size; DT filter sliders), 2026-11-16 (table width),
+2026-11-17 (Markdown in a cell)
+· **Issues:** #1, #3, #6, #7, #9, #10, #13, #18, #19, #22, #26 · **Produced by:**
+`research/table-engine/probe_markdown_cells.R` for Markdown in a cell (run 2026-11-17,
+`results_markdown_cells.csv`, pandoc 3.9.0.2);
 `research/table-engine/probe_table_width.R`, `probe_wide_row.R` and `probe_breaks.R` for the
 table width (runs 2026-11-16 00:05–01:00 UTC, `results_table_width.csv`, `results_wide_row.csv`,
 `results_breaks.csv`, three more
@@ -352,6 +355,21 @@ What each one settles:
       `---` and `...` into dashes and an ellipsis. And a cell that starts with a list marker
       (`-`, `+`, `*`, `1.`, `2019.`, `a)`, `(1)`) becomes a list, which Chrome indents by 40 px:
       `- - -` is three lists, 120 px.
+
+      *Revised 2026-11-17 (#26):* `chf_kable()` no longer lets a cell become a list, so the
+      estimate has no 40 px term. `probe_markdown_cells.R` (`results_markdown_cells.csv`,
+      pandoc 3.9.0.2 through `pagedown::html_paged`) knit 42 candidate cells. Raw, 29 became a
+      list and lost their marker, among them `-`, `* * *`, `1.`, `2019.`, `iv.`, `(a)`,
+      `B.  Russell` and the letters that are also pandoc abbreviations (`c. 1950`, `n. 3`), though
+      `p. 12` stays text; `| a` and `|` became a line block **and lost the cell's `</td>`**, so
+      their row kept one cell of two. Every control stayed text (`B. Russell`, `-5`, `1.5 m`,
+      `# of fish`, `***`, `a | b`). With the cell's text wrapped in a bare `<span>`, all 32
+      escaped candidates printed as text with the row whole, and Markdown inside still applied
+      (`- *a* b` keeps its italics, `1. x -- y` its en dash, `p. 12` its non-breaking space). A
+      span around the marker alone does not work for `*`: `<span>*</span> * *` makes pandoc
+      write `<span><em></span> </em> *`. The span survives `kableExtra::row_spec()` and
+      `column_spec()`, which re-parse the table and would turn an entity such as `&#46;` back
+      into a live marker.
     - **Where Chrome breaks** (`probe_breaks.R`, `results_breaks.csv`: every printable ASCII
       punctuation mark and 16 common non-ASCII ones, each between letters, between digits, mixed,
       and beside a space, 288 strings). Chrome breaks at every space, even before a `)` or `,`
@@ -510,8 +528,8 @@ a time.
 - The width check (#10) does not allow for inline formatting pandoc renders in a cell (a code
   span is monospace: `` `code_value_long` `` reads 6.9 px narrow at 12 px), for HTML under
   `escape = FALSE`, or for kableExtra styling added after `chf_kable()` returns (bold, indent).
-  Each of these can print wider than estimated (#26 asks whether pandoc should leave cell text
-  alone). The break rule was measured with stringi's ICU
+  Each of these can print wider than estimated (#26 keeps pandoc's inline Markdown and escapes
+  only a leading list marker or `|`). The break rule was measured with stringi's ICU
   71.1 (Unicode 14); a stringi built with a newer ICU may break differently, which the
   break-rule tests would show. The abbreviation list is pandoc 3.9.0.2's.
 - The width check (#10) assumes what the probes used: Helvetica (Arial's widths are close), the

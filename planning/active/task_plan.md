@@ -70,12 +70,12 @@ Branch `26-chf-kable-pandoc-reads-each-cell-as-mark` off `origin/scaffold` (9fd9
 
 ## Phase 4: Documentation
 
-- [ ] Roxygen: rewrite the Markdown paragraph (cells starting with a list marker or `| ` print
+- [x] Roxygen: rewrite the Markdown paragraph (cells starting with a list marker or `| ` print
       as written; inline Markdown and `smart` still apply; code span still a limit);
       `devtools::document()`.
-- [ ] NEWS bullet; revise `research/table-engine.md` (the list paragraph, link the new probe)
+- [x] NEWS bullet; revise `research/table-engine.md` (the list paragraph, link the new probe)
       and its README index row.
-- [ ] Edit #26's body: add the `| ` decision.
+- [x] Edit #26's body: add the `| ` decision.
 
 ## Validation
 
