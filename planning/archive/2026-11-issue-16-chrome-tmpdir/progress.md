@@ -19,3 +19,4 @@
 - Code-check ended on an enumeration of the 17 comment claims (review-enumeration.md); narrowed the socket cap to Linux
 - CI re-run of f212b83 failed again at Chrome start; diagnostic probe PR #30 passed (no stderr); helper now waits 30 s for Chrome
 - CI on 5f8f4dc (run 44181197399): Status OK. Code-check round 5: tally miscounted the probe as a same-helper pass; fixed, enumeration addendum closes it
+- Archived to planning/archive/2026-11-issue-16-chrome-tmpdir; research/chrome-print-temp-files.md written; next /gh-pr-push

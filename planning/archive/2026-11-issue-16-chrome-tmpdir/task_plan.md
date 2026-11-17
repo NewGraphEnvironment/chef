@@ -75,14 +75,15 @@ That fallback is mechanism, chosen by the probe and reported in the PR.
 - [x] Open the PR into `scaffold`; read the R CMD check log: no `checking for detritus`
       NOTE, `Status: OK`.
 - [x] `/code-check branch` (five rounds and an enumeration)
-- [ ] `/planning-archive`, `/gh-pr-push`.
+- [x] `/planning-archive`
+- [ ] `/gh-pr-push` (updates draft PR #28)
 
 ## Validation
 
-- [ ] Tests pass
+- [x] Tests pass
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 - The new test: red without the fix, green with it.
 - CI R CMD check log on the PR: detritus check `OK`, overall `Status: OK`.
