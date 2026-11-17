@@ -7,3 +7,4 @@
 - Created branch `26-chf-kable-pandoc-reads-each-cell-as-mark` off origin/scaffold
 - Scaffolded PWF baseline from issue #26 with approved phases
 - Next: start Phase 1
+- Phase 1: probe_markdown_cells.R measured 42 candidates; escape changed to a span around the whole cell text (a span around `*` alone breaks pandoc's emphasis nesting)

@@ -14,7 +14,9 @@ Branch `26-chf-kable-pandoc-reads-each-cell-as-mark` off `origin/scaffold` (9fd9
 - **Also escape a leading `| `** (owner, 2026-11-17, at this gate). Probe: `| a` in a cell
   becomes a pandoc line block *and* pandoc drops the cell's `</td>`, so the row's later cells
   land inside it. The issue body's Decisions gains this line.
-- Mechanism (mine): wrap the marker in a bare `<span>` (`<span>1.</span> Culvert replaced`).
+- Mechanism (mine): wrap the cell's text in a bare `<span>` (`<span>1. Culvert replaced</span>`).
+  *Revised in Phase 1:* the plan first wrapped the mark alone, but `<span>*</span> * *` makes
+  pandoc write `<span><em></span>`; a whole-text span does not (findings.md).
   Probed: pandoc 3.9.0.2 reads it as plain text, not a list; it survives a later
   `kableExtra::row_spec()` (kableExtra round-trips the HTML through xml2, which would decode an
   entity like `&#46;` back into a live marker); and it shows nothing extra where no pandoc runs
@@ -37,13 +39,13 @@ Branch `26-chf-kable-pandoc-reads-each-cell-as-mark` off `origin/scaffold` (9fd9
 
 ## Phase 1: Measure which leading markers pandoc turns into structure
 
-- [ ] `research/table-engine/probe_markdown_cells.R`: each candidate cell (the issue's markers,
+- [x] `research/table-engine/probe_markdown_cells.R`: each candidate cell (the issue's markers,
       roman and letter markers, `| `, the five abbreviation letters with a word and a digit
       after, and non-markers `B. x`, `-5`, `1.5`, `x - y`, `-<b>x</b>`, `# x`) knit through
       `pagedown::html_paged` as `run_engines.R` does, raw and span-escaped; records whether
       the cell came out as a list, a line block or text, and whether its text reads as written.
       Writes `results_markdown_cells.csv`.
-- [ ] Settle the escape pattern from the CSV (what to do with `p. 12`-type cells; whether a
+- [x] Settle the escape pattern from the CSV (what to do with `p. 12`-type cells; whether a
       `[A-Z].` needs two spaces at a cell's end), written into `findings.md`.
 
 ## Phase 2: Failing tests

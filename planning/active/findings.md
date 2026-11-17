@@ -34,3 +34,30 @@ Measured with pandoc 3.9.0.2 through `pagedown::html_paged` in the code review f
 
 First in the `R/chf_kable.R` lane, run in its own worktree beside #16 and #4. #13 starts once this merges, because a row-height estimate there would build on the width model this changes.
 
+
+## Phase 1: which leading marks pandoc turns into structure (2026-11-17)
+
+`research/table-engine/probe_markdown_cells.R` → `results_markdown_cells.csv`, pandoc 3.9.0.2
+through `pagedown::html_paged`, 42 candidates raw and 32 of them escaped.
+
+- **Raw:** 29 candidates become a list (`-`, `+`, `*`, `- - -`, `* * *`, `1.`, `1)`, `2019.`,
+  `(1)`, `a)`, `a.`, `(a)`, `A)`, `x.`, `i.`, `iv.`, `(iv)`, `B.  Russell`, `c.`, `d.`, `f.`,
+  `n.`, `p. one`), and `| a` and `|` become a line block **and drop the cell's `</td>`**, so the
+  row has one cell where it had two. Every control stays text (`B. Russell`, `B.`, `-5`,
+  `1.5 m`, `1.x`, `x - y`, `# of fish`, `***`, `a | b`). `p. 12` stays text with a
+  non-breaking space (the abbreviation join wins), but `p. one` is a list.
+- **Escaped:** all 32 print as text, each row keeps both cells, and the text reads as written
+  except where inline Markdown and `smart` apply, as decided (`- *a* b` → `- <em>a</em> b`,
+  `1. x -- y` → `1. x – y`).
+
+**Mechanism changed from the plan: the span goes around the whole cell text, not the mark
+alone.** `<span>*</span> * *` makes pandoc pair the star inside the span with one after it and
+write `<span><em></span> </em> *` (malformed). `<span>* * *</span>` prints `* * *`. A whole-text
+span also keeps `smart`'s abbreviation join (`<span>p. 12</span>` → `p.&nbsp;12`), so
+`chf_unbreakable()` needs no change for escaped cells.
+
+**Pattern:** over-escaping is harmless (a span around text pandoc would not have made a list
+changes nothing pandoc writes), so the escape keeps the width model's existing marker regex,
+which already errs wide (`B.` alone, `p. 12`), plus a leading `|` before a space or the cell's
+end. A multi-line cell `- a\n- b` raw is a two-item list that also loses `</td>`; inside a span
+it prints `- a - b`.
