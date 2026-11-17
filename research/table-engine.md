@@ -1,7 +1,12 @@
 # Which table engine prints a long table cleanly in the paged PDF
 
 **Verified:** 2026-11-12 (pagedown), 2026-11-13 (Typst; the tall row under "Limits"), 2026-11-14
-(widget captions), 2026-11-15 (kableExtra type size; DT filter sliders) · **Issues:** #1, #3, #6, #7, #9, #13, #18, #19, #22 · **Produced by:**
+(widget captions), 2026-11-15 (kableExtra type size; DT filter sliders), 2026-11-16 (table width)
+· **Issues:** #1, #3, #6, #7, #9, #10, #13, #18, #19, #22 · **Produced by:**
+`research/table-engine/probe_table_width.R`, `probe_wide_row.R` and `probe_breaks.R` for the
+table width (runs 2026-11-16 00:05–01:00 UTC, `results_table_width.csv`, `results_wide_row.csv`,
+`results_breaks.csv`, three more
+`run_engines.R` invocations in `results.csv`, PDFs in `out/` and `out/wide_row/`);
 `research/table-engine/probe_caption.R` for the widget captions (2026-11-14);
 `probe_dt_outdec.R` for the DT filter sliders (runs 2026-11-15, `results_dt_outdec.csv`);
 `research/table-engine/run_engines.R`, `check_outputs.R` and `probe_output.R` (runs 2026-11-12
@@ -50,6 +55,13 @@ Three things chef has to do around kableExtra, each measured here:
    its running past the margin says nothing either way. Letting any word break
    keeps the PDF building, but it breaks ids, stream names and roads mid-word, so it is a
    fallback, not a fix.
+
+   *Revised 2026-11-16 (#10):* measured, and narrowed. What has to fit is not the whole table
+   but **the header with the widest row**, because paged.js lays the table out a page at a time.
+   The table that hung needs 656 px for its header alone (589 px of text width), so no page can
+   hold it. Tables up to 600 px wide as a whole printed inside the margins, since each page held
+   only rows that fitted. One row too wide under a header that fits printed too, running 5–12
+   words past the margin on its page. Details under `chf_kable()`'s Width, below.
 
 DT stays the web book and Shiny path whatever the print engine is. Its caption is numbered and
 cross-referenced in the web book the same way the reports do it now.
@@ -326,6 +338,57 @@ What each one settles:
     candidate fallback that keeps such a table from hanging the build, at the cost of words
     broken mid-letter.
 
+    *Revised 2026-11-16 (#10):* measured in Chrome and settled.
+    - **Chrome's narrowest width** (`probe_table_width.R`: each table rendered by
+      `pagedown::html_paged` as `run_engines.R` does, opened in headless Chrome 157 with page
+      scripts off, moved into a zero-width box). The tables that hung are 742–752 px at their
+      narrowest, those that printed 547–577 px. A column is as wide as its widest run Chrome
+      cannot break plus the browser's 1 px cell padding each side, with 2 px border-spacing
+      between and around the columns. Three things set the runs: header cells are bold;
+      Chrome's line breaking (below); and pandoc, which reads the text of every cell in the
+      kable's raw HTML as Markdown. Its `smart` extension writes a non-breaking space after an
+      abbreviation in its list (`Ltd.`, `e.g.`) where no letter or digit precedes it and spaces
+      follow, so `Ltd. Electrofishing` and `(e.g. Ford)` are one run each, and turns `--`,
+      `---` and `...` into dashes and an ellipsis. And a cell that starts with a list marker
+      (`-`, `+`, `*`, `1.`, `2019.`, `a)`, `(1)`) becomes a list, which Chrome indents by 40 px:
+      `- - -` is three lists, 120 px.
+    - **Where Chrome breaks** (`probe_breaks.R`, `results_breaks.csv`: every printable ASCII
+      punctuation mark and 16 common non-ASCII ones, each between letters, between digits, mixed,
+      and beside a space, 288 strings). Chrome breaks at every space, even before a `)` or `,`
+      or after a `(`, where Unicode's rules would not. Inside a word it breaks as ICU's line
+      breaker does, but four ways: not after `/`, `+`, `!`, `|` or `}` (`culvert/bridge`, `C++`);
+      not after an en dash that starts the word; after a hyphen between letters or digits
+      (`Chuchinka-` / `Colbourne`, `2019-` / `07-` / `09`); and after a hyphen that starts a word
+      before a letter (`-` / `efgh`, but `-5` whole). A soft hyphen ends a run and prints as a
+      hyphen.
+    - **chef's estimate** (`chf_kable_width()`) reads the kable's HTML, joins pandoc's 80
+      abbreviations, splits each cell at spaces and then with ICU's line breaker (stringi),
+      corrected the four ways above, and measures with the Helvetica metrics R's PDF device
+      carries. Its runs match Chrome's in all 288 strings of `results_breaks.csv`, to within
+      0.5 px (kerning across a curly apostrophe moves 0.3 px). Its widths are 0.5–1.0 px over
+      Chrome in all 18 rows of `results_table_width.csv`. Two things in R's device had to be
+      worked around: it rounds a size to a whole point, through `ps` or `cex` alike, so words are
+      measured at 12 pt and scaled; and its Latin-1 encoding gives `-` the minus sign's width
+      (0.584 em, not the hyphen's 0.333), so a hyphen is measured as the soft hyphen's glyph.
+    - **What has to fit.** Three tables just over the text width, printed through `run_engines.R`
+      (`ncol=10` at 12 px, `font=11 ncol=11`, `font=10 ncol=12`, 587–600 px in Chrome), all printed
+      in 4–5 s, every word inside the margins: each page holds only some rows. `probe_wide_row.R`
+      gave one row of a 9-column, 12 px table an unbreakable word, so the header with that row
+      needs 598 or 658 px. It printed, rows whole or not, with 5–12 words past the margin. So:
+
+      | the table | needs (header + widest row) | outcome |
+      |---|---|---|
+      | 13 columns, 12 px (header alone 656 px) | 707–709 px | hangs |
+      | one row too wide, header fits | 598–658 px | prints past the margin |
+      | every table that printed cleanly (14 runs) | 512–560 px | prints |
+
+    - **The check.** In paged output `chf_kable()` warns when the header and the widest row need
+      more than the text block (589 px, or `options(chef.width_paged = )`), naming the table, and
+      adds `chf-kable-wrap` to the table, whose rule is `overflow-wrap: anywhere`. The owner chose
+      warning and wrapping over warning alone (2026-11-15), so the PDF builds and the broken words
+      show. #1's table at 12 px now prints. The nearest table that printed cleanly is 29 px under
+      the limit.
+
   *Revised 2026-11-13 (#7):* what `chf_kable()` ships, where it differs from the list above.
   - **Caption and label.** The table is written as HTML with knitr's chunk label.
     `fpr_kable()`'s `label = NA` never numbered anything. With no `format`, `kable()` in a knit
@@ -444,6 +507,22 @@ a time.
   The control, a short comment, printed both ways. So the rule is needed, and it hangs once a row
   is too tall to keep whole. That the threshold is the page's height is inferred: no run measured
   row height.
+- The width check (#10) does not allow for inline formatting pandoc renders in a cell (a code
+  span is monospace: `` `code_value_long` `` reads 6.9 px narrow at 12 px), for HTML under
+  `escape = FALSE`, or for kableExtra styling added after `chf_kable()` returns (bold, indent).
+  Each of these can print wider than estimated (#26 asks whether pandoc should leave cell text
+  alone). The break rule was measured with stringi's ICU
+  71.1 (Unicode 14); a stringi built with a newer ICU may break differently, which the
+  break-rule tests would show. The abbreviation list is pandoc 3.9.0.2's.
+- The width check (#10) assumes what the probes used: Helvetica (Arial's widths are close), the
+  browser's own cell padding and spacing, and no hyphenation. pagedown's CSS sets
+  `hyphens: auto`, which applies only with a `lang`; with `lang="en"` Chrome hyphenated
+  `boulder-dominated` to a 27 px run, so a table narrows and the check warns early. A report with
+  its own cell padding or font moves the estimate the other way or this one. One machine, one
+  Chrome (157, macOS).
+- 9 columns at 12 px with rows kept whole and the full comments hung `chrome_print()` even
+  without a wide row (`probe_wide_row.R`): the 1,495-character comment in the narrow comment column
+  makes a row too tall to keep whole, the hang of #13. Cut to 300 characters, it printed.
 - `font_px` in `results.csv` is the size set for the engines under test. `fpr_kable` ignores
   it and renders at 9 px.
 - The Typst runs used one Quarto (1.8.25, with Typst 0.13.0 and Pandoc 3.6.3). Each Quarto
@@ -452,7 +531,9 @@ a time.
 - The Typst checks count words past the margin and overprinted words, which flag text in the
   wrong place; they cannot tell a comment that wraps badly but stays readable from one that does
   not. The page images were read for the base runs and the 9-column runs.
-- The runs come from eight invocations of `run_engines.R`, each row with its own `run_utc`:
+- The runs come from eleven invocations of `run_engines.R`, each row with its own `run_utc`:
   with no arguments (the base set), then `gt gt_visible flextable_flat kableExtra ncol=9`, the
   same four with `font=9`, `kableExtra font=9 avoid=1`, `kableExtra flextable_flat avoid=1
-  fixed=1`, `kableExtra fixed=1`, `kableExtra wrap=1` and `kableExtra wrap=1 avoid=1`.
+  fixed=1`, `kableExtra fixed=1`, `kableExtra wrap=1` and `kableExtra wrap=1 avoid=1`. #10 added
+  three on 2026-11-16: `kableExtra font=11 ncol=11`, `kableExtra ncol=10` and
+  `kableExtra font=10 ncol=12`.

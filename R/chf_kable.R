@@ -15,6 +15,30 @@
 #'   cells. The rule applies only to tables made by `chf_kable()`.
 #' * **Type size per output**, from [chf_font()].
 #'
+#' **A table too wide for the page.** paged.js lays a long table out a page at a time, so what
+#' has to fit the text block is the header with the widest row, each column as narrow as its
+#' longest word. In the paged PDF `chf_kable()` estimates that width, and where it is wider
+#' than the text block it warns, naming the table, and lets any word in that table break so
+#' the table fits. Ids, names and roads then break mid-word, so fewer columns or smaller type
+#' are the fix. In chef's tests a header too wide for the page hung
+#' `pagedown::chrome_print()`, and a row too wide printed past the margin
+#' (`research/table-engine.md` in the source repository).
+#' The text block is 589 px wide, a letter page with 30 mm margins; a report on another page
+#' sets its width once, in px, with `options(chef.width_paged = )`.
+#'
+#' The estimate uses Helvetica's widths (Arial's are nearly the same), the browser's own cell
+#' padding and spacing, and no hyphenation, as in a document that sets no `lang`. A report
+#' that changes any of these can see a warning for a table that fits, or none for one that
+#' does not. Only an HTML table is measured, at a size kableExtra writes in px or pt: a
+#' number, `"12px"`, `"9pt"`, or `NULL`, which leaves the body's 10 pt.
+#'
+#' pandoc reads each cell's text as Markdown. The estimate allows for what that does to a
+#' cell's width: a leading list marker (`-`, `1.`, `a)`) makes the cell an indented list, and
+#' `--`, `---` and `...` become dashes and an ellipsis. It does not allow for formatting
+#' pandoc renders inside a cell, such as `` `code` `` in a monospace font, nor for HTML in a
+#' cell under `escape = FALSE` or styling added after `chf_kable()` returns, such as
+#' `kableExtra::row_spec(bold = TRUE)`: such a cell can print wider than estimated.
+#'
 #' The caption comes from `caption_text`. bookdown numbers it, and a cross-reference to the
 #' chunk's label (`tab:` and the label) refers to it, as it does for `fpr_kable()`.
 #'
@@ -22,7 +46,9 @@
 #' or a Shiny app.
 #'
 #' The `scroll = TRUE` message goes where knitr sends messages, which is the document
-#' itself unless the chunk sets `message = FALSE`.
+#' itself unless the chunk sets `message = FALSE`. The warning for a table too wide goes
+#' where knitr sends warnings, the document unless the chunk sets `warning = FALSE`, in
+#' which case only the broken words show it.
 #'
 #' The stylesheet joins the document when the chunk runs, so a chunk with `cache = TRUE`
 #' that is read back from the cache does not bring it, and its rows can split again.
@@ -33,8 +59,6 @@
 #'   that list from pandoc's own tables, and kableExtra writes raw HTML, as every other
 #'   table engine tested does
 #'   ([chef#12](https://github.com/NewGraphEnvironment/chef/issues/12)).
-#' * A table too wide for the page can hang `pagedown::chrome_print()`. Keep the columns
-#'   few enough, or the type small enough, to fit the text block.
 #' * A row too tall to fit on one page, such as a cell of a few thousand characters in a
 #'   narrow column, also hangs `pagedown::chrome_print()`, because the row cannot be kept
 #'   whole ([chef#13](https://github.com/NewGraphEnvironment/chef/issues/13)).
@@ -119,20 +143,15 @@ chf_kable <- function(dat,
   if (is.null(scroll)) {
     scroll <- !paged
   } else if (identical(scroll, TRUE) && paged) {
-    # A caption names the table only when it is one string with text in it: kable()
-    # takes NULL, NA, a factor or several pieces, so none of those may stop the knit here.
-    cap <- as.character(caption_text)
     message(
-      "chf_kable(): no scroll box for ",
-      if (length(cap) == 1 && !is.na(cap) && nzchar(cap)) {
-        paste0("\"", cap, "\"")
-      } else {
-        "a table"
-      },
+      "chf_kable(): no scroll box for ", chf_caption_name(caption_text),
       " in the paged PDF, where it would print only the first rows. scroll = TRUE is ",
       "ignored there."
     )
     scroll <- FALSE
+  }
+  if (paged) {
+    out <- chf_kable_fit(out, font, col_width_min, width_min, caption_text)
   }
   if (identical(scroll, TRUE)) {
     out <- kableExtra::scroll_box(out, width = "100%", height = scroll_box_height)
@@ -142,6 +161,266 @@ chf_kable <- function(dat,
   }
   out
 }
+
+# How a message names the table: by its caption when that is one string with text in it.
+# kable() takes NULL, NA, a factor or several pieces, so none of those may stop the knit.
+chf_caption_name <- function(caption_text) {
+  cap <- as.character(caption_text)
+  if (length(cap) == 1 && !is.na(cap) && nzchar(cap)) {
+    return(paste0("\"", cap, "\""))
+  }
+  "a table"
+}
+
+# In the paged PDF, a table that cannot fit the text block on some page gets a warning and the
+# chf-kable-wrap class, whose rule lets any word in it break, so the page can hold it. What has
+# to fit is the header with the widest row (chf_kable_width()). A table that is not HTML, or a
+# type size that is not px or pt, is not measured.
+chf_kable_fit <- function(out, font, col_width_min, width_min, caption_text) {
+  text_width <- getOption("chef.width_paged", 589)
+  if (!is.numeric(text_width) || length(text_width) != 1 || !is.finite(text_width) ||
+        text_width <= 0) {
+    stop("chf_kable(): the chef.width_paged option must be one positive number, the width of ",
+         "the paged PDF's text block in px.", call. = FALSE)
+  }
+  px <- chf_font_px(font)
+  if (!identical(attr(out, "format"), "html") || is.na(px)) {
+    return(out)
+  }
+  need <- chf_kable_width(out, px, col_width_min, width_min)[["page"]]
+  if (need <= text_width) {
+    return(out)
+  }
+  # sprintf(), not format(): the numbers must not take the session's OutDec.
+  warning(
+    "chf_kable(): ", chf_caption_name(caption_text), " needs at least ",
+    sprintf("%.0f", ceiling(need)), " px for its header and widest row, wider than the ",
+    sprintf("%g", text_width), " px text block, so any word in it may break mid-word to fit. ",
+    "Fewer columns or smaller type let it fit.",
+    call. = FALSE
+  )
+  # Every table tag, since a caption of several pieces makes kable() write more than one, and
+  # in place, so the kableExtra classes and format survive. kableExtra writes its attributes
+  # in double quotes.
+  out[] <- gsub("(<table\\b[^>]*?[[:space:]]class=\")([^\"]*)\"", "\\1\\2 chf-kable-wrap\"", out,
+                perl = TRUE)
+  out[] <- gsub("<table\\b(?![^>]*[[:space:]]class=)", "<table class=\"chf-kable-wrap\"", out,
+                perl = TRUE)
+  out
+}
+
+# The type size in px as kableExtra writes `font`: a number is px, and "12px" or "9pt" are
+# read; NULL leaves the body's size, 10 pt (13.33 px) in the reports. Anything else (an em, a
+# keyword) is NA, and the table is not measured.
+chf_font_px <- function(font) {
+  if (is.null(font)) {
+    return(40 / 3)
+  }
+  if (is.numeric(font) && length(font) == 1 && is.finite(font) && font > 0) {
+    return(as.numeric(font))
+  }
+  if (is.character(font) && length(font) == 1 && !is.na(font)) {
+    m <- regmatches(font, regexec(
+      "^[[:space:]]*([0-9]*\\.?[0-9]+)[[:space:]]*(px|pt)[[:space:]]*$", font
+    ))[[1]]
+    if (length(m) > 0) {
+      return(as.numeric(m[2]) * if (m[3] == "pt") 4 / 3 else 1)
+    }
+  }
+  NA_real_
+}
+
+# The narrowest widths, in CSS px, at which a table written by knitr::kable() as HTML can be
+# laid out in the paged PDF (#10, research/table-engine.md). A column is as narrow as its
+# widest run of text Chrome cannot break, plus the cell's padding, and the columns are spaced.
+# `table` is the whole table's, which Chrome's own min-content width matches to within a few
+# px. `page` is the widest the table can be on any one page: paged.js lays the table out a
+# page at a time, so a page holds the header and some of the rows, and a page with the header
+# and only the widest row cannot be narrower than this. With no rows it is the header's.
+# `font` is the type size in px; `col_width_min` and `width_min` are chf_kable()'s, a floor
+# under those columns' body cells.
+chf_kable_width <- function(kable_html, font, col_width_min = NULL, width_min = "1.0in") {
+  none <- c(table = 0, page = 0)
+  # A line break in a cell (escape = FALSE) is somewhere to break, as a line break in the text
+  # is, and pandoc joins no abbreviation across it.
+  html <- gsub("<br[[:space:]]*/?>", "\n", paste(kable_html, collapse = "\n"), ignore.case = TRUE)
+  # The table that holds the rows: kable() writes a caption of several pieces as tables
+  # nested around it, each holding one piece.
+  table <- xml2::xml_find_first(xml2::read_html(html), "(//table[thead or tbody])[1]")
+  if (inherits(table, "xml_missing")) {
+    return(none)
+  }
+  cells <- xml2::xml_find_all(table, "./thead/tr/th|./thead/tr/td|./tbody/tr/th|./tbody/tr/td")
+  # A cell spanning columns narrows each of them less than its own width; it is left out.
+  span <- suppressWarnings(as.integer(xml2::xml_attr(cells, "colspan", default = "1")))
+  cells <- cells[is.na(span) | span <= 1]
+  if (length(cells) == 0) {
+    return(none)
+  }
+  col <- xml2::xml_find_num(cells, "count(preceding-sibling::*)") + 1
+  head <- xml2::xml_find_lgl(cells, "boolean(ancestor::thead)")
+  row <- xml2::xml_find_num(cells, "count(../preceding-sibling::tr)") + 1
+  lists <- chf_pandoc_lists(xml2::xml_text(cells))
+  runs <- chf_unbreakable(lists$text)
+  # Header cells are bold (the browser's default for th), body cells regular.
+  px <- chf_text_px(unlist(runs[!head]), unlist(runs[head]), font)
+  cell_px <- vapply(seq_along(cells), function(i) {
+    r <- runs[[i]]
+    words <- if (length(r) == 0) 0 else max((if (head[i]) px$bold else px$regular)[r])
+    # Each list pandoc made of the cell indents it by the browser's 40 px.
+    words + 40 * lists$depth[i]
+  }, numeric(1))
+  ncol <- max(col)
+  header <- numeric(ncol)
+  for (i in which(head)) header[col[i]] <- max(header[col[i]], cell_px[i])
+  body_rows <- sort(unique(row[!head]))
+  body <- matrix(0, nrow = length(body_rows), ncol = ncol)
+  if (any(!head)) body[cbind(match(row[!head], body_rows), col[!head])] <- cell_px[!head]
+  floor_px <- chf_css_px(width_min, font)
+  if (!is.null(col_width_min) && !is.na(floor_px) && nrow(body) > 0) {
+    hit <- intersect(as.integer(col_width_min), seq_len(ncol))
+    body[, hit] <- pmax(body[, hit], floor_px)
+  }
+  # The browser's defaults, which neither kableExtra nor pagedown changes: 1 px of padding on
+  # each side of a cell, and border-spacing of 2 px between the columns and at both edges.
+  edges <- 2 * ncol + 2 * (ncol + 1)
+  if (nrow(body) == 0) {
+    return(c(table = sum(header), page = sum(header)) + edges)
+  }
+  with_header <- pmax(body, matrix(header, nrow(body), ncol, byrow = TRUE))
+  c(table = sum(apply(with_header, 2, max)), page = max(rowSums(with_header))) + edges
+}
+
+# pandoc reads the text of each cell in the kable's raw HTML as Markdown, so a cell that starts
+# with a list marker (`-`, `+`, `*`, `1.`, `2019.`, `a)`, `(1)`) becomes a list, which the browser
+# indents by 40 px; `- - -` is three lists, one in another. Returns the text with the markers
+# taken off and how many lists each cell became. A capital letter and a period make a list only
+# with two spaces after them, as pandoc reads initials ("B. Russell" stays text).
+chf_pandoc_lists <- function(x) {
+  x[is.na(x)] <- ""
+  marker <- paste0(
+    "^[ \t\n\r\f]*(?:[-+*]|\\((?:[0-9]+|[A-Za-z]|[ivxlcdmIVXLCDM]+)\\)|",
+    "(?:[0-9]+|[a-z]|[ivxlcdmIVXLCDM]+)[.)]|[A-Z]\\)|[A-Z]\\.(?=[ \t]{2}|[ \t]*$))",
+    "(?=[ \t\n\r\f]|$)"
+  )
+  depth <- integer(length(x))
+  repeat {
+    hit <- grepl(marker, x, perl = TRUE)
+    if (!any(hit)) break
+    depth[hit] <- depth[hit] + 1L
+    x[hit] <- sub(marker, "", x[hit], perl = TRUE)
+  }
+  list(text = x, depth = depth)
+}
+
+# For each string in `x`, the runs Chrome cannot break, checked against Chrome 157 over every
+# printable ASCII punctuation mark and the common non-ASCII ones, between letters and digits
+# and beside a space (research/table-engine/probe_breaks.R). Chrome breaks at every ASCII
+# space. Inside the words between, ICU's line breaker (Unicode's rules) gives Chrome's breaks
+# but four: Chrome does not break after `/`, `+`, `!`, `|` or `}` (`culvert/bridge`, `C++`);
+# it keeps an en dash that starts a word on the word after it; and it does break after a hyphen
+# between letters or digits (`Chuchinka-` `Colbourne`, `2019-` `07-` `09`), and after one that
+# starts a word before a letter. pandoc's smart
+# extension first joins an abbreviation in its list to the next word with a non-breaking space,
+# inside the kable's HTML too, wherever no letter or digit comes before it and spaces, not a
+# line break, come after: "Ltd. Electrofishing" and "(e.g. Ford)" are one run each.
+chf_unbreakable <- function(x) {
+  abbr <- gsub(".", "\\.", chf_pandoc_abbreviations, fixed = TRUE)
+  joined <- gsub(
+    paste0("(?<![\\p{L}\\p{N}])(", paste(abbr, collapse = "|"), ")[ \t]+(?=[^ \t\n\r\f])"),
+    "\\1\u00a0", x, perl = TRUE
+  )
+  joined[is.na(joined)] <- ""
+  # And its dashes and ellipsis: `---` is an em dash, `--` an en dash, `...` an ellipsis.
+  joined <- gsub("---", "\u2014", joined, fixed = TRUE)
+  joined <- gsub("--", "\u2013", joined, fixed = TRUE)
+  joined <- gsub("...", "\u2026", joined, fixed = TRUE)
+  words <- strsplit(joined, "[ \t\n\r\f]+")
+  lapply(words, function(w) {
+    w <- w[nzchar(w)]
+    if (length(w) == 0) {
+      return(character())
+    }
+    unlist(lapply(stringi::stri_split_boundaries(w, type = "line"), function(r) {
+      out <- character()
+      carry <- ""
+      for (i in seq_along(r)) {
+        piece <- paste0(carry, r[i])
+        # Chrome goes on past these where ICU breaks: after / + ! | }, and after an en dash
+        # that starts the word.
+        if (grepl("[/+!|}]$", piece) || (i == 1 && piece == "\u2013")) {
+          carry <- piece
+        } else {
+          out <- c(out, piece)
+          carry <- ""
+        }
+      }
+      out <- c(out, carry)
+      # And after a hyphen between letters or digits, or one that starts the word before an
+      # ASCII letter (-efgh), but not before a digit (-5) or another letter (-ete).
+      out <- unlist(strsplit(out, paste0("(?:(?<=[\\p{L}\\p{N}]-)(?=[\\p{L}\\p{N}])|",
+                                         "(?<=^-)(?=[A-Za-z]))"), perl = TRUE),
+                    use.names = FALSE)
+      out[nzchar(out)]
+    }), use.names = FALSE)
+  })
+}
+
+# The width in px at `font` px of each of `regular` and `bold`, as named vectors, with the
+# metrics of Helvetica that R's PDF device carries, so the result is the same on every machine.
+# A PDF device is opened for it and closed after, and the caller's device is made current
+# again. The device rounds a size to a whole point, whether it comes from `ps` or `cex` (6.75 pt
+# measures as 7), so words are measured at 12 pt, which is 16 px, and scaled.
+chf_text_px <- function(regular, bold, font) {
+  old <- grDevices::dev.cur()
+  # The family and encoding are named, so the session's pdf.options() cannot change them.
+  grDevices::pdf(NULL, pointsize = 12, family = "Helvetica", encoding = "ISOLatin1.enc")
+  on.exit({
+    grDevices::dev.off()
+    if (old > 1) grDevices::dev.set(old)
+  }, add = TRUE)
+  measure <- function(words, face) {
+    words <- unique(words)
+    # A character outside Latin-1 has no Helvetica metric here. Helvetica's AE ligature, one em
+    # wide, stands in for it: as wide as an em dash, an ellipsis or an ideograph, and wider than
+    # most other letters, so the table reads wider, not narrower.
+    latin1 <- gsub("[^\\x{01}-\\x{FF}]", "\u00c6", words, perl = TRUE)
+    # The device's encoding gives "-" the width of a minus sign; Chrome draws a hyphen, which is
+    # the soft hyphen's glyph here. A soft hyphen ends a run, where Chrome shows it as a hyphen.
+    latin1 <- gsub("-", "\u00ad", latin1, fixed = TRUE)
+    w <- graphics::strwidth(latin1, units = "inches", cex = 1, font = face) * 96 * font / 16
+    stats::setNames(w, words)
+  }
+  list(regular = measure(regular, 1L), bold = measure(bold, 2L))
+}
+
+# A CSS length as px at `font` px type, or NA for a unit that depends on the layout (%).
+chf_css_px <- function(x, font) {
+  if (!is.character(x) || length(x) != 1 || is.na(x)) {
+    return(NA_real_)
+  }
+  m <- regmatches(x, regexec(
+    "^[[:space:]]*([0-9]*\\.?[0-9]+)[[:space:]]*(px|in|cm|mm|pt|pc|em)?[[:space:]]*$", x
+  ))[[1]]
+  if (length(m) == 0) {
+    return(NA_real_)
+  }
+  unit <- if (nzchar(m[3])) m[3] else "px"
+  as.numeric(m[2]) * switch(unit, px = 1, `in` = 96, cm = 96 / 2.54, mm = 96 / 25.4,
+                            pt = 96 / 72, pc = 16, em = font)
+}
+
+# pandoc's default abbreviations (pandoc 3.9.0.2, `pandoc --print-default-data-file
+# abbreviations`): its smart extension writes a non-breaking space after each.
+chf_pandoc_abbreviations <- c(
+  "aet.", "aetat.", "al.", "Apr.", "Aug.", "bk.", "Bros.", "c.", "Capt.", "cf.", "ch.", "chap.",
+  "chs.", "Co.", "col.", "Corp.", "cp.", "d.", "Dec.", "Dr.", "e.g.", "ed.", "eds.", "esp.", "f.",
+  "fasc.", "Feb.", "ff.", "fig.", "fl.", "fol.", "fols.", "Fr.", "Gen.", "Gov.", "Hon.", "i.e.",
+  "ill.", "Inc.", "incl.", "Jan.", "Jr.", "Jul.", "Jun.", "Ltd.", "M.A.", "M.D.", "Mar.", "Mr.",
+  "Mrs.", "Ms.", "n.", "n.b.", "nn.", "No.", "Nov.", "Oct.", "p.", "Ph.D.", "pp.", "Pres.",
+  "Prof.", "pt.", "q.v.", "Rep.", "Rev.", "s.v.", "s.vv.", "saec.", "sec.", "Sen.", "Sep.",
+  "Sept.", "Sgt.", "Sr.", "St.", "univ.", "viz.", "vol.", "vs."
+)
 
 # The stylesheet that keeps a chf_kable() table's rows whole across pages.
 chf_kable_dependency <- function() {

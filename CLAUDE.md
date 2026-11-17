@@ -23,9 +23,10 @@ in its old home that warns once and calls the new function.
 printed a long, wide table in the pagedown PDF with every row, readable cells and a numbered
 caption. gt stopped after one or two pages of rows, and flextable hung or lost its caption
 number. In print chef never adds a scroll box (it clips the table to its first rows), keeps
-rows whole (a split row loses cells), and keeps a table no wider than the text block (in the
-tests a too-wide table hung `chrome_print()`, most likely because of its width). Names are
-proposed in that file and settled one issue per function.
+rows whole (a split row loses cells), and warns where a table cannot fit the text block, letting
+its words break (#10): paged.js lays a table out a page at a time, so the header with the widest
+row is what must fit. A header too wide hung `chrome_print()`; a row too wide printed past the
+margin. Names are proposed in that file and settled one issue per function.
 
 **pkgdown:** `_pkgdown.yml` exists, but there is no pkgdown workflow and GitHub Pages is off
 while the repo is private, since Pages from a private repo can still serve publicly.

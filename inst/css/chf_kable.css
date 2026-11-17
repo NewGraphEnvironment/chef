@@ -3,3 +3,10 @@
 .chf-kable tr {
   break-inside: avoid;
 }
+
+/* chef: a table chf_kable() found too wide for the paged PDF's text block, where it can hang
+   the print. Any word may break, so the table fits the page (research/table-engine.md). */
+.chf-kable-wrap th,
+.chf-kable-wrap td {
+  overflow-wrap: anywhere;
+}
