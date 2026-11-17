@@ -547,7 +547,11 @@ a time.
   - **Row heights** (`probe_row_height.R`, `results_row_height.csv`): each body row laid out alone
     with the header in a 589 px box, page scripts off, as paged.js lays a row out on a fresh page.
     A row is its lines times pagedown's line height (1.3 times the type size) plus 2 px of
-    padding; the table fills the text width. The 1,495-character row is 726 px at 9 px with 13
+    padding; the table is as wide as its content, up to the text width (pagedown loads nothing
+    that stretches kableExtra's `full_width = TRUE`). The caption, beside the first row, is set
+    in the browser's initial 16 px by kableExtra (`font-size: initial`), 20.8 px a line, and
+    wraps within the table's width; chef's estimate reads it exactly for one line and high for
+    a long caption on a narrow table, which Chrome widens to fit the caption. The 1,495-character row is 726 px at 9 px with 13
     columns and 891 px at 12 px with 9; twice that comment is 1,404 px.
   - **The threshold** (`probe_tall_row_threshold.R`, `results_tall_row_threshold.csv`): with rows
     kept whole, row + header of 811 px printed and 835 px hung, against a text block 829 px tall.
@@ -560,7 +564,8 @@ a time.
     `chf-kable-split` class.
   - **chef's estimate** (`chf_kable_height()`): most rows within 1 px of Chrome's; near a page
     tall the worst was 12 px short (one line at 9 px), and very tall rows up to 3.5 % short. A row
-    is split when row + header + 8 px is within three lines of the text block's height, since a
+    is split when row + header + 8 px (and, for the first row, the caption) is within three
+    lines of the text block's height, since a
     row split that would have fit costs only a page break. A word wider than its column in a
     table marked too wide is filled a character at a time, and the header is laid out with each
     row: there a tall cell grew the header from 65 to 299 px.

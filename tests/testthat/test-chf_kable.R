@@ -714,6 +714,30 @@ test_that("chef.height_paged sets the text height, and is checked in paged outpu
   expect_no_error(chf_kable(dat))
 })
 
+# The first row shares its page with the caption, set in the browser's 16 px by kableExtra. Too
+# tall there, a row printed with its end cut off rather than hanging (probe_tall_row_threshold.R).
+test_that("the caption counts against the first row's page", {
+  local_mocked_bindings(chf_output = function() "paged")
+  t <- read_pscis()[1:20, ]
+  com <- read_pscis()[["assessment comment"]]
+  long3 <- paste(rep(com[which.max(nchar(com))], 3), collapse = " ")
+  t[["assessment comment"]][1] <- substr(long3, 1, 1650)
+  expect_no_warning(x <- chf_kable(t, caption_text = "Crossings.", font = 9))
+  expect_false(has_split(x))
+  cap <- paste(rep("Stream crossings assessed in 2019, with their barrier result.", 5), collapse = " ")
+  expect_warning(x <- chf_kable(t, caption_text = cap, font = 9), "\\(row 1\\)")
+  expect_true(has_split(x))
+})
+
+# An abbreviation before a <br> is not joined to the next line's word, so in a table marked too
+# wide every character the height estimate breaks a word between is measured (code-check).
+test_that("an abbreviation before a line break does not stop a wide table", {
+  local_mocked_bindings(chf_output = function() "paged")
+  d <- as.data.frame(matrix(strrep("w", 38), 2, 14), stringsAsFactors = FALSE)
+  d[1, 1] <- "x e.g. <br>Ford"
+  expect_no_error(suppressWarnings(chf_kable(d, font = 12, escape = FALSE)))
+})
+
 test_that("a table inside a cell is not counted as rows of the table", {
   html <- paste0("<table><thead><tr><th>a</th></tr></thead><tbody>\n",
                  "<tr><td><table><tr><td>in</td></tr></table></td></tr>\n<tr><td>two</td></tr>\n",

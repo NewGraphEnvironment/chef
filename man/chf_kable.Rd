@@ -128,7 +128,9 @@ Limits:
 that list from pandoc's own tables, and kableExtra writes raw HTML, as every other
 table engine tested does
 (\href{https://github.com/NewGraphEnvironment/chef/issues/12}{chef#12}).
-\item The row-height estimate makes the same assumptions as the width estimate, and does not
+\item The row-height estimate makes the same assumptions as the width estimate, and takes the
+line height to be pagedown's, 1.3 times the type size: a report that sets a taller line
+height can see a row too tall for the page go unmarked and hang the print. It does not
 allow for HTML that adds margins in a cell under \code{escape = FALSE} (a paragraph, a list) or
 for a type size in em or a keyword, which is not measured.
 }

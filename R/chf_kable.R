@@ -84,7 +84,9 @@
 #'   that list from pandoc's own tables, and kableExtra writes raw HTML, as every other
 #'   table engine tested does
 #'   ([chef#12](https://github.com/NewGraphEnvironment/chef/issues/12)).
-#' * The row-height estimate makes the same assumptions as the width estimate, and does not
+#' * The row-height estimate makes the same assumptions as the width estimate, and takes the
+#'   line height to be pagedown's, 1.3 times the type size: a report that sets a taller line
+#'   height can see a row too tall for the page go unmarked and hang the print. It does not
 #'   allow for HTML that adds margins in a cell under `escape = FALSE` (a paragraph, a list) or
 #'   for a type size in em or a keyword, which is not measured.
 #'
@@ -237,10 +239,12 @@ chf_kable_fit <- function(out, font, col_width_min, width_min, caption_text) {
   }
   h <- chf_kable_height(out, px, text_width, wrap, col_width_min, width_min)
   # The row and the header beside it, with the table's 2 px border spacing above, between and
-  # below them and its 1 px rules, must fit the text block. The estimate reads up to a line or
+  # below them and its 1 px rules, must fit the text block; the first row, the caption too. The estimate reads up to a line or
   # two short of Chrome's on rows near a page tall (research/table-engine.md), and a row split
   # that would have fit costs only a page break, so three lines of margin go to splitting.
-  tall <- which(h$rows + h$head + 8 > text_height - 3 * 1.3 * px)
+  # The first row shares its page with the caption: too tall there, it printed cut off.
+  above <- h$head + c(h$caption, rep(0, length(h$rows) - 1))
+  tall <- which(h$rows + above + 8 > text_height - 3 * 1.3 * px)
   if (length(tall) == 0) {
     return(out)
   }
@@ -402,6 +406,7 @@ chf_kable_cells <- function(kable_html, br = "\n") {
     return(NULL)
   }
   list(
+    caption = xml2::xml_text(xml2::xml_find_all(xml2::read_html(html), "//caption")),
     text = xml2::xml_text(cells),
     col = xml2::xml_find_num(cells, "count(preceding-sibling::*)") + 1,
     head = xml2::xml_find_lgl(cells, "boolean(ancestor::thead)"),
@@ -413,12 +418,16 @@ chf_kable_cells <- function(kable_html, br = "\n") {
 # as HTML, each body row laid out on a page of its own with the header, as paged.js lays it out
 # when it moves a row to a fresh page (#13, research/table-engine/probe_row_height.R). Chrome
 # sizes the columns by CSS's automatic table layout: a column is never narrower than its widest
-# unbreakable run nor, while the text width allows, than its widest line, and kableExtra's
-# `full_width = TRUE` makes the table as wide as the text block. Each cell's words then fill
+# unbreakable run nor, while the text width allows, than its widest line, and the table is as
+# wide as its content, up to the text block (pagedown loads no stylesheet that makes kableExtra's
+# `full_width = TRUE` stretch it). Each cell's words then fill
 # lines of its column greedily, and a line is pagedown's 1.3 times the type size. `font` is the
 # type size in px; `text_width` the text block's width in px; `wrap` is TRUE for a table marked
 # chf-kable-wrap, where any word may break; `col_width_min` and `width_min` are chf_kable()'s.
-# Returns list(head = <px of the header beside each body row>, rows = <px per body row>).
+# The caption shares the first row's page: kableExtra sets its type to the browser's initial 16
+# px (line height 20.8 px), and it wraps within the table's width; a bookdown label prints as
+# "Table 0.0:". Returns list(head = <px of the header beside each body row>, rows = <px per body
+# row>, caption = <px of the caption, beside the first row>).
 chf_kable_height <- function(kable_html, font, text_width, wrap = FALSE, col_width_min = NULL,
                              width_min = "1.0in") {
   # U+2028, LINE SEPARATOR, marks a <br>: a newline in the text is a space in HTML.
@@ -443,9 +452,15 @@ chf_kable_height <- function(kable_html, font, text_width, wrap = FALSE, col_wid
   space <- unname(space[1] - space[2])
   width_of <- function(i, w) unname((if (k$head[i]) px$bold else px$regular)[w])
   # In a table marked chf-kable-wrap a word wider than its column breaks between characters.
-  chars <- if (wrap) unique(unlist(strsplit(unlist(runs), ""))) else character()
+  # Every character of the words wrapped below and of the runs, so none is unmeasured; one that
+  # is (none should be) counts as the widest measured.
+  chars <- if (wrap) unique(unlist(strsplit(c(unlist(runs), unlist(words)), ""))) else character()
   char_px <- chf_text_px(chars, chars, font)
-  char_of <- function(i, ch) unname((if (k$head[i]) char_px$bold else char_px$regular)[ch])
+  char_of <- function(i, ch) {
+    v <- unname((if (k$head[i]) char_px$bold else char_px$regular)[ch])
+    v[is.na(v)] <- max(c(char_px$bold, char_px$regular, 0))
+    v
+  }
   # Each cell's narrowest and widest content width.
   cell_min <- cell_max <- numeric(length(text))
   for (i in seq_along(text)) {
@@ -472,7 +487,7 @@ chf_kable_height <- function(kable_html, font, text_width, wrap = FALSE, col_wid
     }
     mx <- pmax(mx, mn)
     if (sum(mx) <= avail) {
-      mx + (avail - sum(mx)) * (if (sum(mx) > 0) mx / sum(mx) else 1 / ncol)
+      mx
     } else if (sum(mn) >= avail) {
       mn
     } else {
@@ -545,7 +560,34 @@ chf_kable_height <- function(kable_html, font, text_width, wrap = FALSE, col_wid
     cols <- layout(c(hd, b))
     c(if (length(hd) == 0) 0 else height(hd, cols), height(b, cols))
   }, numeric(2))
-  list(head = both[1, ], rows = both[2, ])
+  # The caption, at 16 px, wrapped in the table's width beside the first row.
+  first <- which(!k$head & k$row == body_rows[1])
+  table_w <- min(sum(layout(c(hd, first))) + 2 * (ncol + 1), text_width)
+  caption_px <- 0
+  if (length(k$caption) > 0) {
+    cap <- sub("^\\(\\\\?#tab:[^)]*\\)", "Table 0.0: ", trimws(k$caption))
+    cap <- cap[nzchar(cap)]
+    cw <- strsplit(chf_pandoc_text(cap), "[ \t\n\r\f]+")
+    cwp <- chf_text_px(unique(unlist(cw)), character(), 16)$regular
+    csp <- chf_text_px(c("a a", "aa"), character(), 16)$regular
+    csp <- unname(csp[1] - csp[2])
+    for (w in cw) {
+      w <- w[nzchar(w)]
+      n <- 1
+      used <- 0
+      for (x in unname(cwp[w])) {
+        need <- if (used == 0) x else used + csp + x
+        if (need > table_w && used > 0) {
+          n <- n + 1
+          used <- x
+        } else {
+          used <- need
+        }
+      }
+      caption_px <- caption_px + n * 1.3 * 16
+    }
+  }
+  list(head = both[1, ], rows = both[2, ], caption = caption_px)
 }
 
 # pandoc reads the text of each cell in the kable's raw HTML as Markdown, so a cell that starts
@@ -582,11 +624,12 @@ chf_pandoc_escape <- function(x) {
 
 # Each string in `x` as pandoc's smart extension writes it: an abbreviation in its list joined to
 # the next word with a non-breaking space, wherever no letter or digit comes before it and spaces,
-# not a line break, come after; `---` an em dash, `--` an en dash, `...` an ellipsis. NA is "".
+# not a line break (a newline, or U+2028 for a <br>), come after; `---` an em dash, `--` an en
+# dash, `...` an ellipsis. NA is "".
 chf_pandoc_text <- function(x) {
   abbr <- gsub(".", "\\.", chf_pandoc_abbreviations, fixed = TRUE)
   joined <- gsub(
-    paste0("(?<![\\p{L}\\p{N}])(", paste(abbr, collapse = "|"), ")[ \t]+(?=[^ \t\n\r\f])"),
+    paste0("(?<![\\p{L}\\p{N}])(", paste(abbr, collapse = "|"), ")[ \t]+(?=[^ \t\n\r\f\u2028])"),
     "\\1\u00a0", x, perl = TRUE
   )
   joined[is.na(joined)] <- ""
