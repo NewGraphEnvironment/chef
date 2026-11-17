@@ -23,8 +23,9 @@
 #
 # kableExtra (kable_styling() on the HTML table) runs at the base size only. Its HTML
 # dependency makes Quarto refuse the document for Typst, and `prefer-html: true`, which
-# the error message offers, is honoured only for markdown outputs (Quarto 1.8.25,
-# share/rmd/execute.R, is_html_prefered()), so every Typst variant would fail the same way.
+# the error message offers, is honoured only for markdown outputs (share/rmd/execute.R,
+# is_html_prefered(), the same file in Quarto 1.8.25 and 1.10.19), so every Typst variant
+# would fail the same way.
 #
 # Usage, from the repo root:
 #   Rscript research/table-engine/run_quarto.R                  # the whole grid

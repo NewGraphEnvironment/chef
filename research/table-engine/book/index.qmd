@@ -1,9 +1,15 @@
 # Preface {.unnumbered}
 
-```{=typst}
-// Quarto 1.8 has no list of tables for Typst (`lot:` is ignored), so this one
-// outline stands in for it.
-#outline(title: [List of Tables], target: figure.where(kind: "quarto-float-tbl"))
+```{r lot, results = "asis", echo = FALSE}
+# The list of tables under test, set by run_book.R. "raw": a raw Typst outline stands
+# in for it, since Quarto before 1.11 ignores `lot:` for Typst. "quarto": no raw
+# outline, so any list of tables in the PDF is the book format's own (run_book.R
+# passes `lot: true` too).
+if (Sys.getenv("CHEF_LOT", "raw") == "raw") {
+  cat("```{=typst}",
+      '#outline(title: [List of Tables], target: figure.where(kind: "quarto-float-tbl"))',
+      "```", sep = "\n")
+}
 ```
 
 One source, two outputs: the web book and the Typst PDF.
