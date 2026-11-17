@@ -88,3 +88,25 @@ class as first planned, `break-inside: auto` only:
 
 The probe now uses that CSS and adds the tall row as row 1 (with the caption); its re-run
 writes `results_tall_row_threshold.csv`.
+
+## Phase 1: the re-run, with the fresh-page split and row 1 (2026-11-17)
+
+`results_tall_row_threshold.csv`: rows whole hang from 834.8 px of row + header (811.4 printed);
+with `chf-kable-split` as `break-inside: auto; break-before: page` every length from 1,500 to 2,100
+characters printed in about 3 s with the tall row's id and the end marker. As row 1 (sharing the
+first page with the caption), a too-tall row under the keep-whole rule did **not** hang: it printed
+in 2 pages with its end cut off (end marker missing), at 834.8 and 904.9 px. With the split class
+it printed whole across 4 pages. So a too-tall first row is silent truncation rather than a hang,
+and the same class fixes it.
+
+## Phase 1: chef's estimate against Chrome (2026-11-17)
+
+`chf_kable_height()` against `results_row_height.csv` (320 rows; each row laid out alone with the
+header): most rows exact to within 1 px; the header laid out with each row (a tall cell in a table
+marked chf-kable-wrap grows the header from 65 to 299 px). Row + header errors by case: 9 px / 9
+cols -1 to +11; 12 px / 9 cols -94 to -1 (the -94 on a 2,637 px row, 3.5 %); 9 px / 13 cols -12
+to +36; 12 px / 13 cols (wrap) -1 to -0.5. A word wider than its column in a wrap table must be
+filled character by character (an even division under-read the header by up to 78 px). Near a
+page tall the worst is -12 px (727 px row). Threshold chosen: row + header + 8 px (border spacing
+and rules) > text height - 3 line heights (35 px at 9 px, 47 px at 12 px): a false positive costs
+a page break, a false negative a hang.

@@ -7,3 +7,4 @@
 - Created branch `13-chf-kable-a-very-tall-row-hangs-chrome-p` off origin/scaffold
 - Scaffolded PWF baseline from issue #13 with approved phases
 - Next: start Phase 1
+- Phase 1: probe_row_height.R and probe_tall_row_threshold.R; hang from 835 px of row + header against an 829 px block; split class needs break-before: page to keep the row's start; estimate within 1 px on most rows, -12 px worst near a page

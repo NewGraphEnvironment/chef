@@ -22,7 +22,9 @@ count alone (issue comment, 2026-11-16).
 
 - **A row estimated taller than the page splits, and the knit warns** (owner, 2026-11-17).
   Only those rows lose the rule: they get a class whose CSS sets `break-inside: auto`; every
-  other row stays whole. The warning names the table and the row and says it may split.
+  other row stays whole. *Refined in Phase 1:* the class also sets `break-before: page`, since a
+  row split partway down a page loses its first fragment (id, short cells, start of the long
+  cell) and one that starts a page does not. The warning names the table and the row and says it may split.
 - Mechanism (mine): the height estimate reuses #10's width model (`chf_unbreakable()`,
   `chf_text_px()`, `chf_css_px()`), adds each column's max-content width, lays columns out by
   CSS's automatic table layout, wraps each cell's runs into its column, and multiplies lines by
@@ -32,21 +34,23 @@ count alone (issue comment, 2026-11-16).
 
 ## Phase 1: Measure row heights and the hang threshold
 
-- [ ] `research/table-engine/probe_row_height.R`: render chf_kable() tables (the test table at
+- [x] `research/table-engine/probe_row_height.R`: render chf_kable() tables (the test table at
       9 and 12 px, 9 and 13 columns, comments at several lengths) through `pagedown::html_paged`,
       open them in headless Chrome with page scripts off (as `probe_table_width.R` does), and
       read each body row's height, each column's laid-out width, the cell padding and the
       line height. Writes `results_row_height.csv`.
-- [ ] Timed prints (`chrome_print()`, 90 s) with the rule, for one long row at heights stepped
+- [x] Timed prints (`chrome_print()`, 90 s) with the rule, for one long row at heights stepped
       across the text block's height minus the header, to find where the hang starts. Run only
       while nothing else on the machine prints through Chrome or Quarto (check first).
       Writes `results_tall_row_threshold.csv`.
-- [ ] Without the rule on that row only (the class chef will write), print the hanging cases:
+- [x] Without the rule on that row only (the class chef will write), print the hanging cases:
       does the PDF build, and does the split row keep its id and its end marker?
-- [ ] A fixed-height probe (a td with an explicit `height`, stepped about 700-900 px), with the
+- [x] A fixed-height probe (a td with an explicit `height`, stepped about 700-900 px), with the
       tall row as row 5 and as row 1 (sharing the first page with the caption), so the threshold
       is measured apart from the text model (plan review G1, G3).
-- [ ] Findings into `findings.md`: line height, padding, the layout rule Chrome follows, and the
+      *Done another way:* the threshold probe reads Chrome's own row heights, so the threshold
+      is already apart from chef's text model; row 1 is its last two runs (findings.md).
+- [x] Findings into `findings.md`: line height, padding, the layout rule Chrome follows, and the
       threshold against the text block, stated as height − header − spacing − margin (G9).
 
 ## Phase 2: Failing tests
