@@ -32,12 +32,27 @@
 #' does not. Only an HTML table is measured, at a size kableExtra writes in px or pt: a
 #' number, `"12px"`, `"9pt"`, or `NULL`, which leaves the body's 10 pt.
 #'
-#' pandoc reads each cell's text as Markdown. The estimate allows for what that does to a
-#' cell's width: a leading list marker (`-`, `1.`, `a)`) makes the cell an indented list, and
-#' `--`, `---` and `...` become dashes and an ellipsis. It does not allow for formatting
-#' pandoc renders inside a cell, such as `` `code` `` in a monospace font, nor for HTML in a
-#' cell under `escape = FALSE` or styling added after `chf_kable()` returns, such as
-#' `kableExtra::row_spec(bold = TRUE)`: such a cell can print wider than estimated.
+#' **A cell is read as Markdown.** pandoc reads the text of each cell as Markdown, so a cell
+#' that starts with a list marker (`-`, `+`, `*`, `1.`, `2019.`, `a)`, `(1)`, `#.`, `(@)`) would
+#' print as a list without its marker, one that starts with `|` as a line block that takes the
+#' next cell into it, and one that starts with `[1]:` or `[^1]:` as a link reference or footnote
+#' that takes the cell or the rest of the table with it. `chf_kable()` wraps the text of such a
+#' cell, header cells included, in a `<span>`, so it prints as written. Markdown inside a cell
+#' still applies: `*text*` prints in italics, `H~2~O` and `m^3^/s` as subscript and superscript,
+#' and `--` as an en dash, so `options(knitr.kable.NA = "--")` still prints a dash for a missing
+#' value. Text added after `chf_kable()` returns is not wrapped: a label from
+#' `kableExtra::add_header_above()` that starts with a list marker prints as a list. And
+#' `kableExtra::header_separate()` splits a header cell's HTML as text, so on a wrapped header
+#' it breaks the `<span>` and prints `span` among the labels. Outside bookdown a
+#' caption that starts with a list marker can also print as a list; in bookdown the caption
+#' starts with its label.
+#'
+#' The width estimate allows for what pandoc does to a cell's text: `--`, `---` and `...`
+#' become dashes and an ellipsis, and an abbreviation such as `e.g.` joins the next word. It
+#' does not allow for formatting pandoc renders inside a cell, such as `` `code` `` in a
+#' monospace font, nor for HTML in a cell under `escape = FALSE` or styling added after
+#' `chf_kable()` returns, such as `kableExtra::row_spec(bold = TRUE)`: such a cell can print
+#' wider than estimated.
 #'
 #' The caption comes from `caption_text`. bookdown numbers it, and a cross-reference to the
 #' chunk's label (`tab:` and the label) refers to it, as it does for `fpr_kable()`.
@@ -134,6 +149,11 @@ chf_kable <- function(dat,
   }
   out <- styled(kableExtra::kable_styling(out, c("condensed", "responsive"),
                                           full_width = TRUE, font_size = font))
+  # After kable_styling(), which rebuilds a pipe or markdown kable as HTML in an HTML knit and
+  # outside one, and before footnote(), whose cells start with a tag.
+  if (identical(attr(out, "format"), "html")) {
+    out[] <- chf_pandoc_escape(out)
+  }
   if (!is.null(footnote_text)) {
     out <- kableExtra::footnote(out, symbol = footnote_text)
   }
@@ -260,15 +280,12 @@ chf_kable_width <- function(kable_html, font, col_width_min = NULL, width_min = 
   col <- xml2::xml_find_num(cells, "count(preceding-sibling::*)") + 1
   head <- xml2::xml_find_lgl(cells, "boolean(ancestor::thead)")
   row <- xml2::xml_find_num(cells, "count(../preceding-sibling::tr)") + 1
-  lists <- chf_pandoc_lists(xml2::xml_text(cells))
-  runs <- chf_unbreakable(lists$text)
+  runs <- chf_unbreakable(xml2::xml_text(cells))
   # Header cells are bold (the browser's default for th), body cells regular.
   px <- chf_text_px(unlist(runs[!head]), unlist(runs[head]), font)
   cell_px <- vapply(seq_along(cells), function(i) {
     r <- runs[[i]]
-    words <- if (length(r) == 0) 0 else max((if (head[i]) px$bold else px$regular)[r])
-    # Each list pandoc made of the cell indents it by the browser's 40 px.
-    words + 40 * lists$depth[i]
+    if (length(r) == 0) 0 else max((if (head[i]) px$bold else px$regular)[r])
   }, numeric(1))
   ncol <- max(col)
   header <- numeric(ncol)
@@ -292,25 +309,35 @@ chf_kable_width <- function(kable_html, font, col_width_min = NULL, width_min = 
 }
 
 # pandoc reads the text of each cell in the kable's raw HTML as Markdown, so a cell that starts
-# with a list marker (`-`, `+`, `*`, `1.`, `2019.`, `a)`, `(1)`) becomes a list, which the browser
-# indents by 40 px; `- - -` is three lists, one in another. Returns the text with the markers
-# taken off and how many lists each cell became. A capital letter and a period make a list only
-# with two spaces after them, as pandoc reads initials ("B. Russell" stays text).
-chf_pandoc_lists <- function(x) {
-  x[is.na(x)] <- ""
-  marker <- paste0(
-    "^[ \t\n\r\f]*(?:[-+*]|\\((?:[0-9]+|[A-Za-z]|[ivxlcdmIVXLCDM]+)\\)|",
-    "(?:[0-9]+|[a-z]|[ivxlcdmIVXLCDM]+)[.)]|[A-Z]\\)|[A-Z]\\.(?=[ \t]{2}|[ \t]*$))",
-    "(?=[ \t\n\r\f]|$)"
+# with a list marker (`-`, `+`, `*`, `1.`, `2019.`, `a)`, `(1)`, `iv.`, `#.`, `(@)`, a capital
+# letter and a period before two spaces) becomes a list and loses its marker; one that starts with
+# `|` becomes a line block, and one that starts with `[1]:` a link reference, each losing the
+# cell's </td>; and one that starts with `[^1]:` becomes a footnote that takes the rest of the
+# table (research/table-engine/probe_markdown_cells.R). A `>` cannot start a blockquote: kableExtra
+# writes it back as `&gt;`, even under escape = FALSE. Each such th or td gets its text wrapped in a
+# span, which pandoc reads as text: the cell prints as written, and the Markdown inside it
+# (emphasis, smart's dashes) still applies (#26). The span goes around the whole text, since one
+# around a `*` alone pairs with a later `*` and pandoc writes overlapping tags. The pattern errs
+# wide (`B.` alone, `p. 12`), which is harmless: a span around text pandoc would have left as text
+# changes nothing it writes. A cell that holds a table (escape = FALSE) is left as it is, so no
+# span closes inside it. `x` is the table's HTML.
+chf_pandoc_escape <- function(x) {
+  # Markers that make a list only with a space or the cell's end after them.
+  list_marker <- paste0(
+    "(?:[-+*|]|\\((?:[0-9]+|[A-Za-z]|[ivxlcdmIVXLCDM]+|#|@[\\w-]*)\\)|",
+    "(?:[0-9]+|[a-z]|[ivxlcdmIVXLCDM]+|#|@[\\w-]*)[.)]|[A-Z]\\)|",
+    "[A-Z]\\.(?=[ \t]{2}|[ \t]*</t[hd]>))(?=[ \t\r\n\f]|</t[hd]>)"
   )
-  depth <- integer(length(x))
-  repeat {
-    hit <- grepl(marker, x, perl = TRUE)
-    if (!any(hit)) break
-    depth[hit] <- depth[hit] + 1L
-    x[hit] <- sub(marker, "", x[hit], perl = TRUE)
-  }
-  list(text = x, depth = depth)
+  # A link reference or footnote definition, whatever follows.
+  block_marker <- "\\[[^]\r\n]*\\]:"
+  # The span takes the cell's spaces too, so it is the cell's only child: kableExtra's
+  # column_spec(link = ) empties the cell's first text node and adds a link holding the text,
+  # which then empties the span rather than leaving its text printed beside the link.
+  gsub(
+    paste0("(?s)(<t([hd])\\b[^>]*>)([ \t\r\n\f]*(?:", list_marker, "|", block_marker,
+           ")(?:(?!<table\\b).)*?)(</t\\2>)"),
+    "\\1<span>\\3</span>\\4", x, perl = TRUE
+  )
 }
 
 # For each string in `x`, the runs Chrome cannot break, checked against Chrome 157 over every

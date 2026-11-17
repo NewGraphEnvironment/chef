@@ -76,12 +76,27 @@ that changes any of these can see a warning for a table that fits, or none for o
 does not. Only an HTML table is measured, at a size kableExtra writes in px or pt: a
 number, \code{"12px"}, \code{"9pt"}, or \code{NULL}, which leaves the body's 10 pt.
 
-pandoc reads each cell's text as Markdown. The estimate allows for what that does to a
-cell's width: a leading list marker (\code{-}, \code{1.}, \verb{a)}) makes the cell an indented list, and
-\verb{--}, \verb{---} and \code{...} become dashes and an ellipsis. It does not allow for formatting
-pandoc renders inside a cell, such as \code{`code`} in a monospace font, nor for HTML in a
-cell under \code{escape = FALSE} or styling added after \code{chf_kable()} returns, such as
-\code{kableExtra::row_spec(bold = TRUE)}: such a cell can print wider than estimated.
+\strong{A cell is read as Markdown.} pandoc reads the text of each cell as Markdown, so a cell
+that starts with a list marker (\code{-}, \code{+}, \code{*}, \code{1.}, \code{2019.}, \verb{a)}, \code{(1)}, \verb{#.}, \verb{(@)}) would
+print as a list without its marker, one that starts with \code{|} as a line block that takes the
+next cell into it, and one that starts with \verb{[1]:} or \verb{[^1]:} as a link reference or footnote
+that takes the cell or the rest of the table with it. \code{chf_kable()} wraps the text of such a
+cell, header cells included, in a \verb{<span>}, so it prints as written. Markdown inside a cell
+still applies: \verb{*text*} prints in italics, \code{H~2~O} and \verb{m^3^/s} as subscript and superscript,
+and \verb{--} as an en dash, so \code{options(knitr.kable.NA = "--")} still prints a dash for a missing
+value. Text added after \code{chf_kable()} returns is not wrapped: a label from
+\code{kableExtra::add_header_above()} that starts with a list marker prints as a list. And
+\code{kableExtra::header_separate()} splits a header cell's HTML as text, so on a wrapped header
+it breaks the \verb{<span>} and prints \code{span} among the labels. Outside bookdown a
+caption that starts with a list marker can also print as a list; in bookdown the caption
+starts with its label.
+
+The width estimate allows for what pandoc does to a cell's text: \verb{--}, \verb{---} and \code{...}
+become dashes and an ellipsis, and an abbreviation such as \code{e.g.} joins the next word. It
+does not allow for formatting pandoc renders inside a cell, such as \code{`code`} in a
+monospace font, nor for HTML in a cell under \code{escape = FALSE} or styling added after
+\code{chf_kable()} returns, such as \code{kableExtra::row_spec(bold = TRUE)}: such a cell can print
+wider than estimated.
 
 The caption comes from \code{caption_text}. bookdown numbers it, and a cross-reference to the
 chunk's label (\verb{tab:} and the label) refers to it, as it does for \code{fpr_kable()}.
