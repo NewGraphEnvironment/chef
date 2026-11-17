@@ -622,6 +622,24 @@ test_that("the 120-row table prints to the paged PDF with every row and a number
   expect_no_match(txt, "text block", fixed = TRUE)
 })
 
+# Chrome on Linux writes scratch directories (com.google.Chrome.*) into $TMPDIR, and
+# chrome_print() kills it before it can remove them. R CMD check points $TMPDIR at the
+# directory it then reports as detritus (#16). The test gives the render a $TMPDIR of its
+# own, so it needs no snapshot and no other test or browser session writes there, and
+# asserts the directory is empty, whichever browser find_chrome() picked and whatever it
+# names its directories. That is stricter than the check, which lists only names without a
+# leading dot and skips Rtmp* directories. macOS Chrome writes to its per-user temp
+# directory whatever $TMPDIR says, so there the test proves nothing and is skipped.
+test_that("a paged print leaves nothing in the temp directory", {
+  skip_without_print()
+  skip_if_not(Sys.info()[["sysname"]] == "Linux", "only Linux Chrome writes into $TMPDIR")
+  tmp <- withr::local_tempdir("tmpdir-")
+  withr::local_envvar(TMPDIR = tmp)
+  pdf <- render_chf_kable(read_pscis()[1:5, ], "paged")
+  expect_true(file.exists(pdf))
+  expect_identical(list.files(tmp, all.files = TRUE, no.. = TRUE), character(0))
+})
+
 # #1's table at 12 px hung chrome_print(). chf_kable() now warns and lets its words break,
 # so it prints. A warning raised inside the render reaches only the document, so the test
 # reads it there. Its ids break mid-number, so they cannot be counted.

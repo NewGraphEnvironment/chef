@@ -65,14 +65,25 @@ render_chf_kable <- function(tab, fmt, print = TRUE, env = parent.frame()) {
   # kableExtra's kePrint.js calls jQuery to set up tooltips, and a pagedown page loads no
   # jQuery, so Chrome reports "$ is not defined". It changes nothing in the PDF, and
   # fpr_kable() pages raise it too. Only that warning is muffled.
-  withCallingHandlers(
+  # Chrome on Linux writes scratch directories (com.google.Chrome.*) into $TMPDIR and is
+  # killed before it removes them, so R CMD check reported them as detritus (#16). For the
+  # print, $TMPDIR is R's own tempdir(), which the check skips and R deletes at exit. It is
+  # not `d`, which is longer: Chrome's socket lives two levels below $TMPDIR and a Unix
+  # socket path is capped at 108 bytes on Linux. R's tempdir() is fixed at start-up, so
+  # chrome_print()'s tempfile() work_dir does not move. macOS Chrome ignores $TMPDIR and
+  # writes to its per-user temp directory, which R CMD check does not inspect.
+  # pagedown waits 10 s (20 attempts, 0.5 s apart) for Chrome to answer. Two CI attempts of
+  # one commit stopped there ("Cannot find headless Chrome after 20 attempts") and one run of
+  # the same helper passed, cause not found, so the wait is 30 s.
+  withr::local_options(pagedown.remote.maxattempts = 60L)
+  withr::with_envvar(c(TMPDIR = tempdir()), withCallingHandlers(
     pagedown::chrome_print(html, output = pdf, timeout = 120),
     warning = function(w) {
       if (grepl("$ is not defined", conditionMessage(w), fixed = TRUE)) {
         invokeRestart("muffleWarning")
       }
     }
-  )
+  ))
   pdf
 }
 
