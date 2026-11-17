@@ -69,3 +69,13 @@ it prints `- a - b`.
 body), and `chf_pandoc_escape()` wraps 0 of them, so every `est_px` and `est_page_px` is
 unchanged by construction. The probe was not re-run in Chrome: it would measure the same tables
 and the same estimates.
+
+## Plan review: more marks, and a probe that isolates each case (2026-11-17)
+
+The review's extra marks are now probe cases. Sharing one document let the raw `[^1]:` footnote
+take every table after it, and the raw `[1]:` reference turn later `[1]` cells into links, so
+each case is now knit alone with a paragraph after the table (`after_kept`). Re-run, 51
+candidates: raw, 32 lists, 2 line blocks (1 cell of 2), `[1]: Smith 2019` printed empty, and
+`[^1]: note` held the rest of the document in its cell (1 cell, paragraph lost); 14 controls
+text. Escaped, all 37 text, 2 cells, paragraph kept; the two not as written are the inline cases
+kept on purpose. pandoc 3.6.3 (RStudio's) spot-checked the same by hand.

@@ -14,9 +14,11 @@
 # pair the star inside the span with one after it and write `<span><em></span> </em> *`,
 # where `<span>* * *</span>` prints `* * *`.
 #
-# Recorded per table: what pandoc made of the cell (`list`, `line-block` or `text`), how many
-# cells its row kept (2 when whole), the cell's text as printed (a non-breaking space as
-# `[nbsp]`), and whether that text is the cell as written, reading a non-breaking space as a
+# Each case is knit in a document of its own, the table followed by a paragraph. Recorded per
+# table: what pandoc made of the cell (`list`, `line-block`, `link` or `text`, or `table-lost`
+# when no cell is left), how many cells its row kept (2 when whole), whether the paragraph after
+# the table is still where it belongs (`after_kept`), the cell's text as printed (a
+# non-breaking space as `[nbsp]`), and whether that text is the cell as written, reading a non-breaking space as a
 # space and any run of spaces as one, as the browser shows them.
 #
 # Usage, from the repo root:
@@ -62,6 +64,11 @@ cell,mark,kind
 "p. one","p.",letter-abbreviation
 "- *a* b","-",bullet-with-inline
 "1. x -- y","1.",number-with-dash
+"#. one","#.",number
+"(@) one","(@)",example
+"@. one","@.",example
+"[1]: Smith 2019","[1]:",link-reference
+"[^1]: note","[^1]:",footnote
 "B. Russell",,control
 "B.",,control
 "-5",,control
@@ -74,6 +81,8 @@ cell,mark,kind
 "No.  5",,control
 "e.g. Ford",,control
 "St. John",,control
+"Smith [1]: x",,control
+"::: note",,control
 ', stringsAsFactors = FALSE, na.strings = "")
 cases$id <- seq_len(nrow(cases))
 
@@ -89,48 +98,56 @@ html_cell <- function(cell, variant) {
   if (variant == "raw") return(cell)
   paste0("<span>", cell, "</span>")
 }
-tables <- vapply(seq_len(nrow(runs)), function(i) {
-  r <- runs[i, ]
+# Each table in a document of its own, with a paragraph after it: a footnote definition in one
+# cell takes everything after it, and a link reference defined in one cell turns a `[1]` in
+# another into a link, so cases sharing a document would read each other.
+read_one <- function(r) {
   dat <- data.frame(cell = html_cell(r$cell, r$variant), control = "next")
-  paste(knitr::kable(dat, format = "html", escape = r$variant == "raw",
-                     table.attr = paste0('id="', r$tag, '"')), collapse = "\n")
-}, character(1))
-
-work <- tempfile("chef-md-cells-")
-dir.create(work)
-rmd <- file.path(work, "cells.Rmd")
-writeLines(c("---", "title: cells", "---", "", unlist(lapply(tables, function(t) c(t, "")))), rmd)
-html <- rmarkdown::render(
-  rmd, output_format = pagedown::html_paged(css = c("default-fonts", "default-page", "default")),
-  quiet = TRUE, envir = new.env()
-)
-doc <- xml2::read_html(html)
-
-read_one <- function(tag, cell) {
-  tb <- xml2::xml_find_first(doc, sprintf("//table[@id='%s']", tag))
-  if (inherits(tb, "xml_missing")) {
-    return(data.frame(structure = "table-missing", cells_in_row = NA_integer_, printed = NA_character_))
-  }
+  tab <- paste(knitr::kable(dat, format = "html", escape = r$variant == "raw",
+                            table.attr = paste0('id="', r$tag, '"')), collapse = "\n")
+  work <- tempfile("chef-md-cells-")
+  dir.create(work)
+  on.exit(unlink(work, recursive = TRUE), add = TRUE)
+  rmd <- file.path(work, "cells.Rmd")
+  writeLines(c("---", "title: cells", "---", "", tab, "", "After the table."), rmd)
+  html <- rmarkdown::render(
+    rmd, output_format = pagedown::html_paged(css = c("default-fonts", "default-page", "default")),
+    quiet = TRUE, envir = new.env()
+  )
+  doc <- xml2::read_html(html)
+  # The paragraph after the table, where it belongs: not inside the table or a footnote.
+  after <- length(xml2::xml_find_all(
+    doc, paste0("//p[normalize-space(.)='After the table.'][not(ancestor::table)]",
+                "[not(ancestor::*[contains(@class,'footnote')])]")
+  )) > 0
+  tb <- xml2::xml_find_first(doc, sprintf("//table[@id='%s']", r$tag))
   tr <- xml2::xml_find_first(tb, ".//tbody/tr")
   tds <- xml2::xml_find_all(tr, "./td")
+  if (length(tds) == 0) {
+    return(data.frame(structure = "table-lost", cells_in_row = 0L, printed = NA_character_,
+                      after_kept = after))
+  }
   td <- tds[[1]]
   structure <- if (length(xml2::xml_find_all(td, ".//ul|.//ol")) > 0) {
     "list"
   } else if (length(xml2::xml_find_all(td, ".//div[contains(@class,'line-block')]")) > 0) {
     "line-block"
+  } else if (length(xml2::xml_find_all(td, ".//a")) > 0) {
+    "link"
   } else {
     "text"
   }
   printed <- trimws(gsub("[ \t\r\n]+", " ", xml2::xml_text(td)))
   data.frame(structure = structure, cells_in_row = length(tds),
-             printed = gsub(" ", "[nbsp]", printed, fixed = TRUE))
+             printed = gsub("\u00a0", "[nbsp]", printed, fixed = TRUE), after_kept = after)
 }
-out <- do.call(rbind, lapply(seq_len(nrow(runs)), function(i) read_one(runs$tag[i], runs$cell[i])))
+out <- do.call(rbind, lapply(seq_len(nrow(runs)), function(i) read_one(runs[i, ])))
 res <- cbind(runs[, c("id", "kind", "cell", "mark", "variant")], out)
 plain <- function(x) trimws(gsub("[ \t\r\n]+", " ", gsub("[nbsp]", " ", x, fixed = TRUE)))
 res$as_written <- plain(res$printed) == plain(res$cell)
 res$pandoc <- as.character(rmarkdown::pandoc_version())
 res$run_utc <- format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
 utils::write.csv(res, f_out, row.names = FALSE, na = "")
-print(res[, c("kind", "cell", "variant", "structure", "cells_in_row", "printed", "as_written")],
+print(res[, c("kind", "cell", "variant", "structure", "cells_in_row", "after_kept", "printed",
+               "as_written")],
       right = FALSE)

@@ -358,24 +358,27 @@ What each one settles:
 
       *Revised 2026-11-17 (#26):* `chf_kable()` no longer lets a cell become a list, so the
       estimate has no 40 px term. `probe_markdown_cells.R` (`results_markdown_cells.csv`,
-      pandoc 3.9.0.2 through `pagedown::html_paged`) knit 42 candidate cells. Raw, 29 became a
-      list and lost their marker, among them `-`, `* * *`, `1.`, `2019.`, `iv.`, `(a)`,
-      `B.  Russell` and the letters that are also pandoc abbreviations (`c. 1950`, `n. 3`), though
-      `p. 12` stays text; `| a` and `|` became a line block **and lost the cell's `</td>`**, so
-      their row kept one cell of two. Every control stayed text (`B. Russell`, `-5`, `1.5 m`,
-      `# of fish`, `***`, `a | b`). With the cell's text wrapped in a bare `<span>`, all 32
-      escaped candidates printed as text with the row whole, and Markdown inside still applied
-      (`- *a* b` keeps its italics, `1. x -- y` its en dash, `p. 12` its non-breaking space). A
-      span around the marker alone does not work for `*`: `<span>*</span> * *` makes pandoc
-      write `<span><em></span> </em> *`. The span survives `kableExtra::row_spec()` and
-      `column_spec()`, which re-parse the table and would turn an entity such as `&#46;` back
-      into a live marker; `column_spec(link = )` rewrites the cell without it. The plan review
-      found four more marks pandoc reads at a cell's start, checked by hand through pandoc 3.9.0.2
-      and 3.6.3 (RStudio's) and now escaped: `#.` and `(@)` / `@.` make a list, `[1]: x` a link
-      reference that takes the cell's text and its `</td>`, and `[^1]: x` a footnote that takes
-      the rest of the table. A `>` cannot start a blockquote, because kableExtra writes it back
-      as `&gt;`. A pipe or markdown kable becomes HTML in `kable_styling()`, so the escape runs
-      after it.
+      pandoc 3.9.0.2 through `pagedown::html_paged`, each case in a document of its own with a
+      paragraph after the table) knit 51 candidate cells. Raw, 32 became a list and lost their
+      marker, among them `-`, `* * *`, `1.`, `2019.`, `iv.`, `(a)`, `#.`, `(@)`, `B.  Russell` and
+      the letters that are also pandoc abbreviations (`c. 1950`, `n. 3`), though `p. 12` stays
+      text; `| a` and `|` became a line block **and lost the cell's `</td>`**, so their row kept
+      one cell of two; `[1]: Smith 2019` became a link reference and its text vanished; and
+      `[^1]: note` became a footnote definition that took the rest of the table and the
+      paragraph after it into the cell. The 14 controls stayed text (`B. Russell`, `-5`,
+      `1.5 m`, `# of fish`, `***`, `a | b`, `Smith [1]: x`, `::: note`). With the cell's text
+      wrapped in a bare `<span>`, all 37 escaped candidates printed as text with the row whole
+      and the paragraph in place, and Markdown inside still applied (`- *a* b` keeps its
+      italics, `1. x -- y` its en dash, `p. 12` its non-breaking space). A span around the
+      marker alone does not work for `*`: `<span>*</span> * *` makes pandoc write
+      `<span><em></span> </em> *`. A spot check through pandoc 3.6.3 (RStudio's) matched. The
+      span survives `kableExtra::row_spec()` and `column_spec()`, which re-parse the table and
+      would turn an entity such as `&#46;` back into a live marker; `column_spec(link = )`
+      rewrites the cell without it. A `>` cannot start a blockquote, because kableExtra writes
+      it back as `&gt;`. A pipe or markdown kable becomes HTML in `kable_styling()`, so the
+      escape runs after it. The cases share no document because a footnote definition takes
+      everything after it, and a link reference defined in one cell makes a `[1]` in another a
+      link.
     - **Where Chrome breaks** (`probe_breaks.R`, `results_breaks.csv`: every printable ASCII
       punctuation mark and 16 common non-ASCII ones, each between letters, between digits, mixed,
       and beside a space, 288 strings). Chrome breaks at every space, even before a `)` or `,`
