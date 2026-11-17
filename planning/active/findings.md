@@ -41,6 +41,14 @@ Our machines keep one Quarto each: RStudio's bundled copy, versioned by the mach
 
 Quarto 1.11 is the first to support `lot:` in Typst documents (quarto-cli changelog 1.11, `#14081` there), and no RStudio ships it yet. 1.9's changelog adds Typst book projects through the bundled orange-book extension (`#13954` there); 1.10's fixes orange-book's `list-of-table-title` template pipe rendering empty (`#14524` there).
 
+## kableExtra under Typst, at source level (2026-11-17)
+
+`src/resources/rmd/execute.R` is byte-identical at quarto-cli tags `v1.8.25` and `v1.10.19`. `is_html_prefered()` still honours `prefer-html: true` only for markdown outputs (and ipynb), so kableExtra's HTML dependency is still refused for Typst. The grid's `q_kableExtra` Typst row confirms it on the installed version.
+
+## Typst tracker, before the hang retest (2026-11-17)
+
+Searched `typst/typst` issues for a hang or infinite loop with unbreakable table cells (`breakable cell hang`, `table.cell breakable false`, `table hang`, `table infinite loop`, `breakable table`): no report matches. Nearest: `#8780` there (content with a relative height disappears in unbreakable rows), `#4560` there (slow compilation with many tables). Re-search with the minimal example's terms if the hang persists.
+
 ## Errors Encountered
 
 | Error | Resolution |
