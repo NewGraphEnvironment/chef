@@ -8,3 +8,4 @@
 - Scaffolded PWF baseline from issue #13 with approved phases
 - Next: start Phase 1
 - Phase 1: probe_row_height.R and probe_tall_row_threshold.R; hang from 835 px of row + header against an 829 px block; split class needs break-before: page to keep the row's start; estimate within 1 px on most rows, -12 px worst near a page
+- Phase 2: height tests (estimate vs Chrome, pinned print outcomes, class and warning, <br>, option, nested table, CSS) and the render test of an 8,986-character row; three width tests changed on purpose to expect the height warning. With chf_mark_rows disabled: 4 blocks fail, the render test by its 120 s timeout
