@@ -72,14 +72,22 @@ render_chf_kable <- function(tab, fmt, env = parent.frame()) {
   # socket path is capped at 108 bytes on Linux. R's tempdir() is fixed at start-up, so
   # chrome_print()'s tempfile() work_dir does not move. macOS Chrome ignores $TMPDIR and
   # writes to its per-user temp directory, which R CMD check does not inspect.
-  withr::with_envvar(c(TMPDIR = tempdir()), withCallingHandlers(
+  withr::local_options(pagedown.chrome.log = TRUE)
+  withr::local_dir(d)
+  withr::local_envvar(PROBE_TMPDIR_LEN = nchar(tempdir()))
+  tryCatch(withr::with_envvar(c(TMPDIR = tempdir()), withCallingHandlers(
     pagedown::chrome_print(html, output = pdf, timeout = 120),
     warning = function(w) {
       if (grepl("$ is not defined", conditionMessage(w), fixed = TRUE)) {
         invokeRestart("muffleWarning")
       }
     }
-  ))
+  )), error = function(e) {
+    logs <- list.files(d, "^chrome-stderr-", full.names = TRUE)
+    stop(conditionMessage(e), "\nPROBE tempdir()=", tempdir(), " (", nchar(tempdir()),
+         " chars)\nPROBE chrome stderr:\n",
+         paste(unlist(lapply(logs, readLines)), collapse = "\n"), call. = FALSE)
+  })
   pdf
 }
 
