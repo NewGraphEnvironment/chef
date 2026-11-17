@@ -90,9 +90,9 @@ None.
 
 ## Validation
 
-- [ ] Tests pass (`devtools::test()`, render tests included)
-- [ ] `lintr::lint_package()` adds no lint against scaffold
-- [ ] `devtools::check()` clean
+- [x] Tests pass (`devtools::test()`, render tests included)
+- [x] `lintr::lint_package()` adds no lint against scaffold
+- [x] `devtools::check()` clean
 - [ ] `/code-check` clean (once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion

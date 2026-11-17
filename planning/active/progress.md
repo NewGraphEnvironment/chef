@@ -11,3 +11,4 @@
 - Phase 2: height tests (estimate vs Chrome, pinned print outcomes, class and warning, <br>, option, nested table, CSS) and the render test of an 8,986-character row; three width tests changed on purpose to expect the height warning. With chf_mark_rows disabled: 4 blocks fail, the render test by its 120 s timeout
 - Phase 3: chf_kable_height() (auto table layout, greedy wrap, per-row header), chf_kable_cells() and chf_pandoc_text() shared with the width model, chf_paged_option(), chf_mark_rows(); split rule in chf_kable.css; threshold row + header + 8 > height - 3 lines
 - Phase 4: roxygen (a row too tall for the page, chef.height_paged, the limit), NEWS, research/table-engine.md revision and index, CLAUDE.md clause, #13 body Decisions and measurements
+- Validation: devtools::test() 401 pass / 0 fail / 1 skip (#16's); no new lints against scaffold; devtools::check() 0/0/0
