@@ -26,6 +26,16 @@
 #' The text block is 589 px wide, a letter page with 30 mm margins; a report on another page
 #' sets its width once, in px, with `options(chef.width_paged = )`.
 #'
+#' **A row too tall for the page.** A row that cannot fit on one page cannot be kept whole: in
+#' chef's tests such a row hung `pagedown::chrome_print()`, or, as the table's first row, printed
+#' with its end cut off. In the paged PDF `chf_kable()` estimates each row's height laid out with
+#' the header, and a row too tall for the text block starts a new page and may break across
+#' pages, with a warning naming the table and the row. Starting a page keeps the row's start: a
+#' row broken partway down a page lost its first part. A row that would just fit can be marked
+#' too, since the estimate leaves a margin of three lines; it then only starts a new page. Shorter
+#' text or smaller type keeps rows whole. The text block is 829 px tall on a letter page with
+#' 30 mm margins; set it with `options(chef.height_paged = )`, in px.
+#'
 #' The estimate uses Helvetica's widths (Arial's are nearly the same), the browser's own cell
 #' padding and spacing, and no hyphenation, as in a document that sets no `lang`. A report
 #' that changes any of these can see a warning for a table that fits, or none for one that
@@ -61,9 +71,9 @@
 #' or a Shiny app.
 #'
 #' The `scroll = TRUE` message goes where knitr sends messages, which is the document
-#' itself unless the chunk sets `message = FALSE`. The warning for a table too wide goes
-#' where knitr sends warnings, the document unless the chunk sets `warning = FALSE`, in
-#' which case only the broken words show it.
+#' itself unless the chunk sets `message = FALSE`. The warnings for a table too wide and a row
+#' too tall go where knitr sends warnings, the document unless the chunk sets
+#' `warning = FALSE`, in which case only the broken words or the new page show them.
 #'
 #' The stylesheet joins the document when the chunk runs, so a chunk with `cache = TRUE`
 #' that is read back from the cache does not bring it, and its rows can split again.
@@ -74,9 +84,9 @@
 #'   that list from pandoc's own tables, and kableExtra writes raw HTML, as every other
 #'   table engine tested does
 #'   ([chef#12](https://github.com/NewGraphEnvironment/chef/issues/12)).
-#' * A row too tall to fit on one page, such as a cell of a few thousand characters in a
-#'   narrow column, also hangs `pagedown::chrome_print()`, because the row cannot be kept
-#'   whole ([chef#13](https://github.com/NewGraphEnvironment/chef/issues/13)).
+#' * The row-height estimate makes the same assumptions as the width estimate, and does not
+#'   allow for HTML that adds margins in a cell under `escape = FALSE` (a paragraph, a list) or
+#'   for a type size in em or a keyword, which is not measured.
 #'
 #' @param dat A data frame.
 #' @param caption_text The caption, as a string.

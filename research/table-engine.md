@@ -2,10 +2,12 @@
 
 **Verified:** 2026-11-12 (pagedown), 2026-11-13 (Typst; the tall row under "Limits"), 2026-11-14
 (widget captions), 2026-11-15 (kableExtra type size; DT filter sliders), 2026-11-16 (table width),
-2026-11-17 (Markdown in a cell)
+2026-11-17 (Markdown in a cell; row height)
 · **Issues:** #1, #3, #6, #7, #9, #10, #13, #18, #19, #22, #26 · **Produced by:**
 `research/table-engine/probe_markdown_cells.R` for Markdown in a cell (run 2026-11-17,
 `results_markdown_cells.csv`, pandoc 3.9.0.2);
+`research/table-engine/probe_row_height.R` and `probe_tall_row_threshold.R` for row height (runs
+2026-11-17 22:31 and 22:45–22:55 UTC, `results_row_height.csv`, `results_tall_row_threshold.csv`);
 `research/table-engine/probe_table_width.R`, `probe_wide_row.R` and `probe_breaks.R` for the
 table width (runs 2026-11-16 00:05–01:00 UTC, `results_table_width.csv`, `results_wide_row.csv`,
 `results_breaks.csv`, three more
@@ -527,7 +529,7 @@ a time.
   with comments whole and cut to 300 characters. The same rule with `overflow-wrap: anywhere`
   and the browser's own layout printed, in kableExtra and in flextable, with the
   1,495-character comment.
-- **A very tall row hangs the print under the rule chef ships** (#13, `probe_tall_row.R`). The
+- **A very tall row hung the print under the rule chef ships** (#13, `probe_tall_row.R`). The
   probe printed 20 rows the way `chf_kable()` does, with row 5's comment set to the 1,495-character
   comment repeated:
 
@@ -540,6 +542,28 @@ a time.
   The control, a short comment, printed both ways. So the rule is needed, and it hangs once a row
   is too tall to keep whole. That the threshold is the page's height is inferred: no run measured
   row height.
+
+  *Revised 2026-11-17 (#13): measured, and chef now splits such a row.*
+  - **Row heights** (`probe_row_height.R`, `results_row_height.csv`): each body row laid out alone
+    with the header in a 589 px box, page scripts off, as paged.js lays a row out on a fresh page.
+    A row is its lines times pagedown's line height (1.3 times the type size) plus 2 px of
+    padding; the table fills the text width. The 1,495-character row is 726 px at 9 px with 13
+    columns and 891 px at 12 px with 9; twice that comment is 1,404 px.
+  - **The threshold** (`probe_tall_row_threshold.R`, `results_tall_row_threshold.csv`): with rows
+    kept whole, row + header of 811 px printed and 835 px hung, against a text block 829 px tall.
+    As the table's first row, sharing the page with the caption, a too-tall row did not hang: it
+    printed with its end cut off.
+  - **What a split row prints**: given `break-inside: auto` alone, and with no rule at all, a
+    1,900-character row broken partway down a page lost its first part (its id, the short cells
+    and the start of its comment). Started on a fresh page (`break-before: page`) it printed
+    whole across two pages, at every length tried and as the first row. That is chef's
+    `chf-kable-split` class.
+  - **chef's estimate** (`chf_kable_height()`): most rows within 1 px of Chrome's; near a page
+    tall the worst was 12 px short (one line at 9 px), and very tall rows up to 3.5 % short. A row
+    is split when row + header + 8 px is within three lines of the text block's height, since a
+    row split that would have fit costs only a page break. A word wider than its column in a
+    table marked too wide is filled a character at a time, and the header is laid out with each
+    row: there a tall cell grew the header from 65 to 299 px.
 - The width check (#10) does not allow for inline formatting pandoc renders in a cell (a code
   span is monospace: `` `code_value_long` `` reads 6.9 px narrow at 12 px), for HTML under
   `escape = FALSE`, or for kableExtra styling added after `chf_kable()` returns (bold, indent).

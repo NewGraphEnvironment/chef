@@ -79,10 +79,10 @@ count alone (issue comment, 2026-11-16).
 
 ## Phase 4: Documentation
 
-- [ ] Roxygen: replace the chef#13 limit with what chf_kable() now does, and the option.
-- [ ] NEWS bullet; `research/table-engine.md` (Limits entry and the measurement); research
+- [x] Roxygen: replace the chef#13 limit with what chf_kable() now does, and the option.
+- [x] NEWS bullet; `research/table-engine.md` (Limits entry and the measurement); research
       README row if a new topic file is made.
-- [ ] Edit #13's body: the decision and what was measured.
+- [x] Edit #13's body: the decision and what was measured.
 
 ## Owed at the end (reported, done after merge)
 
