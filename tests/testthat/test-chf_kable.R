@@ -499,9 +499,10 @@ test_that("the 120-row table prints to the paged PDF with every row and a number
 # Chrome on Linux writes scratch directories (com.google.Chrome.*) into $TMPDIR, and
 # chrome_print() kills it before it can remove them. R CMD check points $TMPDIR at the
 # directory it then reports as detritus (#16). The test gives the render a $TMPDIR of its
-# own, so it needs no snapshot and shares the directory with no other process, and asserts
-# the directory is empty: that is what the check tests, whichever browser find_chrome()
-# picked and whatever it names its directories. macOS Chrome writes to its per-user temp
+# own, so it needs no snapshot and no other test or browser session writes there, and
+# asserts the directory is empty, whichever browser find_chrome() picked and whatever it
+# names its directories. That is stricter than the check, which lists only names without a
+# leading dot and skips Rtmp* directories. macOS Chrome writes to its per-user temp
 # directory whatever $TMPDIR says, so there the test proves nothing and is skipped.
 test_that("a paged print leaves nothing in the temp directory", {
   skip_without_print()

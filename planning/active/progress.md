@@ -15,3 +15,4 @@
 - Plan review (background) delivered: macOS Chrome leaks into the per-user temp dir, so the probe was wrong; verified by listing it. Revised test (own TMPDIR, Linux only) and helper (TMPDIR = tempdir()); findings.md "Correction"
 - Code-check round 1: one finding (rewritten test never seen red); proved with throwaway PR #29, run 44176530587 red; closed. CI on aa49ae7 (run 44176130735): detritus OK, Status OK
 - Code-check round 3: two findings (unmeasured error-message claim in the helper comment; Chrome-only name filter in the test), both fixed; round 4 next
+- Code-check round 4: one finding inside round 3 fix (comment overstated what the check tests); reworded. CI 44178698907 on f212b83 failed at Chrome start (first in history); re-run

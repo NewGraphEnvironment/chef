@@ -105,3 +105,21 @@ chef#13's, so the paged tests and the new test ran.
   now asserts its `TMPDIR` is empty (`all.files = TRUE, no.. = TRUE`), the property R CMD check
   tests. Safe on CI: the green runs show the renders leave nothing else in the check's
   `TMPDIR` (detritus OK), and the assertion is strictly stronger, so run 44176530587 stays red.
+
+## Code-check round 4 (2026-11-17)
+
+Round 3's wording above overstated it: an empty `TMPDIR` is not "the property R CMD check
+tests" but a stricter one. The check lists with plain `list.files()` (no dot-names) and drops
+`^Rtmp[A-Za-z0-9.]{6}$`; the test sees both. Kept strict on purpose (a browser's dot-named
+dirs are still a leak), and the comment now says it is stricter. "Shares the directory with no
+other process" was also wrong: pandoc and `sh` inherit the test's `TMPDIR` and exit cleanly.
+The reviewer found nothing in rmarkdown, bookdown, knitr, pagedown, servr, processx or xfun
+that reads `TMPDIR`, and `new_session: no` starts no child R, so only the killed browser can
+leave something there.
+
+## CI run 44178698907 (f212b83): Chrome did not start (2026-11-17)
+
+The 120-row paged test, the first `chrome_print()` in its process, stopped with
+`Cannot find headless Chrome after 20 attempts`. f212b83 changed only a helper comment and
+the new test's assertion; aa49ae7, with the same helper code, passed. No earlier failed run
+in the last 40 carries the message. Read as a slow cold start; re-run once (same run id).
