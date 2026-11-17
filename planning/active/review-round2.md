@@ -57,7 +57,7 @@
   NULL and a bookdown label, non-Latin-1 text) × 7 type sizes (9, 12, NULL, "9pt", "12px",
   "0.8em", 40) through `chf_kable()` in paged output: 140 calls, 7 errors, all the
   `col_width_min = c(0, 99, NA)` input at every size, raised in `kableExtra::column_spec()` before
-  the fit and identical on origin/scaffold (pre-existing; filed). Direct calls on edge HTML (an
+  the fit and identical on origin/scaffold (pre-existing; filed as #33). Direct calls on edge HTML (an
   empty table, header only, body only): no error.
 - **Type-size sites** (mechanism: code that assumes the cells print at `font`): the width and the
   height measure at `px`, which `chf_kable_nested()` switches to the body's size; the margin is
