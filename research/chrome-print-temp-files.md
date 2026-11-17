@@ -43,6 +43,6 @@ path; unverified).
 pagedown waits `pagedown.remote.maxattempts` (20) x `pagedown.remote.sleeptime` (0.5 s) for
 Chrome's `/json/protocol`, and discards Chrome's stderr unless `pagedown.chrome.log = TRUE`.
 With `TMPDIR = tempdir()`, two CI attempts of one commit stopped with "Cannot find headless
-Chrome after 20 attempts" and one run of the same helper passed; no such failure appears in
-the 40 runs before. Cause not found. chef's helper waits 30 s (`maxattempts = 60`). When it
+Chrome after 20 attempts" and one run of the same helper passed; none of the failed runs
+among the 40 before carries that message. Cause not found. chef's helper waits 30 s (`maxattempts = 60`). When it
 recurs, turn on `pagedown.chrome.log` and read Chrome's stderr.
