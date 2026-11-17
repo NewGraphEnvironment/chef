@@ -738,6 +738,27 @@ test_that("an abbreviation before a line break does not stop a wide table", {
   expect_no_error(suppressWarnings(chf_kable(d, font = 12, escape = FALSE)))
 })
 
+test_that("a table with no rows, or no header, is measured without error", {
+  local_mocked_bindings(chf_output = function() "paged")
+  expect_no_error(x <- chf_kable(dat[0, ], caption_text = "Empty."))
+  expect_false(has_split(x))
+  expect_no_error(chf_kable(tall_tab(6)[, 13, drop = FALSE], col.names = NULL, font = 9) |>
+                    suppressWarnings())
+})
+
+# With a caption of several pieces the rows sit in a table the browser lifts out of the one that
+# carries kableExtra's size, so they print at the body's 13.33 px (Chrome 157, by hand).
+test_that("a caption of several pieces measures the rows at the body's size", {
+  local_mocked_bindings(chf_output = function() "paged")
+  # The 9-column table fits the width at both sizes; its long row fits a page at 9 px only.
+  t <- pscis_9(tall_tab(1))
+  expect_no_warning(chf_kable(t, caption_text = "One piece.", font = 9))
+  expect_warning(x <- chf_kable(t, caption_text = c("Two", "pieces."), font = 9), "too tall")
+  expect_true(has_split(x))
+  expect_true(chf_kable_nested(paged_html(t, 9, caption_text = c("Two", "pieces."))))
+  expect_false(chf_kable_nested(paged_html(t, 9, caption_text = "One.")))
+})
+
 test_that("a table inside a cell is not counted as rows of the table", {
   html <- paste0("<table><thead><tr><th>a</th></tr></thead><tbody>\n",
                  "<tr><td><table><tr><td>in</td></tr></table></td></tr>\n<tr><td>two</td></tr>\n",

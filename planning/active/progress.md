@@ -13,3 +13,4 @@
 - Phase 4: roxygen (a row too tall for the page, chef.height_paged, the limit), NEWS, research/table-engine.md revision and index, CLAUDE.md clause, #13 body Decisions and measurements
 - Validation: devtools::test() 401 pass / 0 fail / 1 skip (#16's); no new lints against scaffold; devtools::check() 0/0/0
 - code-check round 1: br + abbreviation crash in wrap tables (fixed), caption not counted for row 1 (fixed, caption measured 16 px / 20.8 px line), line-height assumption documented; layout no longer stretches columns; 260 kable tests pass
+- code-check round 2: zero-row tables errored (inside round 1's fix; fixed), multi-piece captions measured at the wrong size (fixed for width and height); enumeration over 140 edge calls: only a pre-existing kableExtra col_width_min error; 268 kable tests pass

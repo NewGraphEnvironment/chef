@@ -218,6 +218,10 @@ chf_kable_fit <- function(out, font, col_width_min, width_min, caption_text) {
   if (!identical(attr(out, "format"), "html") || is.na(px)) {
     return(out)
   }
+  # A caption of several pieces makes kable() write the table that holds the rows inside another;
+  # the browser lifts it out, and kableExtra's size stays with the outer table, so the rows print
+  # at the body's size, 10 pt in the reports, as for font = NULL.
+  if (chf_kable_nested(out)) px <- chf_font_px(NULL)
   need <- chf_kable_width(out, px, col_width_min, width_min)[["page"]]
   wrap <- need > text_width
   if (wrap) {
@@ -238,6 +242,9 @@ chf_kable_fit <- function(out, font, col_width_min, width_min, caption_text) {
                   perl = TRUE)
   }
   h <- chf_kable_height(out, px, text_width, wrap, col_width_min, width_min)
+  if (length(h$rows) == 0) {
+    return(out)
+  }
   # The row and the header beside it, with the table's 2 px border spacing above, between and
   # below them and its 1 px rules, must fit the text block; the first row, the caption too. The estimate reads up to a line or
   # two short of Chrome's on rows near a page tall (research/table-engine.md), and a row split
@@ -263,6 +270,15 @@ chf_kable_fit <- function(out, font, col_width_min, width_min, caption_text) {
   )
   out[] <- chf_mark_rows(out, tall, "chf-kable-split")
   out
+}
+
+# Whether the table that holds the rows comes after another table in `html`: kable() writes a
+# caption of several pieces as tables around it.
+chf_kable_nested <- function(html) {
+  doc <- xml2::read_html(paste(html, collapse = "\n"))
+  first <- xml2::xml_find_first(doc, "//table")
+  main <- xml2::xml_find_first(doc, "(//table[thead or tbody])[1]")
+  !inherits(main, "xml_missing") && !identical(xml2::xml_path(first), xml2::xml_path(main))
 }
 
 # The text block's width or height in px, from `option` or `default`; anything but one positive
@@ -433,7 +449,7 @@ chf_kable_height <- function(kable_html, font, text_width, wrap = FALSE, col_wid
   # U+2028, LINE SEPARATOR, marks a <br>: a newline in the text is a space in HTML.
   k <- chf_kable_cells(kable_html, br = "\u2028")
   if (is.null(k) || !any(!k$head)) {
-    return(list(head = 0, rows = numeric()))
+    return(list(head = numeric(), rows = numeric(), caption = 0))
   }
   lh <- 1.3 * font
   pad <- 2
