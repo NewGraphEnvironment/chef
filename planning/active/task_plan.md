@@ -43,8 +43,11 @@ count alone (issue comment, 2026-11-16).
       Writes `results_tall_row_threshold.csv`.
 - [ ] Without the rule on that row only (the class chef will write), print the hanging cases:
       does the PDF build, and does the split row keep its id and its end marker?
+- [ ] A fixed-height probe (a td with an explicit `height`, stepped about 700-900 px), with the
+      tall row as row 5 and as row 1 (sharing the first page with the caption), so the threshold
+      is measured apart from the text model (plan review G1, G3).
 - [ ] Findings into `findings.md`: line height, padding, the layout rule Chrome follows, and the
-      threshold against the text block.
+      threshold against the text block, stated as height − header − spacing − margin (G9).
 
 ## Phase 2: Failing tests
 
@@ -52,8 +55,15 @@ count alone (issue comment, 2026-11-16).
 - [ ] Unit: in paged output a row estimated taller than the page gets the class and a warning
       naming the table and row; rows that fit get neither; web and Shiny never do.
 - [ ] Unit: `chef.height_paged` sets the height and is checked like `chef.width_paged`.
-- [ ] Render: replace the skipped test with one that prints the tall-row table (row 5 at 3,002+
-      characters) to PDF under the rule, and finds its id and end marker, and the warning.
+- [ ] Unit: pinned to the print outcomes seen: split for 3,002 and 8,986 characters at 9 px and
+      for the 9-column table at 12 px with full comments; whole for 1,506 characters at 9 px, the
+      9-column table at 12 px cut to 300, and 13 columns at 9 px (plan review).
+- [ ] Change on purpose the width tests that now warn on height (`pscis_9` at 12 px, `font =
+      NULL`, `chef.width_paged = 800`), and test that `<br>` is a forced break and a newline a
+      space (G5).
+- [ ] Render: replace the skipped test with one that prints the tall-row table (row 5 at 8,986
+      characters) to PDF under chef's CSS: the PDF builds, the end marker and every other id print,
+      and the warning is in the document (the split row's own id is not guaranteed, A4).
 
 ## Phase 3: Implement
 
