@@ -478,14 +478,17 @@ test_that("outside a knit nothing is registered", {
 
 # pandoc reads each cell of the raw HTML as Markdown, so a cell that starts with a list marker
 # or a line block's `|` became a list or a line block, and the line block also dropped the
-# cell's </td> (research/table-engine/results_markdown_cells.csv). chf_kable() wraps such a
-# cell's text in a span, which pandoc reads as text (#26).
+# cell's </td> (research/table-engine/results_markdown_cells.csv); `[1]:` and `[^1]:` lose the
+# cell or the rest of the table. chf_kable() wraps such a cell's text in a span, which pandoc
+# reads as text (#26).
 md_marked <- c("-", "+", "*", "- Electrofishing", "* * *", "- - -", "1. Culvert replaced",
                "1) Culvert replaced", "2019. Next", "(1) one", "a) one", "a. one", "(a) one",
                "A) one", "x. one", "i. one", "iv. one", "(iv) one", "B.  Russell", "c. 1950",
-               "p. 12", "| a", "|")
+               "p. 12", "| a", "|", "#. one", "(@) one", "@. one", "(@a) one",
+               "[1]: Smith 2019", "[^1]: note")
 md_plain <- c("B. Russell", "-5", "1.5 m", "1.x", "x - y", "# of fish", "***", "a | b",
-              "No.  5", "e.g. Ford", "--", "*text*", "-<b>x</b>")
+              "No.  5", "e.g. Ford", "--", "*text*", "-<b>x</b>", "> q", "Smith [1]: x",
+              "::: note")
 
 # The text of each td in the first table of `x`, with how it is written (a span or not).
 cell_html <- function(x) {
@@ -513,8 +516,16 @@ test_that("a header cell that starts with a list marker is wrapped too", {
 
 test_that("with escape = FALSE the cell's HTML is kept inside the span", {
   local_mocked_bindings(chf_output = function() "paged")
-  cells <- cell_html(chf_kable(data.frame(x = c("- <b>x</b>", "<b>- x</b>")), escape = FALSE))
-  expect_identical(cells, c("<span>- <b>x</b></span>", "<b>- x</b>"))
+  cells <- cell_html(chf_kable(data.frame(x = c("- <b>x</b>", "<b>- x</b>", "> q")),
+                               escape = FALSE))
+  # kableExtra writes a > back as &gt;, which pandoc does not read as a blockquote.
+  expect_identical(cells, c("<span>- <b>x</b></span>", "<b>- x</b>", "&gt; q"))
+})
+
+test_that("a cell that holds a table is left as it is, so no span closes inside it", {
+  local_mocked_bindings(chf_output = function() "paged")
+  x <- chf_kable(data.frame(x = "- x <table><tr><td>1</td></tr></table>"), escape = FALSE)
+  expect_no_match(x, "<span>", fixed = TRUE)
 })
 
 test_that("the span is still there after kableExtra restyles the table", {
@@ -525,17 +536,26 @@ test_that("the span is still there after kableExtra restyles the table", {
   x <- kableExtra::column_spec(x, 1, italic = TRUE)
   expect_match(x, "<span>1. Culvert replaced</span>", fixed = TRUE)
   expect_match(x, "<span>-</span>", fixed = TRUE)
+  # The footnote starts with its symbol's tag, which pandoc reads as text, so it is not wrapped.
+  expect_no_match(x, "<span>1. A note.", fixed = TRUE)
+  expect_match(x, "</sup>[ ]*1. A note.")
 })
 
-test_that("a table that is not HTML is not escaped", {
+# kableExtra rebuilds a pipe or markdown kable as HTML, so its cells are read by pandoc too.
+test_that("a pipe or markdown kable is escaped once kableExtra makes it HTML, LaTeX never", {
   local_mocked_bindings(chf_output = function() "paged")
-  x <- chf_kable(data.frame(x = "- a"), format = "pipe")
-  expect_no_match(x, "<span>", fixed = TRUE)
+  for (fmt in c("pipe", "markdown")) {
+    x <- chf_kable(data.frame(x = "- a"), format = fmt)
+    expect_identical(attr(x, "format"), "html", info = fmt)
+    expect_match(x, "<span>- a</span>", fixed = TRUE, info = fmt)
+  }
+  expect_no_match(chf_kable(data.frame(x = "- a"), format = "latex"), "<span>", fixed = TRUE)
 })
 
 # The defect end to end: knit through pandoc, as the reports are, and read the table back.
 md_tab <- data.frame(
-  `- marked` = c("-", "1. Culvert replaced", "2019. Next", "| a", "* * *", NA, "*text*"),
+  `- marked` = c("-", "1. Culvert replaced", "2019. Next", "| a", "* * *", NA, "*text*",
+                 "#. one", "[1]: Smith 2019", "[^1]: note"),
   control = "next", check.names = FALSE
 )
 
@@ -550,7 +570,8 @@ expect_cells_as_written <- function(html) {
   first <- xml2::xml_find_first(rows, "./td")
   txt <- trimws(xml2::xml_text(first))
   # `--`, knitr.kable.NA's placeholder, is an en dash still, and *text* is still emphasis.
-  expect_identical(txt[1:6], c("-", "1. Culvert replaced", "2019. Next", "| a", "* * *", "–"))
+  expect_identical(txt[-7], c("-", "1. Culvert replaced", "2019. Next", "| a", "* * *", "\u2013",
+                              "#. one", "[1]: Smith 2019", "[^1]: note"))
   expect_length(xml2::xml_find_all(first[[7]], ".//em"), 1)
   th <- trimws(xml2::xml_text(xml2::xml_find_first(tb, "./thead/tr/th")))
   expect_identical(th, "- marked")

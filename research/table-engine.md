@@ -369,7 +369,13 @@ What each one settles:
       span around the marker alone does not work for `*`: `<span>*</span> * *` makes pandoc
       write `<span><em></span> </em> *`. The span survives `kableExtra::row_spec()` and
       `column_spec()`, which re-parse the table and would turn an entity such as `&#46;` back
-      into a live marker.
+      into a live marker; `column_spec(link = )` rewrites the cell without it. The plan review
+      found four more marks pandoc reads at a cell's start, checked by hand through pandoc 3.9.0.2
+      and 3.6.3 (RStudio's) and now escaped: `#.` and `(@)` / `@.` make a list, `[1]: x` a link
+      reference that takes the cell's text and its `</td>`, and `[^1]: x` a footnote that takes
+      the rest of the table. A `>` cannot start a blockquote, because kableExtra writes it back
+      as `&gt;`. A pipe or markdown kable becomes HTML in `kable_styling()`, so the escape runs
+      after it.
     - **Where Chrome breaks** (`probe_breaks.R`, `results_breaks.csv`: every printable ASCII
       punctuation mark and 16 common non-ASCII ones, each between letters, between digits, mixed,
       and beside a space, 288 strings). Chrome breaks at every space, even before a `)` or `,`

@@ -41,7 +41,7 @@ Branch `26-chf-kable-pandoc-reads-each-cell-as-mark` off `origin/scaffold` (9fd9
 
 - [x] `research/table-engine/probe_markdown_cells.R`: each candidate cell (the issue's markers,
       roman and letter markers, `| `, the five abbreviation letters with a word and a digit
-      after, and non-markers `B. x`, `-5`, `1.5`, `x - y`, `-<b>x</b>`, `# x`) knit through
+      after, and non-markers `B. x`, `-5`, `1.5`, `x - y`, `# x`) knit through (`-<b>x</b>` is in the tests)
       `pagedown::html_paged` as `run_engines.R` does, raw and span-escaped; records whether
       the cell came out as a list, a line block or text, and whether its text reads as written.
       Writes `results_markdown_cells.csv`.
@@ -51,7 +51,7 @@ Branch `26-chf-kable-pandoc-reads-each-cell-as-mark` off `origin/scaffold` (9fd9
 ## Phase 2: Failing tests
 
 - [x] Unit: the escape wraps each marker the probe found and nothing in the non-marker set;
-      header cells too; only the first marker (`- - -` → `<span>-</span> - -`).
+      header cells too; the whole text wrapped (`- - -` → `<span>- - -</span>`).
 - [x] Unit: the span survives `kableExtra::row_spec()` / `column_spec()` after `chf_kable()`.
 - [x] Render (paged and web, `render_chf_kable()`): cells `-`, `1. Culvert replaced`,
       `2019. Next`, `| a` print as written, with no `ul`/`ol`/line-block in the table body and
@@ -62,8 +62,8 @@ Branch `26-chf-kable-pandoc-reads-each-cell-as-mark` off `origin/scaffold` (9fd9
 
 - [x] `chf_pandoc_escape()` (internal, in `R/chf_kable.R`), called on `kable()`'s HTML in
       `chf_kable()` before `kable_styling()`.
-- [x] Remove `chf_pandoc_lists()` and the 40 px term from `chf_kable_width()`; make the
-      abbreviation join in `chf_unbreakable()` agree with Phase 1 for an escaped leading marker.
+- [x] Remove `chf_pandoc_lists()` and the 40 px term from `chf_kable_width()`. The
+      abbreviation join needs no change: a whole-text span keeps it (Phase 1).
 - [x] Re-run `probe_table_width.R`; estimates for the test tables unchanged or explained.
       *Explained, not re-run:* no cell of `table.csv` was a list under the old model or is
       wrapped now (0 of 1,573), so the estimates cannot move (findings.md).
@@ -76,6 +76,14 @@ Branch `26-chf-kable-pandoc-reads-each-cell-as-mark` off `origin/scaffold` (9fd9
 - [x] NEWS bullet; revise `research/table-engine.md` (the list paragraph, link the new probe)
       and its README index row.
 - [x] Edit #26's body: add the `| ` decision.
+
+## Plan review fixes (review-plan.md)
+
+- [x] Escape after `kable_styling()`, so a pipe or markdown kable is escaped once it is HTML
+- [x] Escape `#.`, `(@)`, `@.`, `[1]:` and `[^1]:` too; leave a cell that holds a table alone
+- [x] Tests: the pipe test no longer pins the defect; new markers, nested table, footnote;
+      render table gains `#. one`, `[1]: Smith 2019`, `[^1]: note`
+- [x] Limits documented: `add_header_above()`, `column_spec(link = )`, a caption outside bookdown
 
 ## Validation
 
