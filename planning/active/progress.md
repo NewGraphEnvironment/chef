@@ -6,3 +6,6 @@
 - Created branch `16-the-pdf-render-tests-leave-a-chrome-prof` off origin/scaffold
 - Scaffolded PWF baseline from issue #16 with approved phases
 - Next: start Phase 1
+- Probe: macOS Chrome leaves nothing in `$TMPDIR` (findings.md); the red run must be CI's
+- Added test "a paged print leaves no Chrome directories in the temp directory"; green on macOS (vacuous there)
+- Next: push the test alone in a draft PR, read its CI run red, then the fix

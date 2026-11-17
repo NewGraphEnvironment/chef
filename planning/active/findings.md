@@ -25,3 +25,19 @@ Chrome writes its profile directory into the session temp directory and leaves i
 
 Runs in its own worktree beside #26 and #4: it touches `tests/testthat/helper-render.R` only. Land it before #13, which unskips a render test, so every later CI run reads clean.
 
+
+## Probe: what Chrome leaves in $TMPDIR on macOS (2026-11-17)
+
+`TMPDIR=<fresh 124-char dir> Rscript` running one paged `render_chf_kable()` (5 rows) through
+`pagedown::chrome_print()` (pagedown 0.24): the PDF printed, and nothing at all was left in
+`$TMPDIR` (R's own `Rtmp*` was removed at exit). So:
+
+- macOS Chrome does not write `com.google.Chrome.*` into `$TMPDIR`; the leak is Linux only.
+  The new test cannot go red on this Mac; its red run is CI's (ubuntu-24.04).
+- Chrome started with `$TMPDIR` and its user-data dir under a 124-character path, so the
+  socket-path risk does not bite on macOS. Linux is checked by the CI run itself.
+- No Linux Chrome locally: Docker here is aarch64 (`rocker/r-ver:4.5.2`), and Google Chrome
+  ships no Linux arm64 build.
+
+CI evidence of the leak, run 43785757408 (PR #27): `com.google.Chrome.ZRqXHH`,
+`com.google.Chrome.chrome_chrome_url_fetcher_.ngX0I7`, `com.google.Chrome.oxPspo`.

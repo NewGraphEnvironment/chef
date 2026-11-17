@@ -496,6 +496,20 @@ test_that("the 120-row table prints to the paged PDF with every row and a number
   expect_no_match(txt, "text block", fixed = TRUE)
 })
 
+# Chrome on Linux writes scratch directories (com.google.Chrome.*) into $TMPDIR, and
+# chrome_print() kills it before it can remove them. R CMD check points $TMPDIR at the
+# directory it then reports as detritus (#16). macOS Chrome writes none there, so this can
+# fail only on Linux.
+test_that("a paged print leaves no Chrome directories in the temp directory", {
+  skip_without_print()
+  tmp <- Sys.getenv("TMPDIR", dirname(tempdir()))
+  chrome_dirs <- function() list.files(tmp, pattern = "^com\\.google\\.Chrome\\.", all.files = TRUE)
+  before <- chrome_dirs()
+  pdf <- render_chf_kable(read_pscis()[1:5, ], "paged")
+  expect_true(file.exists(pdf))
+  expect_identical(setdiff(chrome_dirs(), before), character(0))
+})
+
 # #1's table at 12 px hung chrome_print(). chf_kable() now warns and lets its words break,
 # so it prints. A warning raised inside the render reaches only the document, so the test
 # reads it there. Its ids break mid-number, so they cannot be counted.

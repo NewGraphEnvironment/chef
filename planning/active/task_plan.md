@@ -50,10 +50,10 @@ That fallback is mechanism, chosen by the probe and reported in the PR.
 
 ## Phase 1: Reproduce and guard
 
-- [ ] Probe locally: run one paged `render_chf_kable()` with `TMPDIR` set to a fresh dir;
+- [x] Probe locally: run one paged `render_chf_kable()` with `TMPDIR` set to a fresh dir;
       list what Chrome leaves there on macOS, and check Chrome starts with `TMPDIR` set to a
       dir as deep as `local_tempdir()` gives. Record in `findings.md`.
-- [ ] Add a test in `tests/testthat/test-chf_kable.R`: a paged render of a short table leaves
+- [x] Add a test in `tests/testthat/test-chf_kable.R`: a paged render of a short table leaves
       no new `com.google.Chrome.*` in `$TMPDIR` (falling back to `dirname(tempdir())`),
       compared before/after. Guarded by `skip_without_print()`, so it runs on CI.
 - [ ] Prove it fires where it can: red without the fix (locally if the probe shows macOS
