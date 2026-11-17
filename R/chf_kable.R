@@ -41,8 +41,8 @@
 #' still applies: `*text*` prints in italics, `H~2~O` and `m^3^/s` as subscript and superscript,
 #' and `--` as an en dash, so `options(knitr.kable.NA = "--")` still prints a dash for a missing
 #' value. Text added after `chf_kable()` returns is not wrapped: a label from
-#' `kableExtra::add_header_above()` that starts with a list marker prints as a list, and
-#' `kableExtra::column_spec(link = )` rewrites its cells without the `<span>`. Outside bookdown a
+#' `kableExtra::add_header_above()` that starts with a list marker prints as a list. Outside
+#' bookdown a
 #' caption that starts with a list marker can also print as a list; in bookdown the caption
 #' starts with its label.
 #'
@@ -329,9 +329,12 @@ chf_pandoc_escape <- function(x) {
   )
   # A link reference or footnote definition, whatever follows.
   block_marker <- "\\[[^]\r\n]*\\]:"
+  # The span takes the cell's spaces too, so it is the cell's only child: kableExtra's
+  # column_spec(link = ) empties the cell's first text node and adds a link holding the text,
+  # which then empties the span rather than leaving its text printed beside the link.
   gsub(
-    paste0("(?s)(<t([hd])\\b[^>]*>[ \t\r\n\f]*)((?:", list_marker, "|", block_marker,
-           ")(?:(?!<table\\b).)*?)([ \t\r\n\f]*</t\\2>)"),
+    paste0("(?s)(<t([hd])\\b[^>]*>)([ \t\r\n\f]*(?:", list_marker, "|", block_marker,
+           ")(?:(?!<table\\b).)*?)(</t\\2>)"),
     "\\1<span>\\3</span>\\4", x, perl = TRUE
   )
 }

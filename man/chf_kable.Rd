@@ -85,8 +85,8 @@ cell, header cells included, in a \verb{<span>}, so it prints as written. Markdo
 still applies: \verb{*text*} prints in italics, \code{H~2~O} and \verb{m^3^/s} as subscript and superscript,
 and \verb{--} as an en dash, so \code{options(knitr.kable.NA = "--")} still prints a dash for a missing
 value. Text added after \code{chf_kable()} returns is not wrapped: a label from
-\code{kableExtra::add_header_above()} that starts with a list marker prints as a list, and
-\code{kableExtra::column_spec(link = )} rewrites its cells without the \verb{<span>}. Outside bookdown a
+\code{kableExtra::add_header_above()} that starts with a list marker prints as a list. Outside
+bookdown a
 caption that starts with a list marker can also print as a list; in bookdown the caption
 starts with its label.
 

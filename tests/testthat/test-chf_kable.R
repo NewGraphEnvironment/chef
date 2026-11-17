@@ -492,8 +492,8 @@ md_plain <- c("B. Russell", "-5", "1.5 m", "1.x", "x - y", "# of fish", "***", "
 
 # The text of each td in the first table of `x`, with how it is written (a span or not).
 cell_html <- function(x) {
-  m <- regmatches(x, gregexpr("<td[^>]*>.*?</td>", x, perl = TRUE))[[1]]
-  sub("^<td[^>]*>[ \t\r\n]*(.*?)[ \t\r\n]*</td>$", "\\1", m, perl = TRUE)
+  m <- regmatches(x, gregexpr("(?s)<td[^>]*>.*?</td>", x, perl = TRUE))[[1]]
+  sub("(?s)^<td[^>]*>[ \t\r\n]*(.*?)[ \t\r\n]*</td>$", "\\1", m, perl = TRUE)
 }
 
 test_that("a cell that starts with a list marker or | is wrapped in a span, and others are not", {
@@ -504,13 +504,14 @@ test_that("a cell that starts with a list marker or | is wrapped in a span, and 
          fixed = TRUE)
   }
   cells <- cell_html(chf_kable(data.frame(x = c(md_marked, md_plain))))
-  expect_identical(cells, c(paste0("<span>", md_marked, "</span>"), esc(md_plain)))
+  # kable() writes a space either side of a cell's text; the span holds them.
+  expect_identical(cells, c(paste0("<span> ", md_marked, " </span>"), esc(md_plain)))
 })
 
 test_that("a header cell that starts with a list marker is wrapped too", {
   local_mocked_bindings(chf_output = function() "web")
   x <- chf_kable(data.frame(a = 1, b = 2), col.names = c("- a", "Count"))
-  expect_match(x, "<th[^>]*>[ \t\r\n]*<span>- a</span>[ \t\r\n]*</th>")
+  expect_match(x, "<th[^>]*><span> - a </span></th>")
   expect_no_match(x, "<span>Count</span>", fixed = TRUE)
 })
 
@@ -519,7 +520,7 @@ test_that("with escape = FALSE the cell's HTML is kept inside the span", {
   cells <- cell_html(chf_kable(data.frame(x = c("- <b>x</b>", "<b>- x</b>", "> q")),
                                escape = FALSE))
   # kableExtra writes a > back as &gt;, which pandoc does not read as a blockquote.
-  expect_identical(cells, c("<span>- <b>x</b></span>", "<b>- x</b>", "&gt; q"))
+  expect_identical(cells, c("<span> - <b>x</b> </span>", "<b>- x</b>", "&gt; q"))
 })
 
 test_that("a cell that holds a table is left as it is, so no span closes inside it", {
@@ -534,11 +535,23 @@ test_that("the span is still there after kableExtra restyles the table", {
                  col_width_min = 1)
   x <- kableExtra::row_spec(x, 0, bold = TRUE)
   x <- kableExtra::column_spec(x, 1, italic = TRUE)
-  expect_match(x, "<span>1. Culvert replaced</span>", fixed = TRUE)
-  expect_match(x, "<span>-</span>", fixed = TRUE)
+  expect_match(x, "<span> 1. Culvert replaced </span>", fixed = TRUE)
+  expect_match(x, "<span> - </span>", fixed = TRUE)
   # The footnote starts with its symbol's tag, which pandoc reads as text, so it is not wrapped.
   expect_no_match(x, "<span>1. A note.", fixed = TRUE)
   expect_match(x, "</sup>[ ]*1. A note.")
+})
+
+# column_spec(link = ) empties the cell's first text node and adds a link holding its text. With
+# the span the cell's only child, that empties the span, so the text prints once, in the link.
+test_that("a wrapped cell in a linked column prints its text once", {
+  local_mocked_bindings(chf_output = function() "paged")
+  x <- kableExtra::column_spec(chf_kable(data.frame(x = c("- a", "plain"))), 1,
+                               link = "https://example.org")
+  cells <- cell_html(x)
+  expect_length(gregexpr("- a", cells[1], fixed = TRUE)[[1]], 1)
+  expect_match(cells[1], "<a href=\"https://example.org\"> - a </a>", fixed = TRUE)
+  expect_length(gregexpr("plain", cells[2], fixed = TRUE)[[1]], 1)
 })
 
 # kableExtra rebuilds a pipe or markdown kable as HTML, so its cells are read by pandoc too.
@@ -547,7 +560,7 @@ test_that("a pipe or markdown kable is escaped once kableExtra makes it HTML, La
   for (fmt in c("pipe", "markdown")) {
     x <- chf_kable(data.frame(x = "- a"), format = fmt)
     expect_identical(attr(x, "format"), "html", info = fmt)
-    expect_match(x, "<span>- a</span>", fixed = TRUE, info = fmt)
+    expect_match(x, "<span> - a </span>", fixed = TRUE, info = fmt)
   }
   expect_no_match(chf_kable(data.frame(x = "- a"), format = "latex"), "<span>", fixed = TRUE)
 })

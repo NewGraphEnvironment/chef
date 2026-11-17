@@ -13,3 +13,4 @@
 - Phase 4: roxygen (a cell is read as Markdown), NEWS bullet, research/table-engine.md revision and README row; #26 body gains the | decision and the mechanism
 - Plan review landed (review-plan.md): escape moved after kable_styling() (pipe/markdown kables were missed), #. (@) @. [1]: [^1]: added, nested-table cells left alone, limits documented; 203 kable tests pass, 7 guards fail with the escape disabled
 - Validation: devtools::test() 349 pass / 0 fail / 1 skip (chef#13); lintr no new lints against scaffold; devtools::check() 0/0/0
+- code-check round 1: column_spec(link =) printed a wrapped cell twice (fixed: span holds the cell's spaces); a research sentence understated the escape (fixed); 206 kable tests pass

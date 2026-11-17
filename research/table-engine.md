@@ -373,8 +373,10 @@ What each one settles:
       marker alone does not work for `*`: `<span>*</span> * *` makes pandoc write
       `<span><em></span> </em> *`. A spot check through pandoc 3.6.3 (RStudio's) matched. The
       span survives `kableExtra::row_spec()` and `column_spec()`, which re-parse the table and
-      would turn an entity such as `&#46;` back into a live marker; `column_spec(link = )`
-      rewrites the cell without it. A `>` cannot start a blockquote, because kableExtra writes
+      would turn an entity such as `&#46;` back into a live marker. The span holds the cell's
+      spaces too, so it is the cell's only child: `column_spec(link = )` empties the cell's first
+      text node and adds a link holding the text, and with a space before the span that node was
+      the space, so the text printed twice; now it empties the span and prints once. A `>` cannot start a blockquote, because kableExtra writes
       it back as `&gt;`. A pipe or markdown kable becomes HTML in `kable_styling()`, so the
       escape runs after it. The cases share no document because a footnote definition takes
       everything after it, and a link reference defined in one cell makes a `[1]` in another a
@@ -538,7 +540,7 @@ a time.
   span is monospace: `` `code_value_long` `` reads 6.9 px narrow at 12 px), for HTML under
   `escape = FALSE`, or for kableExtra styling added after `chf_kable()` returns (bold, indent).
   Each of these can print wider than estimated (#26 keeps pandoc's inline Markdown and escapes
-  only a leading list marker or `|`). The break rule was measured with stringi's ICU
+  only what makes a cell a block: a leading list marker, `|`, `[1]:` or `[^1]:`). The break rule was measured with stringi's ICU
   71.1 (Unicode 14); a stringi built with a newer ICU may break differently, which the
   break-rule tests would show. The abbreviation list is pandoc 3.9.0.2's.
 - The width check (#10) assumes what the probes used: Helvetica (Arial's widths are close), the
