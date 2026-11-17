@@ -71,10 +71,10 @@ count alone (issue comment, 2026-11-16).
 
 ## Phase 3: Implement
 
-- [ ] `chf_kable_height()` (internal, in `R/chf_kable.R`): each body row's estimated height in
+- [x] `chf_kable_height()` (internal, in `R/chf_kable.R`): each body row's estimated height in
       px, from the HTML table, the type size and the text width.
-- [ ] Wire it into `chf_kable_fit()` (paged output only): add the row class, warn once per table
-      naming the rows; CSS rule `.chf-kable tr.chf-kable-split { break-inside: auto; }` in
+- [x] Wire it into `chf_kable_fit()` (paged output only): add the row class, warn once per table
+      naming the rows; CSS rule `.chf-kable tr.chf-kable-split { break-before: page; break-inside: auto; }` in
       `inst/css/chf_kable.css`.
 
 ## Phase 4: Documentation

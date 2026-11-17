@@ -9,3 +9,4 @@
 - Next: start Phase 1
 - Phase 1: probe_row_height.R and probe_tall_row_threshold.R; hang from 835 px of row + header against an 829 px block; split class needs break-before: page to keep the row's start; estimate within 1 px on most rows, -12 px worst near a page
 - Phase 2: height tests (estimate vs Chrome, pinned print outcomes, class and warning, <br>, option, nested table, CSS) and the render test of an 8,986-character row; three width tests changed on purpose to expect the height warning. With chf_mark_rows disabled: 4 blocks fail, the render test by its 120 s timeout
+- Phase 3: chf_kable_height() (auto table layout, greedy wrap, per-row header), chf_kable_cells() and chf_pandoc_text() shared with the width model, chf_paged_option(), chf_mark_rows(); split rule in chf_kable.css; threshold row + header + 8 > height - 3 lines

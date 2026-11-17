@@ -10,3 +10,11 @@
 .chf-kable-wrap td {
   overflow-wrap: anywhere;
 }
+
+/* chef: a row chf_kable() found too tall for one page of the paged PDF, where keeping it whole
+   hangs the print. It starts a new page and may break across pages: a row that breaks partway
+   down a page loses its first part, one that starts a page does not (research/table-engine.md). */
+.chf-kable tr.chf-kable-split {
+  break-before: page;
+  break-inside: auto;
+}
