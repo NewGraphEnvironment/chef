@@ -68,8 +68,19 @@ Source: `src/resources/extension-subtrees/orange-book/_extensions/orange-book/` 
 
 `checks.csv` came out with 12 more rows and none changed: 6 kableExtra PDFs and 6 web pages (`kableExtra_c10`, `_cut300_c10`, `_f10_c12`, `_cut300_f10_c12`, `_f11_c11`, `_cut300_f11_c11`) that #10 committed (49fe09d) after `checks.csv` was last written (16f01eb). That is outside #4, so `checks.csv` was restored with `git checkout`; the byte-identity check for Phase 2 is "no existing row changes".
 
+## First renders on 1.10.19 (2026-11-17 23:48-23:55 UTC)
+
+Installed: RStudio 2026.11.0+203, bundled Quarto 1.10.19, Typst 0.15.1 (9dfd3a08), Pandoc 3.10. `$QUARTO` unset. Load average 10 on 10 cores from desktop apps (Word, Google Earth, Chrome, two Claude sessions); no Quarto, Typst, R or headless Chrome running.
+
+Two defects, neither reported in `quarto-dev/quarto-cli`, `rstudio/rstudio` or `quarto-ext/orange-book` (searched: `deno.lock package.json`, `juice failed lockfile`, `juice Operation not permitted`, `orange-book author`, `expected content, found array author`):
+
+1. **A Typst book with no author does not compile.** `error: expected content, found array` at `@preview/orange-book:0.7.1/lib.typ:584:48` (`#text(size: title-main-3, weight: "bold", author)`): `book()` defaults `author: ()`, and `typst-show.typ` passes `author` only when the book has one. Both book renders failed this way; with `author: "chef"` in `book/_quarto.yml` the book compiles.
+2. **`juice` cannot run from RStudio's bundled Quarto, so HTML tables reach Typst without their CSS.** For Typst output, Quarto inlines each raw HTML table's `<style>` CSS with `quarto run share/scripts/juice.ts` (`src/resources/filters/normalize/astpipeline.lua:47-82, 110`, v1.10.19). Deno finds RStudio's own `package.json` in `/Applications/RStudio.app/Contents/Resources/app/`, above the script, and tries to write `deno.lock` beside it: `Failed writing lockfile ... Operation not permitted (os error 1)`. The app is `root:admin` (kdot installs it with `sudo cp -R`). Quarto logs `(E) Running juice failed`, keeps the un-inlined HTML (`:70-72`) and the render exits 0. Reproduced on `juice.ts` alone, outside the sandbox: it fails by default, and with `DENO_NO_PACKAGE_JSON=1` it inlines (`<td style="color: red;">`). It affects gt (its styles are in a `<style>` block); `kable_html` carries no CSS. 1.8.25 ran the same `juice` step (`astpipeline.lua` at v1.8.25), so whether the 1.8.25 gt runs had their CSS depends on how that install was owned, which can no longer be checked.
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
+| `expected content, found array` compiling the Typst book | orange-book needs an author; `author: "chef"` in `book/_quarto.yml` |
+| `Failed writing lockfile ... deno.lock` (juice) | Deno reads RStudio's `package.json`; `DENO_NO_PACKAGE_JSON=1` lets it run (decision pending) |
 | `checks.csv` not byte-identical after `check_outputs.R` | #10's six PDFs were never counted in it; restored with `git checkout`, and the check is now that no existing row changes |
