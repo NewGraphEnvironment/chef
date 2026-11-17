@@ -6,9 +6,9 @@
 # candidate cell here is written by knitr::kable() as HTML into a two-column table, the second
 # column a control that shows whether the row keeps its cells, and knit to
 # pagedown::html_paged as run_engines.R renders (no print: pandoc is what is measured). Each
-# candidate that starts with a mark is knit twice: as written, and with its text wrapped in a
-# bare <span>, the escape #26 settled on. A candidate with no mark (a control) is knit as
-# written only.
+# candidate that starts with a mark is knit twice: as written, and through chef's own
+# chf_pandoc_escape(), which wraps the cell's text and spaces in a bare <span> (#26); `wrapped`
+# records that it did. A candidate with no mark (a control) is knit as written only.
 #
 # The span goes around the whole text, not the mark alone: `<span>*</span> * *` makes pandoc
 # pair the star inside the span with one after it and write `<span><em></span> </em> *`,
@@ -92,19 +92,17 @@ runs <- rbind(
 )
 runs$tag <- paste0("case-", runs$id, "-", runs$variant)
 
-# The cell as kable() writes it: raw is HTML-escaped by kable() as chf_kable() does by default;
-# span carries the wrapped text through with escape = FALSE (the candidates hold no & < >).
-html_cell <- function(cell, variant) {
-  if (variant == "raw") return(cell)
-  paste0("<span>", cell, "</span>")
-}
+# chef's own escape, from the source tree, so the escaped variant is the HTML chf_kable() writes.
+pkgload::load_all(normalizePath("."), quiet = TRUE)
 # Each table in a document of its own, with a paragraph after it: a footnote definition in one
 # cell takes everything after it, and a link reference defined in one cell turns a `[1]` in
 # another into a link, so cases sharing a document would read each other.
 read_one <- function(r) {
-  dat <- data.frame(cell = html_cell(r$cell, r$variant), control = "next")
-  tab <- paste(knitr::kable(dat, format = "html", escape = r$variant == "raw",
-                            table.attr = paste0('id="', r$tag, '"')), collapse = "\n")
+  dat <- data.frame(cell = r$cell, control = "next")
+  tab <- paste(knitr::kable(dat, format = "html", table.attr = paste0('id="', r$tag, '"')),
+               collapse = "\n")
+  if (r$variant == "span") tab <- chf_pandoc_escape(tab)
+  wrapped <- grepl("<span>", tab, fixed = TRUE)
   work <- tempfile("chef-md-cells-")
   dir.create(work)
   on.exit(unlink(work, recursive = TRUE), add = TRUE)
@@ -124,8 +122,8 @@ read_one <- function(r) {
   tr <- xml2::xml_find_first(tb, ".//tbody/tr")
   tds <- xml2::xml_find_all(tr, "./td")
   if (length(tds) == 0) {
-    return(data.frame(structure = "table-lost", cells_in_row = 0L, printed = NA_character_,
-                      after_kept = after))
+    return(data.frame(wrapped = wrapped, structure = "table-lost", cells_in_row = 0L,
+                      printed = NA_character_, after_kept = after))
   }
   td <- tds[[1]]
   structure <- if (length(xml2::xml_find_all(td, ".//ul|.//ol")) > 0) {
@@ -138,7 +136,7 @@ read_one <- function(r) {
     "text"
   }
   printed <- trimws(gsub("[ \t\r\n]+", " ", xml2::xml_text(td)))
-  data.frame(structure = structure, cells_in_row = length(tds),
+  data.frame(wrapped = wrapped, structure = structure, cells_in_row = length(tds),
              printed = gsub("\u00a0", "[nbsp]", printed, fixed = TRUE), after_kept = after)
 }
 out <- do.call(rbind, lapply(seq_len(nrow(runs)), function(i) read_one(runs[i, ])))

@@ -15,3 +15,4 @@
 - Validation: devtools::test() 349 pass / 0 fail / 1 skip (chef#13); lintr no new lints against scaffold; devtools::check() 0/0/0
 - code-check round 1: column_spec(link =) printed a wrapped cell twice (fixed: span holds the cell's spaces); a research sentence understated the escape (fixed); 206 kable tests pass
 - code-check round 2: header_separate() splits a wrapped header's markup (reproduced; documented as a limit, not inside round 1's fix)
+- Probe now runs the escaped variant through chf_pandoc_escape() itself (the shipped form): 37 of 37 wrapped, all text, rows whole

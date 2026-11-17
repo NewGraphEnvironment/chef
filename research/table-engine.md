@@ -366,8 +366,9 @@ What each one settles:
       one cell of two; `[1]: Smith 2019` became a link reference and its text vanished; and
       `[^1]: note` became a footnote definition that took the rest of the table and the
       paragraph after it into the cell. The 14 controls stayed text (`B. Russell`, `-5`,
-      `1.5 m`, `# of fish`, `***`, `a | b`, `Smith [1]: x`, `::: note`). With the cell's text
-      wrapped in a bare `<span>`, all 37 escaped candidates printed as text with the row whole
+      `1.5 m`, `# of fish`, `***`, `a | b`, `Smith [1]: x`, `::: note`). Through
+      `chf_pandoc_escape()`, which wrapped every one of the 37 candidates' text and spaces in a
+      bare `<span>`, all 37 printed as text with the row whole
       and the paragraph in place, and Markdown inside still applied (`- *a* b` keeps its
       italics, `1. x -- y` its en dash, `p. 12` its non-breaking space). A span around the
       marker alone does not work for `*`: `<span>*</span> * *` makes pandoc write
