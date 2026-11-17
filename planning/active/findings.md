@@ -92,3 +92,16 @@ With the fix: run 44175322122 (517407a, Chrome's `TMPDIR` = the per-test dir) an
 44176130735 (aa49ae7, `TMPDIR` = `tempdir()`) both read `checking for detritus in the temp
 directory ... OK`, `Status: OK`, `[ FAIL 0 | WARN 0 | SKIP 1 | PASS 329 ]`; the one skip is
 chef#13's, so the paged tests and the new test ran.
+
+## Code-check round 3 (2026-11-17)
+
+- The helper comment said a socket path too long "can fail as 'A more recent version of Chrome
+  is required'". Unmeasured, and pagedown 0.24 says otherwise: `chrome_print()` raises that only
+  when Chrome answers `/json/protocol` without the commands it needs, while a Chrome that never
+  answers ends in `is_remote_protocol_ok()`'s "Cannot find headless Chrome after 20 attempts".
+  The clause came from the Plan review's recollection; removed.
+- The test matched only `^com\.google\.Chrome\.`, while `pagedown::find_chrome()` on Linux also
+  takes `chromium-browser` or `chromium`, which may name their directories otherwise. The test
+  now asserts its `TMPDIR` is empty (`all.files = TRUE, no.. = TRUE`), the property R CMD check
+  tests. Safe on CI: the green runs show the renders leave nothing else in the check's
+  `TMPDIR` (detritus OK), and the assertion is strictly stronger, so run 44176530587 stays red.
