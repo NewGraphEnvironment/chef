@@ -41,3 +41,10 @@ Runs in its own worktree beside #26 and #4: it touches `tests/testthat/helper-re
 
 CI evidence of the leak, run 43785757408 (PR #27): `com.google.Chrome.ZRqXHH`,
 `com.google.Chrome.chrome_chrome_url_fetcher_.ngX0I7`, `com.google.Chrome.oxPspo`.
+
+## The test goes red on CI without the fix (2026-11-17)
+
+Run 44174456541, commit 5906316 (test only), ubuntu-24.04: `test-chf_kable.R:510` failed with
+`com.google.Chrome.HKyT45` and `com.google.Chrome.chrome_chrome_url_fetcher_.q4yrOn`, and
+the detritus NOTE listed those two among five (`Status: 1 ERROR, 1 NOTE`). So the test reads
+the directory R CMD check inspects, and it fails while the leak is there.

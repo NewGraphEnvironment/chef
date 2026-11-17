@@ -11,3 +11,4 @@
 - Next: push the test alone in a draft PR, read its CI run red, then the fix
 - Fix: `render_chf_kable()` runs `chrome_print()` under `withr::with_envvar(c(TMPDIR = d))`; committed locally, held until CI shows the test red
 - `devtools::test()` on 0576fe3 (NOT_CRAN=true, macOS): 101 tests, 0 failed, 0 errors, 1 skipped (chef#13); lintr: no lints in either touched file
+- CI run 44174456541 on the test-only commit: the new test red, naming two of the five detritus dirs; pushing the fix

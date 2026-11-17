@@ -56,7 +56,7 @@ That fallback is mechanism, chosen by the probe and reported in the PR.
 - [x] Add a test in `tests/testthat/test-chf_kable.R`: a paged render of a short table leaves
       no new `com.google.Chrome.*` in `$TMPDIR` (falling back to `dirname(tempdir())`),
       compared before/after. Guarded by `skip_without_print()`, so it runs on CI.
-- [ ] Prove it fires where it can: red without the fix (locally if the probe shows macOS
+- [x] Prove it fires where it can: red without the fix (locally if the probe shows macOS
       Chrome writes there; otherwise on a CI run of the test-only commit).
 
 ## Phase 2: Confine Chrome's temp files
