@@ -8,6 +8,9 @@ Approved by the owner at the plan gate, 2026-11-17.
 
 - Confine via `TMPDIR` rather than glob-delete afterwards (agent's recommendation; fallback
   named above if the socket-path probe fails).
+- Revised after the Plan review (2026-11-17, findings.md "Correction"): Chrome's `TMPDIR` is
+  `tempdir()`, not the per-test dir (socket-path headroom), and the test gives the render its own
+  `TMPDIR` and is skipped off Linux, because macOS Chrome writes to its per-user temp dir.
 - No NEWS line or version bump: merges into `scaffold` cut no release (CLAUDE.md).
 - Close #16 by hand after merge (closing keywords do nothing on `scaffold`).
 

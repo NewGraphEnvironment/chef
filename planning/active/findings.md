@@ -48,3 +48,33 @@ Run 44174456541, commit 5906316 (test only), ubuntu-24.04: `test-chf_kable.R:510
 `com.google.Chrome.HKyT45` and `com.google.Chrome.chrome_chrome_url_fetcher_.q4yrOn`, and
 the detritus NOTE listed those two among five (`Status: 1 ERROR, 1 NOTE`). So the test reads
 the directory R CMD check inspects, and it fails while the leak is there.
+
+## Correction: macOS Chrome does leak, into its per-user temp dir (2026-11-17)
+
+The probe above looked in the wrong place. The Plan review pointed at
+`getconf DARWIN_USER_TEMP_DIR` (`/var/folders/.../T/`), and listing it confirmed: a new
+`com.google.Chrome.<6>` dir holding `SingletonCookie` and `SingletonSocket` at 13:54:25 local
+(the probe's print), three at 13:55 (the three paged renders of `test-chf_kable.R`) and three
+at 13:56 (the full suite), plus `chrome_Unpacker_BeginUnzipping` dirs. That dir holds 452
+`com.google.Chrome.*` entries in all. So macOS Chrome writes its scratch dirs to the per-user
+temp dir whatever `$TMPDIR` says; the probe's fresh `$TMPDIR` stayed empty only because Chrome
+never used it. "Chrome started from a 124-char path" proved nothing about the socket for the
+same reason.
+
+What changed because of it:
+
+- **The test** no longer snapshots `Sys.getenv("TMPDIR", dirname(tempdir()))`. In a normal
+  macOS session (RStudio, Terminal) `$TMPDIR` is the per-user dir, so the test would have gone
+  red with the fix in place, and could race the owner's own Chrome. It now sets `$TMPDIR` to a
+  fresh `local_tempdir()` and asserts no `com.google.Chrome.*` lands there, and is skipped off
+  Linux, where it would pass while proving nothing.
+- **The helper** points Chrome's `$TMPDIR` at `tempdir()`, not the per-test `d`. Measured from
+  R 4.5.2's `tools:::.check_packages`: the check sets `TMPDIR = file.path(tempdir(), "working_dir")`
+  for every subprocess, lists it non-recursively, and drops `^Rtmp[A-Za-z0-9.]{6}$`, so
+  anything below the test process's `tempdir()` is never reported. On CI that `$TMPDIR` gives
+  a socket path of about 79 bytes against glibc's 108; `d` would give about 105.
+- **Rejected:** `_R_CHECK_THINGS_IN_TEMP_DIR_EXCLUDE_='^com\.google\.Chrome\.'` hides the files
+  rather than confining them, and the shared `flows` workflow's inputs set no env vars.
+- **Out of scope:** the macOS leak itself (dirs pile up in the per-user temp dir on every
+  local render; R CMD check does not inspect it). Confining it would mean setting Chrome's
+  macOS temp override and a short dir, unverified here.

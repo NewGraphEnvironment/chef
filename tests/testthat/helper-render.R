@@ -66,10 +66,14 @@ render_chf_kable <- function(tab, fmt, env = parent.frame()) {
   # jQuery, so Chrome reports "$ is not defined". It changes nothing in the PDF, and
   # fpr_kable() pages raise it too. Only that warning is muffled.
   # Chrome on Linux writes scratch directories (com.google.Chrome.*) into $TMPDIR and is
-  # killed before it removes them, so R CMD check reported them as detritus (#16). With
-  # $TMPDIR pointed at `d` for the print, they go when the test's files do. R's own
-  # tempdir() is fixed at start-up, so chrome_print()'s tempfile() work_dir does not move.
-  withr::with_envvar(c(TMPDIR = d), withCallingHandlers(
+  # killed before it removes them, so R CMD check reported them as detritus (#16). For the
+  # print, $TMPDIR is R's own tempdir(), which the check skips and R deletes at exit. It is
+  # not `d`, which is longer: Chrome's socket lives two levels below $TMPDIR, a Unix socket
+  # path is capped at 108 bytes, and a path too long can fail as "A more recent version of
+  # Chrome is required". R's tempdir() is fixed at start-up, so chrome_print()'s tempfile()
+  # work_dir does not move. macOS Chrome ignores $TMPDIR and writes to its per-user temp
+  # directory, which R CMD check does not inspect.
+  withr::with_envvar(c(TMPDIR = tempdir()), withCallingHandlers(
     pagedown::chrome_print(html, output = pdf, timeout = 120),
     warning = function(w) {
       if (grepl("$ is not defined", conditionMessage(w), fixed = TRUE)) {
