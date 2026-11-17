@@ -69,7 +69,7 @@ render_chf_kable <- function(tab, fmt, env = parent.frame()) {
   # killed before it removes them, so R CMD check reported them as detritus (#16). For the
   # print, $TMPDIR is R's own tempdir(), which the check skips and R deletes at exit. It is
   # not `d`, which is longer: Chrome's socket lives two levels below $TMPDIR and a Unix
-  # socket path is capped at 108 bytes. R's tempdir() is fixed at start-up, so
+  # socket path is capped at 108 bytes on Linux. R's tempdir() is fixed at start-up, so
   # chrome_print()'s tempfile() work_dir does not move. macOS Chrome ignores $TMPDIR and
   # writes to its per-user temp directory, which R CMD check does not inspect.
   withr::with_envvar(c(TMPDIR = tempdir()), withCallingHandlers(
