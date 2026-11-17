@@ -495,8 +495,11 @@ cell_html <- function(x) {
 
 test_that("a cell that starts with a list marker or | is wrapped in a span, and others are not", {
   local_mocked_bindings(chf_output = function() "paged")
-  esc <- function(x) gsub("&", "&amp;", gsub("<", "&lt;", gsub(">", "&gt;", x, fixed = TRUE),
-                                               fixed = TRUE), fixed = TRUE)
+  # kable()'s own escaping, & first.
+  esc <- function(x) {
+    gsub(">", "&gt;", gsub("<", "&lt;", gsub("&", "&amp;", x, fixed = TRUE), fixed = TRUE),
+         fixed = TRUE)
+  }
   cells <- cell_html(chf_kable(data.frame(x = c(md_marked, md_plain))))
   expect_identical(cells, c(paste0("<span>", md_marked, "</span>"), esc(md_plain)))
 })

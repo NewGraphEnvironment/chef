@@ -121,6 +121,9 @@ chf_kable <- function(dat,
                  table.attr = attrs, ...)
   }
   out <- html_kable(...)
+  if (identical(attr(out, "format"), "html")) {
+    out[] <- chf_pandoc_escape(out)
+  }
   # kableExtra writes a numeric size with paste0(), which reads the session's OutDec and
   # scipen, so 10.5 could reach the CSS as "10,5px", which CSS drops, or LaTeX as
   # "\fontsize{1.05e+01}", which LaTeX cannot read. The number stays a number, because
@@ -260,15 +263,12 @@ chf_kable_width <- function(kable_html, font, col_width_min = NULL, width_min = 
   col <- xml2::xml_find_num(cells, "count(preceding-sibling::*)") + 1
   head <- xml2::xml_find_lgl(cells, "boolean(ancestor::thead)")
   row <- xml2::xml_find_num(cells, "count(../preceding-sibling::tr)") + 1
-  lists <- chf_pandoc_lists(xml2::xml_text(cells))
-  runs <- chf_unbreakable(lists$text)
+  runs <- chf_unbreakable(xml2::xml_text(cells))
   # Header cells are bold (the browser's default for th), body cells regular.
   px <- chf_text_px(unlist(runs[!head]), unlist(runs[head]), font)
   cell_px <- vapply(seq_along(cells), function(i) {
     r <- runs[[i]]
-    words <- if (length(r) == 0) 0 else max((if (head[i]) px$bold else px$regular)[r])
-    # Each list pandoc made of the cell indents it by the browser's 40 px.
-    words + 40 * lists$depth[i]
+    if (length(r) == 0) 0 else max((if (head[i]) px$bold else px$regular)[r])
   }, numeric(1))
   ncol <- max(col)
   header <- numeric(ncol)
@@ -292,25 +292,24 @@ chf_kable_width <- function(kable_html, font, col_width_min = NULL, width_min = 
 }
 
 # pandoc reads the text of each cell in the kable's raw HTML as Markdown, so a cell that starts
-# with a list marker (`-`, `+`, `*`, `1.`, `2019.`, `a)`, `(1)`) becomes a list, which the browser
-# indents by 40 px; `- - -` is three lists, one in another. Returns the text with the markers
-# taken off and how many lists each cell became. A capital letter and a period make a list only
-# with two spaces after them, as pandoc reads initials ("B. Russell" stays text).
-chf_pandoc_lists <- function(x) {
-  x[is.na(x)] <- ""
+# with a list marker (`-`, `+`, `*`, `1.`, `2019.`, `a)`, `(1)`, `iv.`, a capital letter and a
+# period before two spaces) becomes a list and loses its marker, and one that starts with `|`
+# becomes a line block and loses its closing </td> (research/table-engine/probe_markdown_cells.R).
+# Each such th or td gets its text wrapped in a span, which pandoc reads as text: the cell prints
+# as written, and the Markdown inside it (emphasis, smart's dashes) still applies (#26). The span
+# goes around the whole text, since one around a `*` alone pairs with a later `*` and pandoc
+# writes overlapping tags. The pattern errs wide (`B.` alone, `p. 12`), which is harmless: a span
+# around text pandoc would have left as text changes nothing it writes. `x` is kable()'s HTML.
+chf_pandoc_escape <- function(x) {
   marker <- paste0(
-    "^[ \t\n\r\f]*(?:[-+*]|\\((?:[0-9]+|[A-Za-z]|[ivxlcdmIVXLCDM]+)\\)|",
-    "(?:[0-9]+|[a-z]|[ivxlcdmIVXLCDM]+)[.)]|[A-Z]\\)|[A-Z]\\.(?=[ \t]{2}|[ \t]*$))",
-    "(?=[ \t\n\r\f]|$)"
+    "(?:[-+*|]|\\((?:[0-9]+|[A-Za-z]|[ivxlcdmIVXLCDM]+)\\)|",
+    "(?:[0-9]+|[a-z]|[ivxlcdmIVXLCDM]+)[.)]|[A-Z]\\)|[A-Z]\\.(?=[ \t]{2}|[ \t]*</t[hd]>))"
   )
-  depth <- integer(length(x))
-  repeat {
-    hit <- grepl(marker, x, perl = TRUE)
-    if (!any(hit)) break
-    depth[hit] <- depth[hit] + 1L
-    x[hit] <- sub(marker, "", x[hit], perl = TRUE)
-  }
-  list(text = x, depth = depth)
+  gsub(
+    paste0("(?s)(<t([hd])\\b[^>]*>[ \t\r\n\f]*)(", marker,
+           "(?=[ \t\r\n\f]|</t[hd]>).*?)([ \t\r\n\f]*</t\\2>)"),
+    "\\1<span>\\3</span>\\4", x, perl = TRUE
+  )
 }
 
 # For each string in `x`, the runs Chrome cannot break, checked against Chrome 157 over every

@@ -60,9 +60,9 @@ Branch `26-chf-kable-pandoc-reads-each-cell-as-mark` off `origin/scaffold` (9fd9
 
 ## Phase 3: Implement
 
-- [ ] `chf_pandoc_escape()` (internal, in `R/chf_kable.R`), called on `kable()`'s HTML in
+- [x] `chf_pandoc_escape()` (internal, in `R/chf_kable.R`), called on `kable()`'s HTML in
       `chf_kable()` before `kable_styling()`.
-- [ ] Remove `chf_pandoc_lists()` and the 40 px term from `chf_kable_width()`; make the
+- [x] Remove `chf_pandoc_lists()` and the 40 px term from `chf_kable_width()`; make the
       abbreviation join in `chf_unbreakable()` agree with Phase 1 for an escaped leading marker.
 - [ ] Re-run `probe_table_width.R`; estimates for the test tables unchanged or explained.
 
