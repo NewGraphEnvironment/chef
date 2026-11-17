@@ -49,6 +49,15 @@ Quarto 1.11 is the first to support `lot:` in Typst documents (quarto-cli change
 
 Searched `typst/typst` issues for a hang or infinite loop with unbreakable table cells (`breakable cell hang`, `table.cell breakable false`, `table hang`, `table infinite loop`, `breakable table`): no report matches. Nearest: `#8780` there (content with a relative height disappears in unbreakable rows), `#4560` there (slow compilation with many tables). Re-search with the minimal example's terms if the hang persists.
 
+## orange-book's page (quarto-cli v1.10.19, read 2026-11-17)
+
+Source: `src/resources/extension-subtrees/orange-book/_extensions/orange-book/` at tag `v1.10.19`.
+
+- `typst-show.typ` calls `book.with()` with title, author, date, lang, colour, logo, `outline-depth`, `list-of-figure-title` (when `lof`), `list-of-table-title` (when `lot`) and `supplement-chapter`. It passes no paper size, margin or font size.
+- orange-book 0.7.1's `book()` (`typst/packages/preview/orange-book/0.7.1/lib.typ:311`) defaults to `paper-size: "a4"`, `margin: (x: 3cm, bottom: 2.5cm, top: 3cm)`, `font-size: 10pt`, and sets the page inside its show rule (`:342-350`), after `page.typ`'s `set page`. So the book is A4 with 3 cm side margins, whatever `_quarto.yml` says. 3 cm is `check_outputs.R`'s `margin_pt` (30 mm); the A4 text block is 595 - 170 = 425 pt wide against letter's 442 pt.
+- It draws a running header (`:351`) and sets `par(justify: true)` for body text (`:614`, `:620`), so justified text hyphenates.
+- Its lists (`:606`, `:608`) target `figure.where(kind: image)` and `figure.where(kind: table)`. Quarto's tables are figures of kind `quarto-float-tbl` (`src/resources/filters/customnodes/floatreftarget.lua:1014`, `"quarto-float-" .. ref`), so its list of tables is expected to come out titled but empty for them. To confirm from `q_book_lotq`.
+
 ## Errors Encountered
 
 | Error | Resolution |
