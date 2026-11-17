@@ -1,0 +1,9 @@
+# Progress — chf_kable(): pandoc reads each cell as Markdown, so a cell of '-' prints as a bullet (#26)
+
+## Session 2026-11-17
+
+- Plan-mode exploration — phases approved by user
+- Gate: also escape a leading `| ` (line block), owner 2026-11-17
+- Created branch `26-chf-kable-pandoc-reads-each-cell-as-mark` off origin/scaffold
+- Scaffolded PWF baseline from issue #26 with approved phases
+- Next: start Phase 1
