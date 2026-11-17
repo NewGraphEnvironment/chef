@@ -8,3 +8,4 @@
 - Scaffolded PWF baseline from issue #26 with approved phases
 - Next: start Phase 1
 - Phase 1: probe_markdown_cells.R measured 42 candidates; escape changed to a span around the whole cell text (a span around `*` alone breaks pandoc's emphasis nesting)
+- Phase 2: tests for the escape (unit, restyle, escape = FALSE, pipe, header) and paged/web renders; all fail before the fix; render_chf_kable() gains print = FALSE

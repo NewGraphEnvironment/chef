@@ -29,9 +29,9 @@ read_pscis <- function() {
 # Knit a one-chapter book whose table is `tab` through chf_kable(), with a cross-reference
 # before and after it, and return the output file. `fmt` is "paged" (pagedown::html_paged
 # on a letter page with 30 mm margins and a 10 pt body, as #1 measured, then
-# chrome_print() to a PDF) or "web" (bookdown::gitbook). The files live until the calling
-# test ends.
-render_chf_kable <- function(tab, fmt, env = parent.frame()) {
+# chrome_print() to a PDF) or "web" (bookdown::gitbook). With `print = FALSE` a paged knit
+# returns its HTML, unprinted. The files live until the calling test ends.
+render_chf_kable <- function(tab, fmt, print = TRUE, env = parent.frame()) {
   d <- withr::local_tempdir("chef-kable-", .local_envir = env)
   saveRDS(tab, file.path(d, "tab.rds"))
   writeLines(c(
@@ -58,7 +58,7 @@ render_chf_kable <- function(tab, fmt, env = parent.frame()) {
     "index.Rmd", output_format = output_format, quiet = TRUE, envir = new.env(),
     output_dir = "_out"
   ))
-  if (fmt == "web") {
+  if (fmt == "web" || !print) {
     return(html)
   }
   pdf <- file.path(d, "probe.pdf")

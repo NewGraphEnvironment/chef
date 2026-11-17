@@ -50,13 +50,13 @@ Branch `26-chf-kable-pandoc-reads-each-cell-as-mark` off `origin/scaffold` (9fd9
 
 ## Phase 2: Failing tests
 
-- [ ] Unit: the escape wraps each marker the probe found and nothing in the non-marker set;
+- [x] Unit: the escape wraps each marker the probe found and nothing in the non-marker set;
       header cells too; only the first marker (`- - -` → `<span>-</span> - -`).
-- [ ] Unit: the span survives `kableExtra::row_spec()` / `column_spec()` after `chf_kable()`.
-- [ ] Render (paged and web, `render_chf_kable()`): cells `-`, `1. Culvert replaced`,
+- [x] Unit: the span survives `kableExtra::row_spec()` / `column_spec()` after `chf_kable()`.
+- [x] Render (paged and web, `render_chf_kable()`): cells `-`, `1. Culvert replaced`,
       `2019. Next`, `| a` print as written, with no `ul`/`ol`/line-block in the table body and
       every row keeping its cells; the `--` NA placeholder still an en dash; `*text*` still `em`.
-- [ ] Width: `- Electrofishing` measures as its text (no +40); replace the 40 px test.
+- [x] Width: `- Electrofishing` measures as its text (no +40); replace the 40 px test.
 
 ## Phase 3: Implement
 
