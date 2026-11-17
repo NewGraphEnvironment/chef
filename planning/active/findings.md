@@ -60,3 +60,31 @@ header in a 589 px box (the fresh page paged.js tries), page scripts off.
 - At 12 px with 13 columns chef marks the table too wide (`chf-kable-wrap`, any word may
   break), and the same comment's row is shorter (361 px): words breaking lets the comment
   column take more width.
+
+## Phase 1: the hang threshold, and what a split row prints (2026-11-17)
+
+First run of `probe_tall_row_threshold.R` (9 px, 13 columns, row 5's comment cut to a length;
+row height measured alone with the header in Chrome; printed with a 90 s limit), with the split
+class as first planned, `break-inside: auto` only:
+
+| chars | row + head px | rows whole | split class (auto only) |
+|---|---|---|---|
+| 1500 | 764.7 | ok, id printed | ok, **id missing** |
+| 1600 | 811.4 | ok, id printed | ok, **id missing** |
+| 1650 | 834.8 | **timeout** | ok, **id missing** |
+| 1700-2100 | 858-1022 | **timeout** | ok, **id missing** |
+
+- The hang starts between 811 and 835 px of row + header, against a text block of 829.2 px:
+  a row hangs once row + header (+ the table's border spacing) is taller than the text block.
+  The row heights are Chrome's own, so the threshold is measured apart from chef's text model
+  (plan review G1).
+- **A row split partway down a page loses its first fragment.** At 1,900 characters the split
+  printed page 2 opening with the header and the middle of row 5's comment: the id, the short
+  cells and the comment's start never printed. The same happened with no rule at all. With
+  `break-before: page` added to the split row it started a fresh page, split across two, and
+  printed whole: every id, its own included, and the end marker (three prints by hand, about
+  3 s each). So the split class is `break-inside: auto; break-before: page`: a partly empty page
+  before a tall row instead of a row that loses its start.
+
+The probe now uses that CSS and adds the tall row as row 1 (with the caption); its re-run
+writes `results_tall_row_threshold.csv`.
