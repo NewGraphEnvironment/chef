@@ -41,8 +41,9 @@
 #' still applies: `*text*` prints in italics, `H~2~O` and `m^3^/s` as subscript and superscript,
 #' and `--` as an en dash, so `options(knitr.kable.NA = "--")` still prints a dash for a missing
 #' value. Text added after `chf_kable()` returns is not wrapped: a label from
-#' `kableExtra::add_header_above()` that starts with a list marker prints as a list. Outside
-#' bookdown a
+#' `kableExtra::add_header_above()` that starts with a list marker prints as a list. And
+#' `kableExtra::header_separate()` splits a header cell's HTML as text, so on a wrapped header
+#' it breaks the `<span>` and prints `span` among the labels. Outside bookdown a
 #' caption that starts with a list marker can also print as a list; in bookdown the caption
 #' starts with its label.
 #'

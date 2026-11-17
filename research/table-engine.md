@@ -376,7 +376,10 @@ What each one settles:
       would turn an entity such as `&#46;` back into a live marker. The span holds the cell's
       spaces too, so it is the cell's only child: `column_spec(link = )` empties the cell's first
       text node and adds a link holding the text, and with a space before the span that node was
-      the space, so the text printed twice; now it empties the span and prints once. A `>` cannot start a blockquote, because kableExtra writes
+      the space, so the text printed twice; now it empties the span and prints once.
+      `header_separate()` splits a header cell's markup as a string, so on a wrapped header it
+      cuts the span tag (`1. Site` became six header rows, two printing `span`); that is a
+      documented limit, since leaving header cells unwrapped would print them as lists. A `>` cannot start a blockquote, because kableExtra writes
       it back as `&gt;`. A pipe or markdown kable becomes HTML in `kable_styling()`, so the
       escape runs after it. The cases share no document because a footnote definition takes
       everything after it, and a link reference defined in one cell makes a `[1]` in another a
