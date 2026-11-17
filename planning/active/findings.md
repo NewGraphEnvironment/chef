@@ -136,3 +136,12 @@ in the last 40 runs' failures; `TMPDIR = d`, 1 pass; `TMPDIR = tempdir()`, 2 pas
 attempts. Suggestive, and no mechanism found: in every variant Chrome's singleton dir just
 lands in a different temp dir. The helper now sets `pagedown.remote.maxattempts = 60` (30 s),
 a harness timeout like the `timeout = 120` it already passes. Open question, reported in the PR.
+
+## Code-check round 5: the tally above miscounts (2026-11-17)
+
+The PR #30 probe (b419a65) is not a run of the same helper: it sent Chrome's stderr to a file
+(`pagedown.chrome.log = TRUE`), started Chrome from `d` (`local_dir`), and wrapped the print in
+`tryCatch()`. With the helper code of f212b83 the record is 1 pass (44176130735, aa49ae7) and
+2 failed attempts (44178698907). The probe's pass is its own data point: any of its three
+changes might matter. With the 30 s wait (5f8f4dc), run 44181197399: detritus OK, Status OK,
+`[ FAIL 0 | WARN 0 | SKIP 1 | PASS 329 ]`.

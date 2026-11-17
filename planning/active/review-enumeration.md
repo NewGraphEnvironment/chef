@@ -26,3 +26,18 @@ claims. Verdicts as of ff7f535 plus the "on Linux" narrowing.
 | 17 | test | on macOS the test proves nothing, so it is skipped | claim 12 | measured |
 
 Nothing above its source of truth after the narrowing of #9. Loop ends here.
+
+## Addendum after round 5: the comment added in 5f8f4dc
+
+Round 5 found a claim inside the round-4-era change outrunning its evidence (same mechanism),
+so the new comment's claims are enumerated too.
+
+| # | claim | evidence | verdict |
+|---|-------|----------|---------|
+| 18 | pagedown waits 10 s, 20 attempts 0.5 s apart | `is_remote_protocol_ok()`: `maxattempts` 20, `sleeptime` 0.5, no sleep after the last (9.5 s) | source, rounded |
+| 19 | two CI attempts of one commit stopped there, with that message | 44178698907 attempts 1 and 2 | measured |
+| 20 | one run of the same helper passed | 44176130735 (aa49ae7, comment-only difference); was "two", which counted the PR #30 probe | measured, fixed |
+| 21 | cause not found | findings "not explained" | stated as open |
+| 22 | so the wait is 30 s | `maxattempts = 60` gives 29.5 s | code, rounded |
+
+Nothing above its source of truth after #20's correction.

@@ -18,3 +18,4 @@
 - Code-check round 4: one finding inside round 3 fix (comment overstated what the check tests); reworded. CI 44178698907 on f212b83 failed at Chrome start (first in history); re-run
 - Code-check ended on an enumeration of the 17 comment claims (review-enumeration.md); narrowed the socket cap to Linux
 - CI re-run of f212b83 failed again at Chrome start; diagnostic probe PR #30 passed (no stderr); helper now waits 30 s for Chrome
+- CI on 5f8f4dc (run 44181197399): Status OK. Code-check round 5: tally miscounted the probe as a same-helper pass; fixed, enumeration addendum closes it
