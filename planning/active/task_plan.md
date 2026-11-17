@@ -10,8 +10,8 @@ Does a Quarto book (1.9 or later) render to Typst with the test table from #1 pr
 
 ## Phase 0: Quarto 1.10.19 on the machine (machine setup, outside this branch)
 
-- [ ] File the machine-setup issue: raise the RStudio pin to `2026.11.0-203` (bundles Quarto 1.10.19) and upgrade RStudio on each machine, one at a time. The R pin is already met, so only RStudio moves.
-- [ ] Start a separate session to plan that issue, and report its link. The machine change stays the owner's.
+- [x] File the machine-setup issue: raise the RStudio pin to `2026.11.0-203` (bundles Quarto 1.10.19) and upgrade RStudio on each machine, one at a time. The R pin is already met, so only RStudio moves.
+- [x] Start a separate session to plan that issue, and report its link. The machine change stays the owner's.
 - [ ] Wait for this machine's bundled Quarto (`/Applications/RStudio.app/Contents/Resources/app/quarto/bin/quarto --version`) to read 1.10.19. This uses a background `until` waiter with a cap, re-read in the foreground before going on. If it caps, report and stop with the branch pushed.
 
 ## Phase 1: Harness ready for 1.10.19
