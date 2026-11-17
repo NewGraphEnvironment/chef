@@ -123,3 +123,16 @@ The 120-row paged test, the first `chrome_print()` in its process, stopped with
 `Cannot find headless Chrome after 20 attempts`. f212b83 changed only a helper comment and
 the new test's assertion; aa49ae7, with the same helper code, passed. No earlier failed run
 in the last 40 carries the message. Read as a slow cold start; re-run once (same run id).
+
+## Chrome start failures under TMPDIR = tempdir(): not explained (2026-11-17)
+
+The re-run of 44178698907 (attempt 2) failed at both `test-chf_kable.R:486` and `:511` with
+`Cannot find headless Chrome after 20 attempts`; the 12 px render between them started.
+pagedown 0.24 waits `pagedown.remote.maxattempts` (20) x `pagedown.remote.sleeptime` (0.5 s)
+= 10 s and discards Chrome's stderr unless `pagedown.chrome.log = TRUE`. A throwaway run that
+logged Chrome's stderr on failure (chef PR #30, run 44180264616) passed, so no stderr was
+captured. Tally of CI attempts by helper variant: no `TMPDIR` change, no Chrome-start failure
+in the last 40 runs' failures; `TMPDIR = d`, 1 pass; `TMPDIR = tempdir()`, 2 passes, 2 failed
+attempts. Suggestive, and no mechanism found: in every variant Chrome's singleton dir just
+lands in a different temp dir. The helper now sets `pagedown.remote.maxattempts = 60` (30 s),
+a harness timeout like the `timeout = 120` it already passes. Open question, reported in the PR.

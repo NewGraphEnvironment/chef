@@ -72,6 +72,10 @@ render_chf_kable <- function(tab, fmt, env = parent.frame()) {
   # socket path is capped at 108 bytes on Linux. R's tempdir() is fixed at start-up, so
   # chrome_print()'s tempfile() work_dir does not move. macOS Chrome ignores $TMPDIR and
   # writes to its per-user temp directory, which R CMD check does not inspect.
+  # pagedown waits 10 s (20 attempts, 0.5 s apart) for Chrome to answer. Two CI attempts of
+  # one commit stopped there ("Cannot find headless Chrome after 20 attempts") and two runs
+  # of the same helper passed, cause not found, so the wait is 30 s.
+  withr::local_options(pagedown.remote.maxattempts = 60L)
   withr::with_envvar(c(TMPDIR = tempdir()), withCallingHandlers(
     pagedown::chrome_print(html, output = pdf, timeout = 120),
     warning = function(w) {
