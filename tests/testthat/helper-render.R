@@ -73,14 +73,14 @@ render_chf_kable <- function(tab, fmt, env = parent.frame()) {
   # Chrome is required". R's tempdir() is fixed at start-up, so chrome_print()'s tempfile()
   # work_dir does not move. macOS Chrome ignores $TMPDIR and writes to its per-user temp
   # directory, which R CMD check does not inspect.
-  withr::with_envvar(c(TMPDIR = tempdir()), withCallingHandlers(
+  withCallingHandlers(
     pagedown::chrome_print(html, output = pdf, timeout = 120),
     warning = function(w) {
       if (grepl("$ is not defined", conditionMessage(w), fixed = TRUE)) {
         invokeRestart("muffleWarning")
       }
     }
-  ))
+  )
   pdf
 }
 
