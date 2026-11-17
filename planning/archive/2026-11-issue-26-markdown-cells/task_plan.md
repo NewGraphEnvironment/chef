@@ -91,8 +91,8 @@ Branch `26-chf-kable-pandoc-reads-each-cell-as-mark` off `origin/scaffold` (9fd9
 - [x] `lintr::lint_package()` adds no lint (per-file compare against scaffold)
 - [x] `devtools::check()` clean
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 Verification: the render tests prove the printed cells end to end through pandoc and pagedown;
 the probe CSV is the evidence for the pattern; restoring `chf_pandoc_escape()` to a no-op must
