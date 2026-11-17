@@ -9,3 +9,4 @@
 - Probe: macOS Chrome leaves nothing in `$TMPDIR` (findings.md); the red run must be CI's
 - Added test "a paged print leaves no Chrome directories in the temp directory"; green on macOS (vacuous there)
 - Next: push the test alone in a draft PR, read its CI run red, then the fix
+- Fix: `render_chf_kable()` runs `chrome_print()` under `withr::with_envvar(c(TMPDIR = d))`; committed locally, held until CI shows the test red

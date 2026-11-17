@@ -65,14 +65,18 @@ render_chf_kable <- function(tab, fmt, env = parent.frame()) {
   # kableExtra's kePrint.js calls jQuery to set up tooltips, and a pagedown page loads no
   # jQuery, so Chrome reports "$ is not defined". It changes nothing in the PDF, and
   # fpr_kable() pages raise it too. Only that warning is muffled.
-  withCallingHandlers(
+  # Chrome on Linux writes scratch directories (com.google.Chrome.*) into $TMPDIR and is
+  # killed before it removes them, so R CMD check reported them as detritus (#16). With
+  # $TMPDIR pointed at `d` for the print, they go when the test's files do. R's own
+  # tempdir() is fixed at start-up, so chrome_print()'s tempfile() work_dir does not move.
+  withr::with_envvar(c(TMPDIR = d), withCallingHandlers(
     pagedown::chrome_print(html, output = pdf, timeout = 120),
     warning = function(w) {
       if (grepl("$ is not defined", conditionMessage(w), fixed = TRUE)) {
         invokeRestart("muffleWarning")
       }
     }
-  )
+  ))
   pdf
 }
 

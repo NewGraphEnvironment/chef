@@ -61,7 +61,7 @@ That fallback is mechanism, chosen by the probe and reported in the PR.
 
 ## Phase 2: Confine Chrome's temp files
 
-- [ ] `render_chf_kable()`: wrap the `chrome_print()` call in
+- [x] `render_chf_kable()`: wrap the `chrome_print()` call in
       `withr::with_envvar(c(TMPDIR = d), ...)`, keeping the existing `$ is not defined`
       muffle; update the helper's comment to say why.
 - [ ] `devtools::test()` green locally (`NOT_CRAN=true`), paged tests included; lintr clean
