@@ -64,7 +64,9 @@ Branch `26-chf-kable-pandoc-reads-each-cell-as-mark` off `origin/scaffold` (9fd9
       `chf_kable()` before `kable_styling()`.
 - [x] Remove `chf_pandoc_lists()` and the 40 px term from `chf_kable_width()`; make the
       abbreviation join in `chf_unbreakable()` agree with Phase 1 for an escaped leading marker.
-- [ ] Re-run `probe_table_width.R`; estimates for the test tables unchanged or explained.
+- [x] Re-run `probe_table_width.R`; estimates for the test tables unchanged or explained.
+      *Explained, not re-run:* no cell of `table.csv` was a list under the old model or is
+      wrapped now (0 of 1,573), so the estimates cannot move (findings.md).
 
 ## Phase 4: Documentation
 

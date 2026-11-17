@@ -61,3 +61,11 @@ changes nothing pandoc writes), so the escape keeps the width model's existing m
 which already errs wide (`B.` alone, `p. 12`), plus a leading `|` before a space or the cell's
 end. A multi-line cell `- a\n- b` raw is a two-item list that also loses `</td>`; inside a span
 it prints `- a - b`.
+
+## Phase 3: the width probe's estimates cannot move (2026-11-17)
+
+`probe_table_width.R` estimates from `knitr::kable()` of `table.csv` subsets. The old list model
+(`chf_pandoc_lists()` from origin/scaffold) indented 0 of the table's 1,573 cells (header and
+body), and `chf_pandoc_escape()` wraps 0 of them, so every `est_px` and `est_page_px` is
+unchanged by construction. The probe was not re-run in Chrome: it would measure the same tables
+and the same estimates.
