@@ -42,3 +42,21 @@ The 120-row test table with 9 columns at 12 px and rows kept whole (`tr { break-
 
 So at 12 px with 9 columns, the 1,495-character comment in the narrow comment column already makes a row too tall to keep whole. #1 printed 13 columns at 9 px with rows whole, so the threshold moves with the type size and the column's width, not with the comment's length alone.
 
+
+## Phase 1: row heights on a page of their own (2026-11-17)
+
+`research/table-engine/probe_row_height.R` → `results_row_height.csv`: the test table's first 20
+rows as chf_kable() writes them in the paged PDF, at 9 and 12 px, 13 and 9 columns, row 5's
+comment at 0 to 3 copies of the 1,495-character comment; each body row laid out alone with the
+header in a 589 px box (the fresh page paged.js tries), page scripts off.
+
+- Line height 1.3 × the type size (pagedown's `html { line-height: 1.3 }`), cell padding 1 px top
+  and bottom, border spacing 2 px; the table fills the 589 px text width (kableExtra
+  `full_width = TRUE`). A row is lines × line height + 2 px (5 lines at 9 px: 60.5 px; 60.44
+  measured).
+- Row 5 at one copy (1,495 chars): 726 px at 9 px / 13 columns, which printed whole in #7's
+  probe; 891 px at 12 px / 9 columns, which hung in #10's probe. Two copies at 9 px / 13 columns:
+  1,404 px, which hung in #7's. The text block is 829 px tall.
+- At 12 px with 13 columns chef marks the table too wide (`chf-kable-wrap`, any word may
+  break), and the same comment's row is shorter (361 px): words breaking lets the comment
+  column take more width.
