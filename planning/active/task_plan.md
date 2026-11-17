@@ -90,7 +90,7 @@ Branch `26-chf-kable-pandoc-reads-each-cell-as-mark` off `origin/scaffold` (9fd9
 - [x] Tests pass (`devtools::test()`, render tests included)
 - [x] `lintr::lint_package()` adds no lint (per-file compare against scaffold)
 - [x] `devtools::check()` clean
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
