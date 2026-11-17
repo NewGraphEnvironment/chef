@@ -773,6 +773,21 @@ test_that("the stylesheet starts a tall row on a new page and lets it break", {
   css <- paste(readLines(file.path(dep$src$file, dep$stylesheet)), collapse = " ")
   expect_match(css, "\\.chf-kable tr\\.chf-kable-split\\s*\\{[^}]*break-before: page;")
   expect_match(css, "\\.chf-kable tr\\.chf-kable-split\\s*\\{[^}]*break-inside: auto;")
+  # The first row breaks where it is: a new page before it hid the caption (code-check round 3).
+  expect_match(css, "tbody > tr\\.chf-kable-split:first-child\\s*\\{[^}]*break-before: auto;")
+})
+
+# A caption of several pieces: the browser lifts the tables around the rows' out empty, each as
+# wide as its caption's longest word, so a piece wraps a word or two a line (Chrome 157: 225 px
+# for these two pieces).
+test_that("each lifted piece of a caption wraps at its longest word", {
+  h <- paged_html(read_pscis()[1:5, ], 9, caption_text = c(
+    "Stream crossings assessed in 2019 on the Parsnip and Crooked rivers, by site",
+    "and their result."
+  ))
+  expect_lt(abs(chf_kable_height(h, 40 / 3, 589.23)$caption - 225.3), 2 * 20.8)
+  one <- paged_html(read_pscis()[1:5, ], 9, caption_text = "One piece of caption.")
+  expect_equal(chf_kable_height(one, 9, 589.23)$caption, 20.8)
 })
 
 # The guard #7 asks for: count every row in the printed PDF. The CSS is not the proof,
@@ -850,4 +865,20 @@ test_that("a row taller than a page prints, with every other id and the end of i
   expect_identical(setdiff(ids_missing(pdf, tab), as.character(tab[["stream crossing id"]][5])),
                    character(0))
   expect_match(txt, "has a row too tall to keep on one page")
+})
+
+# A first row too tall for its page breaks where it is, below the caption and header. Given a new
+# page as the other tall rows are, it left the caption on a page paged.js hides, and the PDF
+# printed no caption (code-check round 3, by hand).
+test_that("a first row taller than a page prints with the numbered caption and its end", {
+  skip_without_print()
+  tab <- tall_tab(0)
+  com <- read_pscis()[["assessment comment"]]
+  tab[["assessment comment"]][1] <- paste(paste(rep(com[which.max(nchar(com))], 3), collapse = " "),
+                                          "tallrowend")
+  pdf <- render_chf_kable(tab, "paged")
+  txt <- gsub(" ## ", " ", output_text(pdf), fixed = TRUE)
+  expect_match(txt, "Table [0-9]+(\\.[0-9]+)?: PSCIS stream crossing assessments")
+  expect_match(txt, "tallrowend", fixed = TRUE)
+  expect_identical(ids_missing(pdf, tab), character(0))
 })

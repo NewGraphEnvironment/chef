@@ -31,7 +31,8 @@
 #' with its end cut off. In the paged PDF `chf_kable()` estimates each row's height laid out with
 #' the header, and a row too tall for the text block starts a new page and may break across
 #' pages, with a warning naming the table and the row. Starting a page keeps the row's start: a
-#' row broken partway down a page lost its first part. A row that would just fit can be marked
+#' row broken below other rows lost its first part. The first row breaks where it is, below the
+#' caption and header, where it keeps its start, and the caption stays. A row that would just fit can be marked
 #' too, since the estimate leaves a margin of three lines; it then only starts a new page. Shorter
 #' text or smaller type keeps rows whole. The text block is 829 px tall on a letter page with
 #' 30 mm margins; set it with `options(chef.height_paged = )`, in px.
@@ -209,8 +210,8 @@ chf_caption_name <- function(caption_text) {
 # to fit is the header with the widest row (chf_kable_width()). Then a row too tall for the text
 # block, which would hang chrome_print() under the rule that keeps rows whole (#13), gets a
 # warning and the chf-kable-split class, whose rule starts it on a fresh page and lets it break
-# there (chf_kable_height()). A table that is not HTML, or a type size that is not px or pt, is
-# not measured.
+# there, or for the first row lets it break in place below the caption (chf_kable_height()). A
+# table that is not HTML, or a type size that is not px or pt, is not measured.
 chf_kable_fit <- function(out, font, col_width_min, width_min, caption_text) {
   text_width <- chf_paged_option("chef.width_paged", 589, "width")
   text_height <- chf_paged_option("chef.height_paged", 829, "height")
@@ -421,8 +422,13 @@ chf_kable_cells <- function(kable_html, br = "\n") {
   if (length(cells) == 0) {
     return(NULL)
   }
+  # The caption of the table that holds the rows, and those of the tables kable() writes around it
+  # for a caption of several pieces.
+  all_caps <- xml2::xml_find_all(xml2::read_html(html), "//caption")
+  own <- xml2::xml_find_all(table, "./caption")
   list(
-    caption = xml2::xml_text(xml2::xml_find_all(xml2::read_html(html), "//caption")),
+    caption = xml2::xml_text(own),
+    caption_outer = setdiff(xml2::xml_text(all_caps), xml2::xml_text(own)),
     text = xml2::xml_text(cells),
     col = xml2::xml_find_num(cells, "count(preceding-sibling::*)") + 1,
     head = xml2::xml_find_lgl(cells, "boolean(ancestor::thead)"),
@@ -576,33 +582,41 @@ chf_kable_height <- function(kable_html, font, text_width, wrap = FALSE, col_wid
     cols <- layout(c(hd, b))
     c(if (length(hd) == 0) 0 else height(hd, cols), height(b, cols))
   }, numeric(2))
-  # The caption, at 16 px, wrapped in the table's width beside the first row.
+  # The caption, at 16 px, wrapped in the table's width beside the first row. The pieces of a
+  # caption of several pieces sit in tables the browser lifts out empty, each as wide as its
+  # caption's longest word, so each wraps there.
   first <- which(!k$head & k$row == body_rows[1])
   table_w <- min(sum(layout(c(hd, first))) + 2 * (ncol + 1), text_width)
-  caption_px <- 0
-  if (length(k$caption) > 0) {
-    cap <- sub("^\\(\\\\?#tab:[^)]*\\)", "Table 0.0: ", trimws(k$caption))
-    cap <- cap[nzchar(cap)]
-    cw <- strsplit(chf_pandoc_text(cap), "[ \t\n\r\f]+")
+  caption_lines <- function(caps, width) {
+    caps <- sub("^\\(\\\\?#tab:[^)]*\\)", "Table 0.0: ", trimws(caps))
+    caps <- caps[nzchar(caps)]
+    if (length(caps) == 0) {
+      return(0)
+    }
+    cw <- lapply(strsplit(chf_pandoc_text(caps), "[ \t\n\r\f\u2028]+"), function(w) w[nzchar(w)])
     cwp <- chf_text_px(unique(unlist(cw)), character(), 16)$regular
     csp <- chf_text_px(c("a a", "aa"), character(), 16)$regular
     csp <- unname(csp[1] - csp[2])
+    total <- 0
     for (w in cw) {
-      w <- w[nzchar(w)]
+      xs <- unname(cwp[w])
+      room <- if (is.null(width)) max(c(xs, 0)) else width
       n <- 1
       used <- 0
-      for (x in unname(cwp[w])) {
+      for (x in xs) {
         need <- if (used == 0) x else used + csp + x
-        if (need > table_w && used > 0) {
+        if (need > room && used > 0) {
           n <- n + 1
           used <- x
         } else {
           used <- need
         }
       }
-      caption_px <- caption_px + n * 1.3 * 16
+      total <- total + n
     }
+    total
   }
+  caption_px <- 1.3 * 16 * (caption_lines(k$caption, table_w) + caption_lines(k$caption_outer, NULL))
   list(head = both[1, ], rows = both[2, ], caption = caption_px)
 }
 

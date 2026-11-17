@@ -75,7 +75,8 @@ chef's tests such a row hung \code{pagedown::chrome_print()}, or, as the table's
 with its end cut off. In the paged PDF \code{chf_kable()} estimates each row's height laid out with
 the header, and a row too tall for the text block starts a new page and may break across
 pages, with a warning naming the table and the row. Starting a page keeps the row's start: a
-row broken partway down a page lost its first part. A row that would just fit can be marked
+row broken below other rows lost its first part. The first row breaks where it is, below the
+caption and header, where it keeps its start, and the caption stays. A row that would just fit can be marked
 too, since the estimate leaves a margin of three lines; it then only starts a new page. Shorter
 text or smaller type keeps rows whole. The text block is 829 px tall on a letter page with
 30 mm margins; set it with \code{options(chef.height_paged = )}, in px.

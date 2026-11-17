@@ -551,7 +551,10 @@ a time.
     that stretches kableExtra's `full_width = TRUE`). The caption, beside the first row, is set
     in the browser's initial 16 px by kableExtra (`font-size: initial`), 20.8 px a line, and
     wraps within the table's width; chef's estimate reads it exactly for one line and high for
-    a long caption on a narrow table, which Chrome widens to fit the caption. The 1,495-character row is 726 px at 9 px with 13
+    a long caption on a narrow table, which Chrome widens to fit the caption. The pieces of a
+    caption of several pieces sit in tables the browser lifts out empty, each as wide as its
+    caption's longest word: a 78-character piece took 9 lines (Chrome 225 px for two pieces,
+    chef 229 px). The 1,495-character row is 726 px at 9 px with 13
     columns and 891 px at 12 px with 9; twice that comment is 1,404 px.
   - **The threshold** (`probe_tall_row_threshold.R`, `results_tall_row_threshold.csv`): with rows
     kept whole, row + header of 811 px printed and 835 px hung, against a text block 829 px tall.
@@ -560,8 +563,11 @@ a time.
   - **What a split row prints**: given `break-inside: auto` alone, and with no rule at all, a
     1,900-character row broken partway down a page lost its first part (its id, the short cells
     and the start of its comment). Started on a fresh page (`break-before: page`) it printed
-    whole across two pages, at every length tried and as the first row. That is chef's
-    `chf-kable-split` class.
+    whole across two pages, at every length tried. That is chef's `chf-kable-split` class. The
+    first row is the exception: given a new page it left the caption and header behind on a page
+    paged.js hides (pagedown's `hideEmptyTables()`), and the PDF printed no caption; broken in
+    place, below the caption and header, it printed whole with the caption (code-check round 3,
+    one print each). So the class's rule is `break-before: auto` on the first body row.
   - **chef's estimate** (`chf_kable_height()`): most rows within 1 px of Chrome's; near a page
     tall the worst was 12 px short (one line at 9 px), and very tall rows up to 3.5 % short. A row
     is split when row + header + 8 px (and, for the first row, the caption) is within three
