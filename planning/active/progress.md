@@ -13,3 +13,4 @@
 - `devtools::test()` on 0576fe3 (NOT_CRAN=true, macOS): 101 tests, 0 failed, 0 errors, 1 skipped (chef#13); lintr: no lints in either touched file
 - CI run 44174456541 on the test-only commit: the new test red, naming two of the five detritus dirs; pushing the fix
 - Plan review (background) delivered: macOS Chrome leaks into the per-user temp dir, so the probe was wrong; verified by listing it. Revised test (own TMPDIR, Linux only) and helper (TMPDIR = tempdir()); findings.md "Correction"
+- Code-check round 1: one finding (rewritten test never seen red); proved with throwaway PR #29, run 44176530587 red; closed. CI on aa49ae7 (run 44176130735): detritus OK, Status OK

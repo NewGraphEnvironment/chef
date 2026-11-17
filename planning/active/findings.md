@@ -78,3 +78,17 @@ What changed because of it:
 - **Out of scope:** the macOS leak itself (dirs pile up in the per-user temp dir on every
   local render; R CMD check does not inspect it). Confining it would mean setting Chrome's
   macOS temp override and a short dir, unverified here.
+
+## The rewritten test goes red without the fix, and green with it (2026-11-17)
+
+Code-check round 1 noted that the red run above (44174456541) tested the first version of the
+test, which aa49ae7 rewrote. So the current test (aa49ae7) was run once on CI with the helper's
+`with_envvar` wrapper removed, on a throwaway branch and draft PR (chef PR #29, closed, branch
+deleted): run 44176530587 failed at `test-chf_kable.R:512` with
+`com.google.Chrome.chrome_chrome_url_fetcher_.bvJ8ZE` in the test's own `TMPDIR`, beside the
+detritus NOTE (`Status: 1 ERROR, 1 NOTE`).
+
+With the fix: run 44175322122 (517407a, Chrome's `TMPDIR` = the per-test dir) and run
+44176130735 (aa49ae7, `TMPDIR` = `tempdir()`) both read `checking for detritus in the temp
+directory ... OK`, `Status: OK`, `[ FAIL 0 | WARN 0 | SKIP 1 | PASS 329 ]`; the one skip is
+chef#13's, so the paged tests and the new test ran.

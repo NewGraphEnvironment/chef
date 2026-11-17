@@ -72,7 +72,7 @@ That fallback is mechanism, chosen by the probe and reported in the PR.
 
 ## Phase 3: Verify on CI and close out
 
-- [ ] Open the PR into `scaffold`; read the R CMD check log: no `checking for detritus`
+- [x] Open the PR into `scaffold`; read the R CMD check log: no `checking for detritus`
       NOTE, `Status: OK`.
 - [ ] `/code-check branch`, `/planning-archive`, `/gh-pr-push`.
 
