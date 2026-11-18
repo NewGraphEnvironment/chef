@@ -4,6 +4,8 @@ Does a Quarto book (1.9 or later) render to Typst with the test table from #1 pr
 
 ## Decided at the gate (owner, 2026-11-17)
 
+- **juice (decided mid-run, 2026-11-18):** RStudio's bundled Quarto cannot run its CSS-inlining step (juice); when juice is made to run it drops a large HTML table. The grid runs as our machines do (juice failing), with juice-on spot runs of `kable_html` and gt to measure the drop. The three defects (lockfile, 64 KiB cut, orange-book author) get `upstream-draft` issues in our forks, and a chef issue points to them for later.
+
 - **Quarto 1.10.19, through RStudio 2026.11.0-203**, installed on each machine by our machine-setup scripts, which keep one Quarto per machine (RStudio's bundled copy, versioned by their RStudio pin). The pin change is its own issue in the machine-setup repo, planned in a separate session.
 - **Version:** 1.10.19 only. 1.11's `lot:` for Typst is recorded as the next thing to check, not tested.
 - **Outputs overwrite in place.** Git keeps the 1.8.25 results. `git diff checks_quarto.csv` is the comparison. No guard: each row already records its Quarto, Typst and Pandoc versions.
@@ -38,6 +40,7 @@ Measured from orange-book at v1.10.19 (findings, "orange-book's page"): A4 paper
 - [ ] `Rscript research/table-engine/run_quarto.R`: the grid plus the control, in place, about 35 min. If 1.10.19 accepts kableExtra for Typst, lift `run_quarto.R`'s base-size-only line and run its whole grid (G7).
 - [ ] Then `run_book.R`, then `check_outputs.R`. `checks.csv` gains no change to an existing row (it is stale by #10's six PDFs, findings), and is restored. Every `ok` Typst row's PDF is newer than the start, and every other row has none (A8).
 - [ ] Compare old and new by script, not by eye (review, Coverage): join `checks_quarto.csv` and `results_quarto.csv` on stem and output against the re-baseline commit's copies, write the table of what moved to `findings.md`, and commit the outputs.
+- [ ] juice-on spot runs (`CHEF_JUICE=on`, `only=`): `q_kable_html`, `q_kable_html_cut300`, `q_gt`, `q_gt_cut300`, `q_kable_html_c9_brk_keep`, `q_gt_c9_brk_keep`.
 - [ ] Look at the book's table and List of Tables pages as images before the write-up (G5, A5): the caption's form, a running header or page number counted as a split row or overflow, hyphenated header words.
 
 ## Phase 3: The 7 pt rows-kept-whole hang

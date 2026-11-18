@@ -18,6 +18,8 @@
 dir_eng <- normalizePath("research/table-engine", mustWork = TRUE)
 quarto <- Sys.getenv("QUARTO", "/Applications/RStudio.app/Contents/Resources/app/quarto/bin/quarto")
 stopifnot(file.exists(quarto))
+# As run_quarto.R's grid: juice left failing, as on these machines (run_quarto.R, "juice").
+Sys.unsetenv("DENO_NO_PACKAGE_JSON")
 
 path <- "kable_html"
 ncol <- 9L
@@ -69,7 +71,8 @@ render_book <- function(to, lot = "raw") {
     if (length(typ) == 1) file.copy(typ, f_typ) else
       warning(stem, ": expected one kept .typ, found ", length(typ), call. = FALSE)
   }
-  msg <- if (ok) "" else substr(gsub("\\s+", " ", gsub("\033\\[[0-9;]*m", "", r$stderr)), 1, 300)
+  msg <- if (ok) (if (grepl("Running juice failed", r$stderr, fixed = TRUE)) "juice failed" else "") else
+    substr(gsub("\\s+", " ", gsub("\033\\[[0-9;]*m", "", r$stderr)), 1, 300)
   data.frame(
     stem = stem, path = path, truncate = 0L, ncol = ncol, font_pt = 9, breakable = TRUE, rowkeep = TRUE,
     colwidths = "default", output = to,

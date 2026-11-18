@@ -27,10 +27,22 @@
 # is_html_prefered(), the same file in Quarto 1.8.25 and 1.10.19), so every Typst variant
 # would fail the same way.
 #
+# juice (chef#4). For Typst, Quarto inlines each raw HTML table's CSS by running
+# share/scripts/juice.ts with Deno. Under RStudio's bundled Quarto, Deno finds RStudio's
+# own package.json above the script and fails to write deno.lock into the root-owned
+# app, so juice never runs, the table reaches Typst without its CSS (gt's styles), and
+# the render still exits 0. DENO_NO_PACKAGE_JSON=1 lets juice run, but then juice cuts
+# text out of a long cell at 64 KiB of HTML and Quarto drops the whole table with a
+# warning (research/table-engine.md, "Quarto with Typst"). So the grid runs as these
+# machines do, with the variable unset and juice failing; CHEF_JUICE=on sets it and
+# adds "_juice" to each stem, for spot runs that measure the drop. A render whose log
+# says juice failed records "juice failed" in `message` even when it printed.
+#
 # Usage, from the repo root:
 #   Rscript research/table-engine/run_quarto.R                  # the whole grid
 #   Rscript research/table-engine/run_quarto.R kable_md         # one path
 #   Rscript research/table-engine/run_quarto.R only=q_gt_brk    # one stem (both outputs where defined)
+#   CHEF_JUICE=on Rscript research/table-engine/run_quarto.R only=q_gt    # as q_gt_juice
 
 dir_eng <- normalizePath("research/table-engine", mustWork = TRUE)
 dir_typ <- file.path(dir_eng, "out", "typst")
@@ -40,6 +52,10 @@ dir.create(dir_web, recursive = TRUE, showWarnings = FALSE)
 
 quarto <- Sys.getenv("QUARTO", "/Applications/RStudio.app/Contents/Resources/app/quarto/bin/quarto")
 stopifnot(file.exists(quarto))
+juice <- Sys.getenv("CHEF_JUICE", "off")
+stopifnot(juice %in% c("on", "off"))
+# Set or cleared here, the quarto processes below inherit it.
+if (juice == "on") Sys.setenv(DENO_NO_PACKAGE_JSON = "1") else Sys.unsetenv("DENO_NO_PACKAGE_JSON")
 first_line <- function(args) {
   r <- processx::run(quarto, args, timeout = 60, error_on_status = FALSE)
   if (r$status != 0) stop("`quarto ", paste(args, collapse = " "), "` failed: ", r$stderr)
@@ -85,6 +101,7 @@ runs$stem <- paste0(
 )
 runs <- runs[order(runs$path, runs$truncate, runs$size, runs$breakable, runs$rowkeep, runs$colwidths, runs$output), ]
 if (length(only)) runs <- runs[runs$stem == only, ]
+if (juice == "on") runs$stem <- paste0(runs$stem, "_juice")
 stopifnot(nrow(runs) > 0, !anyDuplicated(paste(runs$stem, runs$output)))
 
 timeout_render <- 300
@@ -108,7 +125,8 @@ render <- function(dir_src, files, qmd, out_file, render_args) {
   made <- file.path(work, out_name)
   status <- if (isTRUE(r$timeout)) "timeout" else if (identical(r$status, 0L) && file.exists(made)) "ok" else "error"
   if (status == "ok") file.copy(made, out_file, overwrite = TRUE)
-  msg <- if (status == "ok") "" else {
+  juice_failed <- grepl("Running juice failed", r$stderr, fixed = TRUE)
+  msg <- if (status == "ok") (if (juice_failed) "juice failed" else "") else {
     e <- strsplit(r$stderr, "\n", fixed = TRUE)[[1]]
     e <- gsub("\033\\[[0-9;]*m", "", e)
     paste(utils::tail(e[grepl("error", e, ignore.case = TRUE) | seq_along(e) > length(e) - 3], 4), collapse = " ")

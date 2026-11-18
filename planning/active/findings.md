@@ -77,6 +77,18 @@ Two defects, neither reported in `quarto-dev/quarto-cli`, `rstudio/rstudio` or `
 1. **A Typst book with no author does not compile.** `error: expected content, found array` at `@preview/orange-book:0.7.1/lib.typ:584:48` (`#text(size: title-main-3, weight: "bold", author)`): `book()` defaults `author: ()`, and `typst-show.typ` passes `author` only when the book has one. Both book renders failed this way; with `author: "chef"` in `book/_quarto.yml` the book compiles.
 2. **`juice` cannot run from RStudio's bundled Quarto, so HTML tables reach Typst without their CSS.** For Typst output, Quarto inlines each raw HTML table's `<style>` CSS with `quarto run share/scripts/juice.ts` (`src/resources/filters/normalize/astpipeline.lua:47-82, 110`, v1.10.19). Deno finds RStudio's own `package.json` in `/Applications/RStudio.app/Contents/Resources/app/`, above the script, and tries to write `deno.lock` beside it: `Failed writing lockfile ... Operation not permitted (os error 1)`. The app is `root:admin` (kdot installs it with `sudo cp -R`). Quarto logs `(E) Running juice failed`, keeps the un-inlined HTML (`:70-72`) and the render exits 0. Reproduced on `juice.ts` alone, outside the sandbox: it fails by default, and with `DENO_NO_PACKAGE_JSON=1` it inlines (`<td style="color: red;">`). It affects gt (its styles are in a `<style>` block); `kable_html` carries no CSS. 1.8.25 ran the same `juice` step (`astpipeline.lua` at v1.8.25), so whether the 1.8.25 gt runs had their CSS depends on how that install was owned, which can no longer be checked.
 
+## With juice running, Quarto drops a large HTML table (2026-11-18 00:00-00:20 UTC)
+
+Owner chose (2026-11-17): run the grid with `DENO_NO_PACKAGE_JSON=1` so juice runs, plus gt's base cases as-is. The first book render under it printed an empty figure: 9 pages, no crossing id, `#figure([\n], ...)` in the kept `.typ`, and Quarto's warning `Unable to parse table from raw html block: skipping.` (`share/filters/main.lua:9929`, the `#tableDoc.blocks ~= 1` branch), exit 0. The same book with juice failing printed all 120 ids on 38 pages.
+
+Traced by hand, in scratch:
+
+- juice on the book's 9-column `kable_html` table (67,125 bytes, all ASCII) returns 65,966 bytes. The output matches the input up to byte 64,376, then resumes at input byte 65,536: the 1,159 bytes before the 64 KiB mark are gone, inside a long comment cell. Quarto's preprocessing then yields 3,514 blocks from `pandoc.read(..., "html+raw_html")` instead of one Table, so the table is skipped.
+- Not `quarto run`: a script printing 50, 70 and 200 KB through `quarto run` delivered every byte, to a file and to a pipe.
+- Minimal case: a one-column table of short rows passes at 43, 49 and 87 KB. With one long cell placed to straddle byte 65,536, juice drops 2,511 bytes for a 5,000-character cell; cells of 500 and 2,000 characters, and a 5,000-character cell ending before the boundary, pass intact.
+
+So on 1.10.19, with juice running as designed, a raw HTML table whose long cell crosses 64 KiB of HTML is dropped from the Typst output with only a warning. With juice failing, as under RStudio's bundled Quarto on our machines, the table survives without its CSS. The full-comment HTML tables in the grid are well past 64 KiB.
+
 ## Errors Encountered
 
 | Error | Resolution |
