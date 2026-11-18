@@ -65,8 +65,8 @@ these from the shipped script.
   the heading stayed alone on the page before. Reading the heading's own `data-break-after` fixed
   it: at 5 and 13 the heading, caption and row 1 share a page.
 - **Pre-existing, not B's (same under none):** with a level-2 heading right before the table at the
-  chapter's start (0 paragraphs), the caption and rows 1-3 print twice, after a blank page. To file
-  as its own issue.
+  chapter's start (0 paragraphs), the caption and rows 1-3 print twice, after a blank page. Filed
+  as #38.
 - **Row 1 fitting no page (chef marks nothing, as an estimate miss would):** both ways the report
   stops printing after row 1 (19 ids missing). B moves the table once (guard a), and that adds one
   blank page; no loop. Documented as the residual.

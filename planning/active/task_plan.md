@@ -114,10 +114,10 @@ What exploration found:
 
 ## Phase 4: Docs
 
-- [ ] `research/table-engine.md`: a dated revision under the tall-row section, with the probe,
+- [x] `research/table-engine.md`: a dated revision under the tall-row section, with the probe,
       the candidates' numbers and the verdict, and the upstream fork named.
-- [ ] `research/README.md` row for the new probe, if the index lists probes.
-- [ ] CLAUDE.md's print sentence ("keeps rows whole … except one too tall") gains what a table
+- [x] `research/README.md` row for the new probe, if the index lists probes.
+- [x] CLAUDE.md's print sentence ("keeps rows whole … except one too tall") gains what a table
       whose first row misses its page does.
 
 ## Owed at the end (reported, done after merge)

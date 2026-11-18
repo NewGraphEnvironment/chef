@@ -14,4 +14,9 @@
   (package root, all_files = FALSE); four tests. test-chf_kable.R 76 tests, 0 failed, 1 skip
   (Linux only). Restore-the-bug: handler off -> the low-table test fails (2); guards off -> the
   no-loop test errors (print timeout). No lint added.
-- Next: Phase 3 (pagedown fork and draft), Phase 4 docs
+- Phase 3: fork NewGraphEnvironment/pagedown, branch move-empty-table-fragment (7fbf08b), draft
+  NewGraphEnvironment/pagedown#1 (upstream-draft); soul upstream-projects entry (58315114); fork
+  probed (F, FB) and the draft's reprex verified. Nothing posted upstream.
+- Phase 4: research/table-engine.md, research/README.md, CLAUDE.md; filed #38 (a table right after
+  a heading at a chapter's start prints twice, pre-existing)
+- Next: Validation (full tests, /code-check branch, check), archive, PR
