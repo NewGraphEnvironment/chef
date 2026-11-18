@@ -14,7 +14,7 @@ Does a Quarto book (1.9 or later) render to Typst with the test table from #1 pr
 
 - [x] File the machine-setup issue: raise the RStudio pin to `2026.11.0-203` (bundles Quarto 1.10.19) and upgrade RStudio on each machine, one at a time. The R pin is already met, so only RStudio moves.
 - [x] Start a separate session to plan that issue, and report its link. The machine change stays the owner's.
-- [ ] Wait for this machine's bundled Quarto (`/Applications/RStudio.app/Contents/Resources/app/quarto/bin/quarto --version`) to read 1.10.19. This uses a background `until` waiter with a cap, re-read in the foreground before going on. If it caps, report and stop with the branch pushed.
+- [x] Wait for this machine's bundled Quarto (`/Applications/RStudio.app/Contents/Resources/app/quarto/bin/quarto --version`) to read 1.10.19. This uses a background `until` waiter with a cap, re-read in the foreground before going on. If it caps, report and stop with the branch pushed. (Read 1.10.19 at 2026-11-17 23:48 UTC, re-read in the foreground.)
 
 ## Phase 1: Harness ready for 1.10.19
 
@@ -68,7 +68,7 @@ Measured from orange-book at v1.10.19 (findings, "orange-book's page"): A4 paper
 
 - [x] Tests pass. The package code is untouched; R CMD check runs on the PR. (No diff under `R/`, `tests/`, `DESCRIPTION`, `NAMESPACE` or `man/` against `origin/scaffold`.)
 - [x] `/code-check branch` clean (four rounds, ended by round 4's enumeration of 77 claims; `review-round1.md` to `review-round4.md`)
-- [ ] PWF checkboxes match landed work
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 Verification:
