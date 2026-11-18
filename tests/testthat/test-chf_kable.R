@@ -890,10 +890,11 @@ test_that("a first row taller than a page prints with the numbered caption and i
 # (research/table-engine/probe_caption_low.R).
 test_that("the dependency carries the paged.js handler, which waits for paged.js", {
   dep <- chf_kable_dependency()
-  expect_identical(dep$script, "js/chf_kable.js")
-  expect_identical(dep$stylesheet, "css/chf_kable.css")
-  # Served from the package's root, so only the two files may be copied into a book.
-  expect_false(dep$all_files)
+  expect_identical(dep$script, "chf_kable.js")
+  expect_identical(dep$stylesheet, "chf_kable.css")
+  # Shiny serves the dependency's whole directory, whatever all_files says, so it holds only these.
+  expect_setequal(list.files(dep$src$file, recursive = TRUE, all.files = TRUE),
+                  c("chf_kable.css", "chf_kable.js"))
   js <- paste(readLines(file.path(dep$src$file, dep$script)), collapse = "\n")
   # The dependency joins the web book too, where paged.js is absent.
   expect_match(js, "if (typeof window === \"undefined\" || !window.Paged", fixed = TRUE)

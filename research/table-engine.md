@@ -706,7 +706,7 @@ a time.
   | `break-before: avoid` on row 1 (alone, or with `thead { break-after: avoid }`) | lost at 3, 5, 7, 13 | none: paged.js takes break-before/after out of the CSS, steps back one node to the thead, and pagedown moves a break in a thead past it again |
   | `break-inside: auto` on row 1 | kept | row 1 split at 3, 5, 7; its id lost at 13 |
   | `.chf-kable { break-inside: avoid }` | kept | tables that fit start a page later (at 0 and 10, and a short-row table), leaving a gap |
-  | a paged.js handler that moves the table whole (chef's `inst/js/chf_kable.js`) | kept, once, on row 1's page | page count unchanged |
+  | a paged.js handler that moves the table whole (chef's `inst/chf_kable/chf_kable.js`) | kept, once, on row 1's page | page count unchanged |
   | pagedown's `hooks.js` moving the table instead of hiding it | as the handler | as the handler |
 
   chef ships the handler. It runs after pagedown's handler (it registers later, and paged.js runs

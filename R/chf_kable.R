@@ -778,14 +778,14 @@ chf_pandoc_abbreviations <- c(
 
 # The stylesheet that keeps a chf_kable() table's rows whole across pages, and the paged.js handler
 # that moves a table whole to the next page when its first row does not fit below its caption
-# (#34). Served from the package's root with all_files = FALSE, so only these two files are copied.
+# (#34). Their directory holds nothing else: Shiny serves a dependency's whole directory, whatever
+# all_files says.
 chf_kable_dependency <- function() {
   htmltools::htmlDependency(
     name = "chef-kable",
     version = getNamespaceVersion("chef")[[1]],
-    src = c(file = system.file(package = "chef")),
-    stylesheet = "css/chf_kable.css",
-    script = "js/chf_kable.js",
-    all_files = FALSE
+    src = c(file = system.file("chf_kable", package = "chef")),
+    stylesheet = "chf_kable.css",
+    script = "chf_kable.js"
   )
 }

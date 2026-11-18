@@ -8,7 +8,7 @@
 # a letter page with 30 mm margins, chef from the source tree through pkgload) prints the bundled
 # table through chf_kable() after 0 to 14 paragraphs of prose. Candidates:
 #
-#   none  chef's stylesheet alone (chef's paged.js handler, inst/js/chf_kable.js, blanked)
+#   none  chef's stylesheet alone (chef's paged.js handler, inst/chf_kable/chf_kable.js, blanked)
 #   A1    none + `.chf-kable tbody > tr:first-child { break-before: avoid; }`
 #   A2    A1 + `.chf-kable thead { break-after: avoid; }`
 #   E     none + `.chf-kable { break-inside: avoid; }`
@@ -48,9 +48,13 @@ arg <- function(key) sub(paste0("^", key, "="), "", grep(paste0("^", key, "="), 
 dir_repo <- normalizePath(".", mustWork = TRUE)
 dir_eng <- file.path(dir_repo, "research", "table-engine")
 stopifnot(file.exists(file.path(dir_repo, "DESCRIPTION")),
-          file.exists(file.path(dir_repo, "inst", "js", "chf_kable.js")))
+          file.exists(file.path(dir_repo, "inst", "chf_kable", "chf_kable.js")))
+# The default output is the committed full run, so only a run with no selection writes it.
+full <- !any(grepl("^(before|cases)=", args)) && length(setdiff(args, grep("=", args, value = TRUE))) == 0
+if (!length(arg("out")) && !full) stop("a run of a subset needs out=<file>: it would overwrite the full run's results")
 f_out <- if (length(arg("out"))) arg("out") else file.path(dir_eng, "results_caption_low.csv")
 k_arg <- arg("keep")
+if (length(k_arg) && !dir.exists(k_arg)) stop("keep= names no directory: ", k_arg)
 f_fork <- arg("hooks")
 source(file.path(dir_repo, "tests", "testthat", "helper-render.R"))
 
@@ -169,7 +173,7 @@ print_one <- function(cand, before, case) {
   )))
   # An unbundled book lands beside index.Rmd, its scripts under <book>_files.
   libs <- list.files(dirname(html), recursive = TRUE, full.names = TRUE)
-  f_chef <- grep("chef-kable[^/]*/js/chf_kable\\.js$", libs, value = TRUE)
+  f_chef <- grep("chef-kable[^/]*/chf_kable\\.js$", libs, value = TRUE)
   stopifnot(length(f_chef) == 1)
   if (!cand %in% c("B", "FB")) writeLines("// blanked by probe_caption_low.R", f_chef)
   if (cand %in% c("F", "FB")) {
@@ -192,7 +196,8 @@ print_one <- function(cand, before, case) {
   }, error = function(e) "error")
   print_s <- round(as.numeric(difftime(Sys.time(), t0, units = "secs")), 1)
   if (length(k_arg) && file.exists(pdf)) {
-    file.copy(pdf, file.path(k_arg, sprintf("%s_%d_%s.pdf", cand, before, case)), overwrite = TRUE)
+    kept <- file.copy(pdf, file.path(k_arg, sprintf("%s_%d_%s.pdf", cand, before, case)), overwrite = TRUE)
+    if (!kept) warning("could not keep the PDF of ", cand, " ", before, " ", case)
   }
   got <- if (res == "ok") {
     pages_text <- pdftools::pdf_text(pdf)
@@ -229,6 +234,7 @@ print_one <- function(cand, before, case) {
 runs <- expand.grid(cand = cands, before = befores, case = case_set, stringsAsFactors = FALSE)
 # The short-row control needs one position only.
 runs <- runs[runs$case != "short" | runs$before == befores[ceiling(length(befores) / 2)], ]
+if (nrow(runs) == 0) stop("the arguments select no runs")
 out <- list()
 for (j in seq_len(nrow(runs))) {
   r <- print_one(runs$cand[j], runs$before[j], runs$case[j])
