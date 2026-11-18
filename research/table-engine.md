@@ -5,7 +5,7 @@
 2026-11-17 (Markdown in a cell; row height), 2026-11-18 (Typst on Quarto 1.10.19, the book; a
 table starting low on a page) · **Issues:** #1, #3, #4, #6, #7, #9, #10, #13, #18, #19, #22, #26,
 #34, #36 · **Produced by:** `research/table-engine/probe_caption_low.R` for a table starting low
-on a page (runs 2026-11-18 14:37–15:18 UTC, `results_caption_low.csv`,
+on a page (runs 2026-11-18 16:33–16:42 UTC on the shipped handler, `results_caption_low.csv`,
 `results_caption_low_cases.csv`, `results_caption_low_fork.csv`);
 `research/table-engine/probe_markdown_cells.R` for Markdown in a cell (run 2026-11-17,
 `results_markdown_cells.csv`, pandoc 3.9.0.2);
@@ -709,14 +709,19 @@ a time.
   | a paged.js handler that moves the table whole (chef's `inst/chf_kable/chf_kable.js`) | kept, once, on row 1's page | page count unchanged |
   | pagedown's `hooks.js` moving the table instead of hiding it | as the handler | as the handler |
 
-  chef ships the handler. It runs after pagedown's handler (it registers later, and paged.js runs
-  handlers in that order), takes the empty part off the page and starts the next page at the
-  table, with a heading right before it (paged.js records the heading's `break-after: avoid` on
-  the heading as `data-break-after`, not on the table, which it marks undisplayed) and the
-  caption-only tables a caption of several pieces leaves in front. It moves a table at most once,
-  only when something prints before it on the page, and never a part resumed from an earlier
-  page; without the first two guards a first row too tall for any page was moved on every page
-  and the print timed out. Re-run on #13's cases, the handler printed the same pages, ids and
+  chef ships the handler. It acts while paged.js finds where a page overflows (its `onOverflow`
+  hook): when the overflow would take every body row of a chef table off the page, it starts the
+  overflow before the table instead, so paged.js cuts the whole table from the page before any
+  other handler reads it. A first version moved the table afterwards, in `afterPageLayout`, after
+  paged.js's own handlers had read the page: a heading that moved with the table then kept its old
+  page in the table of contents and the running heads (code-check round 3, measured), and a
+  section opened by the moved heading left an empty copy of itself, holding the id bookdown gives
+  the section, on the old page, where the contents resolved it. So the handler moves a heading
+  right before the table (paged.js records the heading's `break-after: avoid` on the heading as
+  `data-break-after`, not on the table, which it marks undisplayed), the section it opens, and the
+  caption-only tables a caption of several pieces leaves in front. It moves only when something
+  prints before them on the page, and never a part resumed from an earlier page; paged.js itself
+  stops at a break that would start the next page where this one started. Re-run on #13's cases, the handler printed the same pages, ids and
   splits as the stylesheet alone for a tall row 1 and a tall row 5, and kept the caption the
   stylesheet lost with a footnote, with a caption of two pieces, with a heading before the table
   and in the 120-row table (no row printed twice). A row 1 too tall for any page that chef does
@@ -725,7 +730,8 @@ a time.
   blank page there. Unrelated to the handler, a level-2 heading right before the table at the
   start of a chapter printed the caption and the first three rows twice, after a blank page, with
   or without it (#38). The same fix in `hooks.js` is on a branch of our fork of pagedown
-  (`move-empty-table-fragment`); with it chef's handler does nothing.
+  (`move-empty-table-fragment`), also in `onOverflow`: with it the prints are the same, and chef's
+  handler, which runs after pagedown's, makes the same move.
 - The width check (#10) does not allow for inline formatting pandoc renders in a cell (a code
   span is monospace: `` `code_value_long` `` reads 6.9 px narrow at 12 px), for HTML under
   `escape = FALSE`, or for kableExtra styling added after `chf_kable()` returns (bold, indent).

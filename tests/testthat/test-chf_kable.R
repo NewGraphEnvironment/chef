@@ -1002,8 +1002,9 @@ test_that("a first row that fits no page is moved once, and the print ends", {
              1L)
 })
 
-# The handler registers after pagedown's own (hooks.js), so it sees the part of the table pagedown
-# hid; paged.js runs handlers in the order they register.
+# The handler registers with paged.js when its script runs, so the script must come after paged.js
+# and pagedown's hooks.js, which pagedown loads together; loaded before them it finds no `Paged`
+# and does nothing.
 test_that("in the paged PDF's HTML chef's handler loads after pagedown's hooks", {
   skip_without_render()
   html <- render_chf_kable(read_pscis()[1:5, ], "paged", print = FALSE)
