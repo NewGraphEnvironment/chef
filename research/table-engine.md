@@ -5,7 +5,7 @@
 2026-11-17 (Markdown in a cell; row height), 2026-11-18 (Typst on Quarto 1.10.19, the book; a
 table starting low on a page) · **Issues:** #1, #3, #4, #6, #7, #9, #10, #13, #18, #19, #22, #26,
 #34, #36 · **Produced by:** `research/table-engine/probe_caption_low.R` for a table starting low
-on a page (runs 2026-11-18 16:33–16:42 UTC on the shipped handler, `results_caption_low.csv`,
+on a page (runs 2026-11-18 17:19–17:27 UTC on the shipped handler, `results_caption_low.csv`,
 `results_caption_low_cases.csv`, `results_caption_low_fork.csv`);
 `research/table-engine/probe_markdown_cells.R` for Markdown in a cell (run 2026-11-17,
 `results_markdown_cells.csv`, pandoc 3.9.0.2);

@@ -19,4 +19,16 @@
   probed (F, FB) and the draft's reprex verified. Nothing posted upstream.
 - Phase 4: research/table-engine.md, research/README.md, CLAUDE.md; filed #38 (a table right after
   a heading at a chapter's start prints twice, pre-existing)
-- Next: Validation (full tests, /code-check branch, check), archive, PR
+- Validation: full suite 128 tests 0 failed (before review fixes); devtools::check 0/0/1 (the note
+  is "unable to verify current time", the check's time server, not the package)
+- /code-check branch: round 1 clean; round 2: Shiny serves a dependency's whole src dir (moved the
+  two files to inst/chf_kable/), probe output guards; round 3: the move ran after paged.js's own
+  handlers read the page, so a moved heading kept its old page in the contents and running heads
+  (moved to onOverflow, section climbs with its heading); round 4 (inside round 3's fix): heading
+  and section steps ran once each, and the content-before guard was untested though it keeps
+  paged.js from dropping the rest of the document (both fixed, tests added; caption-piece step
+  removed as measured unnecessary). Probe re-run on the final onOverflow handler 16:33-16:42Z.
+- Fork moved to onOverflow too (eadd634); soul entry revised (0f8b7136); #38 widened.
+- Owner asked whether to fold #33 and #32 in (their bodies gained an Order section today naming
+  one move); recommended finishing #34 first; answer pending.
+- Next: mutation table on the final handler, fork re-probe, archive, PR

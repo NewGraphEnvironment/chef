@@ -102,9 +102,36 @@ render test placed by a fixed-height spacer with a precondition that it reached 
 script's order after hooks.js; packaging and the `cache = TRUE` roxygen; the page-top residual
 documented; Phase 3 ports the measured patch with the guards.
 
+## Code check: how the loop ended (2026-11-18)
+
+| Round | Findings | Fixed | Accepted | Inside previous fix? |
+|---|---|---|---|---|
+| 1 | 0 | 0 | 0 | — |
+| 2 | 3 (Shiny serves the dependency's whole dir; probe CSV overwrite; probe keep= silent) | 3 | 0 | n |
+| 3 | 1 (move after paged.js's handlers read the page: stale contents and running heads) | 1 | 0 | n |
+| 4 | 2 (heading/section steps ran once each; content guard untested, and the comments misdescribed paged.js's stop) | 2 | 0 | y (round 3's fix) |
+
+Round 4 found defects inside round 3's fix, so the loop ended on an enumeration: every guard and
+step of `inst/chf_kable/chf_kable.js` removed in turn, `test-chf_kable.R` run against each
+(17:11-17:18Z UTC, on the final handler):
+
+| mutation | tests that go red |
+|---|---|
+| M1 handler not registered | the low table; the moved heading's contents page; nested headings |
+| M2 no "something prints before what moves" | headings opening the page: the rest still prints |
+| M3 no step back to a `break-after: avoid` heading | the moved heading's contents page; nested headings |
+| M4 no climb to the section a heading opens | the moved heading's contents page; nested headings |
+| M5 no "not a part resumed from an earlier page" | none: unreachable, since a resumed part opens its page and M2's check already stops it |
+| M6 no "a row stays on the page" check | the 120-row table starts on the page of the sentence before it |
+
+The caption-piece step (moving the caption-only tables of a caption of several pieces) was removed
+in round 4's fix: its mutation turned nothing red, and the probe printed the two-piece case the
+same with pagedown's fork, which has no such step.
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
 | `length(f_hooks) == 1 is not TRUE` (candidate C) | An unbundled book lands beside index.Rmd, not in `_out`: look under `dirname(html)` |
+| `let start = table;` dropped by an edit: the handler threw at run time, its try/catch swallowed it | Caught on reading the function back; the low-table test would also have gone red |
 | `montage: unable to read font` | `magick a.png b.png +append out.png` |
