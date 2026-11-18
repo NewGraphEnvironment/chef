@@ -71,6 +71,24 @@ these from the shipped script.
   stops printing after row 1 (19 ids missing). B moves the table once (guard a), and that adds one
   blank page; no loop. Documented as the residual.
 
+## Probe 3: pagedown's fix on our fork (2026-11-18)
+
+`results_caption_low_fork.csv` (42 prints, 15:14-15:18Z UTC): F (the fork's `hooks.js` from
+branch `move-empty-table-fragment`, chef's handler blanked) matches B in every case and position;
+FB (fork and chef's handler) matches F, so chef's handler does nothing once pagedown moves the
+table. The draft's reprex (plain `knitr::kable()`, `html_paged`, rows kept whole, 15 words in five
+narrow columns of row 1): stock pagedown 0.24 printed no caption at 12 and 18 paragraphs, the fork
+printed it on the table's page with the same page count. Two first tries at a reprex were rows
+taller than a page (30 and 60 words), the residual case: there the fork, like chef's handler,
+moves the table once and leaves a blank page.
+
+- Fork: `NewGraphEnvironment/pagedown`, branch `move-empty-table-fragment` at `7fbf08b`, from
+  upstream `main` at `847c9ea`. Draft: `NewGraphEnvironment/pagedown#1`, label `upstream-draft`.
+  Nothing posted upstream.
+- soul `research/upstream-projects.md` gained the pagedown entry (soul `58315114`). Yihui also
+  holds our open DT issue `#1184` (no reply), so the upstream issue waits by the
+  one-item-per-maintainer rule unless the owner decides otherwise.
+
 ## Plan review (review-34.md), folded 2026-11-18
 
 Verified before folding: `rebuildAncestors` sets `data-split-from` on a resumed table

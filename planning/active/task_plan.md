@@ -100,17 +100,17 @@ What exploration found:
 
 ## Phase 3: Upstream (fork + draft; nothing posted)
 
-- [ ] Homework, kept in soul's `research/upstream-projects.md` (its own commit in soul):
+- [x] Homework, kept in soul's `research/upstream-projects.md` (its own commit in soul):
       pagedown's contributors, stated policy, AI use, current load and response pace. Read upstream
       `#321` and `#299`.
-- [ ] Fork rstudio/pagedown to NewGraphEnvironment. On a branch from upstream's default, fix
+- [x] Fork rstudio/pagedown to NewGraphEnvironment. On a branch from upstream's default, fix
       `hideEmptyTables()` to move an empty fragment's table to the next page rather than hide
       it, porting the measured patch with guards (a) to (d) and removing the fragment. Test it
       beside chef's handler (chef's must then do nothing). No planning files, and no `#N` in its
       commits.
-- [ ] Fork issue labelled `upstream-draft`: about 200 words, with thanks, a reprex, the options
+- [x] Fork issue labelled `upstream-draft`: about 200 words, with thanks, a reprex, the options
       as we see them, an offer of a pull request, and a sentence saying Claude Code helped.
-- [ ] Report the draft to the owner. Upstream items in chef's GitHub text stay backticked.
+- [x] Report the draft to the owner. Upstream items in chef's GitHub text stay backticked.
 
 ## Phase 4: Docs
 

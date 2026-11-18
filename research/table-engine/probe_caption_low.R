@@ -15,6 +15,8 @@
 #   B     chef as shipped: the stylesheet and the handler, which moves the table whole
 #   C     none, with pagedown's hooks.js patched to move an empty part's table (unguarded)
 #   D     none + `.chf-kable tbody > tr:first-child { break-inside: auto; }` (row 1 breaks in place)
+#   F     none, with pagedown's hooks.js replaced by the file `hooks=` names (a fork's fix)
+#   FB    F with chef's handler too, which must then do nothing
 #
 # Cases (the table, and what is around it):
 #   row1                row 1's comment cut to about 1,050 characters, start and end markers
@@ -37,7 +39,7 @@
 #
 # Usage, from the repo root:
 #   Rscript research/table-engine/probe_caption_low.R [candidates...] [before=0,4,8] [cases=row1,short]
-#     [keep=<dir>] [out=<file>]
+#     [keep=<dir>] [out=<file>] [hooks=<path to a hooks.js>]
 # With keep=, each PDF is copied there as <candidate>_<before>_<case>.pdf, for reading by eye.
 # Writes research/table-engine/results_caption_low.csv unless out= names a file.
 
@@ -49,6 +51,7 @@ stopifnot(file.exists(file.path(dir_repo, "DESCRIPTION")),
           file.exists(file.path(dir_repo, "inst", "js", "chf_kable.js")))
 f_out <- if (length(arg("out"))) arg("out") else file.path(dir_eng, "results_caption_low.csv")
 k_arg <- arg("keep")
+f_fork <- arg("hooks")
 source(file.path(dir_repo, "tests", "testthat", "helper-render.R"))
 
 cands <- setdiff(args, grep("=", args, value = TRUE))
@@ -69,7 +72,7 @@ para <- paste(
 )
 
 css_extra <- list(
-  none = character(), B = character(), C = character(),
+  none = character(), B = character(), C = character(), F = character(), FB = character(),
   A1 = ".chf-kable tbody > tr:first-child { break-before: avoid; }",
   A2 = c(".chf-kable tbody > tr:first-child { break-before: avoid; }",
          ".chf-kable thead { break-after: avoid; }"),
@@ -88,7 +91,8 @@ cases <- list(
   two_piece = list(at = 1L, n = 1025L, cap2 = TRUE),
   row1_tall_unmarked = list(at = 1L, reps = 2L, height = 1e5)
 )
-stopifnot(all(case_set %in% names(cases)), all(cands %in% names(css_extra)))
+stopifnot(all(case_set %in% names(cases)), all(cands %in% names(css_extra)),
+          !any(cands %in% c("F", "FB")) || (length(f_fork) == 1 && file.exists(f_fork)))
 
 # hooks.js with an empty part's table moved to the next page instead of hidden, for any table, as
 # first drafted for chef (no guards beyond a table at the very top of its page): the measurement
@@ -167,7 +171,11 @@ print_one <- function(cand, before, case) {
   libs <- list.files(dirname(html), recursive = TRUE, full.names = TRUE)
   f_chef <- grep("chef-kable[^/]*/js/chf_kable\\.js$", libs, value = TRUE)
   stopifnot(length(f_chef) == 1)
-  if (cand != "B") writeLines("// blanked by probe_caption_low.R", f_chef)
+  if (!cand %in% c("B", "FB")) writeLines("// blanked by probe_caption_low.R", f_chef)
+  if (cand %in% c("F", "FB")) {
+    f_hooks <- grep("/hooks\\.js$", libs, value = TRUE)
+    stopifnot(length(f_hooks) == 1, file.copy(f_fork, f_hooks, overwrite = TRUE))
+  }
   if (cand == "C") {
     f_hooks <- grep("/hooks\\.js$", libs, value = TRUE)
     stopifnot(length(f_hooks) == 1)
