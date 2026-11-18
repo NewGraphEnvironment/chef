@@ -24,8 +24,16 @@
 #                   draws every remaining row at the foot of the page, one on another
 #   words_overlap   words whose boxes overlap another word on the same line: text run
 #                   out of its cell into the next one
-#   overflow_table_words  overflow_words counted on table pages only, so a book's cover,
-#                   contents and chapter pages do not count (chef#4)
+#   overflow_table_words  overflow_words counted over the table's span only (its first
+#                   page with an id to the page after its last, so a split row's continuation
+#                   counts), not a book's cover, contents and chapter pages (chef#4)
+#   words_below     words printed below the bottom margin, page numbers aside: with rows
+#                   kept whole, Typst runs a row taller than a page off the foot of the page
+#                   and never prints the rest (chef#4), which ids_missing cannot see because
+#                   the row keeps its id. The bottom margin is 30 mm, 2.5 cm for the book,
+#                   whose format sets its own page (orange-book 0.7.1, book()). It also counts
+#                   a kept-whole row that only spills into the margin and is printed in full
+#                   (probe_tall_rows.R tells the two apart, row by row)
 # Two checks also read differently for them (chef#4), because the #1 form can pass or
 # fail for a reason other than the table:
 #   header_pages    header tokens from the columns the stem prints (9 for _c9 and the
@@ -175,7 +183,13 @@ check_pdf <- function(f, infer_wrapped = TRUE, quarto = FALSE) {
       split_rows = split_rows, overflow_words = overflow,
       caption_num = caption_num(paste(txt, collapse = " ")),
       xref_ok = xref_ok(paste(txt, collapse = " ")), in_lot = in_lot,
-      overflow_table_words = sum(overflow_p[table_pages])
+      # A PDF whose table was dropped has no table page, and so no span.
+      overflow_table_words = if (length(table_pages)) sum(overflow_p[seq(min(table_pages), min(max(table_pages) + 1, length(words)))]) else 0L,
+      words_below = sum(vapply(seq_along(words), function(p) {
+        w <- words[[p]]
+        bottom <- if (startsWith(stem, "q_book")) 25 / 25.4 * 72 else margin_pt
+        sum(w$y + w$height > size$height[p] - bottom + tol_pt & w$text != as.character(p))
+      }, 0L))
     ))
   }
   data.frame(
@@ -249,7 +263,8 @@ res_q <- do.call(rbind, c(
     r$file <- file.path("typst", r$file)
     r
   }),
-  lapply(webs_q, function(f) cbind(check_web(f), overflow_table_words = NA_integer_, ids_stacked = NA_integer_,
+  lapply(webs_q, function(f) cbind(check_web(f), overflow_table_words = NA_integer_, words_below = NA_integer_,
+                                   ids_stacked = NA_integer_,
                                    words_overlap = NA_integer_))
 ))
 if (!is.null(res_q)) {

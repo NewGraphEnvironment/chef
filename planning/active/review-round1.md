@@ -94,5 +94,3 @@ The committed `.typ` files carry no local paths.
   - findings.md records 1.10.19 page images only for the book (pages 5, 7 and 10). The only grid page image it records is a 1.8.25 PDF (`q_kable_md_c9_brk_keep`, page 3).
   - Split counts changed on 1.10.19 (19 -> 23 and 11 -> 13/14), so the page-image observations were carried forward from the 1.8.25 run without re-reading them. Either re-read them, or scope these sentences to 1.8.25.
   - **Rule:** none
-
-/Users/airvine/Projects/repo/chef-4/planning/active/review-round1.md

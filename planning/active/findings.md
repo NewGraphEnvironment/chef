@@ -93,20 +93,30 @@ So on 1.10.19, with juice running as designed, a raw HTML table whose long cell 
 
 Grid 00:00:36-00:08:17 UTC (`results_quarto.csv`), book after it, then six juice-on spot stems, `check_outputs.R` and `compare_quarto.R 638d1d7` (against the 1.8.25 re-baseline). Every row reads Quarto 1.10.19, Typst 0.15.1 (9dfd3a08), Pandoc 3.10. All 110 printed Typst PDFs are newer than the start; no failed row left a PDF; no PDF on disk predates the run. `checks.csv` again gained #10's 12 rows and lost none; restored.
 
-**What moved from 1.8.25** (by script; everything not listed is unchanged except `words_overlap`, by one word in 20 runs; the four full-comment 9-column split runs of gt and `kable_html` span one table page fewer (26 -> 25), and `overflow_table_words` rose 4 -> 5 in those four and `q_kable_md_c9_brk_cwoff`):
+**What moved from 1.8.25** (by script; everything not listed is unchanged except `words_overlap`, by one word in 20 runs; the count of pages carrying an id fell 26 -> 25 in the four full-comment 9-column split runs of gt and `kable_html` because one more page holds only a split row's continuation, not because the PDFs changed (33 pages before and after; code-check round 2)):
 
-- The five 7 pt rows-kept-whole runs that timed out (`q_gt_f7_brk_keep`, `_cwoff`, `q_kable_html_f7_brk_keep`, `_cwoff`, `q_kable_md_f7_brk_keep_cwoff`) print: 30 pages, 0 rows missing, stacked or split, a header on all 29 table pages; 17 words past the margin for gt, 25 for the other two.
+- The five 7 pt rows-kept-whole runs that timed out (`q_gt_f7_brk_keep`, `_cwoff`, `q_kable_html_f7_brk_keep`, `_cwoff`, `q_kable_md_f7_brk_keep_cwoff`) print: 30 pages, 0 rows missing, stacked or split, a header on all 29 table pages; 17 words past the margin for gt, 25 for the other two. Each also runs long rows past the page foot (below).
 - 9 columns with rows allowed to split (gt, `kable_html`, both width settings): table pages 26 -> 25, split rows 19 -> 23; with comments cut to 300, 11 -> 13. The pipe table at `tbl-colwidths: false`: 19 -> 20 and 11 -> 14; `q_kable_md_cut300_brk` 0 -> 1.
 - kableExtra is still refused for Typst ("Functions that produce HTML output found in document targeting typst output").
 - Every gt and `kable_html` Typst row logs "juice failed".
 
 **The hang is gone.** `probe_typst_hang.R` on 1.10.19: the render 4.1 s, the kept `.typ` compiled with `table.cell(breakable: false)` in 0.5 s, without it 0.6 s (00:11:57-00:12:02 UTC).
 
-**The book** (`q_book`, `kable_html`, 9 columns at 9 pt, breakable figure, rows kept whole, A4): 35 pages, 0 rows missing, stacked or split, a header on all 26 table pages, numbered caption ("Table 1.1"), both cross-references resolved, 0 words overprinted. 7 words past the right margin, all unbreakable: "Weyrhauser" 33.8 pt, "forspawn-" 25.8, "16603287)" 25.8, "16603267)" 23.8, "salmonids." 14.8, "salmonids" 10.8, "(40-120mm" 21.8. The same words in the letter grid run 4-12 pt past for gt and 13-32 pt for `kable_html`. Page 10, at 70 dpi: header repeated, rows whole, running header above the table.
+**The book** (`q_book`, `kable_html`, 9 columns at 9 pt, breakable figure, rows kept whole, A4): 35 pages, 0 rows missing, stacked or split, a header on all 26 table pages, numbered caption ("Table 1.1"), both cross-references resolved, 0 words overprinted. 7 words past the right margin, all unbreakable: "Weyrhauser" 33.8 pt, "forspawn-" 25.8, "16603287)" 25.8, "16603267)" 23.8, "salmonids." 14.8, "salmonids" 10.8, "(40-120mm" 21.8. The same words in the letter grid run 4-12 pt past for gt and 13-32 pt for `kable_html`. Page 10, at 70 dpi: header repeated, rows whole, running header above the table. Correction (code-check round 2): the book also runs long rows past the page foot; see "Kept whole, long rows are cut off" below.
 
 **List of tables.** `q_book`: the raw outline prints a "List of Tables" page (7) with the entry and page number, in orange-book's heading style. `q_book_lotq` (no raw outline, `lot: true`, which reached `book.with()` as `list-of-table-title`): page 5 carries the title "List of Tables" and nothing under it (image at 50 dpi), as orange-book's list targets `figure.where(kind: table)`.
 
 **juice-on spots** (`_juice` stems): `q_kable_html_c9_brk_keep_juice` printed 1 page with all 120 rows missing (the table dropped); `q_gt_c9_brk_keep_juice` 31 pages with 1 row missing; the four unbreakable base stems stacked rows as without juice (114), so their page count cannot show a drop.
+
+## Kept whole, long rows are cut off at the page foot (code-check round 2, 2026-11-18)
+
+Round 2's reviewer read page 33 of `q_book.pdf`: row 199278's 1,495-character comment runs past the page number to the paper's edge, and the rest of it is on no page. Confirmed by image (60 dpi) and by text. None of the checks could see it: `ids_missing` counts ids, and the cut row keeps its id; `overflow_words` checks the sides only; `split_rows` looks on the next page.
+
+- `check_outputs.R` gains `words_below` (words below the bottom margin, page numbers aside; 2.5 cm for the book). It reads 79-104 in the full-comment kept-whole runs with a narrow comment column, 95 in the 13-column kept-whole runs cut to 300, 49 in the book, and 0 in all 36 runs where rows may split. It also counts a row that only spills into the margin.
+- A per-row "rows_cut" column (each comment's unique last word looked for in the text) was tried and dropped: it read above 0 in 31 of the 36 split runs, up to 10, so it counted hyphenation noise, not loss.
+- `probe_tall_rows.R` instead tests the ten comments over 400 characters, each kept-whole run beside its split twin as control. Kept whole: 9 ends missing at 13 columns, 5 at 9 columns, 5 at 7 pt; the twins print all 10 (9 at 7 pt). The book misses 4 (no twin on A4).
+- 1.8.25 (PDFs at 638d1d7): `q_gt_c9_brk_keep` and `q_kable_html_c9_brk_keep` 79 words below, `q_gt_brk_keep` 104, `q_gt_c9_brk` and `q_kable_html_cut300_c9_brk_keep` 0. #3's "lost no row" for the kept-whole runs was wrong too.
+- Round 2 also found `overflow_table_words` counted only pages with an id, so a split row's continuation page fell out; it now counts the table's span (first id page to the page after the last), and equals `overflow_words` in the 9-column split runs.
 
 ## Errors Encountered
 

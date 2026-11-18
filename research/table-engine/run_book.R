@@ -1,8 +1,9 @@
 # The book case (chef#3): one Quarto book source rendered to the web book and to a
 # Typst PDF, with a numbered table, cross-references and a list of tables. The
 # table path, column count and Typst rules are the grid's best (run_quarto.R):
-# kable_html, 9 columns at 9 pt, breakable figure, rows kept whole, which lost, split
-# and overprinted no row, with 3 or 4 unbreakable words past the right margin.
+# kable_html, 9 columns at 9 pt, breakable figure, rows kept whole, which split and
+# overprinted no row, with 3 or 4 unbreakable words past the right margin; its tallest row
+# runs off the page foot (words_below in check_outputs.R, chef#4).
 #
 # Two list-of-tables variants go to Typst (chef#4): q_book, with the raw Typst
 # outline that stood in for a list of tables before Quarto 1.11, and q_book_lotq, with

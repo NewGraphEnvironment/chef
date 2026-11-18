@@ -15,7 +15,7 @@ table width (runs 2026-11-16 00:05–01:00 UTC, `results_table_width.csv`, `resu
 `research/table-engine/run_engines.R`, `check_outputs.R` and `probe_output.R` (runs 2026-11-12
 19:59–20:37 UTC, `results.csv`, `checks.csv`, PDFs in `research/table-engine/out/`);
 `probe_tall_row.R` (run 2026-11-13 18:11–18:15 UTC, `results_tall_row.csv`);
-`run_quarto.R`, `run_book.R`, `check_outputs.R`, `compare_quarto.R` and `probe_typst_hang.R` for
+`run_quarto.R`, `run_book.R`, `check_outputs.R`, `compare_quarto.R`, `probe_tall_rows.R` and `probe_typst_hang.R` for
 Typst on Quarto 1.10.19 (grid 2026-11-18 00:00–00:08 UTC, the book, juice runs and probe to 00:12,
 `results_quarto.csv`, `checks_quarto.csv`, PDFs and the book's Typst source in
 `research/table-engine/out/typst/`); the same scripts and `probe_typst_columns.R` on Quarto 1.8.25
@@ -73,11 +73,12 @@ DT stays the web book and Shiny path whatever the print engine is. Its caption i
 cross-referenced in the web book the same way the reports do it now.
 
 **chef builds the pagedown renderer first, and Typst second.** On Quarto 1.10.19 a Quarto book
-printed the 9-column table to Typst with every row, none split, the header on every table page and
-a numbered, cross-referenced caption, and the hang Quarto 1.8.25 showed with rows kept whole is gone.
-As on pagedown, 13 columns do not fit. chef would supply the list of tables, the page and a table
-path other than kableExtra, and a broken Quarto step for HTML tables (#36) must be settled before a
-Typst report ships. Details are under [Quarto with Typst](#quarto-with-typst).
+printed the 9-column table to Typst with every row, the header on every table page and a numbered,
+cross-referenced caption, and the hang Quarto 1.8.25 showed with rows kept whole is gone. As on
+pagedown, 13 columns do not fit, and a row taller than a page needs handling: kept whole, Typst
+cuts it off at the page foot. chef would supply the list of tables, the page and a table path other
+than kableExtra, and a broken Quarto step for HTML tables (#36) must be settled before a Typst
+report ships. Details are under [Quarto with Typst](#quarto-with-typst).
 
 ## What was rendered
 
@@ -168,16 +169,20 @@ DT included: 44 of 44 pages.
 
 ## Quarto with Typst
 
-**Typst now prints the long table at 9 columns cleanly as a book, so it becomes chef's second print
-renderer, built after pagedown.** On Quarto 1.10.19 (Typst 0.15.1, Pandoc 3.10, the copy bundled with RStudio
-2026.11.0), a Quarto book printed the 9-column table with every row and none stacked or split, the
-header repeated on every table page, a numbered caption, both cross-references resolved and the
-list of tables chef supplies (#4). The hang with rows kept whole at 7 pt, which Quarto 1.8.25 showed (#3), is gone.
-Four things stand between that and a report:
+**Typst now prints the long table at 9 columns as a book, losing no row, so it becomes chef's second
+print renderer, built after pagedown.** On Quarto 1.10.19 (Typst 0.15.1, Pandoc 3.10, the copy
+bundled with RStudio 2026.11.0), a Quarto book printed the 9-column table with every row and none
+stacked, the header repeated on every table page, a numbered caption, both cross-references
+resolved and the list of tables chef supplies (#4). The hang with rows kept whole at 7 pt, which
+Quarto 1.8.25 showed (#3), is gone. Five things stand between that and a report:
 
 - **chef supplies the list of tables.** The book format's own list comes out titled but empty.
 - **chef supplies the page.** The book format prints on A4 whatever the document asks for.
-- **The table path is not kableExtra**, which Quarto refuses for Typst, but `kable_html` or gt.
+- **chef handles a row taller than a page.** With rows kept whole, Typst runs such a row off the foot
+  of the page and never prints the rest of it; with rows allowed to split, nothing is lost. On
+  pagedown the same row hangs the print (#13).
+- **The table path is not kableExtra**, which Quarto refuses for Typst, but `kable_html` (gt with its
+  CSS printed worse, below).
 - **HTML tables depend on a Quarto step that is broken both ways** (juice, below). As our machines
   stand, a gt table loses its styling. If that step is repaired, a long table can vanish. #36
   carries the three defects found here to their projects.
@@ -217,26 +222,30 @@ Each combination ran with comments in full and cut to 300 characters, at 13 colu
 Two more columns in `checks_quarto.csv` catch a way Typst fails that #1's checks cannot see.
 **Rows stacked** counts ids printed on the same line as another id. **Words overprinted** counts
 words whose boxes overlap another word on their line. Typst draws text it cannot place, so a lost
-row's text is still in the PDF and "rows missing" stays at 0. For these runs the header check reads
-the header words of the columns printed, not of all 13 (`check_outputs.R`).
+row's text is still in the PDF and "rows missing" stays at 0. **Words below the page** counts words
+printed below the bottom margin, page numbers aside: a kept-whole row taller than a page runs off the
+page's foot while its id still prints, and a shorter one can spill into the margin.
+`probe_tall_rows.R` tells the two apart by looking for the end of each long comment. For these runs the
+header check reads the header words of the columns printed, not of all 13 (`check_outputs.R`).
 
 ### Results
 
 Full comments, Quarto 1.10.19:
 
-| configuration | render | pages | rows missing | rows stacked | header on every table page | rows split | words past margin | words overprinted |
-|---|---|---|---|---|---|---|---|---|
-| Quarto's defaults (unbreakable figure), any path, 13 columns, 9 pt | ok, 3.7–4.3 s | 3 | 0 | **112–114** | yes (1 page) | 0 | 38–124 | 1,018–2,134 |
-| gt, breakable, 13 columns | ok, 4.6 s | 51 | 0 | 0 | yes | 37 | 134 | 50 |
-| gt, breakable, rows whole, 13 columns | ok, 4.6 s | 37 | 0 | 0 | yes | 0 | 93 | 50 |
-| `kable_html`, breakable, rows whole, 13 columns | ok, 4.1–4.3 s | 37 | 0 | 0 | yes | 0 | 177 | 266 |
-| `kable_md`, breakable, 13 columns | ok, 3.6 s | 18 | 0 | 0 | printed, but overprinted | 2 | 192 | 2,820 |
-| gt, breakable, 13 columns, 7 pt | ok, 4.4–4.8 s | 35 | 0 | 0 | yes | 24 | 19 | 10 |
-| gt, breakable, rows whole, 13 columns, 7 pt | ok, 4.4–4.5 s | 30 | 0 | 0 | yes | 0 | 17 | 10 |
-| `kable_html` (and the pipe table with `tbl-colwidths: false`), breakable, rows whole, 13 columns, 7 pt | ok, 3.9–4.2 s | 30 | 0 | 0 | yes | 0 | 25 | 24 |
-| **gt or `kable_html`, breakable, rows whole, 9 columns** | ok, 3.6–4.0 s | 29 | **0** | **0** | **yes** | **0** | 4 | **0** |
-| `kable_md` with `tbl-colwidths: false`, breakable, rows whole, 9 columns | ok, 3.5 s | 29 | 0 | 0 | yes | 0 | 4 | 0 |
-| **the book** (`kable_html`, breakable, rows whole, 9 columns, A4) | ok, 4.8 s | 35 | **0** | **0** | **yes** | **0** | 7 | **0** |
+| configuration | render | pages | rows missing | rows stacked | header on every table page | rows split | words below the page | words past margin | words overprinted |
+|---|---|---|---|---|---|---|---|---|---|
+| Quarto's defaults (unbreakable figure), any path, 13 columns, 9 pt | ok, 3.7–4.3 s | 3 | 0 | **112–114** | yes (1 page) | 0 | 1,023–1,994 | 38–124 | 1,018–2,134 |
+| gt, breakable, 13 columns | ok, 4.6 s | 51 | 0 | 0 | yes | 37 | 0 | 134 | 50 |
+| gt, breakable, rows whole, 13 columns | ok, 4.6 s | 37 | 0 | 0 | yes | 0 | **104** | 93 | 50 |
+| `kable_html`, breakable, rows whole, 13 columns | ok, 4.1–4.3 s | 37 | 0 | 0 | yes | 0 | **104** | 177 | 266 |
+| `kable_md`, breakable, 13 columns | ok, 3.6 s | 18 | 0 | 0 | printed, but overprinted | 2 | 0 | 192 | 2,820 |
+| gt, breakable, 13 columns, 7 pt | ok, 4.4–4.8 s | 35 | 0 | 0 | yes | 24 | 0 | 19 | 10 |
+| gt, breakable, rows whole, 13 columns, 7 pt | ok, 4.4–4.5 s | 30 | 0 | 0 | yes | 0 | **101** | 17 | 10 |
+| `kable_html` (and the pipe table with `tbl-colwidths: false`), breakable, rows whole, 13 columns, 7 pt | ok, 3.9–4.2 s | 30 | 0 | 0 | yes | 0 | **101** | 25 | 24 |
+| **gt or `kable_html`, breakable, 9 columns** | ok, 3.7–4.0 s | 33 | **0** | **0** | **yes** | 23 | **0** | 5 | **0** |
+| gt or `kable_html`, breakable, rows whole, 9 columns | ok, 3.6–4.0 s | 29 | 0 | 0 | yes | 0 | **79** | 4 | 0 |
+| `kable_md` with `tbl-colwidths: false`, breakable, rows whole, 9 columns | ok, 3.5 s | 29 | 0 | 0 | yes | 0 | **79** | 4 | 0 |
+| the book (`kable_html`, breakable, rows whole, 9 columns, A4) | ok, 4.8 s | 35 | 0 | 0 | yes | 0 | **49** | 7 | 0 |
 
 In all 108 grid PDFs and the book the caption was numbered ("Table 1:", "Table 1.1:" in the book)
 and both cross-references resolved; every PDF with the stand-in outline listed the table. In all
@@ -246,24 +255,34 @@ cross-references resolved.
 `compare_quarto.R` lists what moved from the 1.8.25 run (commit 638d1d7, re-checked with the
 current checks):
 
-- The five 7 pt rows-kept-whole runs that hung now print, with every row and none split.
+- The five 7 pt rows-kept-whole runs that hung now print, with every row present and none split,
+  and long rows cut off at the page foot, as below.
 - With rows allowed to split, Typst 0.15.1 splits a few more: at 9 columns 23 rows where 1.8.25
   split 19 for gt and `kable_html` (13 where it split 11, with comments cut to 300), 20 and 14 for
   the pipe table with `tbl-colwidths: false`, and one in the 13-column pipe table cut to 300, where
-  there were none. The four full-comment 9-column split runs of gt and `kable_html` take one table
-  page fewer (25), and five 9-column split runs count one more word past the margin on a table
-  page (5).
+  there were none. The PDFs are as long as before; one more page holds only the continuation of a
+  split row, so the count of pages carrying an id fell by one in four of those runs.
 - Nothing else moved but words overprinted, by one word in 20 runs.
+- The rows cut off at the page foot are not new: in the 1.8.25 PDFs at 638d1d7, the 9-column
+  kept-whole runs of gt and `kable_html` have the same 79 words below the page and gt's 13-column one
+  the same 104, while gt's 9-column run with rows allowed to split and `kable_html`'s kept whole with
+  comments cut to 300 have none. #3 read the kept-whole runs as losing no row.
 
 What the runs show:
 
 - **Quarto's defaults lose the table.** In all 36 unbreakable runs, the rows that do not fit on
   the table's page are drawn on top of each other at its foot (109–114 ids stacked).
-- **A breakable figure fixes that, with nothing lost.** None of the 72 breakable runs misses or
-  stacks a row. Typst repeats the header on every table page in every gt and `kable_html` run. It
-  splits rows across pages unless they are kept whole (up to 37 rows); kept whole, none of the 36
-  runs splits a row. On the 1.8.25 page images, a split row's cells carried on in place under the repeated
-  header.
+- **A breakable figure fixes that.** None of the 72 breakable runs misses or stacks a row. Typst
+  repeats the header on every table page in every gt and `kable_html` run. It splits rows across
+  pages unless they are kept whole (up to 37 rows); kept whole, none of the 36 runs splits a row.
+  On the 1.8.25 page images, a split row's cells carried on in place under the repeated header.
+- **Kept whole, a row taller than a page loses its end.** Typst places it on a fresh page, runs it
+  past the foot and prints the rest nowhere (`probe_tall_rows.R`). Of the ten comments over 400
+  characters, the full-comment kept-whole runs with a narrow comment column lose the end of 9 at
+  13 columns, 5 at 9 columns and 5 at 7 pt; their twins with rows allowed to split print every end
+  (9 of 10 at 7 pt, where the twin itself misses one, which is not counted). Words below the page
+  read 79–104 in those runs and 0 in every run where rows may split. Cut to 300 characters, the
+  13-column kept-whole runs still print 95 words below the page, and the 9-column and 7 pt ones none.
 - **13 columns at 9 pt does not fit the text block.** Pandoc writes 13 automatic columns. Typst
   narrows them to share the text width, and words that do not fit a narrowed column run into the
   next one and past the right margin: 92–246 words past it and 50–266 overprinted in the breakable
@@ -273,9 +292,9 @@ What the runs show:
   overprinted, where pagedown hung.
 - **9 columns fit for gt, `kable_html`, and the pipe table with `tbl-colwidths: false`.** A few
   words that cannot be broken ("Weyrhauser", "(40-120mm") still run past the margin in the narrow
-  comment column: with comments in full and rows kept whole, 4 words, up to 12 pt (gt) or 32 pt
-  (`kable_html`) past (3 words with comments cut to 300); with
-  rows allowed to split, a fifth word, up to 16 pt and 38 pt. The pipe table at its default widths
+  comment column: with comments in full, 4 words with rows kept whole, up to 12 pt (gt) or 32 pt
+  (`kable_html`) past, and a fifth with rows allowed to split, up to 16 pt and 38 pt; with comments
+  cut to 300, 3 words either way. The pipe table at its default widths
   does not fit even at 9 columns: 152–188 words past the margin and 666–1,852 overprinted.
 - **Column widths matter only for the pipe table.** gt and `kable_html` carry no widths in their
   HTML, so `tbl-colwidths` changed nothing for them. The pipe table takes its widths from its dash
@@ -283,15 +302,19 @@ What the runs show:
   `tbl-colwidths: false` it prints like the other two.
 - **No hang with rows kept whole at 7 pt.** On 1.8.25, 5 of the 6 full-comment runs hung, and
   `probe_typst_hang.R` placed the hang in Typst 0.13.0, on the `table.cell(breakable: false)` rule.
-  On 1.10.19 all six print in 30 pages, or 15 for the pipe table at default widths, and the same
+  On 1.10.19 all six print in 30 pages, or 15 for the pipe table at default widths, the five with a
+  narrow comment column losing the ends of 5 long comments as above, and the same
   probe renders the hung configuration in 4.1 s and compiles its Typst in 0.5 s, 0.6 s without the
   rule.
 
 ### The book
 
 Quarto 1.9 and later render a book to Typst through the bundled orange-book format. The book
-printed the table in 35 pages with every row, a header on all 26 table pages, no row split and no
-word overprinted. The page images show the header repeated and a running header above the table.
+printed the table in 35 pages with every row present, a header on all 26 table pages, no row split
+and no word overprinted, and like the kept-whole grid runs it ran long rows past the page foot: the
+ends of 4 of the ten long comments are missing (49 words below its 2.5 cm bottom margin), row
+199278's at "Roughly 150m down-" on page 33. The page images (5, 7, 10 and 33) show the header
+repeated and a running header above the table.
 Three things about the format decide what chef supplies:
 
 - **A book with no author does not compile** (`expected content, found array`, orange-book 0.7.1,
@@ -337,7 +360,8 @@ The grid ran as our machines do, with juice failing; the `_juice` rows are the r
 **What chef would supply to print through Typst:**
 
 - the breakable-figure rule;
-- rows kept whole;
+- rows kept whole, with a row taller than a page split or cut down before it prints, as for
+  pagedown (#13);
 - a list of tables of its own (the stand-in outline), until a Quarto with `lot:` for Typst is
   tested;
 - a page template that keeps the reports on letter;
@@ -640,8 +664,9 @@ a time.
   minimal example; it is gone on Typst 0.15.1.
 - The grid ran under RStudio's bundled Quarto, where juice fails, so the gt runs print without
   their CSS; the `_juice` runs are the exception. The book ran on A4, the book format's page.
-- The Typst checks count words past the margin and overprinted words, which flag text in the
-  wrong place; they cannot tell a comment that wraps badly but stays readable from one that does
+- The Typst checks count words past the margin, below the page and overprinted, which flag text in
+  the wrong place, and `probe_tall_rows.R` checks only the ten comments over 400 characters for a
+  lost end; they cannot tell a comment that wraps badly but stays readable from one that does
   not. The page images were read for the base runs and the 9-column runs on 1.8.25, and for the
   book on 1.10.19.
 - The runs come from eleven invocations of `run_engines.R`, each row with its own `run_utc`:
