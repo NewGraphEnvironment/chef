@@ -70,6 +70,17 @@ are the fix. In chef's tests a header too wide for the page hung
 The text block is 589 px wide, a letter page with 30 mm margins; a report on another page
 sets its width once, in px, with \code{options(chef.width_paged = )}.
 
+\strong{A row too tall for the page.} A row that cannot fit on one page cannot be kept whole: in
+chef's tests such a row hung \code{pagedown::chrome_print()}, or, as the table's first row, printed
+with its end cut off. In the paged PDF \code{chf_kable()} estimates each row's height laid out with
+the header, and a row too tall for the text block starts a new page and may break across
+pages, with a warning naming the table and the row. Starting a page keeps the row's start: a
+row broken below other rows lost its first part. The first row breaks where it is, below the
+caption and header, where it keeps its start, and the caption stays. A row that would just fit can be marked
+too, since the estimate leaves a margin of three lines; it then only starts a new page. Shorter
+text or smaller type keeps rows whole. The text block is 829 px tall on a letter page with
+30 mm margins; set it with \code{options(chef.height_paged = )}, in px.
+
 The estimate uses Helvetica's widths (Arial's are nearly the same), the browser's own cell
 padding and spacing, and no hyphenation, as in a document that sets no \code{lang}. A report
 that changes any of these can see a warning for a table that fits, or none for one that
@@ -105,9 +116,9 @@ The table is always HTML, so it belongs in an HTML output: the paged PDF, the we
 or a Shiny app.
 
 The \code{scroll = TRUE} message goes where knitr sends messages, which is the document
-itself unless the chunk sets \code{message = FALSE}. The warning for a table too wide goes
-where knitr sends warnings, the document unless the chunk sets \code{warning = FALSE}, in
-which case only the broken words show it.
+itself unless the chunk sets \code{message = FALSE}. The warnings for a table too wide and a row
+too tall go where knitr sends warnings, the document unless the chunk sets
+\code{warning = FALSE}, in which case only the broken words or the new page show them.
 
 The stylesheet joins the document when the chunk runs, so a chunk with \code{cache = TRUE}
 that is read back from the cache does not bring it, and its rows can split again.
@@ -118,9 +129,11 @@ Limits:
 that list from pandoc's own tables, and kableExtra writes raw HTML, as every other
 table engine tested does
 (\href{https://github.com/NewGraphEnvironment/chef/issues/12}{chef#12}).
-\item A row too tall to fit on one page, such as a cell of a few thousand characters in a
-narrow column, also hangs \code{pagedown::chrome_print()}, because the row cannot be kept
-whole (\href{https://github.com/NewGraphEnvironment/chef/issues/13}{chef#13}).
+\item The row-height estimate makes the same assumptions as the width estimate, and takes the
+line height to be pagedown's, 1.3 times the type size: a report that sets a taller line
+height can see a row too tall for the page go unmarked and hang the print. It does not
+allow for HTML that adds margins in a cell under \code{escape = FALSE} (a paragraph, a list) or
+for a type size in em or a keyword, which is not measured.
 }
 }
 \examples{
