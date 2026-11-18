@@ -220,18 +220,21 @@ test_that("in paged output the table that hung warns, naming it and both widths,
 test_that("the tables that printed are quiet and do not wrap", {
   local_mocked_bindings(chf_output = function() "paged")
   tab <- read_pscis()
-  for (t in list(pscis_9(tab), pscis_9(pscis_cut(tab)))) {
-    expect_no_warning(x <- chf_kable(t, font = 12))
-    expect_false(has_wrap(x))
-  }
+  expect_no_warning(x <- chf_kable(pscis_9(pscis_cut(tab)), font = 12))
+  expect_false(has_wrap(x))
   for (t in list(tab, pscis_cut(tab))) {
     expect_no_warning(x <- chf_kable(t, font = 9))
     expect_false(has_wrap(x))
   }
+  # These fit the width, but with the full comments their tallest rows do not fit a page
+  # (#13): the 9-column table at 12 px hung chrome_print() with rows kept whole. The warning
+  # they give is the height's, never the width's.
   # Wider than the text block as a whole, but the header fits with each row.
   expect_gt(chf_kable_width(knitr::kable(pscis_10(tab), format = "html"), 12)[["table"]], 589)
-  expect_no_warning(x <- chf_kable(pscis_10(tab), font = 12))
-  expect_false(has_wrap(x))
+  for (t in list(pscis_9(tab), pscis_10(tab))) {
+    expect_warning(x <- chf_kable(t, font = 12), "too tall")
+    expect_false(has_wrap(x))
+  }
 })
 
 test_that("one row too wide for the page warns, though the header fits", {
@@ -303,7 +306,9 @@ test_that("a size in px or pt is measured, NULL is the body's 10 pt, and others 
   expect_warning(chf_kable(tab, font = "9pt"), "589 px")
   # NULL leaves the body's 10 pt, 13.33 px: the 9-column table then fits (567 px), the 13 does not.
   expect_warning(chf_kable(tab, font = NULL), "589 px")
-  expect_no_warning(chf_kable(pscis_9(tab), font = NULL))
+  # The 9-column table fits the width at 13.33 px; its tallest row does not fit a page.
+  expect_warning(x <- chf_kable(pscis_9(tab), font = NULL), "too tall")
+  expect_false(has_wrap(x))
   for (f in list("0.8em", "small")) {
     expect_no_warning(x <- chf_kable(tab, font = f))
     expect_false(has_wrap(x))
@@ -604,6 +609,187 @@ test_that("in the web book a cell that starts with a list marker prints as writt
   expect_cells_as_written(render_chf_kable(md_tab, "web"))
 })
 
+# A row too tall for one page hangs chrome_print() under the rule that keeps rows whole (#13).
+# chf_kable() estimates each row's height laid out alone with the header, as paged.js lays it
+# out on a fresh page, and gives a row that cannot fit the chf-kable-split class, which starts
+# it on a new page and lets it break (research/table-engine/probe_row_height.R and
+# probe_tall_row_threshold.R). The test table's first 20 rows, row 5's comment replaced by the
+# table's longest (1,495 characters) repeated `reps` times.
+tall_tab <- function(reps, end = "") {
+  tab <- read_pscis()[1:20, ]
+  long <- tab0_longest()
+  tab[["assessment comment"]][5] <- trimws(paste(paste(rep(long, reps), collapse = " "), end))
+  tab
+}
+tab0_longest <- function() {
+  com <- read_pscis()[["assessment comment"]]
+  com[which.max(nchar(com))]
+}
+paged_html <- function(tab, font, ...) {
+  old <- knitr::opts_knit$get("is.paged.js")
+  knitr::opts_knit$set(is.paged.js = TRUE)
+  on.exit(knitr::opts_knit$set(is.paged.js = old))
+  suppressWarnings(chf_kable(tab, font = font, ...))
+}
+has_split <- function(x) grepl("chf-kable-split", x, fixed = TRUE)
+
+test_that("a row's height is within a line of Chrome's, laid out alone with the header", {
+  # Chrome 157, row 5 with the header in a 589 px box (results_row_height.csv).
+  check <- function(tab, font, row_px, head_px) {
+    h <- paged_html(tab, font)
+    e <- chf_kable_height(h, font, 589, wrap = grepl("chf-kable-wrap", h))
+    expect_lt(abs(e$rows[5] - row_px), 1.3 * font + 1)
+    expect_lt(abs(e$head[5] - head_px), 1.3 * font + 1)
+  }
+  check(tall_tab(1), 9, 726.62, 38.06)
+  check(pscis_9(tall_tab(1)), 12, 890.84, 49.78)
+  check(pscis_9(tall_tab(2)), 9, 574.69, 38.06)
+  # Marked too wide at 12 px: any word breaks, and the header grows with the tall cell.
+  check(tall_tab(1), 12, 360.66, 205.72)
+  check(tall_tab(3), 12, 968.81, 299.28)
+})
+
+test_that("rows that hung split and rows that printed stay whole, as the probes saw", {
+  local_mocked_bindings(chf_output = function() "paged")
+  tab <- read_pscis()
+  # Hung with rows kept whole: 3,002 and 8,986 characters at 9 px, and the 9-column table at
+  # 12 px with the full comments.
+  for (t in list(tall_tab(2, "tallrowend"), tall_tab(6, "tallrowend"))) {
+    expect_warning(x <- chf_kable(t, font = 9), "too tall")
+    expect_true(has_split(x))
+  }
+  expect_warning(x <- chf_kable(pscis_9(tab), font = 12), "too tall")
+  expect_true(has_split(x))
+  # Printed whole: 1,506 characters at 9 px, the 9-column table at 12 px with comments cut to
+  # 300, and every row of the 13-column table at 9 px.
+  for (t in list(tall_tab(1, "tallrowend"), tab)) {
+    expect_no_warning(x <- chf_kable(t, font = 9))
+    expect_false(has_split(x))
+  }
+  expect_no_warning(x <- chf_kable(pscis_9(pscis_cut(tab)), font = 12))
+  expect_false(has_split(x))
+})
+
+test_that("only the tall rows get the class, and the warning names the table and rows", {
+  local_mocked_bindings(chf_output = function() "paged")
+  t <- tall_tab(6)
+  expect_warning(x <- chf_kable(t, caption_text = "Crossings.", font = 9),
+                 "\"Crossings\\.\" has a row too tall .*829 px .*\\(row 5\\)")
+  trs <- regmatches(x, gregexpr("<tr[^>]*>", x))[[1]]
+  # The header row, then 20 body rows: only the fifth body row is marked.
+  expect_identical(which(grepl("chf-kable-split", trs)) - 1L, 5L)
+  t[["assessment comment"]][1:13] <- t[["assessment comment"]][5]
+  expect_warning(chf_kable(t, font = 9), "\\(rows 1, 2, .*, 10 and 3 more\\)")
+})
+
+test_that("a <br> is a forced line break, and a newline in the text a space", {
+  h <- function(x, ...) {
+    chf_kable_height(knitr::kable(data.frame(x = x), format = "html", ...), 12, 589)$rows
+  }
+  expect_equal(h("a<br>b", escape = FALSE), 2 * 1.3 * 12 + 2)
+  expect_equal(h("a\nb"), 1.3 * 12 + 2)
+})
+
+test_that("the web book and Shiny never mark a tall row", {
+  for (out in c("web", "shiny")) {
+    local_mocked_bindings(chf_output = function() out)
+    expect_no_warning(x <- chf_kable(tall_tab(6), font = 9))
+    expect_false(has_split(x))
+  }
+})
+
+test_that("chef.height_paged sets the text height, and is checked in paged output only", {
+  skip_if_not_installed("withr")
+  local_mocked_bindings(chf_output = function() "paged")
+  withr::local_options(chef.height_paged = 3000)
+  expect_no_warning(x <- chf_kable(tall_tab(2), font = 9))
+  expect_false(has_split(x))
+  withr::local_options(chef.height_paged = 400)
+  expect_warning(chf_kable(tall_tab(1), font = 9), "400 px")
+  for (v in list("tall", -1, 0, c(800, 900), NA_real_, Inf)) {
+    withr::local_options(chef.height_paged = v)
+    expect_error(chf_kable(dat), "chef.height_paged")
+  }
+  local_mocked_bindings(chf_output = function() "web")
+  expect_no_error(chf_kable(dat))
+})
+
+# The first row shares its page with the caption, set in the browser's 16 px by kableExtra. Too
+# tall there, a row printed with its end cut off rather than hanging (probe_tall_row_threshold.R).
+test_that("the caption counts against the first row's page", {
+  local_mocked_bindings(chf_output = function() "paged")
+  t <- read_pscis()[1:20, ]
+  com <- read_pscis()[["assessment comment"]]
+  long3 <- paste(rep(com[which.max(nchar(com))], 3), collapse = " ")
+  t[["assessment comment"]][1] <- substr(long3, 1, 1650)
+  expect_no_warning(x <- chf_kable(t, caption_text = "Crossings.", font = 9))
+  expect_false(has_split(x))
+  cap <- paste(rep("Stream crossings assessed in 2019, with their barrier result.", 5), collapse = " ")
+  expect_warning(x <- chf_kable(t, caption_text = cap, font = 9), "\\(row 1\\)")
+  expect_true(has_split(x))
+})
+
+# An abbreviation before a <br> is not joined to the next line's word, so in a table marked too
+# wide every character the height estimate breaks a word between is measured (code-check).
+test_that("an abbreviation before a line break does not stop a wide table", {
+  local_mocked_bindings(chf_output = function() "paged")
+  d <- as.data.frame(matrix(strrep("w", 38), 2, 14), stringsAsFactors = FALSE)
+  d[1, 1] <- "x e.g. <br>Ford"
+  expect_no_error(suppressWarnings(chf_kable(d, font = 12, escape = FALSE)))
+})
+
+test_that("a table with no rows, or no header, is measured without error", {
+  local_mocked_bindings(chf_output = function() "paged")
+  expect_no_error(x <- chf_kable(dat[0, ], caption_text = "Empty."))
+  expect_false(has_split(x))
+  expect_no_error(chf_kable(tall_tab(6)[, 13, drop = FALSE], col.names = NULL, font = 9) |>
+                    suppressWarnings())
+})
+
+# With a caption of several pieces the rows sit in a table the browser lifts out of the one that
+# carries kableExtra's size, so they print at the body's 13.33 px (Chrome 157, by hand).
+test_that("a caption of several pieces measures the rows at the body's size", {
+  local_mocked_bindings(chf_output = function() "paged")
+  # The 9-column table fits the width at both sizes; its long row fits a page at 9 px only.
+  t <- pscis_9(tall_tab(1))
+  expect_no_warning(chf_kable(t, caption_text = "One piece.", font = 9))
+  expect_warning(x <- chf_kable(t, caption_text = c("Two", "pieces."), font = 9), "too tall")
+  expect_true(has_split(x))
+  expect_true(chf_kable_nested(paged_html(t, 9, caption_text = c("Two", "pieces."))))
+  expect_false(chf_kable_nested(paged_html(t, 9, caption_text = "One.")))
+})
+
+test_that("a table inside a cell is not counted as rows of the table", {
+  html <- paste0("<table><thead><tr><th>a</th></tr></thead><tbody>\n",
+                 "<tr><td><table><tr><td>in</td></tr></table></td></tr>\n<tr><td>two</td></tr>\n",
+                 "</tbody><tfoot><tr><td>f</td></tr></tfoot></table>")
+  x <- chf_mark_rows(html, 2, "k")
+  expect_match(x, "<tr class=\"k\"><td>two", fixed = TRUE)
+  expect_identical(lengths(regmatches(x, gregexpr("class=\"k\"", x))), 1L)
+})
+
+test_that("the stylesheet starts a tall row on a new page and lets it break", {
+  dep <- chf_kable_dependency()
+  css <- paste(readLines(file.path(dep$src$file, dep$stylesheet)), collapse = " ")
+  expect_match(css, "\\.chf-kable tr\\.chf-kable-split\\s*\\{[^}]*break-before: page;")
+  expect_match(css, "\\.chf-kable tr\\.chf-kable-split\\s*\\{[^}]*break-inside: auto;")
+  # The first row breaks where it is: a new page before it hid the caption (code-check round 3).
+  expect_match(css, "tbody > tr\\.chf-kable-split:first-child\\s*\\{[^}]*break-before: auto;")
+})
+
+# A caption of several pieces: the browser lifts the tables around the rows' out empty, each as
+# wide as its caption's longest word, so a piece wraps a word or two a line (Chrome 157: 225 px
+# for these two pieces).
+test_that("each lifted piece of a caption wraps at its longest word", {
+  h <- paged_html(read_pscis()[1:5, ], 9, caption_text = c(
+    "Stream crossings assessed in 2019 on the Parsnip and Crooked rivers, by site",
+    "and their result."
+  ))
+  expect_lt(abs(chf_kable_height(h, 40 / 3, 589.23)$caption - 225.3), 2 * 20.8)
+  one <- paged_html(read_pscis()[1:5, ], 9, caption_text = "One piece of caption.")
+  expect_equal(chf_kable_height(one, 9, 589.23)$caption, 20.8)
+})
+
 # The guard #7 asks for: count every row in the printed PDF. The CSS is not the proof,
 # since paged.js dropped a row under the same rule in flextable (research/table-engine.md).
 test_that("the 120-row table prints to the paged PDF with every row and a numbered caption", {
@@ -666,17 +852,33 @@ test_that("in the web book the caption is numbered and both cross-references res
   expect_no_match(txt, "@ref", fixed = TRUE)
 })
 
-# research/table-engine.md, "Limits": a row taller than a page is a risk for the rule that
-# keeps rows whole. The table's longest comment is 1,495 characters; repeated six times it
-# runs well past one page in the comment column.
-test_that("a row taller than a page still prints, with its id and the end of its comment", {
-  skip("A row this tall hangs chrome_print() under the rows-whole rule (chef#13)")
+# A row taller than a page hung chrome_print() under the rule that keeps rows whole (#13): with
+# the chf-kable-split class it starts a new page and breaks across pages, and the PDF builds. The
+# 8,986-character row is far past the threshold, so a font change in CI cannot bring it near.
+# The split row's own id is not asserted: a split row is accepted to risk its cells (#13).
+test_that("a row taller than a page prints, with every other id and the end of its comment", {
   skip_without_print()
-  pscis <- read_pscis()
-  long <- pscis[["assessment comment"]][which.max(nchar(pscis[["assessment comment"]]))]
-  tab <- pscis[1:20, ]
-  tab[["assessment comment"]][5] <- paste(c(rep(long, 6), "tallrowend"), collapse = " ")
+  tab <- tall_tab(6, "tallrowend")
   pdf <- render_chf_kable(tab, "paged")
+  txt <- gsub(" ## ", " ", output_text(pdf), fixed = TRUE)
+  expect_match(txt, "tallrowend", fixed = TRUE)
+  expect_identical(setdiff(ids_missing(pdf, tab), as.character(tab[["stream crossing id"]][5])),
+                   character(0))
+  expect_match(txt, "has a row too tall to keep on one page")
+})
+
+# A first row too tall for its page breaks where it is, below the caption and header. Given a new
+# page as the other tall rows are, it left the caption on a page paged.js hides, and the PDF
+# printed no caption (code-check round 3, by hand).
+test_that("a first row taller than a page prints with the numbered caption and its end", {
+  skip_without_print()
+  tab <- tall_tab(0)
+  com <- read_pscis()[["assessment comment"]]
+  tab[["assessment comment"]][1] <- paste(paste(rep(com[which.max(nchar(com))], 3), collapse = " "),
+                                          "tallrowend")
+  pdf <- render_chf_kable(tab, "paged")
+  txt <- gsub(" ## ", " ", output_text(pdf), fixed = TRUE)
+  expect_match(txt, "Table [0-9]+(\\.[0-9]+)?: PSCIS stream crossing assessments")
+  expect_match(txt, "tallrowend", fixed = TRUE)
   expect_identical(ids_missing(pdf, tab), character(0))
-  expect_match(output_text(pdf), "tallrowend", fixed = TRUE)
 })
