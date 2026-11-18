@@ -67,7 +67,7 @@ Measured from orange-book at v1.10.19 (findings, "orange-book's page"): A4 paper
 ## Validation
 
 - [x] Tests pass. The package code is untouched; R CMD check runs on the PR. (No diff under `R/`, `tests/`, `DESCRIPTION`, `NAMESPACE` or `man/` against `origin/scaffold`.)
-- [ ] `/code-check branch` clean
+- [x] `/code-check branch` clean (four rounds, ended by round 4's enumeration of 77 claims; `review-round1.md` to `review-round4.md`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
