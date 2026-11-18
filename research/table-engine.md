@@ -719,9 +719,13 @@ a time.
   the section, on the old page, where the contents resolved it. So the handler moves a heading
   right before the table (paged.js records the heading's `break-after: avoid` on the heading as
   `data-break-after`, not on the table, which it marks undisplayed), the section it opens, and the
-  caption-only tables a caption of several pieces leaves in front. It moves only when something
-  prints before them on the page, and never a part resumed from an earlier page; paged.js itself
-  stops at a break that would start the next page where this one started. Re-run on #13's cases, the handler printed the same pages, ids and
+  caption-only tables a caption of several pieces leaves in front; a section's heading moves with
+  a subsection opening straight below it (code-check round 4 found the outer heading left alone
+  when the two steps ran once each). It moves only when something prints before what moves, and
+  never a part resumed from an earlier page. The first of these is load-bearing: without it the
+  next page would start where this one did, and paged.js then ends the whole layout, silently
+  dropping everything after the table (round 4: a table straight after its chapter heading, row 1
+  about 690 px, printed 9 pages with the check and 3 without, nothing after the table). Re-run on #13's cases, the handler printed the same pages, ids and
   splits as the stylesheet alone for a tall row 1 and a tall row 5, and kept the caption the
   stylesheet lost with a footnote, with a caption of two pieces, with a heading before the table
   and in the 120-row table (no row printed twice). A row 1 too tall for any page that chef does

@@ -798,6 +798,10 @@ test_that("the 120-row table prints to the paged PDF with every row and a number
   pdf <- render_chf_kable(tab, "paged")
   expect_identical(ids_missing(pdf, tab), character(0))
   expect_identical(rows_split(pdf, tab), 0L)
+  # Rows fit below the caption on the page the table starts on, so chf_kable.js leaves it there
+  # (#34 moves a table only when no row would stay on that page).
+  pages <- pdftools::pdf_text(pdf)
+  expect_identical(which(grepl("Table [0-9]+(\\.[0-9]+)?: PSCIS", pages)), which(grepl("lists the crossings", pages)))
   txt <- output_text(pdf)
   expect_match(txt, "Table [0-9]+(\\.[0-9]+)?: PSCIS stream crossing assessments")
   expect_match(txt, "Table [0-9]+(\\.[0-9]+)? lists the crossings")
@@ -985,11 +989,44 @@ test_that("a heading that moves with the table keeps its page in the contents an
   expect_match(txt[heading], "Table [0-9]+(\\.[0-9]+)?: PSCIS")
 })
 
-# chf_kable.js moves a table only when something prints before it on the page: the next page
-# then starts with the table, and a first row that still does not fit is not moved again. Here a
-# first row too tall for any page (chef's estimate says it fits: the text block is set far too
-# tall) moves once. paged.js itself also stops at a break that would start the next page where
-# this one started, so the print ends either way; the test pins that it does.
+# A section's heading moves with a subsection that opens straight below it, and both with the
+# table: the heading steps and the section steps alternate (code-check round 4, where the outer
+# heading was left alone at the foot of the page).
+test_that("nested headings right before a table starting low on a page move with it", {
+  skip_without_print()
+  tab <- low_tab()
+  b <- low_before(tab)
+  pdf <- render_chf_kable(tab, "paged", before = c(b$lines, "## Aheading", "", "### Bheading", ""))
+  words <- pdftools::pdf_data(pdf)
+  top <- 30 / 25.4 * 72
+  body_page <- function(w) which(vapply(words, function(x) any(x$text == w & x$y > top), TRUE))[1]
+  mk <- body_page("Spacermarker.")
+  expect_identical(body_page("Aheading"), mk + 1L)
+  expect_identical(body_page("Bheading"), mk + 1L)
+  txt <- pdftools::pdf_text(pdf)
+  expect_match(txt[mk + 1L], "Table [0-9]+(\\.[0-9]+)?: PSCIS")
+})
+
+# chf_kable.js moves only when something prints before what moves: otherwise the next page would
+# start where this one did, and paged.js would end the whole layout there, dropping everything
+# after the table without an error (code-check round 4). Here the chapter heading and three
+# headings below it open the page right before the table: with them, the caption, the header and
+# row 1 do not fit the page, though without them they would, and nothing prints before them.
+test_that("a table whose headings open the page moves nothing, and the rest still prints", {
+  skip_without_print()
+  tab <- read_pscis()[1:20, ]
+  tab[["assessment comment"]][1] <- substr(paste(tab0_longest(), tab0_longest()), 1, 1470)
+  pdf <- render_chf_kable(tab, "paged", intro = FALSE,
+                          before = c("## Aheading", "", "### Bheading", "", "#### Cheading", ""))
+  txt <- gsub(" ## ", " ", output_text(pdf), fixed = TRUE)
+  # Row 1 is not marked too tall, so the case is reached only by the headings.
+  expect_no_match(txt, "too tall to keep on one page", fixed = TRUE)
+  expect_match(txt, "Table [0-9]+(\\.[0-9]+)? again")
+})
+
+# Something must print before what moves, so a table already first on its page is not moved
+# again. Here a first row too tall for any page (chef's estimate says it fits: the text block is
+# set far too tall) moves once, and the print ends.
 test_that("a first row that fits no page is moved once, and the print ends", {
   skip_without_print()
   withr::local_options(chef.height_paged = 1e5)

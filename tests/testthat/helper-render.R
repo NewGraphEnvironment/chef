@@ -32,15 +32,16 @@ read_pscis <- function() {
 # chrome_print() to a PDF) or "web" (bookdown::gitbook). With `print = FALSE` a paged knit
 # returns its HTML, unprinted. `before` is lines of the document put between the first
 # cross-reference and the table, to place the table on its page; `toc = TRUE` gives the paged
-# PDF a table of contents. The files live until the calling test ends.
+# PDF a table of contents; `intro = FALSE` drops the cross-reference before the table, so the
+# table follows the chapter heading. The files live until the calling test ends.
 render_chf_kable <- function(tab, fmt, print = TRUE, before = character(), toc = FALSE,
-                             env = parent.frame()) {
+                             intro = TRUE, env = parent.frame()) {
   d <- withr::local_tempdir("chef-kable-", .local_envir = env)
   saveRDS(tab, file.path(d, "tab.rds"))
   writeLines(c(
     "---", "title: probe", "site: bookdown::bookdown_site", "---", "",
     "# Results", "",
-    "Table \\@ref(tab:pscis) lists the crossings.", "",
+    if (intro) c("Table \\@ref(tab:pscis) lists the crossings.", ""),
     before,
     "```{r pscis, echo = FALSE}",
     "chef::chf_kable(readRDS('tab.rds'), caption_text = 'PSCIS stream crossing assessments.')",

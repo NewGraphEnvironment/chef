@@ -6,18 +6,17 @@
 // the overflow takes every body row of the table on the page, it starts the overflow before the
 // table instead, so paged.js cuts the whole table from the page before any other handler reads
 // the page (the table of contents, running heads and page references then name the page the table
-// prints on). It moves, with the table: the caption-only tables a caption of several pieces leaves
-// in front of it, and a heading kept with it by `break-after: avoid`. It does nothing:
+// prints on). It moves, with the table, a heading kept with it by `break-after: avoid` and the
+// section that heading opens. It does nothing:
 //   * outside paged.js (the web book, Shiny), where `Paged` is undefined;
-//   * when the table, or a heading moving with it, is the first thing on its page, since the next
-//     page would start where this one did;
+//   * when the table, or what moves with it, is the first thing on its page: the next page would
+//     start where this one did, and paged.js would then end the layout, dropping the rest;
 //   * for a table resumed from an earlier page;
 //   * when a body row, or the start of one, stays on the page, which keeps the caption.
 (function () {
   if (typeof window === "undefined" || !window.Paged || !window.Paged.registerHandlers) return;
 
   const rows = table => Array.from(table.querySelectorAll(":scope > tbody > tr"));
-  const hasRow = table => rows(table).length > 0;
 
   // Whether anything that prints sits in `area` before `el`: text, or an image or the like.
   const contentBefore = (area, el) => {
@@ -43,21 +42,31 @@
     if (!table || !rendered.contains(table) || table.hasAttribute("data-split-from")) return undefined;
     // A row before the overflow's start, whole or begun, stays on the page with the caption.
     if (rows(table).some(tr => overflow.comparePoint(tr, 0) < 0)) return undefined;
-    // The first element to move: caption-only chf-kable tables just before the table (a caption of
-    // several pieces, which the browser lifts out), then a heading or other element right before
-    // them with `break-after: avoid`, which paged.js records on that element as data-break-after.
-    // (It does not record it on the table, which it marks undisplayed.) Only what is on this page.
+    // The first element to move: a heading or other element right before the table with
+    // `break-after: avoid`, which paged.js records on that element as data-break-after (not on the
+    // table, which it marks undisplayed); only what is on this page. What moves is also the first
+    // content of its parent (a heading opening its section): move the parent too, or an empty copy
+    // of it stays on the page, and with it the id bookdown gives a section, which the table of
+    // contents and page references resolve. Not a parent begun on an earlier page, nor past the
+    // page's own container. The two steps alternate, so a section's heading moves with a
+    // subsection that opens straight below it.
     let start = table;
-    for (let p = start.previousElementSibling; p && p.matches("table.chf-kable") && !hasRow(p);
-      p = p.previousElementSibling) start = p;
-    for (let i = 0, p = start.previousElementSibling; i < 3 && p && p.dataset.breakAfter === "avoid";
-      i++, p = start.previousElementSibling) start = p;
-    // What moves is the first content of its parent (a heading opening its section): move the
-    // parent too, or an empty copy of it stays on the page, and with it the id bookdown gives a
-    // section, which the table of contents and page references resolve. Not a parent begun on an
-    // earlier page, nor past the page's own container.
-    for (let p = start.parentElement; p && p !== rendered && rendered.contains(p) &&
-      !p.hasAttribute("data-split-from") && !contentBefore(p, start); p = start.parentElement) start = p;
+    for (let i = 0; i < 12; i++) {
+      const p = start.previousElementSibling;
+      if (p && p.dataset.breakAfter === "avoid") {
+        start = p;
+        continue;
+      }
+      const up = start.parentElement;
+      if (up && up !== rendered && rendered.contains(up) && !up.hasAttribute("data-split-from") &&
+        !contentBefore(up, start)) {
+        start = up;
+        continue;
+      }
+      break;
+    }
+    // Something must print before what moves: otherwise the next page would start where this one
+    // did, and paged.js then ends the whole layout, dropping everything after it.
     if (!contentBefore(rendered, start)) return undefined;
     const range = overflow.cloneRange();
     range.setStartBefore(start);
