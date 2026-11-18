@@ -27,7 +27,7 @@ execute:
 ---
 
 ```{=typst}
-// Quarto 1.8 has no list of tables for Typst (`lot:` is ignored), so this one
+// Quarto before 1.11 has no list of tables for Typst (`lot:` is ignored), so this one
 // outline stands in for it: Quarto wraps a captioned table in a figure of kind
 // "quarto-float-tbl".
 #outline(title: [List of Tables], target: figure.where(kind: "quarto-float-tbl"))

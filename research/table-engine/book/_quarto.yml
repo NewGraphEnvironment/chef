@@ -3,6 +3,10 @@ project:
 
 book:
   title: "Table engine test book"
+  # The Typst book format fails to compile a book with no author: orange-book's
+  # book() defaults author to an empty array and prints it as content (orange-book
+  # 0.7.1, lib.typ:584, as bundled with Quarto 1.10.19). The reports always carry one.
+  author: "chef"
   chapters:
     - index.qmd
     - results.qmd

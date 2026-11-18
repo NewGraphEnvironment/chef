@@ -27,7 +27,9 @@ rows whole (a split row loses cells) except one too tall for a page, which start
 and splits there, or as the first row splits in place below the caption (a row split below other
 rows loses its start; kept whole it hung the print, #13), and warns where a table cannot fit the text block, letting its words break (#10): paged.js lays a table out a page at a time, so the header with the widest
 row is what must fit. A header too wide hung `chrome_print()`; a row too wide printed past the
-margin. Names are proposed in that file and settled one issue per function.
+margin. Names are proposed in that file and settled one issue per function. A second print
+renderer, Quarto with Typst, comes after pagedown (#4); what chef must supply for it, a row taller
+than a page among them, is in the same file, "Quarto with Typst".
 
 **pkgdown:** `_pkgdown.yml` exists, but there is no pkgdown workflow and GitHub Pages is off
 while the repo is private, since Pages from a private repo can still serve publicly.

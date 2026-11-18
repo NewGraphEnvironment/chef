@@ -24,6 +24,26 @@
 #                   draws every remaining row at the foot of the page, one on another
 #   words_overlap   words whose boxes overlap another word on the same line: text run
 #                   out of its cell into the next one
+#   overflow_table_words  overflow_words counted over the table's span only (its first
+#                   page with an id to the page after its last, so a split row's continuation
+#                   counts), not a book's cover, contents and chapter pages (chef#4)
+#   words_below     words printed below the bottom margin, page numbers aside: with rows
+#                   kept whole, Typst runs a row taller than a page off the foot of the page
+#                   and never prints the rest (chef#4), which ids_missing cannot see because
+#                   the row keeps its id. The bottom margin is 30 mm, 2.5 cm for the book,
+#                   whose format sets its own page (orange-book 0.7.1, book()). It also counts
+#                   a kept-whole row that only spills into the margin and is printed in full
+#                   (probe_tall_rows.R tells the two apart, row by row)
+# Two checks also read differently for them (chef#4), because the #1 form can pass or
+# fail for a reason other than the table:
+#   header_pages    header tokens from the columns the stem prints (9 for _c9 and the
+#                   book), not all 13: 9 columns carry 17 of the 26 tokens, one above the 60%
+#                   bar, so two hyphenated header words read as no header
+#   in_lot          "list of tables" matched case-insensitively on the normalised text,
+#                   since a book format may set the title in capitals
+# caption_num is unchanged: Typst's List of Tables prints its entry with no colon
+# ("Table 1 PSCIS ..."), so the colon form matches the caption alone (measured on
+# out/typst/q_gt_c9_brk_keep.pdf, 1.8.25).
 # checks.csv keeps #1's runs only, computed as before.
 #
 # Usage, from the repo root:
@@ -35,8 +55,16 @@ ids <- as.character(tab$STREAM_CROSSING_ID)
 
 margin_pt <- 30 / 25.4 * 72   # 30 mm
 tol_pt <- 2
-header_tokens <- unique(unlist(strsplit(gsub("_", " ", tolower(names(tab))), " ")))
+tokens_of <- function(nm) unique(unlist(strsplit(gsub("_", " ", tolower(nm)), " ")))
+header_tokens <- tokens_of(names(tab))
 header_min <- ceiling(0.6 * length(header_tokens))   # a comment fragment will not carry 60% of them
+# The columns a Quarto stem prints: _c<n> keeps the first n - 1 and the comment
+# (table-engine.qmd, book/results.qmd); the book runs at 9 (run_book.R).
+cols_printed <- function(stem) {
+  n <- if (grepl("_c[0-9]+", stem)) as.integer(sub(".*_c([0-9]+).*", "\\1", stem)) else
+    if (startsWith(stem, "q_book")) 9L else ncol(tab)
+  names(tab)[unique(c(seq_len(n - 1), ncol(tab)))]
+}
 
 # Quarto's HTML puts a no-break space between "Table" and its number, which \s misses
 norm <- function(x) gsub("[\\s\u00a0]+", " ", x, perl = TRUE)
@@ -55,8 +83,12 @@ xref_ok <- function(txt) {
 caption_num <- function(txt) grepl("Table [0-9]+(\\.[0-9]+)?: PSCIS stream crossing", norm(txt))
 
 
-check_pdf <- function(f, infer_wrapped = TRUE) {
+check_pdf <- function(f, infer_wrapped = TRUE, quarto = FALSE) {
   stem <- sub("\\.pdf$", "", basename(f))
+  if (quarto) {
+    header_tokens <- tokens_of(cols_printed(stem))
+    header_min <- ceiling(0.6 * length(header_tokens))
+  }
   # _cut300 can be followed by other suffixes (_f9, _c9, _rowavoid, _fixed)
   truncate <- if (grepl("_cut[0-9]+", stem)) as.integer(sub(".*_cut([0-9]+).*", "\\1", stem)) else 0L
   cells <- tab[, cols_text]
@@ -119,11 +151,12 @@ check_pdf <- function(f, infer_wrapped = TRUE) {
     if (any(only_prev %in% above)) split_rows <- split_rows + 1L
     if (q %in% table_pages) prev_page <- q
   }
-  overflow <- sum(vapply(seq_along(words), function(p) {
+  overflow_p <- vapply(seq_along(words), function(p) {
     w <- words[[p]]
     if (!nrow(w)) return(0L)
     sum(w$x < margin_pt - tol_pt | w$x + w$width > size$width[p] - margin_pt + tol_pt)
-  }, 0L))
+  }, 0L)
+  overflow <- sum(overflow_p)
   # Ids wrapped across lines ("197," then "380"): digit pieces in the id column that are
   # not ids. Joining the pieces back was tried and made false ids out of nearby numbers,
   # which hid a lost row, so a run with many pieces is marked wrapped instead, and the
@@ -140,6 +173,25 @@ check_pdf <- function(f, infer_wrapped = TRUE) {
   ids_wrapped <- infer_wrapped && id_pieces > 50
   lot_page <- grep("List of Tables", txt, fixed = TRUE)
   na_if_wrapped <- function(v) if (ids_wrapped) NA_integer_ else v
+  if (quarto) {
+    lot_page <- grep("list of tables", tolower(norm(txt)), fixed = TRUE)
+    in_lot <- length(lot_page) > 0 && any(grepl("PSCIS stream crossing", norm(txt[lot_page]), fixed = TRUE))
+    return(data.frame(
+      file = basename(f), pages = length(txt),
+      ids_missing = sum(!ids %in% unlist(lapply(words, `[[`, "text"))), ids_wrapped = FALSE,
+      table_pages = length(table_pages), header_pages = length(header_pages),
+      split_rows = split_rows, overflow_words = overflow,
+      caption_num = caption_num(paste(txt, collapse = " ")),
+      xref_ok = xref_ok(paste(txt, collapse = " ")), in_lot = in_lot,
+      # A PDF whose table was dropped has no table page, and so no span.
+      overflow_table_words = if (length(table_pages)) sum(overflow_p[seq(min(table_pages), min(max(table_pages) + 1, length(words)))]) else 0L,
+      words_below = sum(vapply(seq_along(words), function(p) {
+        w <- words[[p]]
+        bottom <- if (startsWith(stem, "q_book")) 25 / 25.4 * 72 else margin_pt
+        sum(w$y + w$height > size$height[p] - bottom + tol_pt & w$text != as.character(p))
+      }, 0L))
+    ))
+  }
   data.frame(
     file = basename(f), pages = length(txt),
     ids_missing = na_if_wrapped(sum(!ids %in% unlist(lapply(words, `[[`, "text")))),
@@ -207,11 +259,13 @@ pdfs_q <- sort(list.files(file.path(dir_eng, "out", "typst"), "\\.pdf$", full.na
 webs_q <- sort(list.files(file.path(dir_eng, "out", "web"), "^q_.*\\.html$", full.names = TRUE), method = "radix")
 res_q <- do.call(rbind, c(
   lapply(pdfs_q, function(f) {
-    r <- cbind(check_pdf(f, infer_wrapped = FALSE), check_overprint(f))
+    r <- cbind(check_pdf(f, infer_wrapped = FALSE, quarto = TRUE), check_overprint(f))
     r$file <- file.path("typst", r$file)
     r
   }),
-  lapply(webs_q, function(f) cbind(check_web(f), ids_stacked = NA_integer_, words_overlap = NA_integer_))
+  lapply(webs_q, function(f) cbind(check_web(f), overflow_table_words = NA_integer_, words_below = NA_integer_,
+                                   ids_stacked = NA_integer_,
+                                   words_overlap = NA_integer_))
 ))
 if (!is.null(res_q)) {
   utils::write.csv(res_q, file.path(dir_eng, "checks_quarto.csv"), row.names = FALSE, na = "NA")
