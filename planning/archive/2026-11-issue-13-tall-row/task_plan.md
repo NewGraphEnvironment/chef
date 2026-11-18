@@ -94,8 +94,8 @@ None.
 - [x] `lintr::lint_package()` adds no lint against scaffold
 - [x] `devtools::check()` clean
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 Verification: the render test prints a row taller than a page to PDF under chef's CSS (it hangs
 today); unit tests pin the estimate against Chrome's measured heights; with the row class
