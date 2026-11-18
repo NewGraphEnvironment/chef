@@ -31,4 +31,7 @@
 - Fork moved to onOverflow too (eadd634); soul entry revised (0f8b7136); #38 widened.
 - Owner asked whether to fold #33 and #32 in (their bodies gained an Order section today naming
   one move); recommended finishing #34 first; answer pending.
-- Next: mutation table on the final handler, fork re-probe, archive, PR
+- Mutation table on the final handler (findings.md) ends the code check; probe re-run on it and
+  the fork (17:19-17:27Z): all 133 outcomes as before. Fork e9c3282, soul 9d39ebce.
+- Final validation: 131 tests 0 failed 1 skip (Linux only); devtools::check 0/0/0; no lint added.
+- Next: archive, PR into scaffold

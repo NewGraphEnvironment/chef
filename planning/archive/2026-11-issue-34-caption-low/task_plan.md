@@ -127,11 +127,11 @@ What exploration found:
 
 ## Validation
 
-- [ ] Tests pass (`devtools::test()`, with the print tests run locally where Chrome is)
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] `lintr::lint_package()` adds no lint; `devtools::check()` 0/0/0
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] Tests pass (`devtools::test()`, with the print tests run locally where Chrome is)
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] `lintr::lint_package()` adds no lint; `devtools::check()` 0/0/0
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 Verification (review-34.md adds): caption exactly once, no blank page, nothing dropped (the
 "again" cross-reference prints), print time normal; a caption of two pieces has its numbered piece
