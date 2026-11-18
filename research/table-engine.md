@@ -2,8 +2,8 @@
 
 **Verified:** 2026-11-12 (pagedown), 2026-11-13 (Typst; the tall row under "Limits"), 2026-11-14
 (widget captions), 2026-11-15 (kableExtra type size; DT filter sliders), 2026-11-16 (table width),
-2026-11-17 (Markdown in a cell)
-· **Issues:** #1, #3, #6, #7, #9, #10, #13, #18, #19, #22, #26 · **Produced by:**
+2026-11-17 (Markdown in a cell), 2026-11-18 (Typst on Quarto 1.10.19, the book)
+· **Issues:** #1, #3, #4, #6, #7, #9, #10, #13, #18, #19, #22, #26, #36 · **Produced by:**
 `research/table-engine/probe_markdown_cells.R` for Markdown in a cell (run 2026-11-17,
 `results_markdown_cells.csv`, pandoc 3.9.0.2);
 `research/table-engine/probe_table_width.R`, `probe_wide_row.R` and `probe_breaks.R` for the
@@ -15,11 +15,14 @@ table width (runs 2026-11-16 00:05–01:00 UTC, `results_table_width.csv`, `resu
 `research/table-engine/run_engines.R`, `check_outputs.R` and `probe_output.R` (runs 2026-11-12
 19:59–20:37 UTC, `results.csv`, `checks.csv`, PDFs in `research/table-engine/out/`);
 `probe_tall_row.R` (run 2026-11-13 18:11–18:15 UTC, `results_tall_row.csv`);
-`run_quarto.R`, `run_book.R`, `check_outputs.R`, `probe_typst_columns.R` and `probe_typst_hang.R`
-(runs 2026-11-13 05:14–06:04 UTC, the probes after, `results_quarto.csv`, `checks_quarto.csv`, PDFs in
-`research/table-engine/out/typst/`) · gt 1.3.0,
+`run_quarto.R`, `run_book.R`, `check_outputs.R`, `compare_quarto.R` and `probe_typst_hang.R` for
+Typst on Quarto 1.10.19 (grid 2026-11-18 00:00–00:08 UTC, the book, juice runs and probe to 00:12,
+`results_quarto.csv`, `checks_quarto.csv`, PDFs and the book's Typst source in
+`research/table-engine/out/typst/`); the same scripts and `probe_typst_columns.R` on Quarto 1.8.25
+(runs 2026-11-13 05:14–06:04 UTC, files at commit 638d1d7) · gt 1.3.0,
 flextable 0.10.4, kableExtra 1.4.0, knitr 1.52, pagedown 0.24, bookdown 0.47, DT 0.34.0, Chrome on
-macOS; Quarto 1.8.25 with Typst 0.13.0 and Pandoc 3.6.3 (the copy bundled with RStudio).
+macOS; Quarto 1.10.19 with Typst 0.15.1 and Pandoc 3.10 (bundled with RStudio 2026.11.0), and
+before it 1.8.25 with Typst 0.13.0 and Pandoc 3.6.3 (bundled with RStudio 2026.01.0).
 
 ## The answer
 
@@ -69,12 +72,12 @@ Three things chef has to do around kableExtra, each measured here:
 DT stays the web book and Shiny path whatever the print engine is. Its caption is numbered and
 cross-referenced in the web book the same way the reports do it now.
 
-**chef builds the pagedown renderer first; Typst is not ready for the reports yet.** Quarto 1.8.25
-will not render a book to Typst, and the reports are books. On a single page Typst never hung at
-9 pt and lost no row once its table could break, but none of its runs printed the full 13-column
-table cleanly. It needed three settings Quarto does not make, and it hung with rows kept whole
-at 7 pt. Details are under [Quarto with Typst](#quarto-with-typst). Quarto 1.9 renders books to
-Typst, so the book case is worth running again on it.
+**chef builds the pagedown renderer first, and Typst second.** On Quarto 1.10.19 a Quarto book
+printed the 9-column table to Typst with every row, none split, the header on every table page and
+a numbered, cross-referenced caption, and the hang Quarto 1.8.25 showed with rows kept whole is gone.
+As on pagedown, 13 columns do not fit. chef would supply the list of tables, the page and a table
+path other than kableExtra, and a broken Quarto step for HTML tables (#36) must be settled before a
+Typst report ships. Details are under [Quarto with Typst](#quarto-with-typst).
 
 ## What was rendered
 
@@ -165,21 +168,40 @@ DT included: 44 of 44 pages.
 
 ## Quarto with Typst
 
-Typst lays the table out itself, with no browser in the print path, so the question (#3) was
-whether it removes the pagedown failures rather than guarding against them. The same test table
-went through one Quarto page (`table-engine.qmd`: letter, 30 mm margins, 10 pt body, the table at
-9 pt, the same prose with Quarto cross-references) to Typst and to HTML. Each render ran as its own
-`quarto render` with a 300 s limit. A clean grid render took 2.2–4.3 s to Typst and 3.5–4.7 s to HTML,
-and the control render of a trivial page succeeded.
+**Typst now prints the long table at 9 columns cleanly as a book, so it becomes chef's second print
+renderer, built after pagedown.** On Quarto 1.10.19 (Typst 0.15.1, Pandoc 3.10, the copy bundled with RStudio
+2026.11.0), a Quarto book printed the 9-column table with every row and none stacked or split, the
+header repeated on every table page, a numbered caption, both cross-references resolved and the
+list of tables chef supplies (#4). The hang with rows kept whole at 7 pt, which Quarto 1.8.25 showed (#3), is gone.
+Four things stand between that and a report:
 
-Four switches made the grid. All 110 of its Typst runs are in `results_quarto.csv`, with the book
-case's two renders.
+- **chef supplies the list of tables.** The book format's own list comes out titled but empty.
+- **chef supplies the page.** The book format prints on A4 whatever the document asks for.
+- **The table path is not kableExtra**, which Quarto refuses for Typst, but `kable_html` or gt.
+- **HTML tables depend on a Quarto step that is broken both ways** (juice, below). As our machines
+  stand, a gt table loses its styling. If that step is repaired, a long table can vanish. #36
+  carries the three defects found here to their projects.
+
+The page-width limit is the same as on pagedown: 13 columns do not fit the text block in Typst
+either.
+
+### What was rendered
+
+Typst lays the table out itself, with no browser in the print path. The same test table went
+through one Quarto page (`table-engine.qmd`: letter, 30 mm margins, 10 pt body, the table at 9 pt,
+the same prose with Quarto cross-references) to Typst and to HTML, and through a two-chapter
+Quarto book (`book/`) to Typst and to the web book. Each render ran as its own `quarto render` with
+a 300 s limit. A grid render took 2.5–4.8 s to Typst and 3.6–4.3 s to HTML, and the control render
+of a trivial page took 0.9–1 s.
+
+Four switches made the grid. All 110 of its Typst runs are in `results_quarto.csv`, with the book's
+three renders and the juice runs below.
 
 - **Table path.** `kable_md` is a knitr pipe table. `kable_html` is knitr's HTML table, which Quarto
   parses into a table of its own. `gt` reaches Typst the same way, as HTML. kableExtra could not
   run: `kable_styling()` declares an HTML dependency, and Quarto refuses those in a Typst document.
   The `prefer-html: true` its error message offers applies only to markdown outputs
-  (`share/rmd/execute.R`, `is_html_prefered()`).
+  (`share/rmd/execute.R`, `is_html_prefered()`, the same file in 1.8.25 and 1.10.19).
 - **Figure breakable or not.** Quarto puts a captioned table inside a Typst `figure`, which is one
   unbreakable block by default. The breakable runs add
   `#show figure.where(kind: "quarto-float-tbl"): set block(breakable: true)`.
@@ -188,89 +210,132 @@ case's two renders.
 - **Column widths.** Quarto's default, or `tbl-colwidths: false`.
 
 Each combination ran with comments in full and cut to 300 characters, at 13 columns and 9 pt,
-9 columns and 9 pt, and 13 columns and 7 pt.
+9 columns and 9 pt, and 13 columns and 7 pt. The book ran the grid's best case: `kable_html`,
+9 columns at 9 pt, breakable figure, rows kept whole.
 
 Two more columns in `checks_quarto.csv` catch a way Typst fails that #1's checks cannot see.
 **Rows stacked** counts ids printed on the same line as another id. **Words overprinted** counts
 words whose boxes overlap another word on their line. Typst draws text it cannot place, so a lost
-row's text is still in the PDF and "rows missing" stays at 0. The table below shows full comments.
+row's text is still in the PDF and "rows missing" stays at 0. For these runs the header check reads
+the header words of the columns printed, not of all 13 (`check_outputs.R`).
+
+### Results
+
+Full comments, Quarto 1.10.19:
 
 | configuration | render | pages | rows missing | rows stacked | header on every table page | rows split | words past margin | words overprinted |
 |---|---|---|---|---|---|---|---|---|
-| Quarto's defaults (unbreakable figure), any path, 13 columns, 9 pt | ok, 3.1–3.7 s | 3 | 0 | **112–114** | yes (1 page) | 0 | 38–124 | 1,018–2,134 |
-| gt, breakable, 13 columns | ok, 3.9 s | 51 | 0 | 0 | yes | 37 | 134 | 50 |
-| gt, breakable, rows whole, 13 columns | ok, 3.7 s | 37 | 0 | 0 | yes | 0 | 93 | 50 |
-| `kable_html`, breakable, rows whole, 13 columns | ok, 3.7 s | 37 | 0 | 0 | yes | 0 | 177 | 266 |
-| `kable_md`, breakable, 13 columns | ok, 3.2 s | 18 | 0 | 0 | printed, but overprinted | 2 | 192 | 2,820 |
-| gt, breakable, 13 columns, 7 pt | ok, 4.2 s | 35 | 0 | 0 | yes | 24 | 19 | 10 |
-| breakable, rows whole, 13 columns, 7 pt | **timeout** in 5 of 6 | | | | | | | |
-| **gt or `kable_html`, breakable, rows whole, 9 columns** | ok, 3.3–3.5 s | 29 | **0** | **0** | **yes** | **0** | 4 | **0** |
-| `kable_md` with `tbl-colwidths: false`, breakable, rows whole, 9 columns | ok, 3.0 s | 29 | 0 | 0 | yes | 0 | 4 | 0 |
+| Quarto's defaults (unbreakable figure), any path, 13 columns, 9 pt | ok, 3.7–4.3 s | 3 | 0 | **112–114** | yes (1 page) | 0 | 38–124 | 1,018–2,134 |
+| gt, breakable, 13 columns | ok, 4.6 s | 51 | 0 | 0 | yes | 37 | 134 | 50 |
+| gt, breakable, rows whole, 13 columns | ok, 4.6 s | 37 | 0 | 0 | yes | 0 | 93 | 50 |
+| `kable_html`, breakable, rows whole, 13 columns | ok, 4.1–4.3 s | 37 | 0 | 0 | yes | 0 | 177 | 266 |
+| `kable_md`, breakable, 13 columns | ok, 3.6 s | 18 | 0 | 0 | printed, but overprinted | 2 | 192 | 2,820 |
+| gt, breakable, 13 columns, 7 pt | ok, 4.4–4.8 s | 35 | 0 | 0 | yes | 24 | 19 | 10 |
+| gt, breakable, rows whole, 13 columns, 7 pt | ok, 4.4–4.5 s | 30 | 0 | 0 | yes | 0 | 17 | 10 |
+| `kable_html` (and the pipe table with `tbl-colwidths: false`), breakable, rows whole, 13 columns, 7 pt | ok, 3.9–4.2 s | 30 | 0 | 0 | yes | 0 | 25 | 24 |
+| **gt or `kable_html`, breakable, rows whole, 9 columns** | ok, 3.6–4.0 s | 29 | **0** | **0** | **yes** | **0** | 4 | **0** |
+| `kable_md` with `tbl-colwidths: false`, breakable, rows whole, 9 columns | ok, 3.5 s | 29 | 0 | 0 | yes | 0 | 4 | 0 |
+| **the book** (`kable_html`, breakable, rows whole, 9 columns, A4) | ok, 4.8 s | 35 | **0** | **0** | **yes** | **0** | 7 | **0** |
 
-In all 103 Typst PDFs the caption was numbered ("Table 1:"), both cross-references resolved, and
-the table was listed in the List of Tables. In all 9 HTML pages (8 from the grid, and the book's
-chapter) the caption was numbered and both cross-references resolved.
+In all 108 grid PDFs and the book the caption was numbered ("Table 1:", "Table 1.1:" in the book)
+and both cross-references resolved; every PDF with the stand-in outline listed the table. In all
+9 HTML pages (8 from the grid, and the book's chapter) the caption was numbered and both
+cross-references resolved.
+
+`compare_quarto.R` lists what moved from the 1.8.25 run (commit 638d1d7, re-checked with the
+current checks):
+
+- The five 7 pt rows-kept-whole runs that hung now print, with every row and none split.
+- With rows allowed to split, Typst 0.15.1 splits a few more: at 9 columns 23 rows where 1.8.25
+  split 19 for gt and `kable_html` (13 where it split 11, with comments cut to 300), 20 and 14 for
+  the pipe table with `tbl-colwidths: false`, and one in the 13-column pipe table cut to 300, where
+  there were none. The 9-column split runs take one table page fewer.
+- Nothing else moved but words overprinted, by one word in 20 runs.
 
 What the runs show:
 
 - **Quarto's defaults lose the table.** In all 36 unbreakable runs, the rows that do not fit on
-  the table's page are drawn on top of each other at its foot. The pipe table's page image shows
-  rows 197380 to 197387 on lines of their own, then a black band; for gt and `kable_html` it is
-  rows 197380 to 197385.
-- **A breakable figure fixes that, with nothing lost.** All 67 breakable runs that printed read
-  0 rows missing, and none stacks a row. Typst repeats the header on every table page in every gt
-  and `kable_html` run. It splits rows across pages unless they are kept whole (up to 37 rows). On
-  the page images, a split row's cells carry on in place under the repeated header. Kept whole,
-  none of the 31 runs that printed split a row.
-- **13 columns at 9 pt does not fit the text block, in Typst either.** Pandoc writes 13 automatic
-  columns. Typst narrows them to share the text width, and words that do not fit a narrowed column
-  run into the next one and past the right margin. In the breakable gt and `kable_html` runs,
-  92–246 words were past the margin and 50–266 overprinted.
-
-  Giving the comment column the remaining width does not help (`probe_typst_columns.R`). The
-  other 12 columns at their natural widths already take more than the text block, so Typst
-  narrows them and gives the comment no width at all. Its 1,853 word fragments then print past the
-  margin.
-
-  #1 inferred that a table wider than the page caused the pagedown hang, and this fits that, though
-  neither run measures the table's narrowest layout directly. Typst prints such a table overprinted
-  instead of hanging.
-
-  **9 columns fit for gt, `kable_html`, and the pipe table with `tbl-colwidths: false`.** A few
+  the table's page are drawn on top of each other at its foot (109–114 ids stacked).
+- **A breakable figure fixes that, with nothing lost.** None of the 72 breakable runs misses or
+  stacks a row. Typst repeats the header on every table page in every gt and `kable_html` run. It
+  splits rows across pages unless they are kept whole (up to 37 rows); kept whole, none of the 36
+  runs splits a row. On the page images, a split row's cells carry on in place under the repeated
+  header.
+- **13 columns at 9 pt does not fit the text block.** Pandoc writes 13 automatic columns. Typst
+  narrows them to share the text width, and words that do not fit a narrowed column run into the
+  next one and past the right margin: 92–246 words past it and 50–266 overprinted in the breakable
+  gt and `kable_html` runs. Giving the comment column the remaining width does not help
+  (`probe_typst_columns.R`, on 1.8.25): the other 12 columns at their natural widths already take
+  more than the text block, so the comment gets no width at all. Typst prints such a table
+  overprinted, where pagedown hung.
+- **9 columns fit for gt, `kable_html`, and the pipe table with `tbl-colwidths: false`.** A few
   words that cannot be broken ("Weyrhauser", "(40-120mm") still run past the margin in the narrow
-  comment column:
-
-  - with rows kept whole, 3 or 4 words, up to 12 pt (gt) or 32 pt (`kable_html`) past;
-  - with rows allowed to split and comments in full, 5 words, the fifth up to 16 pt and 38 pt past.
-
-  The pipe table at its default widths does not fit even at 9 columns: in its breakable runs
-  152–188 words are past the margin and 666–1,852 overprinted.
+  comment column: with rows kept whole, 4 words, up to 12 pt (gt) or 32 pt (`kable_html`) past; with
+  rows allowed to split, a fifth word, up to 16 pt and 38 pt. The pipe table at its default widths
+  does not fit even at 9 columns: 152–188 words past the margin and 666–1,852 overprinted.
 - **Column widths matter only for the pipe table.** gt and `kable_html` carry no widths in their
   HTML, so `tbl-colwidths` changed nothing for them. The pipe table takes its widths from its dash
-  counts: the 1,495-character comment gets 85% of the width, and the other columns overprint.
-  With `tbl-colwidths: false` it prints like the other two.
-- **Typst hung with rows kept whole at 7 pt.** 5 of the 6 full-comment runs hung, and none of the
-  runs with comments cut to 300. `probe_typst_hang.R` compiled one hung run's kept `.typ` with
-  `quarto typst compile` alone: it ran past 120 s. The same file without the
-  `table.cell(breakable: false)` line compiled in 0.6 s. So the hang is in Typst, on that rule, not
-  in Quarto or knitr. At 9 pt, rows kept whole never hung.
-- **No book.** A Quarto book with the same chapter rendered to HTML, but Quarto 1.8.25 refuses
-  Typst for a book project: "The typst format is not supported by book projects". Quarto 1.9
-  (2026-03-24) renders books to Typst through its bundled orange-book extension. Posit's post on Typst books
-  (2026-03-31) says a List of Tables there is "coming soon".
+  counts: the 1,495-character comment gets 85% of the width, and the other columns overprint. With
+  `tbl-colwidths: false` it prints like the other two.
+- **No hang with rows kept whole at 7 pt.** On 1.8.25, 5 of the 6 full-comment runs hung, and
+  `probe_typst_hang.R` placed the hang in Typst 0.13.0, on the `table.cell(breakable: false)` rule.
+  On 1.10.19 all six print in 30 pages, or 15 for the pipe table at default widths, and the same
+  probe renders the hung configuration in 4.1 s and compiles its Typst in 0.5 s, 0.6 s without the
+  rule.
 
-**What chef would have to supply to use Typst:**
+### The book
+
+Quarto 1.9 and later render a book to Typst through the bundled orange-book format. The book
+printed the table in 35 pages with every row, a header on all 26 table pages, no row split and no
+word overprinted. The page images show the header repeated and a running header above the table.
+Three things about the format decide what chef supplies:
+
+- **A book with no author does not compile** (`expected content, found array`, orange-book 0.7.1,
+  `lib.typ:584`): the format defaults the author to an empty array. The test book carries one, as
+  the reports do.
+- **It prints on A4 with 3 cm side margins and 10 pt type, whatever the document sets.** Quarto's
+  template sets the page from `papersize` and `margin`, then orange-book's `book()` sets it again
+  from its own defaults, which the template does not pass on. The text block is 17 pt narrower than letter's. The
+  book's 7 words past the margin are the grid's unbreakable words, run 11–34 pt past: "Weyrhauser",
+  "forspawn-", two crossing ids in parentheses, "salmonids" twice and "(40-120mm". A letter book
+  needs a template of chef's own.
+- **Its list of tables is empty for Quarto's tables.** With `lot: true` and no stand-in, orange-book
+  prints a "List of Tables" page with nothing on it: its list collects figures of kind `table`, and
+  Quarto's tables are figures of kind `quarto-float-tbl`. The stand-in, a raw Typst
+  `#outline(target: figure.where(kind: "quarto-float-tbl"))`, lists the table with its number and
+  page. Quarto ignores `lot:` for Typst before 1.11, which adds it; 1.11 was not tested.
+
+### HTML tables and juice
+
+For Typst, Quarto passes each raw HTML table through juice, a step that copies the table's CSS
+into its cells, before parsing it. It fails one way on our machines and another way when it runs:
+
+- **Under RStudio's bundled Quarto juice never runs.** Deno finds RStudio's own `package.json` above
+  Quarto's script and tries to write `deno.lock` into the root-owned app: "Failed writing lockfile
+  ... Operation not permitted". Quarto logs it and prints the table without its CSS, and the render
+  reports success. Every gt and `kable_html` run in the grid logged it. `kable_html` carries no CSS,
+  so it prints the same; gt loses its styling.
+- **When juice runs, it cuts a long table.** With `DENO_NO_PACKAGE_JSON=1` juice runs, and on a
+  table longer than 64 KiB of HTML it drops the text before byte 65,536 when a long cell spans that
+  point. Quarto then cannot parse the table and prints an empty figure with a warning. The book's
+  9-column `kable_html` table vanished this way, and so did the grid's
+  (`q_kable_html_c9_brk_keep_juice`: one page, all 120 rows missing). gt's lost one row. A 5,000-character
+  cell across byte 65,536 reproduces it in a one-column table; a 2,000-character cell does not.
+
+The grid ran as our machines do, with juice failing; the `_juice` rows are the runs with it on.
+
+**What chef would supply to print through Typst:**
 
 - the breakable-figure rule;
-- a List of Tables of its own: Quarto ignores `lot:` for Typst, and these runs used a raw Typst
-  `#outline(target: figure.where(kind: "quarto-float-tbl"))`;
-- rows kept whole, with the 7 pt hang in mind;
-- a table path other than kableExtra;
+- rows kept whole;
+- a list of tables of its own (the stand-in outline), until a Quarto with `lot:` for Typst is
+  tested;
+- a page template that keeps the reports on letter;
+- a table path other than kableExtra (`kable_html`, or gt once juice works on long tables);
 - widths, if it uses the pipe table.
 
-The page-width limit is the same as on pagedown. **So chef builds the pagedown renderer first.**
-Typst stays the candidate for the second, to test again once the reports can be built on Quarto
-1.9 or later.
+So chef builds the pagedown renderer first, and Typst second, with the juice defects (#36) settled
+before a Typst report ships.
 
 ## What the reports already do, which chef takes over
 
@@ -558,9 +623,12 @@ a time.
   makes a row too tall to keep whole, the hang of #13. Cut to 300 characters, it printed.
 - `font_px` in `results.csv` is the size set for the engines under test. `fpr_kable` ignores
   it and renders at 9 px.
-- The Typst runs used one Quarto (1.8.25, with Typst 0.13.0 and Pandoc 3.6.3). Each Quarto
-  release ships its own Typst and Pandoc, so the hang, the column layout and the book support can
-  all move with the version. The 7 pt hang was not reduced to a minimal example.
+- The Typst runs used two Quartos, 1.8.25 and 1.10.19, each with the Typst and Pandoc it ships, so
+  the hang, the column layout and the book support moved with the version and can move again.
+  1.11, the first with `lot:` for Typst, was not tested. The 7 pt hang was not reduced to a
+  minimal example; it is gone on Typst 0.15.1.
+- The grid ran under RStudio's bundled Quarto, where juice fails, so the gt runs print without
+  their CSS; the `_juice` runs are the exception. The book ran on A4, the book format's page.
 - The Typst checks count words past the margin and overprinted words, which flag text in the
   wrong place; they cannot tell a comment that wraps badly but stays readable from one that does
   not. The page images were read for the base runs and the 9-column runs.

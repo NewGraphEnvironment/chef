@@ -52,12 +52,12 @@ Measured from orange-book at v1.10.19 (findings, "orange-book's page"): A4 paper
 
 ## Phase 4: Write-up
 
-- [ ] Revise `research/table-engine.md` "Quarto with Typst" in place:
+- [x] Revise `research/table-engine.md` "Quarto with Typst" in place:
   - the 1.10.19 table and the book result: renders, caption number, cross-references, list of tables, rows missing, stacked or split, words past the margin;
   - the hang;
   - the verdict on Typst as chef's second print renderer.
   - Update the header (Verified, Issues, Produced by, versions), and note 1.11's `lot:` as the next check.
-- [ ] The verdict's criterion, stated in the section (C1-C3): the book prints the 9-column table with 0 rows lost, stacked or split, a numbered caption, resolved cross-references, and a list of tables (saying whether it is the book format's own or one chef supplies, the raw outline), and does not hang at the size chef would use. Words past the margin: only unbreakable tokens, each named with how far past. 13 columns is out for the same page-width reason as on pagedown, cited from the section rather than retested as a goal. The book is on A4, and that is stated.
+- [x] The verdict's criterion, stated in the section (C1-C3): the book prints the 9-column table with 0 rows lost, stacked or split, a numbered caption, resolved cross-references, and a list of tables (saying whether it is the book format's own or one chef supplies, the raw outline), and does not hang at the size chef would use. Words past the margin: only unbreakable tokens, each named with how far past. 13 columns is out for the same page-width reason as on pagedown, cited from the section rather than retested as a goal. The book is on A4, and that is stated.
 - [ ] Add #4's answer to #12's body, under Order. Change `CLAUDE.md`'s engine paragraph only if the verdict changes it. Update the Quarto-versions memory.
 
 ## Owed at the end (reported, done after merge)

@@ -93,7 +93,7 @@ So on 1.10.19, with juice running as designed, a raw HTML table whose long cell 
 
 Grid 00:00:36-00:08:17 UTC (`results_quarto.csv`), book after it, then six juice-on spot stems, `check_outputs.R` and `compare_quarto.R 638d1d7` (against the 1.8.25 re-baseline). Every row reads Quarto 1.10.19, Typst 0.15.1 (9dfd3a08), Pandoc 3.10. All 110 printed Typst PDFs are newer than the start; no failed row left a PDF; no PDF on disk predates the run. `checks.csv` again gained #10's 12 rows and lost none; restored.
 
-**What moved from 1.8.25** (by script; everything not listed is unchanged except `words_overlap` by ±1 on 22 unbreakable or pipe-table runs):
+**What moved from 1.8.25** (by script; everything not listed is unchanged except `words_overlap`, by one word in 20 runs; the four 9-column split runs also span one table page fewer (26 -> 25)):
 
 - The five 7 pt rows-kept-whole runs that timed out (`q_gt_f7_brk_keep`, `_cwoff`, `q_kable_html_f7_brk_keep`, `_cwoff`, `q_kable_md_f7_brk_keep_cwoff`) print: 30 pages, 0 rows missing, stacked or split, a header on all 29 table pages; 17 words past the margin for gt, 25 for the other two.
 - 9 columns with rows allowed to split (gt, `kable_html`, both width settings): table pages 26 -> 25, split rows 19 -> 23; with comments cut to 300, 11 -> 13. The pipe table at `tbl-colwidths: false`: 19 -> 20 and 11 -> 14; `q_kable_md_cut300_brk` 0 -> 1.
