@@ -1,53 +1,75 @@
-# Does Typst print the end of every long comment when rows are kept whole? (chef#4)
+# Which rows does Typst cut off when rows are kept whole? (chef#4)
 #
-# With `table.cell(breakable: false)`, a row taller than a page runs past the page foot,
-# and its id still prints, so check_outputs.R's ids_missing cannot see the loss. This
-# looks for the end of each comment instead: the comment's last word of 6+ characters
-# that occurs once in the whole table, in the PDF text with line-end hyphens rejoined.
+# With `table.cell(breakable: false)`, a row taller than a page runs past the page foot and
+# the rest of it prints nowhere. The row's id still prints, so check_outputs.R's ids_missing
+# cannot see it; its words_below sees text below the bottom margin on the page.
 #
-# Only comments over 400 characters, the ones tall enough to pass a page in a narrow
-# comment column, are tested. Each kept-whole run is read beside its twin with rows
-# allowed to split (the same path, size, widths and comments): the twin is the control,
-# since it shares the hyphenation and loses nothing, so a comment end found in the twin
-# and not in the kept-whole run was cut off. The book has no twin on its A4 page; the
-# 9-column letter twin stands beside it for reference only.
+# On each page with a word below the bottom margin (page numbers aside), the row at the foot
+# is the one whose id sits lowest. Its comment's ending, the last 20 letters and digits or as
+# many more as make it occur in no other comment, is looked for in
+# the PDF's words, line by line with page numbers left out and everything but letters and
+# digits removed: a row that tall ends in lines holding only its comment, so a printed end
+# reads as one run of text. The same rows are looked
+# for in the run's twin with rows allowed to split, as a control: an end the twin also misses
+# is the probe's miss, not the run's (a word hyphenated across a repeated header breaks the
+# match). The book has no twin on its A4 page; the 9-column letter run stands in for the control.
 #
 # Reads out/typst/*.pdf, writes nothing. Usage, from the repo root:
 #   Rscript research/table-engine/probe_tall_rows.R
 
 dir_eng <- normalizePath("research/table-engine", mustWork = TRUE)
 tab <- utils::read.csv(file.path(dir_eng, "table.csv"), na.strings = "", check.names = FALSE, encoding = "UTF-8")
-table_text <- tolower(paste(unlist(tab), collapse = " "))
+ids <- as.character(tab$STREAM_CROSSING_ID)
+squash <- function(x) gsub("[^a-z0-9]", "", tolower(x))
+pdf <- function(stem) file.path(dir_eng, "out", "typst", paste0(stem, ".pdf"))
 
-end_mark <- function(x) {
-  w <- rev(tolower(unlist(strsplit(x, "[^A-Za-z0-9_]+"))))
-  w <- w[nchar(w) >= 6]
-  once <- vapply(w, function(v) lengths(regmatches(table_text, gregexpr(paste0("\\b", v, "\\b"), table_text))) == 1, TRUE)
-  if (any(once)) w[once][1] else NA_character_
+foot_rows <- function(stem) {
+  bottom <- (if (startsWith(stem, "q_book")) 25 else 30) / 25.4 * 72   # the book's format sets 2.5 cm
+  w <- pdftools::pdf_data(pdf(stem))
+  size <- pdftools::pdf_pagesize(pdf(stem))
+  unique(unlist(lapply(seq_along(w), function(p) {
+    d <- w[[p]]
+    if (!any(d$y + d$height > size$height[p] - bottom + 2 & d$text != as.character(p))) return(NULL)
+    h <- d[d$text %in% ids & d$x < 160, ]   # the id column
+    if (nrow(h)) h$text[which.max(h$y)]
+  })))
 }
-long <- which(nchar(tab$ASSESSMENT_COMMENT) > 400)
-marks <- data.frame(id = tab$STREAM_CROSSING_ID[long], chars = nchar(tab$ASSESSMENT_COMMENT[long]),
-                    mark = vapply(tab$ASSESSMENT_COMMENT[long], end_mark, "", USE.NAMES = FALSE))
-marks <- marks[!is.na(marks$mark), ]
-
-ends_found <- function(stem) {
-  f <- file.path(dir_eng, "out", "typst", paste0(stem, ".pdf"))
-  if (!file.exists(f)) return(rep(NA, nrow(marks)))
-  flat <- gsub("­\\s*|-\\s*\n\\s*", "", tolower(paste(pdftools::pdf_text(f), collapse = " ")))
-  vapply(marks$mark, function(m) grepl(m, flat, fixed = TRUE), TRUE)
+ends_found <- function(stem, rows, truncate) {
+  # Words by line, without the page number: spilled comment lines share the page number's line,
+  # and pdftools::pdf_text() would set the number among them and break the run of text.
+  w <- pdftools::pdf_data(pdf(stem))
+  flat <- squash(paste(vapply(seq_along(w), function(p) {
+    d <- w[[p]][w[[p]]$text != as.character(p), ]
+    paste(d$text[order(round(d$y), d$x)], collapse = "")
+  }, ""), collapse = ""))
+  comments <- squash(substr(ifelse(is.na(tab$ASSESSMENT_COMMENT), "", tab$ASSESSMENT_COMMENT), 1,
+                            if (truncate > 0) truncate else 1e6))
+  vapply(rows, function(id) {
+    s <- comments[ids == id]
+    # The shortest ending, from 20 characters up, that no other comment contains: a common
+    # ending ("suitable for spawning") would be found in another row and read as printed.
+    for (n in seq(20, nchar(s), by = 10)) {
+      e <- substr(s, nchar(s) - n + 1, nchar(s))
+      if (sum(grepl(e, comments, fixed = TRUE)) == 1) break
+    }
+    grepl(e, flat, fixed = TRUE)
+  }, TRUE)
 }
 
-# Full-comment kept-whole runs (the 300-character runs cannot hold these marks), and the book.
-keep <- c(paste0("q_", rep(c("gt", "kable_html"), each = 6), c("", "_c9", "_f7"), "_brk_keep", rep(c("", "_cwoff"), each = 3)),
-          paste0("q_kable_md", c("", "_c9", "_f7"), "_brk_keep_cwoff"))
-twin <- sub("_brk_keep", "_brk", keep)
-res <- do.call(rbind, lapply(seq_along(keep), function(i) {
-  k <- ends_found(keep[i]); t <- ends_found(twin[i])
-  data.frame(run = keep[i], twin = twin[i], long_comments = nrow(marks), ends_in_twin = sum(t),
-             ends_missing = sum(t & !k), ids_cut = paste(marks$id[t & !k], collapse = " "))
+runs <- data.frame(
+  run = c("q_gt_c9_brk_keep", "q_kable_html_c9_brk_keep", "q_kable_md_c9_brk_keep_cwoff", "q_gt_f7_brk_keep",
+          "q_kable_html_f7_brk_keep", "q_gt_brk_keep", "q_kable_html_brk_keep", "q_gt_cut300_brk_keep",
+          "q_kable_html_cut300_brk_keep", "q_book"),
+  twin = c("q_gt_c9_brk", "q_kable_html_c9_brk", "q_kable_md_c9_brk_cwoff", "q_gt_f7_brk", "q_kable_html_f7_brk",
+           "q_gt_brk", "q_kable_html_brk", "q_gt_cut300_brk", "q_kable_html_cut300_brk", "q_kable_html_c9_brk")
+)
+res <- do.call(rbind, lapply(seq_len(nrow(runs)), function(i) {
+  tr <- if (grepl("_cut300", runs$run[i])) 300L else 0L
+  rows <- foot_rows(runs$run[i])
+  k <- ends_found(runs$run[i], rows, tr)
+  t <- ends_found(runs$twin[i], rows, tr)
+  data.frame(run = runs$run[i], twin = runs$twin[i], foot_rows = length(rows),
+             end_missing = sum(!k), of_those_twin_prints = sum(!k & t),
+             cut = paste(rows[!k & t], collapse = " "), probe_misses = paste(rows[!k & !t], collapse = " "))
 }))
-b <- ends_found("q_book"); t9 <- ends_found("q_gt_c9_brk")
-res <- rbind(res, data.frame(run = "q_book", twin = "q_gt_c9_brk (letter, reference)", long_comments = nrow(marks),
-                             ends_in_twin = sum(t9), ends_missing = sum(!b), ids_cut = paste(marks$id[!b], collapse = " ")))
-print(marks, row.names = FALSE)
-print(res, row.names = FALSE)
+print(res, row.names = FALSE, right = FALSE)

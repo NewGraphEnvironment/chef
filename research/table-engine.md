@@ -225,7 +225,8 @@ words whose boxes overlap another word on their line. Typst draws text it cannot
 row's text is still in the PDF and "rows missing" stays at 0. **Words below the page** counts words
 printed below the bottom margin, page numbers aside: a kept-whole row taller than a page runs off the
 page's foot while its id still prints, and a shorter one can spill into the margin.
-`probe_tall_rows.R` tells the two apart by looking for the end of each long comment. For these runs the
+`probe_tall_rows.R` tells the two apart: it looks for the end of the comment at each such page's
+foot. For these runs the
 header check reads the header words of the columns printed, not of all 13 (`check_outputs.R`).
 
 ### Results
@@ -277,12 +278,14 @@ What the runs show:
   pages unless they are kept whole (up to 37 rows); kept whole, none of the 36 runs splits a row.
   On the 1.8.25 page images, a split row's cells carried on in place under the repeated header.
 - **Kept whole, a row taller than a page loses its end.** Typst places it on a fresh page, runs it
-  past the foot and prints the rest nowhere (`probe_tall_rows.R`). Of the ten comments over 400
-  characters, the full-comment kept-whole runs with a narrow comment column lose the end of 9 at
-  13 columns, 5 at 9 columns and 5 at 7 pt; their twins with rows allowed to split print every end
-  (9 of 10 at 7 pt, where the twin itself misses one, which is not counted). Words below the page
-  read 79–104 in those runs and 0 in every run where rows may split. Cut to 300 characters, the
-  13-column kept-whole runs still print 95 words below the page, and the 9-column and 7 pt ones none.
+  past the foot and prints the rest nowhere. With full comments in a narrow comment column, 6 rows
+  lose their end at 9 columns, 7 at 7 pt and 13 at 13 columns, three of those with comments of only
+  329–350 characters; cut to 300 characters, 9 rows still lose theirs at 13 columns
+  (`probe_tall_rows.R`, which finds each comment's ending at the foot of the page it runs off, and
+  in the run's twin with rows allowed to split as a control). Words below the page read 79–104 in
+  those full-comment runs and 95 in the 13-column runs cut to 300. Allowed to split, no run prints a
+  word below the page, and every ending the probe can test is there. Cut to 300 at 9 columns or at
+  7 pt, no row is that tall.
 - **13 columns at 9 pt does not fit the text block.** Pandoc writes 13 automatic columns. Typst
   narrows them to share the text width, and words that do not fit a narrowed column run into the
   next one and past the right margin: 92–246 words past it and 50–266 overprinted in the breakable
@@ -303,7 +306,7 @@ What the runs show:
 - **No hang with rows kept whole at 7 pt.** On 1.8.25, 5 of the 6 full-comment runs hung, and
   `probe_typst_hang.R` placed the hang in Typst 0.13.0, on the `table.cell(breakable: false)` rule.
   On 1.10.19 all six print in 30 pages, or 15 for the pipe table at default widths, the five with a
-  narrow comment column losing the ends of 5 long comments as above, and the same
+  narrow comment column losing the ends of 7 rows as above, and the same
   probe renders the hung configuration in 4.1 s and compiles its Typst in 0.5 s, 0.6 s without the
   rule.
 
@@ -311,9 +314,9 @@ What the runs show:
 
 Quarto 1.9 and later render a book to Typst through the bundled orange-book format. The book
 printed the table in 35 pages with every row present, a header on all 26 table pages, no row split
-and no word overprinted, and like the kept-whole grid runs it ran long rows past the page foot: the
-ends of 4 of the ten long comments are missing (49 words below its 2.5 cm bottom margin), row
-199278's at "Roughly 150m down-" on page 33. The page images (5, 7, 10 and 33) show the header
+and no word overprinted, and like the kept-whole grid runs it ran 6 long rows past the page foot
+and lost their ends (49 words below its 2.5 cm bottom margin): row 199278 stops at "Roughly 150m
+down-" on page 33, and row 125179 at "Abundant large woody" on page 24. The page images (5, 7, 10 and 33) show the header
 repeated and a running header above the table.
 Three things about the format decide what chef supplies:
 
@@ -665,8 +668,8 @@ a time.
 - The grid ran under RStudio's bundled Quarto, where juice fails, so the gt runs print without
   their CSS; the `_juice` runs are the exception. The book ran on A4, the book format's page.
 - The Typst checks count words past the margin, below the page and overprinted, which flag text in
-  the wrong place, and `probe_tall_rows.R` checks only the ten comments over 400 characters for a
-  lost end; they cannot tell a comment that wraps badly but stays readable from one that does
+  the wrong place, and `probe_tall_rows.R` looks for a lost ending only in the row at the foot of a
+  page with text below the margin; they cannot tell a comment that wraps badly but stays readable from one that does
   not. The page images were read for the base runs and the 9-column runs on 1.8.25, and for the
   book on 1.10.19.
 - The runs come from eleven invocations of `run_engines.R`, each row with its own `run_utc`:
