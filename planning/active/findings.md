@@ -118,6 +118,16 @@ Round 2's reviewer read page 33 of `q_book.pdf`: row 199278's 1,495-character co
 - 1.8.25 (PDFs at 638d1d7): `q_gt_c9_brk_keep` and `q_kable_html_c9_brk_keep` 79 words below, `q_gt_brk_keep` 104, `q_gt_c9_brk` and `q_kable_html_cut300_c9_brk_keep` 0. #3's "lost no row" for the kept-whole runs was wrong too.
 - Round 2 also found `overflow_table_words` counted only pages with an id, so a split row's continuation page fell out; it now counts the table's span (first id page to the page after the last), and equals `overflow_words` in the 9-column split runs.
 
+## Code-check round 4: the enumeration (2026-11-18)
+
+Round 4 enumerated 77 quantified claims in the Typst section, the answer, the limits and the script comments, each against its producer; every number held, the results table cell by cell, and the rows-cut counts were confirmed by a second question (how far each comment prints on its own page). Its five findings were labels and provenance, fixed in the commit after `review-round4.md`:
+
+- `probe_tall_rows.R` called a twin miss "the probe's miss", which mislabelled 7 real cuts (a split twin's ending can straddle a page break under the repeated header, which cannot happen in the kept-whole run). It now reports `end_missing` (6, 7, 13, 9, 6, the write-up's counts) and the twin's finds as information only.
+- The comparison sentence named checks it did not use: `compare_quarto.R 638d1d7` compares against the checks as re-run at 638d1d7, before the table-span overflow and words below the page; the span overflow reads differently in 20 runs for that reason.
+- The juice cut had no committed producer. `probe_juice_cut.R` now runs juice alone on five inputs with its output written to a file and read through a pipe (2026-11-18): to a file, the book's table comes back 1,159 bytes short (gap ending at byte 65,536) and a 5,000-character cell across byte 65,536 2,511 short, while a 2,000-character cell there, the cell ending before it and 87 KB of short rows come through whole; through a `processx` pipe, every input loses about 40,000 bytes. So the loss depends on how juice's output is read, and the cell-length story in the upstream draft is not the mechanism.
+- The book's 7 past-margin words: 4 also cross the margin in the letter grid, 3 only on A4.
+- The headline's "with every row" rested on the id standing for the row; it now says six rows lost their end.
+
 ## Errors Encountered
 
 | Error | Resolution |

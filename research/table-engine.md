@@ -15,7 +15,7 @@ table width (runs 2026-11-16 00:05–01:00 UTC, `results_table_width.csv`, `resu
 `research/table-engine/run_engines.R`, `check_outputs.R` and `probe_output.R` (runs 2026-11-12
 19:59–20:37 UTC, `results.csv`, `checks.csv`, PDFs in `research/table-engine/out/`);
 `probe_tall_row.R` (run 2026-11-13 18:11–18:15 UTC, `results_tall_row.csv`);
-`run_quarto.R`, `run_book.R`, `check_outputs.R`, `compare_quarto.R`, `probe_tall_rows.R` and `probe_typst_hang.R` for
+`run_quarto.R`, `run_book.R`, `check_outputs.R`, `compare_quarto.R`, `probe_tall_rows.R`, `probe_juice_cut.R` and `probe_typst_hang.R` for
 Typst on Quarto 1.10.19 (grid 2026-11-18 00:00–00:08 UTC, the book, juice runs and probe to 00:12,
 `results_quarto.csv`, `checks_quarto.csv`, PDFs and the book's Typst source in
 `research/table-engine/out/typst/`); the same scripts and `probe_typst_columns.R` on Quarto 1.8.25
@@ -169,10 +169,11 @@ DT included: 44 of 44 pages.
 
 ## Quarto with Typst
 
-**Typst now prints the long table at 9 columns as a book, losing no row, so it becomes chef's second
-print renderer, built after pagedown.** On Quarto 1.10.19 (Typst 0.15.1, Pandoc 3.10, the copy
-bundled with RStudio 2026.11.0), a Quarto book printed the 9-column table with every row and none
-stacked, the header repeated on every table page, a numbered caption, both cross-references
+**Typst now prints the long table at 9 columns as a book, so it becomes chef's second print
+renderer, built after pagedown.** On Quarto 1.10.19 (Typst 0.15.1, Pandoc 3.10, the copy bundled
+with RStudio 2026.11.0), a Quarto book printed the 9-column table with no row missing or stacked,
+though with rows kept whole six rows taller than a page lost their end, the header repeated on
+every table page, a numbered caption, both cross-references
 resolved and the list of tables chef supplies (#4). The hang with rows kept whole at 7 pt, which
 Quarto 1.8.25 showed (#3), is gone. Five things stand between that and a report:
 
@@ -225,8 +226,8 @@ words whose boxes overlap another word on their line. Typst draws text it cannot
 row's text is still in the PDF and "rows missing" stays at 0. **Words below the page** counts words
 printed below the bottom margin, page numbers aside: a kept-whole row taller than a page runs off the
 page's foot while its id still prints, and a shorter one can spill into the margin.
-`probe_tall_rows.R` tells the two apart: it looks for the end of the comment at each such page's
-foot. For these runs the
+`probe_tall_rows.R` tells the two apart: for the row at the foot of each such page, it looks for
+the end of its comment anywhere in the PDF. For these runs the
 header check reads the header words of the columns printed, not of all 13 (`check_outputs.R`).
 
 ### Results
@@ -253,8 +254,8 @@ and both cross-references resolved; every PDF with the stand-in outline listed t
 9 HTML pages (8 from the grid, and the book's chapter) the caption was numbered and both
 cross-references resolved.
 
-`compare_quarto.R` lists what moved from the 1.8.25 run (commit 638d1d7, re-checked with the
-current checks):
+`compare_quarto.R 638d1d7` lists what moved from the 1.8.25 run, against its checks as re-run at
+that commit with the header fix (the table-span overflow and words below the page came later):
 
 - The five 7 pt rows-kept-whole runs that hung now print, with every row present and none split,
   and long rows cut off at the page foot, as below.
@@ -263,7 +264,8 @@ current checks):
   the pipe table with `tbl-colwidths: false`, and one in the 13-column pipe table cut to 300, where
   there were none. The PDFs are as long as before; one more page holds only the continuation of a
   split row, so the count of pages carrying an id fell by one in four of those runs.
-- Nothing else moved but words overprinted, by one word in 20 runs.
+- Nothing else moved but words overprinted, by one word in 20 runs. The table-span overflow also
+  reads differently in 20 runs, because it is counted differently now, not because the PDFs moved.
 - The rows cut off at the page foot are not new: in the 1.8.25 PDFs at 638d1d7, the 9-column
   kept-whole runs of gt and `kable_html` have the same 79 words below the page and gt's 13-column one
   the same 104, while gt's 9-column run with rows allowed to split and `kable_html`'s kept whole with
@@ -281,10 +283,8 @@ What the runs show:
   past the foot and prints the rest nowhere. With full comments in a narrow comment column, 6 rows
   lose their end at 9 columns, 7 at 7 pt and 13 at 13 columns, three of those with comments of only
   329–350 characters; cut to 300 characters, 9 rows still lose theirs at 13 columns
-  (`probe_tall_rows.R`, which finds each comment's ending at the foot of the page it runs off, and
-  in the run's twin with rows allowed to split as a control). Words below the page read 79–104 in
-  those full-comment runs and 95 in the 13-column runs cut to 300. Allowed to split, no run prints a
-  word below the page, and every ending the probe can test is there. Cut to 300 at 9 columns or at
+  (`probe_tall_rows.R`). Words below the page read 79–104 in those full-comment runs and 95 in the 13-column runs
+  cut to 300. Allowed to split, no run prints a word below the page. Cut to 300 at 9 columns or at
   7 pt, no row is that tall.
 - **13 columns at 9 pt does not fit the text block.** Pandoc writes 13 automatic columns. Typst
   narrows them to share the text width, and words that do not fit a narrowed column run into the
@@ -326,9 +326,10 @@ Three things about the format decide what chef supplies:
 - **It prints on A4 with 3 cm side margins and 10 pt type, whatever the document sets.** Quarto's
   template sets the page from `papersize` and `margin`, then orange-book's `book()` sets it again
   from its own defaults, which the template does not pass on. The text block is 17 pt narrower than letter's. The
-  book's 7 words past the margin are the grid's unbreakable words, run 11–34 pt past: "Weyrhauser",
-  "forspawn-", two crossing ids in parentheses, "salmonids" twice and "(40-120mm". A letter book
-  needs a template of chef's own.
+  book's 7 words past the margin, 11–34 pt past, are unbreakable: "Weyrhauser", "forspawn-",
+  "salmonids." and "(40-120mm", which also cross it in the letter grid, and two crossing ids in
+  parentheses and a second "salmonids", which cross only the narrower A4 block. A letter book needs
+  a template of chef's own.
 - **Its list of tables is empty for Quarto's tables.** With `lot: true` and no stand-in, orange-book
   prints a "List of Tables" page with nothing on it: its list collects figures of kind `table`, and
   Quarto's tables are figures of kind `quarto-float-tbl`. The stand-in, a raw Typst
@@ -348,15 +349,19 @@ into its cells, before parsing it. It fails one way on our machines and another 
   reports success. Every gt and `kable_html` run in the grid logged it, and so did the four 1.8.25
   runs that timed out, so the 1.8.25 gt runs printed without their CSS too and the comparison is
   like for like. `kable_html` carries no CSS, so it prints the same; gt loses its styling.
-- **When juice runs, it cuts a long table.** With `DENO_NO_PACKAGE_JSON=1` juice runs, and on a
-  table longer than 64 KiB of HTML it drops the text before byte 65,536 when a long cell spans that
-  point. Quarto then cannot parse the table and prints an empty figure with a warning. The book's
-  9-column `kable_html` table vanished this way, and so did the grid's
-  (`q_kable_html_c9_brk_keep_juice`: one page, all 120 rows missing). gt kept its table but printed
+- **When juice runs, it can cut a long table.** With `DENO_NO_PACKAGE_JSON=1` juice runs, but its
+  output can come back short of its input, and Quarto then cannot parse the table and prints an
+  empty figure with a warning. The grid's 9-column `kable_html` table vanished this way
+  (`q_kable_html_c9_brk_keep_juice`: one page, all 120 rows missing), as did the book's in a first
+  render. Run alone with its output written to a file (`probe_juice_cut.R`), juice returned the
+  book's table 1,159 bytes short, the gap ending at byte 65,536, and cut a one-column table only
+  where a 5,000-character cell crosses that byte; a 2,000-character cell there, the same cell
+  ending before it, and 87 KB of short rows came through whole. Read through a pipe instead, every
+  one of those lost about 40,000 bytes, so where juice's output is lost depends on how it is read,
+  and the cause is not pinned down. gt kept its table but printed
   worse with its CSS than without: one row missing at 9 columns, and 10 words past the margin and
   10 overprinted against 4 and none; 316–362 words past the margin in the unbreakable runs against
-  38. A 5,000-character
-  cell across byte 65,536 reproduces it in a one-column table; a 2,000-character cell does not.
+  38.
 
 The grid ran as our machines do, with juice failing; the `_juice` rows are the runs with it on.
 

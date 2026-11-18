@@ -31,9 +31,9 @@
 # share/scripts/juice.ts with Deno. Under RStudio's bundled Quarto, Deno finds RStudio's
 # own package.json above the script and fails to write deno.lock into the root-owned
 # app, so juice never runs, the table reaches Typst without its CSS (gt's styles), and
-# the render still exits 0. DENO_NO_PACKAGE_JSON=1 lets juice run, but then juice cuts
-# text out of a long cell at 64 KiB of HTML and Quarto drops the whole table with a
-# warning (research/table-engine.md, "Quarto with Typst"). So the grid runs as these
+# the render still exits 0. DENO_NO_PACKAGE_JSON=1 lets juice run, but then juice can
+# return a long table short of its input and Quarto drops the whole table with a warning
+# (probe_juice_cut.R; research/table-engine.md, "Quarto with Typst"). So the grid runs as these
 # machines do, with the variable unset and juice failing; CHEF_JUICE=on sets it and
 # adds "_juice" to each stem, for spot runs that measure the drop. A render whose log
 # says juice failed records "juice failed" in `message` even when it printed.

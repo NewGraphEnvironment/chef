@@ -9,10 +9,12 @@
 # many more as make it occur in no other comment, is looked for in
 # the PDF's words, line by line with page numbers left out and everything but letters and
 # digits removed: a row that tall ends in lines holding only its comment, so a printed end
-# reads as one run of text. The same rows are looked
-# for in the run's twin with rows allowed to split, as a control: an end the twin also misses
-# is the probe's miss, not the run's (a word hyphenated across a repeated header breaks the
-# match). The book has no twin on its A4 page; the 9-column letter run stands in for the control.
+# reads as one run of text. `end_missing` counts the foot rows whose ending is nowhere in the
+# PDF. The same endings are looked for in the run's twin with rows allowed to split, as a check
+# that each can be found where the row prints: `twin_finds` counts those the twin has. The twin
+# can miss one that the run does not, since a split row's ending can straddle a page break under
+# the repeated header, so a twin miss says nothing about the run. The book has no twin on its A4
+# page; the 9-column letter run stands in.
 #
 # Reads out/typst/*.pdf, writes nothing. Usage, from the repo root:
 #   Rscript research/table-engine/probe_tall_rows.R
@@ -68,8 +70,7 @@ res <- do.call(rbind, lapply(seq_len(nrow(runs)), function(i) {
   rows <- foot_rows(runs$run[i])
   k <- ends_found(runs$run[i], rows, tr)
   t <- ends_found(runs$twin[i], rows, tr)
-  data.frame(run = runs$run[i], twin = runs$twin[i], foot_rows = length(rows),
-             end_missing = sum(!k), of_those_twin_prints = sum(!k & t),
-             cut = paste(rows[!k & t], collapse = " "), probe_misses = paste(rows[!k & !t], collapse = " "))
+  data.frame(run = runs$run[i], twin = runs$twin[i], foot_rows = length(rows), end_missing = sum(!k),
+             twin_finds = sum(!k & t), cut = paste(rows[!k], collapse = " "))
 }))
 print(res, row.names = FALSE, right = FALSE)
