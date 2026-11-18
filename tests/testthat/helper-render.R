@@ -31,9 +31,10 @@ read_pscis <- function() {
 # on a letter page with 30 mm margins and a 10 pt body, as #1 measured, then
 # chrome_print() to a PDF) or "web" (bookdown::gitbook). With `print = FALSE` a paged knit
 # returns its HTML, unprinted. `before` is lines of the document put between the first
-# cross-reference and the table, to place the table on its page. The files live until the
-# calling test ends.
-render_chf_kable <- function(tab, fmt, print = TRUE, before = character(), env = parent.frame()) {
+# cross-reference and the table, to place the table on its page; `toc = TRUE` gives the paged
+# PDF a table of contents. The files live until the calling test ends.
+render_chf_kable <- function(tab, fmt, print = TRUE, before = character(), toc = FALSE,
+                             env = parent.frame()) {
   d <- withr::local_tempdir("chef-kable-", .local_envir = env)
   saveRDS(tab, file.path(d, "tab.rds"))
   writeLines(c(
@@ -53,7 +54,8 @@ render_chf_kable <- function(tab, fmt, print = TRUE, before = character(), env =
     "caption { break-inside: avoid; break-after: avoid; }"
   ), file.path(d, "page.css"))
   output_format <- switch(fmt,
-    paged = pagedown::html_paged(css = c("default-fonts", "default-page", "default", "page.css")),
+    paged = pagedown::html_paged(css = c("default-fonts", "default-page", "default", "page.css"),
+                                 toc = toc),
     web = bookdown::gitbook(),
     stop("unknown fmt: ", fmt)
   )

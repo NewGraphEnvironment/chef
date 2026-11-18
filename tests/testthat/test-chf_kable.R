@@ -950,9 +950,46 @@ test_that("a table starting low on a page keeps its numbered caption", {
   expect_match(output_text(pdf), "Table [0-9]+(\\.[0-9]+)? again")
 })
 
-# chf_kable.js moves a table at most once, and only when something prints before it on the page.
-# Without those guards a first row too tall for any page (chef's estimate says it fits: here the
-# text block is set far too tall) is moved again on every page, and the print never ends.
+# A heading kept with the table by `break-after: avoid` moves with it, and the table of contents
+# and the running heads must name the page it prints on. Moved after paged.js's own handlers had
+# read the page, the heading kept its old page in both (code-check round 3); chf_kable.js moves it
+# while paged.js finds the page's overflow, before they read the page.
+test_that("a heading that moves with the table keeps its page in the contents and running heads", {
+  skip_without_print()
+  tab <- low_tab()
+  b <- low_before(tab)
+  pdf <- render_chf_kable(tab, "paged", before = c(b$lines, "## Crossingsheading", ""), toc = TRUE)
+  words <- pdftools::pdf_data(pdf)
+  top <- 30 / 25.4 * 72
+  bottom <- 792 - top
+  # Pages where `w` prints in the text block, and in the running head above it.
+  body_pages <- function(w) which(vapply(words, function(x) any(x$text == w & x$y > top & x$y < bottom), TRUE))
+  head_pages <- function(w) which(vapply(words, function(x) any(x$text == w & x$y < top), TRUE))
+  # The contents come before the chapter, so the first page with "Results" in its text is theirs.
+  toc_page <- body_pages("Results")[1]
+  # The number at the end of the table of contents line that holds `w`.
+  toc_number <- function(w) {
+    x <- words[[toc_page]]
+    line <- x[abs(x$y - x$y[x$text == w][1]) < 2, ]
+    as.integer(utils::tail(line$text[grepl("^[0-9]+$", line$text)], 1))
+  }
+  heading <- setdiff(body_pages("Crossingsheading"), toc_page)
+  mk <- body_pages("Spacermarker.")
+  # The fixture reached the case: the heading and the table moved to the page after the marker.
+  if (!identical(heading, mk + 1L)) fail("fixture did not reach the case: the heading did not move")
+  stopifnot(toc_page < mk)
+  chapter <- body_pages("lists")
+  expect_identical(toc_number("Crossingsheading") - toc_number("Results"), heading - chapter)
+  expect_false(mk %in% head_pages("Crossingsheading"))
+  txt <- pdftools::pdf_text(pdf)
+  expect_match(txt[heading], "Table [0-9]+(\\.[0-9]+)?: PSCIS")
+})
+
+# chf_kable.js moves a table only when something prints before it on the page: the next page
+# then starts with the table, and a first row that still does not fit is not moved again. Here a
+# first row too tall for any page (chef's estimate says it fits: the text block is set far too
+# tall) moves once. paged.js itself also stops at a break that would start the next page where
+# this one started, so the print ends either way; the test pins that it does.
 test_that("a first row that fits no page is moved once, and the print ends", {
   skip_without_print()
   withr::local_options(chef.height_paged = 1e5)
