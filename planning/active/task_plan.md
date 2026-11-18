@@ -4,7 +4,7 @@ Does a Quarto book (1.9 or later) render to Typst with the test table from #1 pr
 
 ## Decided at the gate (owner, 2026-11-17)
 
-- **juice (decided mid-run, 2026-11-18):** RStudio's bundled Quarto cannot run its CSS-inlining step (juice); when juice is made to run it drops a large HTML table. The grid runs as our machines do (juice failing), with juice-on spot runs of `kable_html` and gt to measure the drop. The three defects (lockfile, 64 KiB cut, orange-book author) get `upstream-draft` issues in our forks, and a chef issue points to them for later.
+- **juice (decided mid-run, 2026-11-18):** RStudio's bundled Quarto cannot run its CSS-inlining step (juice); when juice is made to run it drops a large HTML table. The grid runs as our machines do (juice failing), with juice-on spot runs of `kable_html` and gt to measure the drop. The three defects (lockfile, 64 KiB cut, orange-book author) get `upstream-draft` issues in our forks (NewGraphEnvironment/quarto-cli#1 and #2, NewGraphEnvironment/orange-book#1), and #36 points to them for later. Done 2026-11-18; nothing sent.
 
 - **Quarto 1.10.19, through RStudio 2026.11.0-203**, installed on each machine by our machine-setup scripts, which keep one Quarto per machine (RStudio's bundled copy, versioned by their RStudio pin). The pin change is its own issue in the machine-setup repo, planned in a separate session.
 - **Version:** 1.10.19 only. 1.11's `lot:` for Typst is recorded as the next thing to check, not tested.
