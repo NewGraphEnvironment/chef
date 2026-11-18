@@ -882,3 +882,98 @@ test_that("a first row taller than a page prints with the numbered caption and i
   expect_match(txt, "tallrowend", fixed = TRUE)
   expect_identical(ids_missing(pdf, tab), character(0))
 })
+
+# A table that starts low on a page, whose first row does not fit below the caption and header
+# (#34): kept whole, the row moved to the next page alone, pagedown hid the caption and header left
+# behind (its hideEmptyTables()), and the PDF printed no caption. chf_kable.js, a paged.js handler
+# in the same dependency as the stylesheet, moves the table whole instead
+# (research/table-engine/probe_caption_low.R).
+test_that("the dependency carries the paged.js handler, which waits for paged.js", {
+  dep <- chf_kable_dependency()
+  expect_identical(dep$script, "js/chf_kable.js")
+  expect_identical(dep$stylesheet, "css/chf_kable.css")
+  # Served from the package's root, so only the two files may be copied into a book.
+  expect_false(dep$all_files)
+  js <- paste(readLines(file.path(dep$src$file, dep$script)), collapse = "\n")
+  # The dependency joins the web book too, where paged.js is absent.
+  expect_match(js, "if (typeof window === \"undefined\" || !window.Paged", fixed = TRUE)
+  expect_match(js, "registerHandlers", fixed = TRUE)
+  expect_true(file.exists(file.path(dep$src$file, dep$stylesheet)))
+})
+
+# Row 1 of the first 20 rows given 1,025 characters of the longest comment: too tall to fit the
+# space left low on a page, short enough that chef does not mark it too tall (#13).
+low_tab <- function() {
+  tab <- read_pscis()[1:20, ]
+  tab[["assessment comment"]][1] <- paste(substr(tab0_longest(), 1, 1025), "rowoneend")
+  tab
+}
+
+# A spacer, not prose, places the table, sized from chef's own estimate of the caption, header and
+# row 1, so the space left below it holds the caption and header and half of row 1. Prose lost the
+# caption in windows a paragraph wide, which other fonts would move.
+low_before <- function(tab) {
+  h <- chf_kable_height(paged_html(tab, 9, caption_text = "PSCIS stream crossing assessments."),
+                        9, 589)
+  # 829 px of text block, about 150 px of chapter heading and the sentence before the spacer.
+  spacer <- 829 - 150 - (h$caption + h$head[1] + h$rows[1] / 2)
+  list(lines = c(sprintf("<div style=\"height: %.0fpx;\"></div>", spacer), "", "Spacermarker.", ""),
+       need = h$caption + h$head[1], need_row = h$caption + h$head[1] + h$rows[1])
+}
+
+test_that("a table starting low on a page keeps its numbered caption", {
+  skip_without_print()
+  tab <- low_tab()
+  b <- low_before(tab)
+  pdf <- render_chf_kable(tab, "paged", before = b$lines)
+  words <- pdftools::pdf_data(pdf)
+  page_of <- function(w) which(vapply(words, function(x) w %in% x$text, TRUE))[1]
+  # The fixture reached the case: below the marker, in px, room for the caption and header but
+  # not for row 1 as well. The page's text block ends 30 mm above its foot (792 pt tall).
+  mk <- words[[page_of("Spacermarker.")]]
+  mk <- mk[mk$text == "Spacermarker.", ]
+  room <- (792 - 30 / 25.4 * 72 - (mk$y + mk$height)) * 4 / 3
+  if (!(room > b$need && room < b$need_row)) {
+    fail(sprintf("fixture did not reach the case: %.0f px below the marker, need %.0f to %.0f",
+                 room, b$need, b$need_row))
+  }
+  txt <- pdftools::pdf_text(pdf)
+  cap <- vapply(gregexpr("Table [0-9]+(\\.[0-9]+)?: PSCIS", txt), function(m) sum(m > 0), 1L)
+  expect_identical(sum(cap), 1L)
+  id1 <- as.character(tab[["stream crossing id"]][1])
+  # The caption prints on row 1's page, the page after the marker: the table moved whole.
+  expect_identical(which(cap > 0), page_of(id1))
+  expect_identical(page_of(id1), page_of("Spacermarker.") + 1L)
+  expect_identical(ids_missing(pdf, tab), character(0))
+  expect_identical(rows_split(pdf, tab), 0L)
+  expect_match(output_text(pdf), "Table [0-9]+(\\.[0-9]+)? again")
+})
+
+# chf_kable.js moves a table at most once, and only when something prints before it on the page.
+# Without those guards a first row too tall for any page (chef's estimate says it fits: here the
+# text block is set far too tall) is moved again on every page, and the print never ends.
+test_that("a first row that fits no page is moved once, and the print ends", {
+  skip_without_print()
+  withr::local_options(chef.height_paged = 1e5)
+  tab <- tall_tab(0)
+  tab[["assessment comment"]][1] <- paste(rep(tab0_longest(), 2), collapse = " ")
+  pdf <- render_chf_kable(tab, "paged")
+  expect_lt(pdftools::pdf_info(pdf)$pages, 10)
+  txt <- pdftools::pdf_text(pdf)
+  expect_lte(sum(vapply(gregexpr("Table [0-9]+(\\.[0-9]+)?: PSCIS", txt), function(m) sum(m > 0), 1L)),
+             1L)
+})
+
+# The handler registers after pagedown's own (hooks.js), so it sees the part of the table pagedown
+# hid; paged.js runs handlers in the order they register.
+test_that("in the paged PDF's HTML chef's handler loads after pagedown's hooks", {
+  skip_without_render()
+  html <- render_chf_kable(read_pscis()[1:5, ], "paged", print = FALSE)
+  # The page is self-contained: each script's text sits inline, in load order.
+  x <- readLines(html, warn = FALSE)
+  hooks <- grep("<script>// Hooks for paged.js", x, fixed = TRUE)
+  chef <- grep("<script>// chef: in the paged PDF", x, fixed = TRUE)
+  expect_length(hooks, 1)
+  expect_length(chef, 1)
+  expect_lt(hooks, chef)
+})

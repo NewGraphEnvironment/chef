@@ -13,6 +13,12 @@
 #' * **Rows kept whole.** In a knit, a stylesheet carrying `break-inside: avoid` for the
 #'   table's rows joins the document. A row that pagedown splits across a page loses
 #'   cells. The rule applies only to tables made by `chf_kable()`.
+#' * **Caption kept with the table.** A table that starts low on a page, whose first row
+#'   does not fit below its caption and header, moves whole to the next page in the paged PDF,
+#'   caption, header and a heading right before it included. Kept whole, the row would move
+#'   alone, and pagedown hides the caption and header it leaves behind, so the PDF printed no
+#'   caption. A script for paged.js does this; it joins the document beside the stylesheet and
+#'   does nothing in the web book or Shiny.
 #' * **Type size per output**, from [chf_font()].
 #'
 #' **A table too wide for the page.** paged.js lays a long table out a page at a time, so what
@@ -33,7 +39,9 @@
 #' pages, with a warning naming the table and the row. Starting a page keeps the row's start: a
 #' row broken below other rows lost its first part. The first row breaks where it is, below the
 #' caption and header, where it keeps its start, and the caption stays. A row that would just fit can be marked
-#' too, since the estimate leaves a margin of three lines; it then only starts a new page. Shorter
+#' too, since the estimate leaves a margin of three lines; it then only starts a new page. A first
+#' row the estimate misses, too tall for a page but unmarked, still loses the caption: the table
+#' moves to a new page once, and the row does not fit there either. Shorter
 #' text or smaller type keeps rows whole. The text block is 829 px tall on a letter page with
 #' 30 mm margins; set it with `options(chef.height_paged = )`, in px.
 #'
@@ -76,8 +84,9 @@
 #' too tall go where knitr sends warnings, the document unless the chunk sets
 #' `warning = FALSE`, in which case only the broken words or the new page show them.
 #'
-#' The stylesheet joins the document when the chunk runs, so a chunk with `cache = TRUE`
-#' that is read back from the cache does not bring it, and its rows can split again.
+#' The stylesheet and the script join the document when the chunk runs, so a chunk with
+#' `cache = TRUE` that is read back from the cache does not bring them: its rows can split
+#' again, and a table starting low on a page can lose its caption.
 #'
 #' Limits:
 #'
@@ -767,12 +776,16 @@ chf_pandoc_abbreviations <- c(
   "Sept.", "Sgt.", "Sr.", "St.", "univ.", "viz.", "vol.", "vs."
 )
 
-# The stylesheet that keeps a chf_kable() table's rows whole across pages.
+# The stylesheet that keeps a chf_kable() table's rows whole across pages, and the paged.js handler
+# that moves a table whole to the next page when its first row does not fit below its caption
+# (#34). Served from the package's root with all_files = FALSE, so only these two files are copied.
 chf_kable_dependency <- function() {
   htmltools::htmlDependency(
     name = "chef-kable",
     version = getNamespaceVersion("chef")[[1]],
-    src = c(file = system.file("css", package = "chef")),
-    stylesheet = "chf_kable.css"
+    src = c(file = system.file(package = "chef")),
+    stylesheet = "css/chf_kable.css",
+    script = "js/chf_kable.js",
+    all_files = FALSE
   )
 }

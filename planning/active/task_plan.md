@@ -76,27 +76,27 @@ What exploration found:
 
 ## Phase 2: Test first, then the fix in chef
 
-- [ ] `render_chf_kable()` gains `before = 0`, a number of prose paragraphs ahead of the table.
+- [x] `render_chf_kable()` gains `before = 0`, a number of prose paragraphs ahead of the table.
       Existing calls are unchanged.
-- [ ] Render test "a table starting low on a page keeps its numbered caption": place the table
+- [x] Render test "a table starting low on a page keeps its numbered caption": place the table
       with a fixed-height spacer, not prose (the prose windows are a paragraph wide and move with
       the fonts on CI), and check from `pdf_data` that the fixture reached the case (space left
       below the spacer holds caption + header but not row 1), else fail with "fixture did not reach
       the case". Assert "Table 1.1:" prints exactly once, on row 1's page; every id prints; no row is
       split; "again" prints. Show it fails on the scaffold tip before the fix (restore-the-bug).
-- [ ] Render test that B's guards hold: an unmarked row 1 too tall for a page top prints in normal
+- [x] Render test that B's guards hold: an unmarked row 1 too tall for a page top prints in normal
       time with nothing dropped and no blank page (restore-the-bug: remove the guard).
-- [ ] Test that in the paged HTML (`print = FALSE`) chef's script comes after pagedown's hooks.js.
-- [ ] Ship the winning rule or script. A script joins `chf_kable_dependency()` (`R/chf_kable.R:771`),
+- [x] Test that in the paged HTML (`print = FALSE`) chef's script comes after pagedown's hooks.js.
+- [x] Ship the winning rule or script. A script joins `chf_kable_dependency()` (`R/chf_kable.R:771`),
       so it rides the same `knit_meta_add()`, from `inst/css` or a narrow directory of its own (never
       the package root). Add a unit test that the dependency carries it and checks `window.Paged`.
-- [ ] Roxygen: the "Rows kept whole" bullet and the "A row too tall" paragraph
+- [x] Roxygen: the "Rows kept whole" bullet and the "A row too tall" paragraph
       (`R/chf_kable.R:13-15`, `:29-38`) say what a table whose first row misses its page now
       prints, and the residual: a table at a page top whose row 1 does not fit still loses its
       caption (an estimate miss, footnotes, a wrong `chef.height_paged`). The `cache = TRUE`
       paragraph (`:79-81`) names the script too. Run `devtools::document()`. CSS comments in
       `inst/css/chf_kable.css` too; #13's `:first-child { break-before: auto }` rule stays.
-- [ ] NEWS line under the development version.
+- [x] NEWS line under the development version.
 
 ## Phase 3: Upstream (fork + draft; nothing posted)
 

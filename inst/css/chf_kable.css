@@ -1,5 +1,7 @@
 /* chef: keep each row of a chf_kable() table on one page in the paged PDF. A row split
-   across a page break loses cells (research/table-engine.md in the source repository). */
+   across a page break loses cells (research/table-engine.md in the source repository). A first
+   row kept whole that misses its page would leave the caption behind, where pagedown hides it;
+   chf_kable.js, in the same dependency, moves such a table whole to the next page. */
 .chf-kable tr {
   break-inside: avoid;
 }
