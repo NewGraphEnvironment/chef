@@ -35,20 +35,20 @@ Measured from orange-book at v1.10.19 (findings, "orange-book's page"): A4 paper
 
 ## Phase 2: Grid and book on 1.10.19
 
-- [ ] Before the run (A1, A7): `echo $QUARTO` is empty, the version line printed is 1.10.19, and a smoke render of `q_book` shows the figure kind is still `quarto-float-tbl` in its kept `.typ` (A4).
-- [ ] Confirm nothing else on the machine is printing through Chrome or Quarto (`ps`), note `date -u` as the start, and re-check before each re-run.
-- [ ] `Rscript research/table-engine/run_quarto.R`: the grid plus the control, in place, about 35 min. If 1.10.19 accepts kableExtra for Typst, lift `run_quarto.R`'s base-size-only line and run its whole grid (G7).
-- [ ] Then `run_book.R`, then `check_outputs.R`. `checks.csv` gains no change to an existing row (it is stale by #10's six PDFs, findings), and is restored. Every `ok` Typst row's PDF is newer than the start, and every other row has none (A8).
-- [ ] Compare old and new by script, not by eye (review, Coverage): join `checks_quarto.csv` and `results_quarto.csv` on stem and output against the re-baseline commit's copies, write the table of what moved to `findings.md`, and commit the outputs.
-- [ ] juice-on spot runs (`CHEF_JUICE=on`, `only=`): `q_kable_html`, `q_kable_html_cut300`, `q_gt`, `q_gt_cut300`, `q_kable_html_c9_brk_keep`, `q_gt_c9_brk_keep`.
-- [ ] Look at the book's table and List of Tables pages as images before the write-up (G5, A5): the caption's form, a running header or page number counted as a split row or overflow, hyphenated header words.
+- [x] Before the run (A1, A7): `echo $QUARTO` is empty, the version line printed is 1.10.19, and a smoke render of `q_book` shows the figure kind is still `quarto-float-tbl` in its kept `.typ` (A4).
+- [x] Confirm nothing else on the machine is printing through Chrome or Quarto (`ps`), note `date -u` as the start, and re-check before each re-run.
+- [x] `Rscript research/table-engine/run_quarto.R`: the grid plus the control, in place, about 35 min. If 1.10.19 accepts kableExtra for Typst, lift `run_quarto.R`'s base-size-only line and run its whole grid (G7).
+- [x] Then `run_book.R`, then `check_outputs.R`. `checks.csv` gains no change to an existing row (it is stale by #10's six PDFs, findings), and is restored. Every `ok` Typst row's PDF is newer than the start, and every other row has none (A8).
+- [x] Compare old and new by script, not by eye (review, Coverage): join `checks_quarto.csv` and `results_quarto.csv` on stem and output against the re-baseline commit's copies, write the table of what moved to `findings.md`, and commit the outputs.
+- [x] juice-on spot runs (`CHEF_JUICE=on`, `only=`): `q_kable_html`, `q_kable_html_cut300`, `q_gt`, `q_gt_cut300`, `q_kable_html_c9_brk_keep`, `q_gt_c9_brk_keep`.
+- [x] Look at the book's table and List of Tables pages as images before the write-up (G5, A5): the caption's form, a running header or page number counted as a split row or overflow, hyphenated header words.
 
 ## Phase 3: The 7 pt rows-kept-whole hang
 
-- [ ] Re-run each timed-out stem alone (`only=`) at a quiet time (A6).
-- [ ] For a stem that still times out, give `probe_typst_hang.R` that stem's parameters (G6), and compile its kept `.typ` once with a 900 s limit before calling it a hang rather than slow (A6).
-- [ ] If it is Typst, add `probe_typst_hang_min.R`. It reduces the hang to a standalone `.typ` with a synthetic table and no Quarto template, then halves rows, columns and cell length while it still hangs under `table.cell(breakable: false)` and compiles without it. Search `typst/typst` issues with the reduced example's terms. If there is no report, draft an upstream issue in the final report. Nothing is posted.
-- [ ] If none hang, record that, with the Typst version.
+- [x] Re-run each timed-out stem alone (`only=`) at a quiet time (A6). None timed out.
+- [x] (Not needed: none timed out; `probe_typst_hang.R` compiled the old hung configuration in 0.5 s.) For a stem that still times out, give `probe_typst_hang.R` that stem's parameters (G6), and compile its kept `.typ` once with a 900 s limit before calling it a hang rather than slow (A6).
+- [x] (Not needed.) If it is Typst, add `probe_typst_hang_min.R`. It reduces the hang to a standalone `.typ` with a synthetic table and no Quarto template, then halves rows, columns and cell length while it still hangs under `table.cell(breakable: false)` and compiles without it. Search `typst/typst` issues with the reduced example's terms. If there is no report, draft an upstream issue in the final report. Nothing is posted.
+- [x] If none hang, record that, with the Typst version.
 
 ## Phase 4: Write-up
 

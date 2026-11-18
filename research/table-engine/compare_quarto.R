@@ -7,6 +7,7 @@
 # Usage, from the repo root:
 #   Rscript research/table-engine/compare_quarto.R <ref>      # e.g. the re-baseline commit
 
+options(width = 250)
 ref <- commandArgs(trailingOnly = TRUE)
 stopifnot(length(ref) == 1, nzchar(ref))
 dir_eng <- "research/table-engine"
@@ -36,6 +37,8 @@ moved <- function(old, new, key, skip = character()) {
     if (any(d)) data.frame(key = both[d], column = cc, old = o[d], new = n[d])
   }))
   res <- rbind(only, diffs)
+  # Long messages (a render's log) are cut so the table stays one line per value.
+  if (!is.null(res)) for (cc in c("old", "new")) res[[cc]] <- substr(gsub("\\s+", " ", res[[cc]]), 1, 60)
   if (is.null(res)) data.frame(key = character(), column = character(), old = character(), new = character()) else
     res[order(res$key, res$column, method = "radix"), ]
 }
