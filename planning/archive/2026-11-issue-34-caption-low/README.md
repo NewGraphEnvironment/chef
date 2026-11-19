@@ -46,10 +46,10 @@ caption", under Limits).
 
 ## Owed
 
-- Post the upstream issue to rstudio/pagedown once the owner approves the draft.
 - Close #34 by hand after the merge into `scaffold` (closing keywords do nothing there).
 
 Related: #38 (a table right after a heading that opens a page prints its start twice,
-pre-existing), the pagedown fork's `upstream-draft` issue `NewGraphEnvironment/pagedown#1`.
+pre-existing), the pagedown fork's `upstream-draft` issue `NewGraphEnvironment/pagedown#1`, posted upstream as
+`rstudio/pagedown#350` (2026-11-18).
 
 Closed by: the PR from branch `34-chf-kable-a-table-starting-low-on-a-page` into `scaffold`.

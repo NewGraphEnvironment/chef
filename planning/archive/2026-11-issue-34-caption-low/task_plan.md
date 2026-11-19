@@ -122,7 +122,7 @@ What exploration found:
 
 ## Owed at the end (reported, done after merge)
 
-- [ ] Post the upstream issue to rstudio/pagedown once the owner approves the draft.
+- [x] Post the upstream issue to rstudio/pagedown once the owner approves the draft. (Filed 2026-11-18 as `rstudio/pagedown#350`.)
 - [ ] Close #34 by hand after the merge into `scaffold` (closing keywords do nothing there).
 
 ## Validation
