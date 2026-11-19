@@ -25,7 +25,9 @@ caption. gt stopped after one or two pages of rows, and flextable hung or lost i
 number. In print chef never adds a scroll box (it clips the table to its first rows), keeps
 rows whole (a split row loses cells) except one too tall for a page, which starts a fresh page
 and splits there, or as the first row splits in place below the caption (a row split below other
-rows loses its start; kept whole it hung the print, #13), and warns where a table cannot fit the text block, letting its words break (#10): paged.js lays a table out a page at a time, so the header with the widest
+rows loses its start; kept whole it hung the print, #13), moves a table whose first row misses
+its page whole to the next page with a paged.js handler of its own, since pagedown hides the
+caption left behind (#34; the same fix on our pagedown fork awaits upstream), and warns where a table cannot fit the text block, letting its words break (#10): paged.js lays a table out a page at a time, so the header with the widest
 row is what must fit. A header too wide hung `chrome_print()`; a row too wide printed past the
 margin. Names are proposed in that file and settled one issue per function. A second print
 renderer, Quarto with Typst, comes after pagedown (#4); what chef must supply for it, a row taller

@@ -46,7 +46,7 @@ dir.create(work)
 css <- c(
   "@page { size: 8.5in 11in; margin: 30mm; }",
   "body { font-family: Helvetica, Arial, sans-serif; font-size: 10pt; }",
-  readLines(system.file("css", "chf_kable.css", package = "chef"))
+  readLines(system.file("chf_kable", "chf_kable.css", package = "chef"))
 )
 writeLines(css, file.path(work, "page.css"))
 

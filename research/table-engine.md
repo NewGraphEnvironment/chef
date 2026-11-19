@@ -2,8 +2,11 @@
 
 **Verified:** 2026-11-12 (pagedown), 2026-11-13 (Typst; the tall row under "Limits"), 2026-11-14
 (widget captions), 2026-11-15 (kableExtra type size; DT filter sliders), 2026-11-16 (table width),
-2026-11-17 (Markdown in a cell; row height), 2026-11-18 (Typst on Quarto 1.10.19, the book)
-· **Issues:** #1, #3, #4, #6, #7, #9, #10, #13, #18, #19, #22, #26, #36 · **Produced by:**
+2026-11-17 (Markdown in a cell; row height), 2026-11-18 (Typst on Quarto 1.10.19, the book; a
+table starting low on a page) · **Issues:** #1, #3, #4, #6, #7, #9, #10, #13, #18, #19, #22, #26,
+#34, #36 · **Produced by:** `research/table-engine/probe_caption_low.R` for a table starting low
+on a page (runs 2026-11-18 17:19–17:27 UTC on the shipped handler, `results_caption_low.csv`,
+`results_caption_low_cases.csv`, `results_caption_low_fork.csv`);
 `research/table-engine/probe_markdown_cells.R` for Markdown in a cell (run 2026-11-17,
 `results_markdown_cells.csv`, pandoc 3.9.0.2);
 `research/table-engine/probe_row_height.R` and `probe_tall_row_threshold.R` for row height (runs
@@ -48,6 +51,11 @@ Three things chef has to do around kableExtra, each measured here:
    The rule is not a guarantee: in both flextable runs that used it, row 197446 is missing
    (page 13 ends at 197445; no page carries 197446), so chef's own tests should count the rows
    in the PDF.
+
+   *Revised 2026-11-18 (#34):* kept whole, a first row that does not fit below the caption and
+   header on the page the table starts on moves to the next page alone, and the PDF lost the
+   caption (details under "Limits"). chef now ships a paged.js handler that moves such a table
+   whole.
 3. **Keep the table no wider than the text block.** At 9 pt the 13-column table hung
    `chrome_print()` until it timed out, in kableExtra and in flextable. kableExtra printed with
    fewer columns, smaller type, or `overflow-wrap: anywhere` (which lets any word break, so the
@@ -683,6 +691,51 @@ a time.
     row split that would have fit costs only a page break. A word wider than its column in a
     table marked too wide is filled a character at a time, and the header is laid out with each
     row: there a tall cell grew the header from 65 to 299 px.
+- **A table starting low on a page lost its caption under the rule that keeps rows whole** (#34,
+  `probe_caption_low.R`). The tests' book, rows 1-20 of the test table, row 1's comment cut to
+  about 1,050 characters (too tall to fit low on a page, too short for chef to mark), 0 to 13
+  paragraphs of prose before it. With chef's stylesheet alone the PDF printed no "Table 1.1:" at
+  3 to 7 and 13 paragraphs; at 0 to 2 and 8 to 12 it printed (the windows depend on the prose
+  and the fonts). Row 1 moved to the next page whole, and the part left behind held the caption
+  and header with no row: pagedown 0.24's `hideEmptyTables()` (`hooks.js`, the same on its `main`
+  on 2026-11-18) hides such a part, caption included, and `repeatTHead()` repeats only the header.
+  Candidates, each printed at 0, 3, 5, 7, 10 and 13 paragraphs:
+
+  | candidate | caption | other effect |
+  |---|---|---|
+  | `break-before: avoid` on row 1 (alone, or with `thead { break-after: avoid }`) | lost at 3, 5, 7, 13 | none: paged.js takes break-before/after out of the CSS, steps back one node to the thead, and pagedown moves a break in a thead past it again |
+  | `break-inside: auto` on row 1 | kept | row 1 split at 3, 5, 7; its id lost at 13 |
+  | `.chf-kable { break-inside: avoid }` | kept | tables that fit start a page later (at 0 and 10, and a short-row table), leaving a gap |
+  | a paged.js handler that moves the table whole (chef's `inst/chf_kable/chf_kable.js`) | kept, once, on row 1's page | page count unchanged |
+  | pagedown's `hooks.js` moving the table instead of hiding it | as the handler | as the handler |
+
+  chef ships the handler. It acts while paged.js finds where a page overflows (its `onOverflow`
+  hook): when the overflow would take every body row of a chef table off the page, it starts the
+  overflow before the table instead, so paged.js cuts the whole table from the page before any
+  other handler reads it. A first version moved the table afterwards, in `afterPageLayout`, after
+  paged.js's own handlers had read the page: a heading that moved with the table then kept its old
+  page in the table of contents and the running heads (code-check round 3, measured), and a
+  section opened by the moved heading left an empty copy of itself, holding the id bookdown gives
+  the section, on the old page, where the contents resolved it. So the handler moves a heading
+  right before the table (paged.js records the heading's `break-after: avoid` on the heading as
+  `data-break-after`, not on the table, which it marks undisplayed), the section it opens, and the
+  caption-only tables a caption of several pieces leaves in front; a section's heading moves with
+  a subsection opening straight below it (code-check round 4 found the outer heading left alone
+  when the two steps ran once each). It moves only when something prints before what moves, and
+  never a part resumed from an earlier page. The first of these is load-bearing: without it the
+  next page would start where this one did, and paged.js then ends the whole layout, silently
+  dropping everything after the table (round 4: a table straight after its chapter heading, row 1
+  about 690 px, printed 9 pages with the check and 3 without, nothing after the table). Re-run on #13's cases, the handler printed the same pages, ids and
+  splits as the stylesheet alone for a tall row 1 and a tall row 5, and kept the caption the
+  stylesheet lost with a footnote, with a caption of two pieces, with a heading before the table
+  and in the 120-row table (no row printed twice). A row 1 too tall for any page that chef does
+  not mark (an estimate miss; here the text block set far too tall) still loses the caption, and
+  the report printed nothing after that row with or without the handler; the handler adds one
+  blank page there. Unrelated to the handler, a level-2 heading right before the table at the
+  start of a chapter printed the caption and the first three rows twice, after a blank page, with
+  or without it (#38). The same fix in `hooks.js` is on a branch of our fork of pagedown
+  (`move-empty-table-fragment`), also in `onOverflow`: with it the prints are the same, and chef's
+  handler, which runs after pagedown's, makes the same move.
 - The width check (#10) does not allow for inline formatting pandoc renders in a cell (a code
   span is monospace: `` `code_value_long` `` reads 6.9 px narrow at 12 px), for HTML under
   `escape = FALSE`, or for kableExtra styling added after `chf_kable()` returns (bold, indent).
