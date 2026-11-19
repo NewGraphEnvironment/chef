@@ -134,13 +134,26 @@ test_that("col_width_min takes every column, repeats, none, and a table with no 
   expect_error(chf_kable(three, col.names = NULL, col_width_min = 4), "from 1 to 3")
 })
 
-# kableExtra styles the jth cell of every body row, so a row that a cell's own <td> (under
-# escape = FALSE) makes one cell wider does not make a fourth column it can style.
-test_that("col_width_min is counted against the narrowest row, as column_spec() styles them", {
+# kableExtra styles the jth cell of every body row and, as chf_kable() calls it, no header cell.
+# So a row that a cell's own <td> (under escape = FALSE) makes one cell wider does not make a
+# fourth column it can style, and when every body row is that wide, the narrower header does
+# not take the fourth away.
+test_that("col_width_min is counted against the narrowest body row, as column_spec() styles", {
   local_mocked_bindings(chf_output = function() "paged")
   td <- data.frame(a = c("<td>x</td>", "y"), b = 1:2, c = 3:4)
   expect_match(chf_kable(td, escape = FALSE, col_width_min = 3), "min-width", fixed = TRUE)
   expect_error(chf_kable(td, escape = FALSE, col_width_min = 4), "from 1 to 3")
+  every <- data.frame(a = c("<td>x</td>", "<td>y</td>"), b = 1:2, c = 3:4)
+  expect_match(chf_kable(every, escape = FALSE, col_width_min = 4), "min-width", fixed = TRUE)
+  expect_error(chf_kable(every, escape = FALSE, col_width_min = 5), "from 1 to 4")
+})
+
+# column_spec() fails on a table with no body rows whatever the column (#41); the count, from the
+# header, still names a column the table does not have.
+test_that("a table with no body rows is counted by its header", {
+  local_mocked_bindings(chf_output = function() "paged")
+  three <- data.frame(a = 1:2, b = c("x", "y"), c = 3:4)
+  expect_error(chf_kable(three[0, ], col_width_min = 4), "from 1 to 3")
 })
 
 # kableExtra accepts any column number on a LaTeX table, so there only the type is checked.

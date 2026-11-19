@@ -235,20 +235,18 @@ chf_check_col_width_min <- function(col_width_min, out) {
   invisible()
 }
 
-# The columns kableExtra's column_spec() can style in the HTML kable `html`: it styles the jth
-# cell of the header's last row and of every body row, so the count is the narrowest of those
-# rows, which differs from the widest only when a cell under escape = FALSE writes its own <td>.
-# 0 for a table with no cells.
+# The columns kableExtra's column_spec() can style in the HTML kable `html`. As chf_kable()
+# calls it (include_thead = FALSE), it styles the jth cell of every body row, so the count is the
+# narrowest body row, which differs from the widest only when a cell under escape = FALSE writes
+# its own <td>. A table with no body rows is counted by its header's last row (column_spec()
+# fails on it whatever the column, #41); one with no cells is 0.
 chf_kable_ncol <- function(html) {
   k <- chf_kable_cells(html)
   if (is.null(k)) {
     return(0L)
   }
-  use <- !k$head
-  if (any(k$head)) {
-    use <- use | (k$head & k$row == max(k$row[k$head]))
-  }
-  as.integer(min(table(paste(k$head[use], k$row[use]))))
+  use <- if (any(!k$head)) !k$head else k$row == max(k$row)
+  as.integer(min(table(k$row[use])))
 }
 
 # How a message names the table: by its caption when that is one string with text in it.
