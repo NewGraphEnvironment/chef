@@ -45,3 +45,32 @@ Decided by the owner (2026-11-19): #34 shipped alone (PR #39, merged into `scaff
 
 | Error | Resolution |
 |-------|------------|
+
+## Plan review (2026-11-19), verdicts
+
+Review in `review-33.md`. Probed:
+
+- 5 (caption of several pieces) reproduces: `no applicable method for 'nodeset_apply'` with
+  `col_width_min = 3` on a 3-column table, prints without it. Filed with the zero-row case as #41.
+- 6 (no cells) was already handled: the count is 0, message "from 1 to 0".
+- 7 (narrowest row) reproduces: a cell `<td>x</td>` under `escape = FALSE` made the widest count
+  4 and kableExtra refused 4 with `subscript out of bounds`. Count changed to the narrowest row.
+- 8, 9: LaTeX wording is "1 or more"; `Inf` and `NA` refused there by `is.finite()`.
+- 1-4, 10 are Phase 2's: the probe tries `MAC_CHROMIUM_TMPDIR` and `--disable-component-update`
+  first, counts hidden entries (`all.files = TRUE`), and does not tie the test to Chrome's names.
+
+## Phase 1 mutation table (#33)
+
+Each clause of `chf_check_col_width_min()` replaced by `TRUE`, or `min` by `max` in
+`chf_kable_ncol()`; failing tests in `test-chf_kable.R`:
+
+| mutant | failing |
+|---|---|
+| whole numbers (`== round()`) | 2 |
+| upper bound (`<= n`) | 4 |
+| `>= 1` | 2 |
+| `is.finite()` | 2 |
+| `is.numeric()` | 1 |
+| `max` for `min` | 1 |
+
+`!anyNA()` was dropped: its mutant failed nothing, since `is.finite(NA)` is FALSE.

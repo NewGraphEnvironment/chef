@@ -64,19 +64,24 @@ Approved by the owner at the plan gate, 2026-11-19:
 
 ## Phase 1: #33, check `col_width_min` (R/chf_kable.R)
 
-- [ ] Tests first in `tests/testthat/test-chf_kable.R`: each row of the probe table above stops
+- [x] Tests first in `tests/testthat/test-chf_kable.R`: each row of the probe table above stops
       with a message naming `col_width_min` and the column count (`0`, `99`, `ncol + 1`, `-1`,
       `NA`, `NA_integer_`, `TRUE`, `"b"`, `2.5`, `c(0, 99, NA)`), red on today's code
-- [ ] Tests that must stay green: `NULL`, `numeric(0)`, `c(1, 1)`, the last column, the row-name
+- [x] Tests that must stay green: `NULL`, `numeric(0)`, `c(1, 1)`, the last column, the row-name
       column (`row.names = TRUE`; character row names), a headerless kable (`col.names = NULL`),
       and a LaTeX kable with an out-of-range column (runs, as today)
-- [ ] Check in `chf_kable()` after `kable_styling()` and before `footnote()` (whose `tfoot`
-      cell spans the columns): type checks first, then the count from
-      `max(chf_kable_cells(out)$col)` when `attr(out, "format") == "html"`
-- [ ] Roxygen `@param col_width_min`: whole column numbers counting a row-name column, and that
+- [x] Check in `chf_kable()` after `kable_styling()` and before `footnote()` (whose `tfoot`
+      cell spans the columns): type checks first, then the count when `attr(out, "format") == "html"`.
+      *Review 7:* the count is the narrowest of the header's last row and the body rows
+      (`chf_kable_ncol()`), as `column_spec()` styles the jth cell of each; `max()` let a cell's
+      own `<td>` under `escape = FALSE` through to kableExtra's error. LaTeX message: `…whole
+      column numbers, 1 or more; got …` (review 8); `Inf` refused there too (review 9)
+- [x] Roxygen `@param col_width_min`: whole column numbers counting a row-name column, and that
       anything else stops; `devtools::document()`
-- [ ] Restore the bug (comment the check) and watch the new tests go red, then green
-- [ ] File the zero-row `column_spec()` issue (decision 2), linking #33
+- [x] Restore the bug (comment the check) and watch the new tests go red, then green
+      (red before the check; then a mutation per clause, each killed)
+- [x] File the zero-row `column_spec()` issue (decision 2), linking #33: #41, which also takes
+      a caption of several pieces (review 5: kableExtra reads the outer table, no body)
 
 ## Phase 2: #32, Chrome scratch dirs on macOS (tests/testthat/helper-render.R)
 

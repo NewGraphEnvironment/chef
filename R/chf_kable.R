@@ -108,7 +108,10 @@
 #' @param scroll `NULL` for a scroll box on the web and none in the paged PDF; `TRUE` for
 #'   a scroll box on the web (never in the paged PDF); anything else for none.
 #' @param scroll_box_height The height of the scroll box, as a CSS length.
-#' @param col_width_min The columns, by number, that get a minimum width, or `NULL`.
+#' @param col_width_min The columns, by number, that get a minimum width, or `NULL`. Columns
+#'   are counted as the table prints them, so a row-name column is column 1. Anything but whole
+#'   numbers from 1 to the table's last column stops; a LaTeX table (`format = "latex"` in
+#'   `...`) is checked for whole numbers only.
 #' @param width_min The minimum width of `col_width_min`, as a CSS length.
 #' @param ... Passed to [knitr::kable()], such as `col.names` or `digits`.
 #'
@@ -176,6 +179,8 @@ chf_kable <- function(dat,
   if (identical(attr(out, "format"), "html")) {
     out[] <- chf_pandoc_escape(out)
   }
+  # Before footnote(), whose cell spans the columns.
+  chf_check_col_width_min(col_width_min, out)
   if (!is.null(footnote_text)) {
     out <- kableExtra::footnote(out, symbol = footnote_text)
   }
@@ -202,6 +207,48 @@ chf_kable <- function(dat,
     knitr::knit_meta_add(list(chf_kable_dependency()))
   }
   out
+}
+
+# Stop unless `col_width_min` is NULL or whole column numbers of the kable `out`, counted as
+# kable() wrote them, a row-name column included. kableExtra's column_spec() stops on any other
+# column with an error naming nothing the caller passed, and reads 2.5 as column 2 (#33). A
+# LaTeX kable is checked for whole numbers only: column_spec() accepts any column there.
+chf_check_col_width_min <- function(col_width_min, out) {
+  if (is.null(col_width_min)) {
+    return(invisible())
+  }
+  html <- identical(attr(out, "format"), "html")
+  n <- if (html) chf_kable_ncol(out)
+  # is.finite() is FALSE for NA as well as for Inf.
+  ok <- is.numeric(col_width_min) && all(is.finite(col_width_min)) && all(col_width_min >= 1) &&
+    all(col_width_min == round(col_width_min)) && (!html || all(col_width_min <= n))
+  if (!ok) {
+    got <- if (is.atomic(col_width_min)) {
+      paste(as.character(col_width_min), collapse = ", ")
+    } else {
+      paste0("a ", class(col_width_min)[1])
+    }
+    stop("chf_kable(): col_width_min must be whole column numbers",
+         if (html) paste0(" from 1 to ", n, ", the table's columns") else ", 1 or more",
+         "; got ", got, ".", call. = FALSE)
+  }
+  invisible()
+}
+
+# The columns kableExtra's column_spec() can style in the HTML kable `html`: it styles the jth
+# cell of the header's last row and of every body row, so the count is the narrowest of those
+# rows, which differs from the widest only when a cell under escape = FALSE writes its own <td>.
+# 0 for a table with no cells.
+chf_kable_ncol <- function(html) {
+  k <- chf_kable_cells(html)
+  if (is.null(k)) {
+    return(0L)
+  }
+  use <- !k$head
+  if (any(k$head)) {
+    use <- use | (k$head & k$row == max(k$row[k$head]))
+  }
+  as.integer(min(table(paste(k$head[use], k$row[use]))))
 }
 
 # How a message names the table: by its caption when that is one string with text in it.

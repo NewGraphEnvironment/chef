@@ -31,7 +31,10 @@ a scroll box on the web (never in the paged PDF); anything else for none.}
 
 \item{scroll_box_height}{The height of the scroll box, as a CSS length.}
 
-\item{col_width_min}{The columns, by number, that get a minimum width, or \code{NULL}.}
+\item{col_width_min}{The columns, by number, that get a minimum width, or \code{NULL}. Columns
+are counted as the table prints them, so a row-name column is column 1. Anything but whole
+numbers from 1 to the table's last column stops; a LaTeX table (\code{format = "latex"} in
+\code{...}) is checked for whole numbers only.}
 
 \item{width_min}{The minimum width of \code{col_width_min}, as a CSS length.}
 

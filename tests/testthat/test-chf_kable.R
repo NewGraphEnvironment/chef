@@ -95,6 +95,65 @@ test_that("the caption, footnote and column minimum width reach the table", {
   expect_match(x, "min-width: 2.5in", fixed = TRUE)
 })
 
+# kableExtra's column_spec() stops on a column the table does not have with an error that
+# names nothing the caller passed ("attempt to select less than one element in get1index
+# <real>", "subscript out of bounds"), and reads 2.5 as column 2 (#33).
+test_that("a col_width_min that is not a column of the table stops, naming the argument", {
+  three <- data.frame(a = 1:2, b = c("x", "y"), c = 3:4)
+  bad <- list(0, 99, 4, -1, NA, NA_integer_, NA_real_, TRUE, "b", 2.5, c(0, 99, NA), c(1, NA),
+              Inf, list(1))
+  for (out in c("paged", "web")) {
+    local_mocked_bindings(chf_output = function() out)
+    for (v in bad) {
+      expect_error(chf_kable(three, col_width_min = v),
+                   "chf_kable\\(\\): col_width_min must be whole column numbers from 1 to 3",
+                   info = paste(out, deparse(v)))
+    }
+  }
+})
+
+test_that("col_width_min counts the row-name column, as kable() writes it", {
+  local_mocked_bindings(chf_output = function() "paged")
+  three <- data.frame(a = 1:2, b = c("x", "y"), c = 3:4)
+  expect_match(chf_kable(three, col_width_min = 4, row.names = TRUE), "min-width", fixed = TRUE)
+  named <- three
+  rownames(named) <- c("r1", "r2")
+  expect_match(chf_kable(named, col_width_min = 4), "min-width", fixed = TRUE)
+  expect_error(chf_kable(named, col_width_min = 5), "from 1 to 4")
+})
+
+test_that("col_width_min takes every column, repeats, none, and a table with no header", {
+  local_mocked_bindings(chf_output = function() "paged")
+  three <- data.frame(a = 1:2, b = c("x", "y"), c = 3:4)
+  expect_match(chf_kable(three, col_width_min = 1:3), "min-width", fixed = TRUE)
+  expect_match(chf_kable(three, col_width_min = 3L), "min-width", fixed = TRUE)
+  expect_match(chf_kable(three, col_width_min = c(1, 1)), "min-width", fixed = TRUE)
+  expect_no_match(chf_kable(three, col_width_min = numeric(0)), "min-width", fixed = TRUE)
+  expect_no_match(chf_kable(three, col_width_min = NULL), "min-width", fixed = TRUE)
+  expect_match(chf_kable(three, col.names = NULL, col_width_min = 3), "min-width", fixed = TRUE)
+  expect_error(chf_kable(three, col.names = NULL, col_width_min = 4), "from 1 to 3")
+})
+
+# kableExtra styles the jth cell of every body row, so a row that a cell's own <td> (under
+# escape = FALSE) makes one cell wider does not make a fourth column it can style.
+test_that("col_width_min is counted against the narrowest row, as column_spec() styles them", {
+  local_mocked_bindings(chf_output = function() "paged")
+  td <- data.frame(a = c("<td>x</td>", "y"), b = 1:2, c = 3:4)
+  expect_match(chf_kable(td, escape = FALSE, col_width_min = 3), "min-width", fixed = TRUE)
+  expect_error(chf_kable(td, escape = FALSE, col_width_min = 4), "from 1 to 3")
+})
+
+# kableExtra accepts any column number on a LaTeX table, so there only the type is checked.
+test_that("a LaTeX kable checks col_width_min's type and not the count", {
+  local_mocked_bindings(chf_output = function() "paged")
+  three <- data.frame(a = 1:2, b = c("x", "y"), c = 3:4)
+  expect_s3_class(chf_kable(three, format = "latex", col_width_min = 99), "knitr_kable")
+  for (v in list(0, Inf, NA_real_, 2.5, "b")) {
+    expect_error(chf_kable(three, format = "latex", col_width_min = v),
+                 "col_width_min must be whole column numbers, 1 or more", info = deparse(v))
+  }
+})
+
 test_that("arguments in ... reach knitr::kable, a format among them", {
   local_mocked_bindings(chf_output = function() "paged")
   x <- chf_kable(dat, col.names = c("Crossing", "Stream"))
