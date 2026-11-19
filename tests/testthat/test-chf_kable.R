@@ -148,6 +148,42 @@ test_that("col_width_min is counted against the narrowest body row, as column_sp
   expect_error(chf_kable(every, escape = FALSE, col_width_min = 5), "from 1 to 4")
 })
 
+# The count is the last column kableExtra's own column_spec() accepts, in every shape a cell under
+# escape = FALSE can give a row: a spanning cell, its own <td> or <th>, a nested table, a split
+# row. column_spec() is the reference, so a kableExtra that counts differently fails here. An
+# empty row, on which column_spec() fails whatever the column (#41), is left out of the count.
+test_that("the column count is the last column column_spec() accepts", {
+  skip_if_not_installed("kableExtra", "1.4.0")
+  one <- data.frame(b = 1:2, c = 3:4)
+  shapes <- list(
+    plain = data.frame(a = c("x", "y"), one),
+    span_every_row = data.frame(a = rep('x</td><td colspan="2">q', 2), one),
+    span_one_row = data.frame(a = c('x</td><td colspan="2">q', "y"), one),
+    td_every_row = data.frame(a = c("<td>x</td>", "<td>y</td>"), one),
+    td_one_row = data.frame(a = c("<td>x</td>", "y"), one),
+    th = data.frame(a = c("<th>x</th>", "y"), one),
+    nested = data.frame(a = c("<table><tbody><tr><td>1</td><td>2</td></tr></tbody></table>", "y"),
+                        one),
+    split_row = data.frame(a = c("x</td></tr><tr><td>z", "y"), one)
+  )
+  accepts <- function(k, j) {
+    tryCatch({
+      kableExtra::column_spec(k, column = j, width_min = "1in")
+      TRUE
+    }, error = function(e) FALSE)
+  }
+  for (nm in names(shapes)) {
+    k <- kableExtra::kable_styling(knitr::kable(shapes[[nm]], format = "html", escape = FALSE))
+    last <- max(c(0L, which(vapply(1:6, function(j) accepts(k, j), logical(1)))))
+    expect_identical(chf_kable_ncol(k), last, info = nm)
+  }
+  empty <- knitr::kable(data.frame(a = c("x", "y"), one), format = "html")
+  empty[] <- sub("<tbody>", "<tbody>\n<tr></tr>", empty, fixed = TRUE)
+  empty <- kableExtra::kable_styling(empty)
+  expect_false(accepts(empty, 1))
+  expect_identical(chf_kable_ncol(empty), 3L)
+})
+
 # column_spec() fails on a table with no body rows whatever the column (#41); the count, from the
 # header, still names a column the table does not have.
 test_that("a table with no body rows is counted by its header", {

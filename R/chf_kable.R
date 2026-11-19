@@ -235,18 +235,31 @@ chf_check_col_width_min <- function(col_width_min, out) {
   invisible()
 }
 
-# The columns kableExtra's column_spec() can style in the HTML kable `html`. As chf_kable()
-# calls it (include_thead = FALSE), it styles the jth cell of every body row, so the count is the
-# narrowest body row, which differs from the widest only when a cell under escape = FALSE writes
-# its own <td>. A table with no body rows is counted by its header's last row (column_spec()
-# fails on it whatever the column, #41); one with no cells is 0.
+# The columns kableExtra's column_spec() can style in the HTML kable `html`, read as kableExtra
+# 1.4.0 reads it: read_html() with RECOVER and NOERROR, the first <table> in the document, its
+# <tbody>, each element child of that as a row and each element child of a row as a cell, a
+# spanning cell or one written by a cell under escape = FALSE included. As chf_kable() calls it
+# (include_thead = FALSE) it styles the jth cell of every body row, so the count is the fewest
+# cells in a body row. chf_kable_cells() is not used: it leaves out spanning cells, for the width.
+# column_spec() fails whatever the column on a body row with no cells (knitr writes one for a
+# table with no rows) and on a caption of several pieces, whose first table has no <tbody> (#41).
+# Those rows are left out, and where no body row is left the count is the header's last row of
+# the table that holds the rows, so the message still names the table's columns; with no cells
+# it is 0.
 chf_kable_ncol <- function(html) {
-  k <- chf_kable_cells(html)
-  if (is.null(k)) {
-    return(0L)
+  doc <- xml2::read_html(paste(html, collapse = "\n"), options = c("RECOVER", "NOERROR"))
+  cells <- function(xpath) {
+    n <- xml2::xml_length(xml2::xml_find_all(doc, xpath))
+    n[n > 0]
   }
-  use <- if (any(!k$head)) !k$head else k$row == max(k$row)
-  as.integer(min(table(k$row[use])))
+  n <- cells("(//table)[1]/tbody[1]/*")
+  if (length(n) == 0) {
+    n <- cells("(//table[thead or tbody])[1]/tbody[1]/*")
+  }
+  if (length(n) == 0) {
+    n <- cells("(//table[thead or tbody])[1]/thead[1]/*[last()]")
+  }
+  if (length(n) == 0) 0L else as.integer(min(n))
 }
 
 # How a message names the table: by its caption when that is one string with text in it.
