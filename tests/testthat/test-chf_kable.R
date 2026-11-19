@@ -95,6 +95,114 @@ test_that("the caption, footnote and column minimum width reach the table", {
   expect_match(x, "min-width: 2.5in", fixed = TRUE)
 })
 
+# kableExtra's column_spec() stops on a column the table does not have with an error that
+# names nothing the caller passed ("attempt to select less than one element in get1index
+# <real>", "subscript out of bounds"), and reads 2.5 as column 2 (#33).
+test_that("a col_width_min that is not a column of the table stops, naming the argument", {
+  three <- data.frame(a = 1:2, b = c("x", "y"), c = 3:4)
+  bad <- list(0, 99, 4, -1, NA, NA_integer_, NA_real_, TRUE, "b", 2.5, c(0, 99, NA), c(1, NA),
+              Inf, list(1))
+  for (out in c("paged", "web")) {
+    local_mocked_bindings(chf_output = function() out)
+    for (v in bad) {
+      expect_error(chf_kable(three, col_width_min = v),
+                   "chf_kable\\(\\): col_width_min must be whole column numbers from 1 to 3",
+                   info = paste(out, deparse(v)))
+    }
+  }
+})
+
+test_that("col_width_min counts the row-name column, as kable() writes it", {
+  local_mocked_bindings(chf_output = function() "paged")
+  three <- data.frame(a = 1:2, b = c("x", "y"), c = 3:4)
+  expect_match(chf_kable(three, col_width_min = 4, row.names = TRUE), "min-width", fixed = TRUE)
+  named <- three
+  rownames(named) <- c("r1", "r2")
+  expect_match(chf_kable(named, col_width_min = 4), "min-width", fixed = TRUE)
+  expect_error(chf_kable(named, col_width_min = 5), "from 1 to 4")
+})
+
+test_that("col_width_min takes every column, repeats, none, and a table with no header", {
+  local_mocked_bindings(chf_output = function() "paged")
+  three <- data.frame(a = 1:2, b = c("x", "y"), c = 3:4)
+  expect_match(chf_kable(three, col_width_min = 1:3), "min-width", fixed = TRUE)
+  expect_match(chf_kable(three, col_width_min = 3L), "min-width", fixed = TRUE)
+  expect_match(chf_kable(three, col_width_min = c(1, 1)), "min-width", fixed = TRUE)
+  expect_no_match(chf_kable(three, col_width_min = numeric(0)), "min-width", fixed = TRUE)
+  expect_no_match(chf_kable(three, col_width_min = NULL), "min-width", fixed = TRUE)
+  expect_match(chf_kable(three, col.names = NULL, col_width_min = 3), "min-width", fixed = TRUE)
+  expect_error(chf_kable(three, col.names = NULL, col_width_min = 4), "from 1 to 3")
+})
+
+# kableExtra styles the jth cell of every body row and, as chf_kable() calls it, no header cell.
+# So a row that a cell's own <td> (under escape = FALSE) makes one cell wider does not make a
+# fourth column it can style, and when every body row is that wide, the narrower header does
+# not take the fourth away.
+test_that("col_width_min is counted against the narrowest body row, as column_spec() styles", {
+  local_mocked_bindings(chf_output = function() "paged")
+  td <- data.frame(a = c("<td>x</td>", "y"), b = 1:2, c = 3:4)
+  expect_match(chf_kable(td, escape = FALSE, col_width_min = 3), "min-width", fixed = TRUE)
+  expect_error(chf_kable(td, escape = FALSE, col_width_min = 4), "from 1 to 3")
+  every <- data.frame(a = c("<td>x</td>", "<td>y</td>"), b = 1:2, c = 3:4)
+  expect_match(chf_kable(every, escape = FALSE, col_width_min = 4), "min-width", fixed = TRUE)
+  expect_error(chf_kable(every, escape = FALSE, col_width_min = 5), "from 1 to 4")
+})
+
+# The count is the last column kableExtra's own column_spec() accepts, in every shape a cell under
+# escape = FALSE can give a row: a spanning cell, its own <td> or <th>, a nested table, a split
+# row. column_spec() is the reference, so a kableExtra that counts differently fails here. An
+# empty row, on which column_spec() fails whatever the column (#41), is left out of the count.
+test_that("the column count is the last column column_spec() accepts", {
+  skip_if_not_installed("kableExtra", "1.4.0")
+  one <- data.frame(b = 1:2, c = 3:4)
+  shapes <- list(
+    plain = data.frame(a = c("x", "y"), one),
+    span_every_row = data.frame(a = rep('x</td><td colspan="2">q', 2), one),
+    span_one_row = data.frame(a = c('x</td><td colspan="2">q', "y"), one),
+    td_every_row = data.frame(a = c("<td>x</td>", "<td>y</td>"), one),
+    td_one_row = data.frame(a = c("<td>x</td>", "y"), one),
+    th = data.frame(a = c("<th>x</th>", "y"), one),
+    nested = data.frame(a = c("<table><tbody><tr><td>1</td><td>2</td></tr></tbody></table>", "y"),
+                        one),
+    split_row = data.frame(a = c("x</td></tr><tr><td>z", "y"), one)
+  )
+  accepts <- function(k, j) {
+    tryCatch({
+      kableExtra::column_spec(k, column = j, width_min = "1in")
+      TRUE
+    }, error = function(e) FALSE)
+  }
+  for (nm in names(shapes)) {
+    k <- kableExtra::kable_styling(knitr::kable(shapes[[nm]], format = "html", escape = FALSE))
+    last <- max(c(0L, which(vapply(1:6, function(j) accepts(k, j), logical(1)))))
+    expect_identical(chf_kable_ncol(k), last, info = nm)
+  }
+  empty <- knitr::kable(data.frame(a = c("x", "y"), one), format = "html")
+  empty[] <- sub("<tbody>", "<tbody>\n<tr></tr>", empty, fixed = TRUE)
+  empty <- kableExtra::kable_styling(empty)
+  expect_false(accepts(empty, 1))
+  expect_identical(chf_kable_ncol(empty), 3L)
+})
+
+# column_spec() fails on a table with no body rows whatever the column (#41); the count, from the
+# header, still names a column the table does not have.
+test_that("a table with no body rows is counted by its header", {
+  local_mocked_bindings(chf_output = function() "paged")
+  three <- data.frame(a = 1:2, b = c("x", "y"), c = 3:4)
+  expect_error(chf_kable(three[0, ], col_width_min = 4), "from 1 to 3")
+})
+
+# kableExtra accepts any column number on a LaTeX table, so there only the type is checked.
+test_that("a LaTeX kable checks col_width_min's type and not the count", {
+  local_mocked_bindings(chf_output = function() "paged")
+  three <- data.frame(a = 1:2, b = c("x", "y"), c = 3:4)
+  expect_s3_class(chf_kable(three, format = "latex", col_width_min = 99), "knitr_kable")
+  for (v in list(0, Inf, NA_real_, 2.5, "b")) {
+    expect_error(chf_kable(three, format = "latex", col_width_min = v),
+                 "col_width_min must be whole column numbers, 1 or more", info = deparse(v))
+  }
+})
+
 test_that("arguments in ... reach knitr::kable, a format among them", {
   local_mocked_bindings(chf_output = function() "paged")
   x <- chf_kable(dat, col.names = c("Crossing", "Stream"))
@@ -828,6 +936,32 @@ test_that("a paged print leaves nothing in the temp directory", {
   pdf <- render_chf_kable(read_pscis()[1:5, ], "paged")
   expect_true(file.exists(pdf))
   expect_identical(list.files(tmp, all.files = TRUE, no.. = TRUE), character(0))
+})
+
+# macOS Chrome writes its scratch (a singleton dir, fetcher dirs, scoped_dir* and hidden
+# component .crx files, five entries a print) into the per-user temp dir whatever $TMPDIR says,
+# and chrome_print() kills it before it removes them (#32). The helper points
+# MAC_CHROMIUM_TMPDIR at a directory of its own. The per-user dir is shared with every other
+# Chrome on the machine, so the test lists only the names Chromium-based browsers give their
+# scratch, and runs only where a person reads its result: another Chrome writing there during the
+# print would turn it red without any fault in chef.
+test_that("a paged print on macOS leaves nothing in the per-user temp directory", {
+  skip_without_print()
+  skip_on_ci()
+  skip_if_not(Sys.info()[["sysname"]] == "Darwin", "only macOS Chrome writes to its per-user dir")
+  user_tmp <- system2("getconf", "DARWIN_USER_TEMP_DIR", stdout = TRUE)
+  chrome_scratch <- function() {
+    grep("^\\.?(com\\.google\\.Chrome|org\\.chromium\\.Chromium|com\\.microsoft\\.Edge)|^scoped_dir",
+         list.files(user_tmp, all.files = TRUE, no.. = TRUE), value = TRUE)
+  }
+  # And the directory the helper gives Chrome is gone, socket and all.
+  helper_dirs <- function() list.files("/tmp", pattern = "^chef-")
+  before <- chrome_scratch()
+  before_helper <- helper_dirs()
+  pdf <- render_chf_kable(read_pscis()[1:5, ], "paged")
+  expect_true(file.exists(pdf))
+  expect_identical(setdiff(chrome_scratch(), before), character(0))
+  expect_identical(setdiff(helper_dirs(), before_helper), character(0))
 })
 
 # #1's table at 12 px hung chrome_print(). chf_kable() now warns and lets its words break,

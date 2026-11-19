@@ -76,13 +76,31 @@ render_chf_kable <- function(tab, fmt, print = TRUE, before = character(), toc =
   # print, $TMPDIR is R's own tempdir(), which the check skips and R deletes at exit. It is
   # not `d`, which is longer: Chrome's socket lives two levels below $TMPDIR and a Unix
   # socket path is capped at 108 bytes on Linux. R's tempdir() is fixed at start-up, so
-  # chrome_print()'s tempfile() work_dir does not move. macOS Chrome ignores $TMPDIR and
-  # writes to its per-user temp directory, which R CMD check does not inspect.
+  # chrome_print()'s tempfile() work_dir does not move.
+  # macOS Chrome ignores $TMPDIR and writes the same scratch, and hidden component .crx files,
+  # into its per-user temp directory (getconf DARWIN_USER_TEMP_DIR), which R CMD check does not
+  # inspect and nothing empties (#32). Chromium reads MAC_CHROMIUM_TMPDIR before that directory,
+  # so it points at one made for this print and removed when the helper returns, after
+  # chrome_print() has killed Chrome. It is under /tmp, not tempdir(): the socket path is capped
+  # at 104 bytes on macOS, the socket adds 41, and under R CMD check tempdir() sits inside the
+  # check's own working_dir, which is past that. Chrome leaves its singleton socket there, and
+  # R's unlink() (so withr::local_tempdir()) cannot remove a socket, so the files go first, with
+  # file.remove(), which can.
+  chrome_env <- c(TMPDIR = tempdir())
+  if (Sys.info()[["sysname"]] == "Darwin") {
+    mac_tmp <- tempfile("chef-", tmpdir = "/tmp")
+    dir.create(mac_tmp)
+    withr::defer({
+      file.remove(list.files(mac_tmp, recursive = TRUE, all.files = TRUE, full.names = TRUE))
+      unlink(mac_tmp, recursive = TRUE)
+    })
+    chrome_env[["MAC_CHROMIUM_TMPDIR"]] <- mac_tmp
+  }
   # pagedown waits 10 s (20 attempts, 0.5 s apart) for Chrome to answer. Two CI attempts of
   # one commit stopped there ("Cannot find headless Chrome after 20 attempts") and one run of
   # the same helper passed, cause not found, so the wait is 30 s.
   withr::local_options(pagedown.remote.maxattempts = 60L)
-  withr::with_envvar(c(TMPDIR = tempdir()), withCallingHandlers(
+  withr::with_envvar(chrome_env, withCallingHandlers(
     pagedown::chrome_print(html, output = pdf, timeout = 120),
     warning = function(w) {
       if (grepl("$ is not defined", conditionMessage(w), fixed = TRUE)) {

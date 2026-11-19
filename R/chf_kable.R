@@ -108,7 +108,10 @@
 #' @param scroll `NULL` for a scroll box on the web and none in the paged PDF; `TRUE` for
 #'   a scroll box on the web (never in the paged PDF); anything else for none.
 #' @param scroll_box_height The height of the scroll box, as a CSS length.
-#' @param col_width_min The columns, by number, that get a minimum width, or `NULL`.
+#' @param col_width_min The columns, by number, that get a minimum width, or `NULL`. Columns
+#'   are counted as the table prints them, so a row-name column is column 1. Anything but whole
+#'   numbers from 1 to the table's last column stops; a LaTeX table (`format = "latex"` in
+#'   `...`) is checked for whole numbers only.
 #' @param width_min The minimum width of `col_width_min`, as a CSS length.
 #' @param ... Passed to [knitr::kable()], such as `col.names` or `digits`.
 #'
@@ -176,6 +179,8 @@ chf_kable <- function(dat,
   if (identical(attr(out, "format"), "html")) {
     out[] <- chf_pandoc_escape(out)
   }
+  # Before footnote(), whose cell spans the columns.
+  chf_check_col_width_min(col_width_min, out)
   if (!is.null(footnote_text)) {
     out <- kableExtra::footnote(out, symbol = footnote_text)
   }
@@ -202,6 +207,59 @@ chf_kable <- function(dat,
     knitr::knit_meta_add(list(chf_kable_dependency()))
   }
   out
+}
+
+# Stop unless `col_width_min` is NULL or whole column numbers of the kable `out`, counted as
+# kable() wrote them, a row-name column included. kableExtra's column_spec() stops on any other
+# column with an error naming nothing the caller passed, and reads 2.5 as column 2 (#33). A
+# LaTeX kable is checked for whole numbers only: column_spec() accepts any column there.
+chf_check_col_width_min <- function(col_width_min, out) {
+  if (is.null(col_width_min)) {
+    return(invisible())
+  }
+  html <- identical(attr(out, "format"), "html")
+  n <- if (html) chf_kable_ncol(out)
+  # is.finite() is FALSE for NA as well as for Inf.
+  ok <- is.numeric(col_width_min) && all(is.finite(col_width_min)) && all(col_width_min >= 1) &&
+    all(col_width_min == round(col_width_min)) && (!html || all(col_width_min <= n))
+  if (!ok) {
+    got <- if (is.atomic(col_width_min)) {
+      paste(as.character(col_width_min), collapse = ", ")
+    } else {
+      paste0("a ", class(col_width_min)[1])
+    }
+    stop("chf_kable(): col_width_min must be whole column numbers",
+         if (html) paste0(" from 1 to ", n, ", the table's columns") else ", 1 or more",
+         "; got ", got, ".", call. = FALSE)
+  }
+  invisible()
+}
+
+# The columns kableExtra's column_spec() can style in the HTML kable `html`, read as kableExtra
+# 1.4.0 reads it: read_html() with RECOVER and NOERROR, the first <table> in the document, its
+# <tbody>, each element child of that as a row and each element child of a row as a cell, a
+# spanning cell or one written by a cell under escape = FALSE included. As chf_kable() calls it
+# (include_thead = FALSE) it styles the jth cell of every body row, so the count is the fewest
+# cells in a body row. chf_kable_cells() is not used: it leaves out spanning cells, for the width.
+# column_spec() fails whatever the column on a body row with no cells (knitr writes one for a
+# table with no rows) and on a caption of several pieces, whose first table has no <tbody> (#41).
+# Those rows are left out, and where no body row is left the count is the header's last row of
+# the table that holds the rows, so the message still names the table's columns; with no cells
+# it is 0.
+chf_kable_ncol <- function(html) {
+  doc <- xml2::read_html(paste(html, collapse = "\n"), options = c("RECOVER", "NOERROR"))
+  cells <- function(xpath) {
+    n <- xml2::xml_length(xml2::xml_find_all(doc, xpath))
+    n[n > 0]
+  }
+  n <- cells("(//table)[1]/tbody[1]/*")
+  if (length(n) == 0) {
+    n <- cells("(//table[thead or tbody])[1]/tbody[1]/*")
+  }
+  if (length(n) == 0) {
+    n <- cells("(//table[thead or tbody])[1]/thead[1]/*[last()]")
+  }
+  if (length(n) == 0) 0L else as.integer(min(n))
 }
 
 # How a message names the table: by its caption when that is one string with text in it.
