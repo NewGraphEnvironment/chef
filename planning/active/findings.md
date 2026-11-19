@@ -99,3 +99,27 @@ Fix: `MAC_CHROMIUM_TMPDIR` to a dir under `/tmp` per print. First version used
 `SingletonSocket`: R's `unlink()` returns 1 on a Unix socket (reproduced with a Python-made
 socket). `file.remove()` removes it. Mutants: no override, 5 new entries (red); no
 `file.remove()`, the `/tmp/chef-*` dir left (red).
+
+## code-check enumeration (round 3, reproduced 2026-11-19)
+
+Mechanism: "One fact derived twice" (code-check.md): chef re-derives which columns
+kableExtra's `column_spec()` can style. Rounds 1 and 2 were instances (header counted; spanning
+cells dropped). The set the mechanism reaches, nine choices, each checked against kableExtra
+1.4.0's `column_spec_html()`, `read_kable_as_xml()`, `dfs()`, `xml_tpart()`:
+
+| choice | kableExtra | chef_kable_ncol() | agree |
+|---|---|---|---|
+| parser options | read_html(RECOVER, NOERROR) | same | yes |
+| input string | as.character(x) | paste(collapse = "\n"), `out` is one string | yes |
+| which table | dfs: first in document order | `(//table)[1]` | yes |
+| which tbody | first child named tbody | `tbody[1]` | yes (two tbodies: kableExtra fails on any column, #41) |
+| rows | element children of tbody | `/*` | yes |
+| cells | element children of a row | `xml_length()` | yes |
+| over rows | jth child of every row | min over rows; cell-less rows left out (#41, accepted) | yes |
+| header | include_thead = FALSE: not read | read only for the fallback message | yes |
+| where `out` is read | column_spec() after footnote() | before footnote(); footnote() adds only tfoot, counts identical (reproduced: 3/3, 4/4, 4/4) | yes |
+
+The test "the column count is the last column column_spec() accepts" checks the count against
+the real `column_spec()` over eight shapes plus the empty row, so a kableExtra that counts
+differently fails it. Round 3's differential probe (14 shapes x footnote x output x columns 1-6):
+chef never stops on a column `column_spec()` accepts.
