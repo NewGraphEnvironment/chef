@@ -113,10 +113,10 @@ Approved by the owner at the plan gate, 2026-11-19:
 
 ## Validation
 
-- [ ] Tests pass: `devtools::test()` (the paged tests run locally, where Chrome is)
-- [ ] `lintr::lint_package()` adds nothing against `origin/scaffold`
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`, three-round floor)
-- [ ] PWF checkboxes match landed work
+- [x] Tests pass: `devtools::test()` (the paged tests run locally, where Chrome is): 508 passed, 0 failed, 1 skipped (Linux-only #16 test) at 7436364
+- [x] `lintr::lint_package()` adds nothing against `origin/scaffold` (0 vs 0)
+- [x] `/code-check` clean (once over the branch with `/code-check branch`, three-round floor): 3 rounds, ended by enumeration (`review-verdict.md`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion, then `/gh-pr-push` into `scaffold`
 
 **Verification:** #33 by the red-then-green tests over every probed value and the count read

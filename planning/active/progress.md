@@ -15,3 +15,5 @@
   which drops spanning cells; kableExtra counts every element child. chf_kable_ncol() now reads the kable as
   kableExtra does (parser options, first table, tbody, element children), leaves out cell-less rows (#41),
   and a test checks it against column_spec() itself over nine shapes. #41's body gained the empty-row case.
+- code-check round 3: clean; the loop ended by enumerating the nine choices the count shares with column_spec()
+- Full suite at 7436364: 508 passed, 0 failed, 1 skipped
