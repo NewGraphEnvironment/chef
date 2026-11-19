@@ -85,20 +85,24 @@ Approved by the owner at the plan gate, 2026-11-19:
 
 ## Phase 2: #32, Chrome scratch dirs on macOS (tests/testthat/helper-render.R)
 
-- [ ] Measure: list `com.google.Chrome.*` (and the fetcher/unpacker names) in
+- [x] Measure: list `com.google.Chrome.*` (and the fetcher/unpacker names) in
       `getconf DARWIN_USER_TEMP_DIR` before and after one `render_chf_kable(read_pscis()[1:5, ], "paged")`;
       record the names and count in `findings.md`
-- [ ] Timeboxed probe for a Chrome-side override (env var, `extra_args` flag); record what was
-      tried and what each did
-- [ ] Test first in `test-chf_kable.R`, beside #16's Linux test: macOS only, `skip_on_ci()`,
+- [x] Timeboxed probe for a Chrome-side override (env var, `extra_args` flag); record what was
+      tried and what each did. *Review 1:* `MAC_CHROMIUM_TMPDIR` moves all of it;
+      `--disable-component-update` changes nothing
+- [x] Test first in `test-chf_kable.R`, beside #16's Linux test: macOS only, `skip_on_ci()`,
       no new `com.google.Chrome.*` in the per-user temp dir after one paged render; red on today's
-      helper
-- [ ] Implement in `render_chf_kable()`: the override if the probe found one, else the
+      helper (*review 2, 10:* hidden files counted, Chromium and Edge prefixes and `scoped_dir`
+      matched)
+- [x] Implement in `render_chf_kable()`: the override if the probe found one, else the
       before/after removal of new dirs with no live `SingletonSocket` (decision 3), in an
       `on.exit`/`withr::defer` so a failed print cleans up too; the comment block at
-      `helper-render.R:74-80` rewritten to say what each OS does
-- [ ] Restore the bug and watch the new test go red, then green
-- [ ] Revise `research/chrome-print-temp-files.md`: the macOS measurement, the probe's result,
+      `helper-render.R:74-80` rewritten to say what each OS does. Done with the override, so
+      decision 3's `lsof` filter and review 3-4 do not arise; the helper's own `/tmp` dir is
+      removed with `file.remove()` first, since R's `unlink()` cannot remove Chrome's socket
+- [x] Restore the bug and watch the new test go red, then green
+- [x] Revise `research/chrome-print-temp-files.md`: the macOS measurement, the probe's result,
       what the helper now does, its header line (`Verified`, `Issues: #16, #32`) and the
       "Not done" paragraph; update its row in `research/README.md`
 

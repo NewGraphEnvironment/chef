@@ -1,8 +1,9 @@
 # Where headless Chrome leaves temp files under `pagedown::chrome_print()`
 
-**Verified:** 2026-11-17 · **Issues:** #16 · **Produced by:** CI runs on chef PRs #28-#30
-(ubuntu-24.04, Google Chrome) and a probe on macOS, recorded in
-`planning/archive/2026-11-issue-16-chrome-tmpdir/` · pagedown 0.24, R 4.5.2 (local) / 4.6.2 (CI)
+**Verified:** 2026-11-17 (Linux), 2026-11-19 (macOS) · **Issues:** #16, #32 · **Produced by:**
+CI runs on chef PRs #28-#30 (ubuntu-24.04, Google Chrome) and a probe on macOS, recorded in
+`planning/archive/2026-11-issue-16-chrome-tmpdir/`; the macOS probe of #32 (five prints, Google
+Chrome 157), recorded in the #32 archive · pagedown 0.24, R 4.5.2 (local) / 4.6.2 (CI)
 
 ## What Chrome leaves behind
 
@@ -13,10 +14,15 @@ never gets to clean up its own scratch directories:
 - **Linux** writes `com.google.Chrome.<6>` (holding `SingletonSocket`, `SingletonCookie`) and
   `com.google.Chrome.chrome_chrome_url_fetcher_.<6>` into **`$TMPDIR`**, about two to three per
   print.
-- **macOS** writes the same names into its **per-user temp dir** (`getconf
-  DARWIN_USER_TEMP_DIR`, `/var/folders/.../T/`) **whatever `$TMPDIR` says**. One machine held 452
-  of them. A probe that set `$TMPDIR` to a fresh dir saw nothing there and was wrong to
-  conclude Chrome leaks nothing; check the per-user dir.
+- **macOS** writes into its **per-user temp dir** (`getconf DARWIN_USER_TEMP_DIR`,
+  `/var/folders/.../T/`) **whatever `$TMPDIR` says**: five entries a print, measured
+  2026-11-19 (Chrome 157): one `com.google.Chrome.<6>` (its `SingletonSocket` and
+  `SingletonCookie`), two hidden `.com.google.Chrome.<6>` files (162 KB each, the built-in
+  extensions' `.crx`), and `scoped_dir<6>` or `com.google.Chrome.chrome_chrome_url_fetcher_.<6>`
+  dirs. One machine held 1,437 singleton dirs, 424 fetcher dirs, 17
+  `…Unpacker_BeginUnzipping…` dirs and 1,382 hidden `.crx` files (about 220 MB). A probe that
+  set `$TMPDIR` to a fresh dir saw nothing there and was wrong to conclude Chrome leaks
+  nothing; check the per-user dir, with `all.files = TRUE` for the hidden files.
 
 ## Why R CMD check reports it on Linux only
 
@@ -35,8 +41,14 @@ Prefer a short `$TMPDIR`: the singleton socket sits two levels below it, and a U
 path is capped at 108 bytes on Linux (104 on macOS). chef's `tests/testthat/helper-render.R`
 does this; its test of it is red without the fix (run 44176530587) and green with it.
 
-Not done: confining the macOS directories (would need Chrome's macOS temp override and a short
-path; unverified).
+On macOS, Chromium reads **`MAC_CHROMIUM_TMPDIR`** before the per-user dir. With it set to a
+fresh dir, a print left nothing in the per-user dir and all five entries in that dir;
+`--disable-component-update` alone changed nothing. chef's helper sets it to a dir under
+`/tmp` made for the print: the socket path adds 41 bytes to the dir, and under R CMD check
+`tempdir()` sits inside the check's `working_dir`, past the 104-byte cap. Chrome leaves its
+`SingletonSocket` there, and **R's `unlink()` cannot remove a Unix socket** (it returns 1 and
+leaves the dir), so `withr::local_tempdir()` left the dir behind; the helper removes the files
+with `file.remove()` first. Its test is red without either step and green with both.
 
 ## Open: Chrome sometimes does not answer within pagedown's wait
 

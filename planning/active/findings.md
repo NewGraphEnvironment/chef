@@ -45,6 +45,8 @@ Decided by the owner (2026-11-19): #34 shipped alone (PR #39, merged into `scaff
 
 | Error | Resolution |
 |-------|------------|
+| `ls | grep -c '^com'` counted 0 Chrome dirs | `ls` is aliased with colour; use `/bin/ls -A` |
+| `withr::local_tempdir()` left Chrome's dir behind | R's `unlink()` cannot remove a Unix socket; `file.remove()` the files first |
 
 ## Plan review (2026-11-19), verdicts
 
@@ -74,3 +76,26 @@ Each clause of `chf_check_col_width_min()` replaced by `TRUE`, or `min` by `max`
 | `max` for `min` | 1 |
 
 `!anyNA()` was dropped: its mutant failed nothing, since `is.finite(NA)` is FALSE.
+
+## #32 measurement (2026-11-19, Google Chrome 157.0.8103.79, pagedown 0.24)
+
+My plan said the per-user temp dir held 0 Chrome dirs: that count grepped colourised `ls`
+output and was wrong. It held 1,437 `com.google.Chrome.<6>`, 424 `…url_fetcher_…`, 17
+`…Unpacker_BeginUnzipping…` dirs and 1,382 hidden `.com.google.Chrome.<6>` crx files (review 2).
+
+Probe (`chrome_print()` of one 5-row paged render, five runs; script kept in the session
+scratchpad, summarised here):
+
+| run | new in per-user temp dir | in the private dir |
+|---|---|---|
+| A today (`TMPDIR = tempdir()`) | 5: 2 hidden crx, 1 singleton dir, fetcher or `scoped_dir*` | — |
+| A again | 5 | — |
+| B + `MAC_CHROMIUM_TMPDIR` | 0 | 221 paths (singleton dir, crx, `scoped_dir*/CRX_INSTALL`) |
+| C B + `--disable-component-update` | 0 | 16 |
+| D `--disable-component-update` only | 5 | — |
+
+Fix: `MAC_CHROMIUM_TMPDIR` to a dir under `/tmp` per print. First version used
+`withr::local_tempdir()`, and the test's own check found the dir left with Chrome's
+`SingletonSocket`: R's `unlink()` returns 1 on a Unix socket (reproduced with a Python-made
+socket). `file.remove()` removes it. Mutants: no override, 5 new entries (red); no
+`file.remove()`, the `/tmp/chef-*` dir left (red).

@@ -889,6 +889,32 @@ test_that("a paged print leaves nothing in the temp directory", {
   expect_identical(list.files(tmp, all.files = TRUE, no.. = TRUE), character(0))
 })
 
+# macOS Chrome writes its scratch (a singleton dir, fetcher dirs, scoped_dir* and hidden
+# component .crx files, five entries a print) into the per-user temp dir whatever $TMPDIR says,
+# and chrome_print() kills it before it removes them (#32). The helper points
+# MAC_CHROMIUM_TMPDIR at a directory of its own. The per-user dir is shared with every other
+# Chrome on the machine, so the test lists only the names Chromium-based browsers give their
+# scratch, and runs only where a person reads its result: another Chrome writing there during the
+# print would turn it red without any fault in chef.
+test_that("a paged print on macOS leaves nothing in the per-user temp directory", {
+  skip_without_print()
+  skip_on_ci()
+  skip_if_not(Sys.info()[["sysname"]] == "Darwin", "only macOS Chrome writes to its per-user dir")
+  user_tmp <- system2("getconf", "DARWIN_USER_TEMP_DIR", stdout = TRUE)
+  chrome_scratch <- function() {
+    grep("^\\.?(com\\.google\\.Chrome|org\\.chromium\\.Chromium|com\\.microsoft\\.Edge)|^scoped_dir",
+         list.files(user_tmp, all.files = TRUE, no.. = TRUE), value = TRUE)
+  }
+  # And the directory the helper gives Chrome is gone, socket and all.
+  helper_dirs <- function() list.files("/tmp", pattern = "^chef-")
+  before <- chrome_scratch()
+  before_helper <- helper_dirs()
+  pdf <- render_chf_kable(read_pscis()[1:5, ], "paged")
+  expect_true(file.exists(pdf))
+  expect_identical(setdiff(chrome_scratch(), before), character(0))
+  expect_identical(setdiff(helper_dirs(), before_helper), character(0))
+})
+
 # #1's table at 12 px hung chrome_print(). chf_kable() now warns and lets its words break,
 # so it prints. A warning raised inside the render reaches only the document, so the test
 # reads it there. Its ids break mid-number, so they cannot be counted.
