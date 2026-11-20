@@ -36,6 +36,7 @@ First. It touches no package code, so it runs beside #41, #43 and #44. After it:
   out in paged.js's overflow columns side by side, which widens the table's box there (1,405 px):
   the printed width is read only from pages with no split piece.
 - `all3` hang isolated: table 7 alone hangs; tables 1–6 and 8 together, and table 5 alone, lay out.
-- Every page of a chef table already raises kePrint's `$ is not defined` through the same
-  `Runtime.exceptionThrown` channel the handler's warnings use.
+- Every print of a chef table already raises kePrint's `$ is not defined` once, through the same
+  `Runtime.exceptionThrown` channel the handler's warnings use (counted after code-check round 1:
+  one per print in each of the seven warn runs).
 - Filed #48 (implementation); commented on #47 and #45.

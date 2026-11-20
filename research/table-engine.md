@@ -6,7 +6,7 @@
 table starting low on a page), 2026-11-20 (fitting from the browser's layout) · **Issues:** #1, #3,
 #4, #6, #7, #9, #10, #13, #18, #19, #22, #26, #34, #36, #47 · **Produced by:**
 `research/table-engine/probe_browser_fit.R` with its handler `probe_browser_fit.js` for fitting from
-the browser's layout (runs 2026-11-20 22:48–22:57 UTC, `results_browser_fit.csv`,
+the browser's layout (runs 2026-11-20 22:51–23:12 UTC, `results_browser_fit.csv`,
 `results_browser_fit_warn.csv`, `results_browser_fit_hang.csv`, PDFs in `out/browser_fit/`; pagedown
 0.25 with paged.js 0.1.43, bookdown 0.48, rmarkdown 2.32, chromote 0.5.1, headless Chrome 158 on
 macOS); `research/table-engine/probe_caption_low.R` for a table starting low
@@ -426,7 +426,8 @@ measured under five typographies, read back through chromote with page scripts o
 (Helvetica, pagedown's line height, letter), `georgia`, `lh16` (`line-height: 1.6`), `a4` (with
 chef's options set to A4's text block, as `?chf_kable` tells such a report to do) and `all3`
 (Georgia, 1.6 and A4). Seven warning modes were each printed with `pagedown::chrome_print()`.
-Runs 2026-11-20, 22:51–22:57 UTC; the `all3` isolation runs 22:48–22:54 UTC. Results are in
+Runs 2026-11-20 UTC: the typographies 22:51–22:53, the `all3` isolation (`hang`) 23:08–23:11, the
+warning modes 23:10–23:12. Results are in
 `results_browser_fit.csv`, `results_browser_fit_warn.csv` and `results_browser_fit_hang.csv`;
 the PDFs that answer a question are in `out/browser_fit/`.
 
@@ -465,9 +466,9 @@ rejected and left unhandled, arrives once per table, and the PDF is the same as 
 The warning reads `A runtime exception has occured while executing JavaScript` / `Runtime
 exception message:` / `Error: <the handler's message>`, then a stack line when the throw comes
 from inside a call. The handler's message can name the table by its caption, and bookdown's
-number is part of the caption by then (`Table 1.1: …`). kableExtra's `kePrint.js` raises a warning
-through the same channel on every page (`$ is not defined`; the tests' render helper muffles it),
-so a report sees that one beside chef's.
+number is part of the caption by then (`Table 1.1: …`). kableExtra's `kePrint.js` raises one
+warning through the same channel in every print (`$ is not defined`, once per print in each of the
+seven runs; the tests' render helper muffles it), so a report sees that one beside chef's.
 
 **The warning comes from `chrome_print()`, not from the knit.** It is raised in the R session that
 prints, after knitr has finished, so it cannot appear in the document as chef's knit-time warnings
@@ -483,8 +484,8 @@ Browser minus estimate. The width is the header with the widest row, which is wh
 
 | typography | width (header + widest row) | whole table | row height | header height |
 |---|---|---|---|---|
-| default | −0.1 to +1.3 px | −1.0 to −0.6 px | 157 of 160 rows within 1 px; −24.9 to +30.5 px on the two rows over 1,400 px (2 %) | +0.9 to +1.0 px |
-| georgia | +18.4 to +42.7 px (4.8–6.0 %) | +17.5 to +40.3 px | 124 within 1 px; the rest where Georgia wraps a cell to more lines, up to +594.5 px (42 %) on the long comment | up to +16.6 px |
+| default | −0.1 to +1.3 px | −1.0 to −0.6 px | 157 of 160 rows within 1 px; −12.3 px (2.1 %) on a 575 px row, and −24.9 and +30.5 px on the two rows over 1,400 px (2 %) | +0.9 to +1.0 px |
+| georgia | +18.4 to +42.7 px (4.8–6.0 %) | +17.5 to +40.3 px | 124 within 1 px; the other 36 taller, up to +594.5 px (42 %) on the long comment | up to +16.6 px |
 | lh16 | as default | as default | none within 1 px; +22 % on a typical row (median +10.8 px), up to +436.6 px | +6.4 to +58.4 px |
 | a4 | as default | as default | 159 within 1 px; −25.4 px on one 1,800 px row | as default |
 | all3 | as georgia | as georgia | none within 1 px; +22 % typical, up to +1,057.6 px (101 %) | up to +116.0 px |

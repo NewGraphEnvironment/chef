@@ -46,10 +46,13 @@
 # Usage, from the repo root:
 #   Rscript research/table-engine/probe_browser_fit.R [typographies...] [cases=1,2] [out=<file>]
 #   Rscript research/table-engine/probe_browser_fit.R warn [modes...] [keep=<dir>] [out=<file>]
+#   Rscript research/table-engine/probe_browser_fit.R hang [out=<file>]
 # With no typography, all five; with no mode, all seven; with no cases=, the book holds all eight
-# tables (cases= keeps those, by number, to find which table hangs a layout). A full run writes
-# research/table-engine/results_browser_fit.csv (measure) or results_browser_fit_warn.csv (warn);
-# a subset needs out=. With keep=, each warn run's PDF is copied there as <mode>.pdf.
+# tables (cases= keeps those, by number). `hang` measures `all3` three times, with tables 1-6 and
+# 8, with table 7 alone and with table 5 alone, to find which table hangs its layout, and writes
+# one line per set. A full run writes research/table-engine/results_browser_fit.csv (measure),
+# results_browser_fit_warn.csv (warn) or results_browser_fit_hang.csv (hang); a subset needs out=.
+# With keep=, each warn run's PDF is copied there as <mode>.pdf.
 
 args <- commandArgs(trailingOnly = TRUE)
 arg <- function(key) sub(paste0("^", key, "="), "", grep(paste0("^", key, "="), args, value = TRUE))
@@ -61,7 +64,9 @@ pkgload::load_all(dir_repo, quiet = TRUE)
 
 words <- setdiff(args, grep("=", args, value = TRUE))
 warn_run <- length(words) > 0 && words[1] == "warn"
-if (warn_run) words <- words[-1]
+hang_run <- length(words) > 0 && words[1] == "hang"
+if (warn_run || hang_run) words <- words[-1]
+hang_sets <- c("1,2,3,4,5,6,8", "7", "5")
 typos <- list(
   default = list(font = "Helvetica", lh = NA, page = "letter"),
   georgia = list(font = "Georgia", lh = NA, page = "letter"),
@@ -70,12 +75,13 @@ typos <- list(
   all3 = list(font = "Georgia", lh = 1.6, page = "a4")
 )
 modes <- c("none", "console", "throw", "defer", "defer_after", "reject", "mark")
-sel <- if (length(words)) words else if (warn_run) modes else names(typos)
-stopifnot(all(sel %in% if (warn_run) modes else names(typos)))
+sel <- if (hang_run) hang_sets else if (length(words)) words else if (warn_run) modes else names(typos)
+stopifnot(!hang_run || length(words) == 0, all(sel %in% if (warn_run) modes else if (hang_run) hang_sets else names(typos)))
 full <- length(words) == 0 && !length(arg("cases"))
 if (!length(arg("out")) && !full) stop("a run of a subset needs out=<file>: it would overwrite the full run's results")
 f_out <- if (length(arg("out"))) arg("out") else
-  file.path(dir_eng, if (warn_run) "results_browser_fit_warn.csv" else "results_browser_fit.csv")
+  file.path(dir_eng, if (warn_run) "results_browser_fit_warn.csv" else if (hang_run)
+    "results_browser_fit_hang.csv" else "results_browser_fit.csv")
 k_arg <- arg("keep")
 if (length(k_arg) && !dir.exists(k_arg)) stop("keep= names no directory: ", k_arg)
 
@@ -93,7 +99,8 @@ pages <- list(
 
 cases <- expand.grid(font = c(9, 12), ncol = c(13L, 9L), reps = c(0L, 2L))
 in_book <- if (length(arg("cases"))) as.integer(strsplit(arg("cases"), ",")[[1]]) else seq_len(nrow(cases))
-stopifnot(length(in_book) > 0, all(in_book %in% seq_len(nrow(cases))), !warn_run || length(in_book) == nrow(cases))
+stopifnot(length(in_book) > 0, all(in_book %in% seq_len(nrow(cases))),
+          !(warn_run || hang_run) || length(in_book) == nrow(cases))
 case_table <- function(k, mark = FALSE) {
   tab <- pscis[1:20, ]
   if (k$reps > 0) tab[["assessment comment"]][5] <- paste(rep(long, k$reps), collapse = " ")
@@ -309,7 +316,8 @@ warn_one <- function(mode) {
   print_s <- round(as.numeric(difftime(Sys.time(), t0, units = "secs")), 1)
   if (length(k_arg) && file.exists(pdf)) file.copy(pdf, file.path(k_arg, paste0(mode, ".pdf")), overwrite = TRUE)
   ours <- caught[grepl("chef probe", caught, fixed = TRUE)]
-  other <- setdiff(caught, ours)
+  # Every other warning, repeats kept, so the count says how many a report would see.
+  other <- caught[!grepl("chef probe", caught, fixed = TRUE)]
   printed <- res == "ok" && file.exists(pdf)
   txt <- if (printed) pdftools::pdf_text(pdf) else character()
   wd <- if (printed) pdftools::pdf_data(pdf) else list()
@@ -322,6 +330,7 @@ warn_one <- function(mode) {
     r_warnings = length(ours),
     naming_table = sum(grepl("Probe table [0-9]", ours)),
     first_warning = if (length(ours)) gsub("\\s+", " ", ours[1]) else NA_character_,
+    other_n = length(other),
     other_warnings = if (length(other)) paste(unique(gsub("\\s+", " ", other)), collapse = " | ") else NA_character_,
     pages = if (printed) length(txt) else NA_integer_,
     captions = if (printed) sum(lengths(regmatches(txt, gregexpr("Table 1\\.[0-9]+:", txt)))) else NA_integer_,
@@ -334,9 +343,18 @@ warn_one <- function(mode) {
 
 out <- list()
 for (s in sel) {
-  r <- if (warn_run) warn_one(s) else measure_one(s)
+  if (hang_run) {
+    in_book <- as.integer(strsplit(s, ",")[[1]])
+    m <- measure_one("all3")
+    r <- data.frame(typography = "all3", cases = s, layout = m$layout[1], pages = m$pages[1],
+                    run_utc = utc())
+  } else {
+    r <- if (warn_run) warn_one(s) else measure_one(s)
+  }
   out[[s]] <- r
-  if (warn_run) {
+  if (hang_run) {
+    print(r, row.names = FALSE)
+  } else if (warn_run) {
     print(r[, setdiff(names(r), c("versions", "run_utc", "other_warnings"))], row.names = FALSE)
   } else {
     cat(s, ": layout ", r$layout[1], ", @page ", r$at_page_w[1], " x ", r$at_page_h[1], ", rows ", nrow(r),
