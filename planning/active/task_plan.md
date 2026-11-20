@@ -72,7 +72,7 @@ Context from the launching session, sent as a message mid-run (it agrees with CL
 
 ## Phase 1: The harness
 
-- [ ] `research/table-engine/probe_browser_fit.js`, a paged.js handler with `beforeParsed(content)`:
+- [x] `research/table-engine/probe_browser_fit.js`, a paged.js handler with `beforeParsed(content)`:
       - reads the `@page` content box from paged.js's CSS variables on `:root` (page width and
         height less the margins), and records the raw values too;
       - for each `table.chf-kable` in the fragment, puts a clone in an offscreen box in
@@ -92,7 +92,7 @@ Context from the launching session, sent as a message mid-run (it agrees with CL
         its caption.
       - a `mark` switch that adds `chf-kable-split` to one row in the fragment, to test that a
         class set in `beforeParsed` survives into the chunked layout.
-- [ ] `research/table-engine/probe_browser_fit.R`, with args `font= line_height= page=letter|a4
+- [x] `research/table-engine/probe_browser_fit.R`, with args `font= line_height= page=letter|a4
       mode= mark= cases= out= keep=`:
       - knits one book holding all the case tables, each as its own chunk with its own caption,
         under the given typography, through chef from the source tree;
@@ -105,19 +105,19 @@ Context from the launching session, sent as a message mid-run (it agrees with CL
         helper) and records the R warnings caught, whether each one names the table, the print
         status and time, the page count, ids missing, `Table 1.x:` captions found, and for
         `mark` the page of the marked row and of the row before it.
-- [ ] Usage header in the repo's probe style: what it answers, its cases, how to run it, what
+- [x] Usage header in the repo's probe style: what it answers, its cases, how to run it, what
       it writes, and "run only while nothing else prints through Chrome".
 
 ## Phase 2: Measure
 
-- [ ] Install pagedown and bookdown as decided at the gate. Re-read `print_page()`'s
+- [x] Install pagedown and bookdown as decided at the gate. Re-read `print_page()`'s
       exception and console handling in the installed version.
-- [ ] Measure all five typography configurations →
+- [x] Measure all five typography configurations →
       `research/table-engine/results_browser_fit.csv`.
-- [ ] Run the warn modes and `mark` on the default configuration →
+- [x] Run the warn modes and `mark` on the default configuration →
       `research/table-engine/results_browser_fit_warn.csv`. Keep the PDFs that answer a question
       under `research/table-engine/out/browser_fit/`.
-- [ ] Read the keepers by eye: did a print that "completed" print everything?
+- [x] Read the keepers by eye: did a print that "completed" print everything?
 
 ## Phase 3: Write up
 
