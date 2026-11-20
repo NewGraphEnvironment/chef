@@ -95,7 +95,7 @@
     box.remove();
     // The header with each body row alone: in a 1 px box, its narrowest (chef's `page` is the
     // widest of these); in a box the text block's width, its height and the header's, with the
-    // classes chef wrote, as paged.js lays a row out on a page of its own.
+    // classes chef wrote: the layout chef's R estimate models (not measured against the pages).
     rows.forEach((tr, i) => {
       const narrow = offscreen("1px");
       const n = partOf(table, [tr], false);

@@ -15,8 +15,9 @@
 # The book: bookdown with pagedown::html_paged, chef from the source tree through pkgload, a 10 pt
 # body and 30 mm margins, as the tests' book. It holds eight tables, rows 1-20 of the test table as
 # chf_kable() writes them, at 9 and 12 px, with all 13 columns and with 9 (the first 8 and the
-# comment), and with row 5's comment as it is or replaced by the longest comment twice (too tall
-# for a page: chef marks it). These are cases of probe_row_height.R (#13), so the numbers line up.
+# comment), and with row 5's comment as it is or replaced by the longest comment twice (chef
+# marks that row too tall for a page in tables 5, 6 and 8; not in table 7, 9 px with 9 columns).
+# These are cases of probe_row_height.R (#13), so the numbers line up.
 #
 # Typographies (measure):
 #   default   Helvetica, pagedown's line height (1.3), letter

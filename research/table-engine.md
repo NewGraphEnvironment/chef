@@ -448,12 +448,13 @@ width shares its column widths with every other row on that page, while the meas
 header out with one row. On the rows paged.js did not split, the printed height matched the
 measured one at the median, but 28 to 43 of 157 per typography printed more than 1 px taller, by
 up to +78.0 px (default), +93.6 (georgia), +153.5 (lh16) and +62.4 (a4), about 8 lines at most.
-Others printed shorter, by down to −14.4 px. Rows that started a page did so too: 5 to 7 of the
-20 to 26 such rows per typography printed more than 1 px taller, by up to +153.5 px (lh16). Table
-7's row 5 started its page and printed one line taller than measured under default, georgia and A4
-(574.69 → 586.38 px on letter). paged.js 0.1.43 checks a page for overflow only after adding a
-budget of characters (1,500 at first, then the running average per page), so a row is normally laid
-out beside the rows after it even when it starts the page. A handler that marks rows from the
+In each typography the largest gap was on a page that also held part of a row paged.js split
+across pages, which it lays out in overflow columns (the reason the width read-back skips such
+pages), so the extremes may owe something to that. Others printed shorter, by down to −14.4 px.
+Table 7's row 5, a row near the limit, printed one line taller than measured under default,
+georgia and A4 (574.69 → 586.38 px on letter). paged.js 0.1.43 checks a page for overflow only
+after adding a budget of characters (1,500 at first, then the running average per page), so a row
+is normally laid out beside the rows that follow it on its page. A handler that marks rows from the
 measure alone therefore still needs a margin, or has to measure each row with the rows that share
 its page. No printed rows exist for `all3`, whose layout never finished.
 
@@ -507,8 +508,8 @@ Browser minus estimate. The width is the header with the widest row, which is wh
 | a4 | as default | as default | 159 within 1 px; −25.4 px on one 1,800 px row | as default |
 | all3 | as georgia | as georgia | none within 1 px; +22 % typical, up to +1,057.6 px (52 %) on the long comment, and up to 101 % on a short row (+49.1 px) | up to +116.0 px |
 
-The caption beside the first row was 20.8 px in the browser and in the estimate, except under a
-1.6 line height (25.6 px).
+The caption beside the first row was 20.8 px in the browser and in the estimate. Under a 1.6 line
+height the browser read 25.6 px and the estimate stayed at 20.8.
 
 **At chef's default typography the estimate holds**, on letter and on A4 once chef's options name
 the page. In every case it agreed with the browser on which tables are too wide and which rows too
