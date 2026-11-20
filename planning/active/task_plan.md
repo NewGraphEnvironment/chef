@@ -121,15 +121,15 @@ Context from the launching session, sent as a message mid-run (it agrees with CL
 
 ## Phase 3: Write up
 
-- [ ] New section in `research/table-engine.md`, "Fitting from the browser's layout (#47)",
+- [x] New section in `research/table-engine.md`, "Fitting from the browser's layout (#47)",
       giving a measured answer to each of the issue's three questions, with the numbers (worst
       and typical gap between browser and estimate, per configuration, for width and row height)
       and where the estimate fails: a warning for a table that fits, a miss, or a split that is
       needed and not marked.
-- [ ] Header updates: Verified date, Issues (#47), Produced by (scripts, run times in UTC,
+- [x] Header updates: Verified date, Issues (#47), Produced by (scripts, run times in UTC,
       results files), and the versions. New lines in Limits (one machine, one Chrome, one
       alternate font).
-- [ ] `research/README.md` row for table-engine.md mentions #47.
+- [x] `research/README.md` row for table-engine.md mentions #47.
 
 ## Phase 4: File the implementation issue
 
