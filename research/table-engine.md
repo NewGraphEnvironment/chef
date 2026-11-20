@@ -86,8 +86,9 @@ Three things chef has to do around kableExtra, each measured here:
 
    *Revised 2026-11-20 (#47):* chef's width and row-height estimates match the browser's layout
    at the reports' typography, on letter and A4. Under another font or a taller line height
-   they read low, and a row they missed hung the print. A paged.js handler can measure the real
-   layout before pagination, and its warnings reach R through `chrome_print()`. Details under
+   they read low, and a row they missed hung the print. A paged.js handler can measure the
+   browser's layout before pagination (a row alone with its header; beside other rows a row printed
+   up to 8 lines taller), and its warnings reach R through `chrome_print()`. Details under
    [Fitting from the browser's layout](#fitting-from-the-browsers-layout-47).
 
 DT stays the web book and Shiny path whatever the print engine is. Its caption is numbered and
@@ -426,7 +427,7 @@ measured under five typographies, read back through chromote with page scripts o
 (Helvetica, pagedown's line height, letter), `georgia`, `lh16` (`line-height: 1.6`), `a4` (with
 chef's options set to A4's text block, as `?chf_kable` tells such a report to do) and `all3`
 (Georgia, 1.6 and A4). Seven warning modes were each printed with `pagedown::chrome_print()`.
-Runs 2026-11-20 UTC: the typographies 22:51–22:53, the `all3` isolation (`hang`) 23:08–23:11, the
+Runs 2026-11-20 UTC: the typographies 22:51–22:53, the `all3` isolation (`hang`) 23:08–23:10, the
 warning modes 23:10–23:12. Results are in
 `results_browser_fit.csv`, `results_browser_fit_warn.csv` and `results_browser_fit_hang.csv`;
 the PDFs that answer a question are in `out/browser_fit/`.
@@ -440,7 +441,20 @@ document's stylesheets as paged.js had rewritten them: the cells reported the bo
 (`Georgia, Arial, sans-serif` under `georgia`) and its line height (14.4 px at 9 px under `lh16`).
 The `@page` content box read 589.25 × 829.25 px on letter and 566.94 × 895.77 px on A4. The page
 content area paged.js then laid out was 589.22 × 829.22 and 566.92 × 895.73, the same to 0.04 px.
-Measuring eight tables of 20 rows took 41–44 ms. **A class set in `beforeParsed` takes effect:**
+Measuring eight tables of 20 rows took 41–44 ms.
+
+**A row measured alone is not the row as printed.** On a printed page a table at the text block's
+width shares its column widths with every other row on that page, while the measure lays the
+header out with one row. On the rows paged.js did not split, the printed height matched the
+measured one at the median, but 28 to 43 of 157 per typography printed more than 1 px taller, by
+up to +78.0 px (default), +93.6 (georgia), +153.5 (lh16) and +62.4 (a4), about 8 lines at most.
+Others printed shorter, by down to −14.4 px. Table 7's row 5 printed one line taller than measured
+under default, georgia and A4 (574.69 → 586.38 px on letter). The measure answers what paged.js
+meets when a row starts a page with only the header above it, which is where a row too tall to keep
+whole hangs. It is not the height a row ends up with beside others, so a handler that marks rows
+from it still needs a margin.
+
+**A class set in `beforeParsed` takes effect:**
 `chf-kable-split` added there to row 10 of the first table moved that row to the next page (row 9
 on page 3, row 10 on page 4; both on page 3 in the control), and the PDF printed everything after
 it.
