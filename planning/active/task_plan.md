@@ -148,10 +148,10 @@ Context from the launching session, sent as a message mid-run (it agrees with CL
 
 ## Validation
 
-- [ ] Tests pass. No package code changes, so this is a confirmation run: `devtools::test()`
+- [x] Tests pass. No package code changes, so this is a confirmation run: `devtools::test()`
       unchanged, and R CMD check on the PR (research/ is in `.Rbuildignore`).
-- [ ] `/code-check` clean (each commit, or once with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] `/code-check` clean (each commit, or once with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 How each change is proved:

@@ -12,3 +12,5 @@
 - Phase 3: research/table-engine.md section "Fitting from the browser's layout (#47)" (a9e1f2c)
 - Phase 4: filed #48; commented on #47 and #45
 - Next: validation (tests, /code-check branch), /planning-archive, /gh-pr-push into scaffold
+- Validation: devtools::test() passed (one Linux-only skip). `/code-check branch`: 5 rounds, ended by enumeration (52 claims, from round 4's 151); every finding was a write-up or issue claim wider than the CSVs, none in the measurements. Mechanism: three layouts (offscreen clone, R estimate, printed page) treated as interchangeable, typographies merged, subgroups derived unchecked. Fixes 4f4aaf0, 6fb2fd7, c252199, b9e748d, 9a99470; #48's body patched to match each round.
+- Next: /planning-archive, /gh-pr-push into scaffold
