@@ -88,7 +88,8 @@ Three things chef has to do around kableExtra, each measured here:
    at the reports' typography, on letter and A4. Under another font or a taller line height
    they read low, and a row they missed hung the layout. A paged.js handler can measure the
    browser's layout before pagination (a row alone with its header; beside other rows a row printed
-   up to 8 lines taller), and its warnings reach R through `chrome_print()`. Details under
+   up to 8 lines taller, the largest gaps on pages that also held part of a split row), and its
+   warnings reach R through `chrome_print()`. Details under
    [Fitting from the browser's layout](#fitting-from-the-browsers-layout-47).
 
 DT stays the web book and Shiny path whatever the print engine is. Its caption is numbered and
@@ -452,7 +453,7 @@ In each typography the largest gap was on a page that also held part of a row pa
 across pages, which it lays out in overflow columns (the reason the width read-back skips such
 pages), so the extremes may owe something to that. Others printed shorter, by down to −14.4 px.
 Table 7's row 5, a row near the limit, printed one line taller than measured under default,
-georgia and A4 (574.69 → 586.38 px on letter). paged.js 0.1.43 checks a page for overflow only
+georgia and A4 (574.69 → 586.38 px under default). paged.js 0.1.43 checks a page for overflow only
 after adding a budget of characters (1,500 at first, then the running average per page), so a row
 is normally laid out beside the rows that follow it on its page. A handler that marks rows from the
 measure alone therefore still needs a margin, or has to measure each row with the rows that share
