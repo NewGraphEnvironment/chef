@@ -152,7 +152,7 @@ Context from the launching session, sent as a message mid-run (it agrees with CL
       unchanged, and R CMD check on the PR (research/ is in `.Rbuildignore`).
 - [x] `/code-check` clean (each commit, or once with `/code-check branch`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
 How each change is proved:
 - Harness: a measure-mode run on the default configuration reproduces
