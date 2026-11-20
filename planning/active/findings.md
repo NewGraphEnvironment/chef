@@ -25,3 +25,17 @@ chef decides at knit time, in R, which tables are too wide and which rows are to
 ## Order
 
 First. It touches no package code, so it runs beside #41, #43 and #44. After it: #45 if the answers still call for it, then #46, then the implementation issue. The harness is how #46 judges candidate scales on fit as well as looks.
+
+## Probe findings (2026-11-20)
+
+- chromote waits on a private event loop, so a `servr` server in the same R process never answers
+  it: the probe serves the book from a separate `Rscript` (processx). `chrome_print()` is fine with
+  its in-process server because it runs on the global loop.
+- `Paged.version` is undefined in paged.js 0.1.43; the version is read from the licence line.
+- In the pages, every table lays out at the text block's width, and a row split across pages is laid
+  out in paged.js's overflow columns side by side, which widens the table's box there (1,405 px):
+  the printed width is read only from pages with no split piece.
+- `all3` hang isolated: table 7 alone hangs; tables 1–6 and 8 together, and table 5 alone, lay out.
+- Every page of a chef table already raises kePrint's `$ is not defined` through the same
+  `Runtime.exceptionThrown` channel the handler's warnings use.
+- Filed #48 (implementation); commented on #47 and #45.

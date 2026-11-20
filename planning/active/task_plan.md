@@ -133,13 +133,13 @@ Context from the launching session, sent as a message mid-run (it agrees with CL
 
 ## Phase 4: File the implementation issue
 
-- [ ] File the implementation issue from Phase 3's answers. It states what a handler can
+- [x] File the implementation issue from Phase 3's answers. It states what a handler can
       measure and set before chunking, the warning path that works (or that none does without a
       pagedown change, described for our fork first), and whether #45 is still needed. If no
       warning reaches R, it carries the plan-gate choice between accuracy in the PDF and a
       warning in the knit. It is written as if the repo were already public (no client names,
       hosts or private-repo references).
-- [ ] Comment on #47 linking the issue and the research section. #45 and #46 get a comment only
+- [x] Comment on #47 linking the issue and the research section. #45 and #46 get a comment only
       if the answers change what they should do.
 
 ## Owed at the end (reported, done after merge)
