@@ -86,7 +86,7 @@ Three things chef has to do around kableExtra, each measured here:
 
    *Revised 2026-11-20 (#47):* chef's width and row-height estimates match the browser's layout
    at the reports' typography, on letter and A4. Under another font or a taller line height
-   they read low, and a row they missed hung the print. A paged.js handler can measure the
+   they read low, and a row they missed hung the layout. A paged.js handler can measure the
    browser's layout before pagination (a row alone with its header; beside other rows a row printed
    up to 8 lines taller), and its warnings reach R through `chrome_print()`. Details under
    [Fitting from the browser's layout](#fitting-from-the-browsers-layout-47).
@@ -448,11 +448,14 @@ width shares its column widths with every other row on that page, while the meas
 header out with one row. On the rows paged.js did not split, the printed height matched the
 measured one at the median, but 28 to 43 of 157 per typography printed more than 1 px taller, by
 up to +78.0 px (default), +93.6 (georgia), +153.5 (lh16) and +62.4 (a4), about 8 lines at most.
-Others printed shorter, by down to −14.4 px. Table 7's row 5 printed one line taller than measured
-under default, georgia and A4 (574.69 → 586.38 px on letter). The measure answers what paged.js
-meets when a row starts a page with only the header above it, which is where a row too tall to keep
-whole hangs. It is not the height a row ends up with beside others, so a handler that marks rows
-from it still needs a margin.
+Others printed shorter, by down to −14.4 px. Rows that started a page did so too: 5 to 7 of the
+20 to 26 such rows per typography printed more than 1 px taller, by up to +153.5 px (lh16). Table
+7's row 5 started its page and printed one line taller than measured under default, georgia and A4
+(574.69 → 586.38 px on letter). paged.js 0.1.43 checks a page for overflow only after adding a
+budget of characters (1,500 at first, then the running average per page), so a row is normally laid
+out beside the rows after it even when it starts the page. A handler that marks rows from the
+measure alone therefore still needs a margin, or has to measure each row with the rows that share
+its page. No printed rows exist for `all3`, whose layout never finished.
 
 **A class set in `beforeParsed` takes effect:**
 `chf-kable-split` added there to row 10 of the first table moved that row to the next page (row 9
@@ -502,7 +505,7 @@ Browser minus estimate. The width is the header with the widest row, which is wh
 | georgia | +18.4 to +42.7 px (4.8–6.0 %) | +17.5 to +40.3 px | 124 within 1 px; the other 36 taller, up to +594.5 px (42 %) on the long comment | up to +16.6 px |
 | lh16 | as default | as default | none within 1 px; +22 % on a typical row (median +10.8 px), up to +436.6 px | +6.4 to +58.4 px |
 | a4 | as default | as default | 159 within 1 px; −25.4 px on one 1,800 px row | as default |
-| all3 | as georgia | as georgia | none within 1 px; +22 % typical, up to +1,057.6 px (101 %) | up to +116.0 px |
+| all3 | as georgia | as georgia | none within 1 px; +22 % typical, up to +1,057.6 px (52 %) on the long comment, and up to 101 % on a short row (+49.1 px) | up to +116.0 px |
 
 The caption beside the first row was 20.8 px in the browser and in the estimate, except under a
 1.6 line height (25.6 px).
@@ -521,8 +524,9 @@ misses, never false warnings:
   #45's case.
 - **A table too wide, not marked.** Under `all3`, table 5 (9 px, 13 columns) needs 579 px for its
   header and widest row, against a 567 px text block. The estimate read 547 px, so chef let no word
-  break. It laid out without hanging. Its widest row is the split row 5, whose page the width
-  read-back skips, so whether that page ran past the margin was not read.
+  break. It laid out without hanging. No printed width was recorded for it: the `all3` run's layout did
+  not finish, and the isolation run records only whether the layout finished. Whether it ran past
+  the margin was not read.
 - Under `georgia` and `lh16` alone, no table or row crossed a limit the estimate placed on the
   other side, but the margins shrank: under `georgia`, table 5 needs 579 of 589 px.
 
