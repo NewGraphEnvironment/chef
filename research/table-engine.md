@@ -577,7 +577,7 @@ with no specificity (`:where(.chf-kable-paged > caption)`, the whole selector in
 rule loaded before it), so a report's own rule on `caption` wins wherever it loads. It sets the cells' line height at a specificity of (0,2,3), above kableExtra's Bootstrap table
 rule (`.table>tbody>tr>td`, (0,1,3), added when a book's `index.Rmd` lists `bookdown::gitbook`
 first; its cell and caption padding the estimate still does not allow for, #51), so neither that
-rule nor a report's line height on the body reaches the table, and the height estimate reads the same numbers (`chf_kable_type()`).
+rule nor a report's line height on the body reaches the table, and the height estimate reads the same numbers (`chf_kable_type()`). A table passed `format = "pipe"` or `"markdown"` is rebuilt by kableExtra without chef's class: it keeps kableExtra's caption, which the estimate allows for, and the report's line height, which it cannot know.
 paged.js 0.1.43 rewrites rules whose selectors hold `+` or `-of-type`, raising their specificity,
 so chef's rules use neither.
 

@@ -21,7 +21,9 @@
 #'   does nothing in the web book or Shiny.
 #' * **Type size per output**, from [chf_font()]. In the paged PDF the caption prints at 9 pt
 #'   bold, below a report's 11 and 12 pt headings, and the table's lines are 1.3 times its type
-#'   size, whatever line height the report gives its body. A report's own rule on `caption` sets
+#'   size, whatever line height the report gives its body (not for `format = "pipe"` or
+#'   `"markdown"` in `...`, whose table kableExtra rebuilds without chef's class: it keeps
+#'   kableExtra's caption and the report's line height). A report's own rule on `caption` sets
 #'   the caption instead. kableExtra fixes a caption at the browser's 16 px, which no stylesheet can
 #'   change, so `chf_kable()` removes that size in the paged PDF; the web book and Shiny keep it,
 #'   since the web book's theme sets no caption size of its own.
@@ -102,7 +104,8 @@
 #' * The row-height estimate makes the same assumptions as the width estimate, and takes the
 #'   line height and caption to be chef's: 1.3 times the type size, and 9 pt bold. A report rule
 #'   that sets a taller line height on the table's cells, or a larger caption, can see a row too
-#'   tall for the page go unmarked and hang the print. So can piping the table into
+#'   tall for the page go unmarked and hang the print. So can a taller line height on the body
+#'   for a table passed `format = "pipe"` or `"markdown"`, which takes it. So can piping the table into
 #'   `kableExtra::kable_styling(font_size = )`, which writes kableExtra's 16 px caption back. It
 #'   does not allow for HTML that adds margins in a cell under `escape = FALSE` (a paragraph, a
 #'   list) or for a type size in em or a keyword, which is not measured. Nor does it allow for the
