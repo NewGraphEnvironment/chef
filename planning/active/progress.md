@@ -16,3 +16,10 @@
 
 - `data-raw/vignette_paged.R` committed (fd3dbeb), then run from that clean tree: 120 rows on PDF pages 3-16 of 16, every id in the PDF text, `rows_split()` 0. It wrote `vignettes/figures/paged-1.png` and `paged-2.png` (935 px wide at 110 dpi, about 185 KB each), `man/figures/README-paged.png` and `paged-provenance.dcf`.
 - Two runs gave byte-identical PNGs. Read at the published width: the numbered caption, the header repeated on page 2, rows whole, no scroll box.
+
+### Phase 3: the Get started article (#44)
+
+- `vignettes/chef.Rmd` (`bookdown::html_vignette2`). Headings are the reader's questions; the limits are stated as `?chf_kable` defines them now. `stopifnot()` checks the 120 rows, the 13 columns, the provenance's row count and the 14 table pages.
+- Dropped `\@ref(tab:)` cross-references from the prose: under pkgdown they print as literal text (`r-packages.md`). Gave each paged page its own figure chunk, because one chunk with two images numbered both under one caption.
+- `rmarkdown::render()` after `load_all()`: Tables 1 and 2 and Figures 1 and 2 are numbered, and the provenance sentence names fd3dbeb. The R CMD check build waits for the validation run.
+- `VignetteBuilder: knitr`; `.gitignore` gains `inst/doc`, `/doc/`, `/Meta/`.

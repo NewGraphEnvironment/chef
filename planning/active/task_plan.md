@@ -39,9 +39,9 @@ What the exploration found:
 
 ## Phase 3: The Get started article (#44)
 
-- [ ] `vignettes/chef.Rmd`, `bookdown::html_vignette2`, on `inst/testdata/pscis_assessments.csv`, with headings as the reader's questions. In order: what chef does and why; `chf_kable()` run live (the web book); the same chunk in the paged PDF (Phase 2's PNGs and provenance); `chf_dt()` with `chf_caption()` run live; switching by output with `chf_output()` and `chf_font()`, and a Shiny snippet (`eval = FALSE`); limits last, one sentence each, as `?chf_kable` defines them now (List of Tables #12; a table too wide warns and breaks words; a row too tall starts a page and splits; the estimate assumes Helvetica, chef's 1.3 line height and 9 pt caption, and a letter page with 30 mm margins, reset by `chef.width_paged` / `chef.height_paged`; Bootstrap padding #51; `cache = TRUE` brings no stylesheet or script)
-- [ ] A `stopifnot()` for every number the prose quotes (120 crossings, 13 columns, and so on) in the chunk that computes it; kableExtra, DT, pagedown and bookdown linked at first mention
-- [ ] `DESCRIPTION`: `VignetteBuilder: knitr` (bookdown and rmarkdown are already in Suggests); `.gitignore` covers `inst/doc`, `doc`, `Meta`
+- [x] `vignettes/chef.Rmd`, `bookdown::html_vignette2`, on `inst/testdata/pscis_assessments.csv`, with headings as the reader's questions. In order: what chef does and why; `chf_kable()` run live (the web book); the same chunk in the paged PDF (Phase 2's PNGs and provenance); `chf_dt()` with `chf_caption()` run live; switching by output with `chf_output()` and `chf_font()`, and a Shiny snippet (`eval = FALSE`); limits last, one sentence each, as `?chf_kable` defines them now (List of Tables #12; a table too wide warns and breaks words; a row too tall starts a page and splits; the estimate assumes Helvetica, chef's 1.3 line height and 9 pt caption, and a letter page with 30 mm margins, reset by `chef.width_paged` / `chef.height_paged`; Bootstrap padding #51; `cache = TRUE` brings no stylesheet or script)
+- [x] A `stopifnot()` for every number the prose quotes (120 crossings, 13 columns, and so on) in the chunk that computes it; kableExtra, DT, pagedown and bookdown linked at first mention
+- [x] `DESCRIPTION`: `VignetteBuilder: knitr` (bookdown and rmarkdown are already in Suggests); `.gitignore` covers `inst/doc`, `doc`, `Meta`
 - [ ] Verify: `devtools::build_vignettes()` / `R CMD check` builds it; the rendered HTML shows numbered captions and both tables
 
 ## Phase 4: The README (#44)

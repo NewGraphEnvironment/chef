@@ -1,0 +1,157 @@
+---
+title: "Get started with chef"
+output:
+  bookdown::html_vignette2:
+    number_sections: false
+vignette: >
+  %\VignetteIndexEntry{Get started with chef}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(chef)
+```
+
+chef lets a report define each table once and serve it to every place the report is read.
+One `chf_kable()` call prints a numbered table in the paged PDF, keeping every row whole and
+the caption with it, and shows the same table in the web book. `chf_dt()` gives the web book
+and Shiny an interactive table, to filter, sort and export, from the same data. A report
+stops keeping a second copy of each table, and a switch rewritten before each build, for
+each output.
+
+## What does a table look like on the web?
+
+The examples use 120 stream crossing assessments that ship with chef, from the Provincial
+Stream Crossing Information System (PSCIS). They make a long, wide table with long text,
+which is where tables break in print.
+
+```{r crossings}
+f <- system.file("testdata", "pscis_assessments.csv", package = "chef")
+crossings <- utils::read.csv(f, na.strings = "", check.names = FALSE)
+names(crossings) <- gsub("_", " ", tolower(names(crossings)))
+dim(crossings)
+```
+
+```{r crossings-check, include = FALSE}
+stopifnot(nrow(crossings) == 120, ncol(crossings) == 13)
+```
+
+The table has 120 rows and 13 columns. `chf_kable()` builds it with
+[kableExtra](https://cran.r-project.org/package=kableExtra) and takes its caption from
+`caption_text`. On a web page, like this one, the table sits in a scroll box. In a
+[bookdown](https://bookdown.org/yihui/bookdown/) web book the caption is numbered, and
+`\@ref(tab:` with the chunk's label refers to it.
+
+```{r kable}
+chf_kable(crossings, caption_text = "PSCIS stream crossing assessments.")
+```
+
+## What does the same table look like in the paged PDF?
+
+The same chunk, knit to a [pagedown](https://github.com/rstudio/pagedown) paged PDF, prints
+every row with no scroll box. Rows are kept whole across pages, and the header repeats on
+each page. The figures below are the first two pages of that table, printed by
+`pagedown::chrome_print()` on a letter page with 30 mm margins.
+
+```{r paged-provenance, include = FALSE}
+prov <- read.dcf("figures/paged-provenance.dcf")
+stopifnot(prov[, "rows"] == nrow(crossings))
+table_pages <- as.integer(strsplit(prov[, "table_pages"], "-")[[1]])
+n_pages <- diff(table_pages) + 1
+stopifnot(n_pages == 14)
+```
+
+```{r paged-1, echo = FALSE, out.width = "100%", fig.cap = "The table's first page in the paged PDF, under its numbered caption."}
+knitr::include_graphics("figures/paged-1.png")
+```
+
+```{r paged-2, echo = FALSE, out.width = "100%", fig.cap = "The table's second page in the paged PDF: the header repeats, and no row is split between the pages."}
+knitr::include_graphics("figures/paged-2.png")
+```
+
+All `r nrow(crossings)` rows print, on `r n_pages` pages. The pages were built by
+`data-raw/vignette_paged.R` in chef's source repository, at commit
+`r substr(prov[, "commit"], 1, 7)` on `r prov[, "built"]`, with pagedown
+`r prov[, "pagedown"]`. That script stops before writing a page if any row is missing from
+the PDF or any row splits across pages.
+
+## How do I give the web book an interactive table?
+
+`chf_dt()` builds an interactive table with [DT](https://rstudio.github.io/DT/): a filter box
+above each column, Excel and CSV buttons that export the rows the filters leave, and the first
+column frozen while the rest scroll sideways. Given `caption_text` in a bookdown knit, it
+writes a caption bookdown numbers.
+
+```{r dt}
+chf_dt(crossings, caption_text = "PSCIS stream crossing assessments, to filter and export.")
+```
+
+For a caption with a tip on how to see every column, write it with `chf_caption()` in a chunk
+of its own and name the table's chunk as its `label`.
+
+## How does a report choose a table for each output?
+
+`chf_output()` reads from the knit whether a chunk is rendering the paged PDF, the web book or
+a Shiny app, so a report needs no switch of its own. A report puts the interactive table in
+the web book and the print table in the paged PDF:
+
+````markdown
+```{r crossings, eval = chef::chf_output() != "paged"}`r ''`
+chef::chf_dt(crossings, caption_text = "PSCIS stream crossing assessments.")
+```
+
+```{r crossings-print, eval = chef::chf_output() == "paged"}`r ''`
+chef::chf_kable(crossings, caption_text = "PSCIS stream crossing assessments.")
+```
+````
+
+`chf_font()` gives both tables the report's type size for the output being rendered. Set the
+sizes once in the setup chunk; unset, they are 9 for the paged PDF and 11 for the web:
+
+```{r font, eval = FALSE}
+options(chef.font_paged = 9, chef.font_web = 11)
+```
+
+At the console, outside any knit, both read as the web:
+
+```{r output}
+chf_output()
+chf_font()
+```
+
+In a Shiny app, return the interactive table from `DT::renderDT()` with `server = FALSE`, so
+the export buttons take every row the filters leave and not only the page on screen:
+
+```{r shiny, eval = FALSE}
+library(shiny)
+
+ui <- fluidPage(DT::DTOutput("crossings"))
+server <- function(input, output) {
+  output$crossings <- DT::renderDT(chef::chf_dt(crossings), server = FALSE)
+}
+shinyApp(ui, server)
+```
+
+## What does chef not do?
+
+Each limit is described in full in `?chf_kable`.
+
+- The paged PDF's List of Tables lists no `chf_kable()` table
+  ([chef#12](https://github.com/NewGraphEnvironment/chef/issues/12)).
+- A table too wide for the text block warns, naming the table, and lets its words break so it
+  fits, so ids and names break mid-word.
+- A row too tall for a page starts a new page and breaks across pages, with a warning naming
+  the table and the row.
+- The width and height estimates assume Helvetica, chef's own line height (1.3 times the type
+  size) and caption (9 pt bold), and a letter page with 30 mm margins; a report on another
+  page sets the text block with `options(chef.width_paged = , chef.height_paged = )`, in px.
+- When a book's `index.Rmd` lists `bookdown::gitbook` first, kableExtra's Bootstrap padding
+  reaches the paged PDF and rows print taller than estimated
+  ([chef#51](https://github.com/NewGraphEnvironment/chef/issues/51)).
+- A chunk with `cache = TRUE` read back from the cache brings no stylesheet or script, so its
+  rows can split again.
+
+The crossings are from the BC Data Catalogue (`WHSE_FISH.PSCIS_ASSESSMENT_SVW`) and contain
+information licensed under the Open Government Licence – British Columbia.
