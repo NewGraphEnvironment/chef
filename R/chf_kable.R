@@ -528,7 +528,10 @@ chf_style_cells <- function(html, cols, style = NULL, head = FALSE, body = TRUE)
       # Pasted, not a replacement string, so a backslash in the style is not read as a reference.
       m <- regexec(own, new, perl = TRUE)
       p <- regmatches(new, m)[[1]]
-      paste0(substring(new, 1, m[[1]][1] - 1), p[2], p[3], p[4], chf_html_attr(style), p[3],
+      # A declaration the cell's own style leaves unterminated would swallow chef's, and the
+      # browser would drop both; a style ending in `;` is joined as column_spec() joins it.
+      sep <- if (nzchar(trimws(p[4])) && !grepl(";[[:space:]]*$", p[4])) "; " else ""
+      paste0(substring(new, 1, m[[1]][1] - 1), p[2], p[3], p[4], sep, chf_html_attr(style), p[3],
              substring(new, m[[1]][1] + attr(m[[1]], "match.length")[1]))
     } else {
       paste0(sub(">$", "", new), " style=\"", chf_html_attr(style), "\">")
@@ -796,9 +799,15 @@ chf_kable_height <- function(kable_html, font, text_width, col_width_min = NULL,
   floored <- !k$head & k$col %in% as.integer(col_width_min) & !is.na(floor_px)
   cell_min[floored] <- pmax(cell_min[floored], floor_px)
   cell_max[floored] <- pmax(cell_max[floored], floor_px)
-  # A cell's own min-width, the last one in its style as the browser reads it.
-  own_min <- vapply(regmatches(k$style, gregexpr("min-width:[^;]*", k$style)), function(d) {
-    if (length(d) == 0) NA_real_ else chf_css_px(trimws(sub("^min-width:", "", d[length(d)])), font)
+  # A cell's own min-width, the last such declaration in its style, as the browser reads it: the
+  # property in any case, and the value without an `!important`.
+  own_min <- vapply(strsplit(k$style, ";", fixed = TRUE), function(d) {
+    d <- grep("^[[:space:]]*min-width[[:space:]]*:", d, value = TRUE, ignore.case = TRUE)
+    if (length(d) == 0) {
+      return(NA_real_)
+    }
+    v <- sub("^[^:]*:", "", d[length(d)])
+    chf_css_px(trimws(sub("!important", "", v, ignore.case = TRUE)), font)
   }, numeric(1))
   has_min <- !is.na(own_min)
   cell_min[has_min] <- pmax(cell_min[has_min], own_min[has_min])

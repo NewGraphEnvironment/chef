@@ -315,6 +315,11 @@ test_that("cells are styled by position, past nested tables and the footer", {
   expect_match(o, "x:y;min-width: 1px; \">q", fixed = TRUE)
   expect_match(o, "STYLE=\"a:b;min-width: 1px; \">r", fixed = TRUE)
   expect_identical(lengths(regmatches(o, gregexpr("style=", o, ignore.case = TRUE))), 2L)
+  # A cell's own style with no closing `;` is closed first, or the browser would drop both.
+  open <- "<table><tbody><tr><td style=\"color:red\">q</td><td style=\" \">r</td></tr></tbody></table>"
+  o <- chf_style_cells(open, 1:2, style = "min-width: 1px; ")
+  expect_match(o, "style=\"color:red; min-width: 1px; \">q", fixed = TRUE)
+  expect_match(o, "style=\" min-width: 1px; \">r", fixed = TRUE)
   # No column, no style, or a table with no body changes nothing.
   expect_identical(chf_style_cells(html, integer(), style = "z; "), html)
   expect_identical(chf_style_cells(html, 2), html)
@@ -990,6 +995,22 @@ test_that("only the tall rows get the class, and the warning names the table and
   expect_identical(which(grepl("chf-kable-split", trs)) - 1L, 5L)
   t[["assessment comment"]][1:13] <- t[["assessment comment"]][5]
   expect_warning(chf_kable(t, font = 9), "\\(rows 1, 2, .*, 10 and 3 more\\)")
+})
+
+# The estimate reads a cell's own min-width as the browser does: the last declaration of it, the
+# property in any case, a space before the colon, an !important after the value.
+test_that("a cell's own min-width is read as the browser reads it", {
+  h <- function(style) {
+    x <- paste0("<table class=\"chf-kable-wrap\"><thead><tr><th>a</th><th>b</th></tr></thead><tbody>",
+                "<tr><td>", strrep("word ", 40), "</td><td style=\"", style, "\">x</td></tr></tbody></table>")
+    chf_kable_height(x, 12, 589)$rows
+  }
+  # A floor on the short column takes width from the long one, so the row grows taller.
+  wide <- h("min-width: 400px;")
+  expect_gt(wide, h(""))
+  expect_equal(h("MIN-WIDTH : 400px"), wide)
+  expect_equal(h("color:red; min-width: 400px !important;"), wide)
+  expect_equal(h("min-width: 10px; min-width: 400px;"), wide)
 })
 
 test_that("a <br> is a forced line break, and a newline in the text a space", {
