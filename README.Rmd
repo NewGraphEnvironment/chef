@@ -31,11 +31,11 @@ a paged PDF.*
 ## Installation
 
 ```r
-pak::pak("NewGraphEnvironment/chef")
+pak::pak("NewGraphEnvironment/chef@scaffold")
 ```
 
-chef is under active development and its functions change between releases (see
-[NEWS](https://www.newgraphenvironment.com/chef/news/index.html)). Pin a release for reproducible work: `pak::pak("NewGraphEnvironment/chef@vX.Y.Z")`.
+chef is under active development, on the `scaffold` branch until its first release, and its
+functions change as it is built (see [NEWS](https://www.newgraphenvironment.com/chef/news/index.html)).
 The paged PDF needs pagedown 0.21 or later, and Chrome to print it.
 
 ## Example
