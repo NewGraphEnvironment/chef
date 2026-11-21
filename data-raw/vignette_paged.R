@@ -22,12 +22,20 @@ dpi <- 110         # a letter page 935 px wide: legible at a ~700 px column
 
 main <- function() {
   stopifnot(file.exists("DESCRIPTION"), file.exists("tests/testthat/helper-render.R"))
-  dirty <- system2("git", c("status", "--porcelain", "--untracked-files=no"), stdout = TRUE)
+  # system2() only warns when git fails, and returns character(0), which would read as a clean
+  # tree: check its exit status, and that the sha is one.
+  git <- function(args) {
+    out <- suppressWarnings(system2("git", args, stdout = TRUE, stderr = FALSE))
+    if (!is.null(attr(out, "status"))) stop("git ", paste(args, collapse = " "), " failed")
+    out
+  }
+  dirty <- git(c("status", "--porcelain", "--untracked-files=no"))
   if (length(dirty)) {
     stop("Commit or stash tracked changes first, so the recorded commit is the code that ran:\n",
          paste(dirty, collapse = "\n"))
   }
-  sha <- system2("git", c("rev-parse", "HEAD"), stdout = TRUE)
+  sha <- git(c("rev-parse", "HEAD"))
+  if (length(sha) != 1L || !grepl("^[0-9a-f]{40}$", sha)) stop("git rev-parse HEAD gave no commit")
 
   pkgload::load_all(".", quiet = TRUE)
   source("tests/testthat/helper-render.R", local = TRUE)
