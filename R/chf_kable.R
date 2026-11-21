@@ -335,7 +335,8 @@ chf_kable_fit <- function(out, font, col_width_min, width_min, caption_text) {
     out <- chf_table_class(out, "chf-kable-wrap")
     cols <- seq_len(m$ncol)
     floor_css <- paste0("min-width: ", sprintf("%.2f", chf_kable_floor(m, text_width, 2.5 * px)), "px; ")
-    own <- intersect(cols, as.integer(col_width_min))
+    # Columns whose body cells carry the caller's min-width; width_min = NULL writes none.
+    own <- if (is.null(width_min)) integer() else intersect(cols, as.integer(col_width_min))
     out[] <- chf_style_cells(out, cols, style = floor_css, head = TRUE, body = FALSE)
     out[] <- chf_style_cells(out, setdiff(cols, own), style = floor_css)
   }
@@ -627,7 +628,8 @@ chf_kable_min_widths <- function(kable_html, font, col_width_min = NULL, width_m
     body_char[at] <- char_px[!head]
   }
   list(header = header, header_char = header_char, body = body, body_char = body_char,
-       ncol = ncol, cwm = intersect(as.integer(col_width_min), seq_len(ncol)),
+       ncol = ncol,
+       cwm = if (is.null(width_min)) integer() else intersect(as.integer(col_width_min), seq_len(ncol)),
        cwm_px = chf_css_px(width_min, font))
 }
 

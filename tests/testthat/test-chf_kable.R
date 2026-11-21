@@ -743,6 +743,9 @@ test_that("in a table marked too wide a col_width_min column keeps the caller's 
   expect_identical(cells$min_n, rep(1L, nrow(cells)))
   expect_equal(cells$min_px[!cells$head & cells$col == 1], c(40, 40))
   expect_equal(cells$min_px[cells$head | cells$col == 2], rep(2.5 * 12, 4))
+  # width_min = NULL writes no minimum, so those body cells take chef's floor like any other.
+  expect_warning(x <- chf_kable(d, font = 12, col_width_min = 1, width_min = NULL), "300 px")
+  expect_true(all(floor_cells(x)$min_px == 2.5 * 12))
 })
 
 test_that("the stylesheet lets any word break in a table marked too wide", {
