@@ -52,15 +52,15 @@ Decided by the owner on 2026-11-21, by AskUserQuestion at `/planning-init 54`.
 
 ## Phase 2: #41, chef styles the min-width cells
 
-- [ ] A cell-styling walker, generalised from `chf_mark_rows()`, that adds a style, a class or both to the cells at the given columns. It:
+- [x] A cell-styling walker, generalised from `chf_mark_rows()`, that adds a style, a class or both to the cells at the given columns. It:
   - works in the table that holds the rows, starting from that table's first `<thead>` or `<tbody>`;
   - skips tables nested inside a cell, and the footer;
   - counts columns by element position, as `column_spec()`, `chf_kable_ncol()` and `chf_kable_cells()` do, and styles whatever element sits there (changed by the Plan review: the plan first counted `colspan`);
   - resets the count at each `<tr>` and `<tbody>`;
   - styles body rows only, or header and body rows, as asked;
   - escapes `width_min` for the attribute, and gives a cell with no style a `style` attribute of its own, as `column_spec()` does.
-- [ ] `chf_kable()`: an HTML table uses the walker in place of `column_spec()`; a LaTeX table keeps `column_spec()`.
-- [ ] Update the comments on `chf_check_col_width_min()` and `chf_kable_ncol()` that cite `column_spec()` failing (#41). The check's bounds stay as they are.
+- [x] `chf_kable()`: an HTML table uses the walker in place of `column_spec()`; a LaTeX table keeps `column_spec()`.
+- [x] Update the comments on `chf_check_col_width_min()` and `chf_kable_ncol()` that cite `column_spec()` failing (#41). The check's bounds stay as they are.
 
 ## Phase 3: #50, only the columns that must narrow may break
 

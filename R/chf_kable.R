@@ -198,7 +198,11 @@ chf_kable <- function(dat,
   if (!is.null(footnote_text)) {
     out <- kableExtra::footnote(out, symbol = footnote_text)
   }
-  if (!is.null(col_width_min)) {
+  # On an HTML table chef writes the min-width itself, as column_spec() writes it, since
+  # column_spec() stops on tables chef otherwise prints (#41); a LaTeX table still takes it there.
+  if (!is.null(col_width_min) && identical(attr(out, "format"), "html")) {
+    out[] <- chf_style_cells(out, col_width_min, style = paste0("min-width: ", width_min, "; "))
+  } else if (!is.null(col_width_min)) {
     out <- kableExtra::column_spec(out, column = col_width_min, width_min = width_min)
   }
   if (is.null(scroll)) {
@@ -226,8 +230,9 @@ chf_kable <- function(dat,
 
 # Stop unless `col_width_min` is NULL or whole column numbers of the kable `out`, counted as
 # kable() wrote them, a row-name column included. kableExtra's column_spec() stops on any other
-# column with an error naming nothing the caller passed, and reads 2.5 as column 2 (#33). A
-# LaTeX kable is checked for whole numbers only: column_spec() accepts any column there.
+# column with an error naming nothing the caller passed, and reads 2.5 as column 2 (#33); chef's
+# own writer for an HTML table (chf_style_cells()) keeps the same bounds. A LaTeX kable is checked
+# for whole numbers only: column_spec() accepts any column there.
 chf_check_col_width_min <- function(col_width_min, out) {
   if (is.null(col_width_min)) {
     return(invisible())
@@ -250,17 +255,18 @@ chf_check_col_width_min <- function(col_width_min, out) {
   invisible()
 }
 
-# The columns kableExtra's column_spec() can style in the HTML kable `html`, read as kableExtra
-# 1.4.0 reads it: read_html() with RECOVER and NOERROR, the first <table> in the document, its
-# <tbody>, each element child of that as a row and each element child of a row as a cell, a
-# spanning cell or one written by a cell under escape = FALSE included. As chf_kable() calls it
-# (include_thead = FALSE) it styles the jth cell of every body row, so the count is the fewest
-# cells in a body row. chf_kable_cells() is not used: it leaves out spanning cells, for the width.
-# column_spec() fails whatever the column on a body row with no cells (knitr writes one for a
-# table with no rows) and on a caption of several pieces, whose first table has no <tbody> (#41).
-# Those rows are left out, and where no body row is left the count is the header's last row of
-# the table that holds the rows, so the message still names the table's columns; with no cells
-# it is 0.
+# The columns col_width_min can style in the HTML kable `html`, counted as kableExtra 1.4.0's
+# column_spec() counts them, the reference this count was built against: read_html() with RECOVER
+# and NOERROR, the first <table> in the document, its <tbody>, each element child of that as a row
+# and each element child of a row as a cell, a spanning cell or one written by a cell under
+# escape = FALSE included. The jth cell of every body row is styled (chf_style_cells() counts cells
+# the same way), so the count is the fewest cells in a body row. chf_kable_cells() is not used: it
+# leaves out spanning cells, for the width. A body row with no cells (knitr writes one for a table
+# with no rows) is left out, and a caption of several pieces, whose first table has no <tbody>, is
+# counted in the table that holds the rows; column_spec() stops on both whatever the column, which
+# is why chef writes the min-width itself (#41). Where no body row is left the count is the
+# header's last row of the table that holds the rows, so the message still names the table's
+# columns; with no cells it is 0.
 chf_kable_ncol <- function(html) {
   doc <- xml2::read_html(paste(html, collapse = "\n"), options = c("RECOVER", "NOERROR"))
   cells <- function(xpath) {
@@ -448,6 +454,87 @@ chf_mark_rows <- function(html, rows, cls) {
     x <- paste0(substring(x, 1, at - 1), new, substring(x, at + len[j]))
   }
   x
+}
+
+# Add `style` (CSS declarations, appended to the cell's own) and `cls` (a class) to the cells at the
+# columns `cols` of the table in `html` that holds the rows: the cells of its body rows, and of its
+# header rows where `head`. A column is the cell's position among its row's cells, as kableExtra's
+# column_spec(), chf_kable_ncol() and chf_kable_cells() count it, so a cell spanning columns is the
+# one it starts in and a cell written by another cell under escape = FALSE is a column of its own.
+# The table starts at the first <thead> or <tbody> in `html`: a caption of several pieces makes
+# kable() write the table that holds the rows inside others, which have neither. Every body of it is
+# styled, never its footer or a table inside a cell, and the count starts again at each <tr> and
+# <tbody>, since a row the browser opens itself has none. A cell with no style attribute gets one,
+# as column_spec() writes it. kableExtra 1.4.0's column_spec() stops on a table with no body rows, a
+# caption of several pieces, a body row with no cells and a second body (#41); this styles them.
+chf_style_cells <- function(html, cols, style = NULL, cls = NULL, head = FALSE) {
+  x <- paste(html, collapse = "\n")
+  start <- regexpr("<(thead|tbody)\\b[^>]*>", x, perl = TRUE, ignore.case = TRUE)
+  if (start < 0 || length(cols) == 0 || (is.null(style) && is.null(cls))) {
+    return(x)
+  }
+  tags <- gregexpr("<(/?)(table|thead|tbody|tfoot|tr|th|td)\\b[^>]*>", substring(x, start), perl = TRUE,
+                   ignore.case = TRUE)[[1]]
+  len <- attr(tags, "match.length")
+  depth <- 0
+  section <- ""
+  col <- 0
+  hits <- integer()
+  for (j in seq_along(tags)) {
+    tag <- substring(x, start + tags[j] - 1, start + tags[j] + len[j] - 2)
+    closing <- startsWith(tag, "</")
+    name <- tolower(sub("^</?([A-Za-z]+).*$", "\\1", tag))
+    if (name == "table") {
+      if (closing && depth == 0) break
+      depth <- depth + if (closing) -1 else 1
+      next
+    }
+    if (depth > 0) next
+    if (name %in% c("thead", "tbody", "tfoot")) {
+      section <- if (closing) "" else name
+      col <- 0
+    } else if (name == "tr") {
+      if (!closing) col <- 0
+    } else if (!closing) {
+      col <- col + 1
+      if (col %in% cols && (section == "tbody" || (head && section == "thead"))) hits <- c(hits, j)
+    }
+  }
+  # From the last cell back, so earlier positions stay put.
+  for (j in rev(hits)) {
+    at <- start + tags[j] - 1
+    new <- substring(x, at, at + len[j] - 1)
+    if (!is.null(style)) {
+      own <- "(\\sstyle\\s*=\\s*)([\"'])(.*?)\\2"
+      new <- if (grepl(own, new, perl = TRUE)) {
+        # A function replacement, so a backslash or & in the style is not read as a reference.
+        m <- regexec(own, new, perl = TRUE)
+        p <- regmatches(new, m)[[1]]
+        paste0(substring(new, 1, m[[1]][1] - 1), p[2], p[3], p[4], chf_html_attr(style), p[3],
+               substring(new, m[[1]][1] + attr(m[[1]], "match.length")[1]))
+      } else {
+        sub(">$", paste0(" style=\"", gsub("\\\\", "\\\\\\\\", chf_html_attr(style)), "\">"), new)
+      }
+    }
+    if (!is.null(cls)) {
+      new <- if (grepl("\\sclass=\"", new)) {
+        sub("(\\sclass=\")([^\"]*)\"", paste0("\\1\\2 ", cls, "\""), new)
+      } else {
+        sub(">$", paste0(" class=\"", cls, "\">"), new)
+      }
+    }
+    x <- paste0(substring(x, 1, at - 1), new, substring(x, at + len[j]))
+  }
+  x
+}
+
+# `x` written for an HTML attribute value in either quote.
+chf_html_attr <- function(x) {
+  x <- gsub("&", "&amp;", x, fixed = TRUE)
+  x <- gsub("\"", "&quot;", x, fixed = TRUE)
+  x <- gsub("'", "&#39;", x, fixed = TRUE)
+  x <- gsub("<", "&lt;", x, fixed = TRUE)
+  gsub(">", "&gt;", x, fixed = TRUE)
 }
 
 # The type size in px as kableExtra writes `font`: a number is px, and "12px" or "9pt" are

@@ -289,8 +289,8 @@ test_that("cells are styled by position, past nested tables and the footer", {
     "</tbody><tfoot><tr><td>f</td><td>g</td></tr></tfoot></table>"
   )
   x <- chf_style_cells(html, 2, style = "min-width: 1px; ", cls = "k")
-  expect_match(x, "<td>c1</td>", fixed = TRUE)
   expect_match(x, "<td style='y;min-width: 1px; ' class=\"k\">b2", fixed = TRUE)
+  expect_identical(lengths(regmatches(x, gregexpr("min-width", x))), 2L)
   # The spanning cell's own column is the second cell of its row, c1.
   x <- chf_style_cells(html, 2, cls = "k")
   expect_match(x, "<td colspan=\"2\">ab</td><td class=\"k\">c1</td>", fixed = TRUE)
@@ -301,11 +301,11 @@ test_that("cells are styled by position, past nested tables and the footer", {
   expect_match(h, "<td>g</td>", fixed = TRUE)
   # A cell with no style gains one; a cell directly under a second tbody counts from 1.
   expect_match(chf_style_cells(html, 3, style = "min-width: 1px; "),
-               "<td style=\"min-width: 1px; \">c1", fixed = TRUE)
+               "<td style=\"min-width: 1px; \">c2", fixed = TRUE)
   two <- "<table><tbody><tr><td>a</td><td>b</td></tr></tbody><tbody><td>c</td><td>d</td></tbody></table>"
   expect_match(chf_style_cells(two, 2, cls = "k"), "<td>c</td><td class=\"k\">d", fixed = TRUE)
   # A cell that already has a class gains one; no column, or a table with no body, changes nothing.
-  expect_match(chf_style_cells(sub("<td>c1", "<td class=\"q\">c1", html), 3, cls = "k"),
+  expect_match(chf_style_cells(sub("<td>c1", "<td class=\"q\">c1", html), 2, cls = "k"),
                "class=\"q k\">c1", fixed = TRUE)
   expect_identical(chf_style_cells(html, integer(), cls = "k"), html)
   expect_identical(chf_style_cells("<table><tr><td>a</td></tr></table>", 1, cls = "k"),

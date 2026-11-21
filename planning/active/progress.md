@@ -8,3 +8,4 @@
 - Next: start Phase 1
 - Plan review returned (spawned 08:33Z); findings and verdicts in `review-54.md`, corrections folded into `task_plan.md`
 - Phase 1: failing tests for #41 (four shapes, identity with column_spec, walker) and #50 (pick, floor cap, col_width_min column, stylesheet, done-when print test); all red on scaffold for the reported reasons
+- Phase 2: `chf_style_cells()` walker (by element position, every body, no footer or nested table); `chf_kable()` writes the min-width itself on HTML tables, LaTeX keeps `column_spec()`; #41 tests and the identity guard pass
