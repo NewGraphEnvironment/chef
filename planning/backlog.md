@@ -1,0 +1,78 @@
+# chef backlog: move order
+
+**Verified:** 2026-11-21 against 14 open issues · **Produced by:** a read of every open issue body (`gh issue list --state open`) and its comments · `col_width_min` re-run on `scaffold` for #41 (both errors still reproduce) · `pkgdown::check_pkgdown()` still stops on a missing `url` (#43) · open issues and pull requests searched in the pagedown fork, fpr, staticimports and the quarto-cli fork
+
+How to use this file: `/backlog-sweep` writes it. Take the first move in **Moves** that is not
+ticked and not **waiting**; `/planning-init <umbrella>` plans it, one phase per batch, one PR.
+When the plan finds that a batch, or one of its members, is more than one PR's work, it carries the first piece and files each other piece as its own issue, naming the move it was split from, and leaves it out of this file: the next `/backlog-sweep` reads an issue the file does not name as unplaced, and folds it into a move other than the one it was split from.
+`/gh-pr-merge` step 9c ticks the move on merge, and opens a move `**waiting** on PR #N` (this
+repo's PR, and no other condition) when that PR merges; `/compact-prep` names the next, skipping a
+move whose `waits on` names a move not yet ticked. A plan that defers one of its batches sets that
+section's first line to `- [ ] Not yet in a move`: the tick leaves it open and says so, and `next`
+names it once the move is done, for the next pass to place. A `NONE` from
+`backlog_moves.sh next` that names batch sections means those batches have no move yet, and a
+plain `NONE` is not the end either while an open issue is named nowhere here (`/compact-prep`
+counts them): run `/backlog-sweep` again, the backlog is not finished.
+
+## Moves
+
+| move | umbrella | batches | state | lane | waits on | model |
+|---|---|---|---|---|---|---|
+| - [ ] 1 | #53 | 1: published docs (2 issues) | open: start here | B | — | opus |
+| - [ ] 2 | #54 | 2: column widths (2 issues) | **waiting** on PR #52 | A | — | opus |
+| - [ ] 3 | #55 | 3: fit from the browser's layout (4 issues) | open | A | 2 | fable then opus |
+| - [ ] 4 | #56 | 4: forwarders once public (2 issues) | **waiting** on chef going public, so fpr and staticimports users can install it | C | — | sonnet |
+
+No tracks.
+
+## Order
+
+| # | tracking | batch | issues | gate | why here |
+|---|---|---|---:|---|---|
+| 1 | #53 | Published docs: #43, #44 | 2 | the site serves publicly while the repo is private; build the PDF figures after PR #52 | the article is reviewed on the site; one `_pkgdown.yml` and `DESCRIPTION` edit and one deploy chain |
+| 2 | #54 | Column widths: #41, #50 | 2 | how a wrapped table's columns get a floor; skip or stop for `col_width_min` on edge tables | one floor-under-each-column remedy and one wrapped-table print test |
+| 3 | #55 | Fit from the browser's layout: #48, #40, #45, #51 | 4 | #48's two decisions; close #45 as superseded once PR #52 merges; whether the handler settles #51 | one paged.js measurement is the remedy all four name |
+| 4 | #56 | Forwarders once public: #15, #17 | 2 | the shared warning text and `Remotes:` pin; fpr's open forwarder and `getOption()` work | one event releases both, one forwarder pattern |
+
+### 1. Published docs
+
+- [ ] Carried by move 1, #53
+
+**Touches:** `_pkgdown.yml`, `DESCRIPTION`, `.github/workflows/`, `README.md`, `data-raw/`, `man/figures/`, `dev/dev.R`, `CLAUDE.md`, and two new files, the Get started article under vignettes and an R Markdown source for the README
+
+#43 builds and deploys the pkgdown site from `scaffold`; #44 writes the Get started article and the README, reviewed on that site. Gate: the site is public and unlisted from its first deploy while the repo is private, with `CLAUDE.md` kept out of the build; #44's paged-PDF figures show #46's type scale, so they are built after PR #52 merges.
+
+### 2. Column widths
+
+- [ ] Carried by move 2, #54
+
+**Touches:** `R/chf_kable.R`, `inst/chf_kable/chf_kable.css`, `tests/testthat/test-chf_kable.R`, `tests/testthat/helper-render.R`
+
+#41 (`col_width_min` fails inside `kableExtra::column_spec()` on a table with no rows or a multi-piece caption) and #50 (a wrapped table's columns collapse to one letter on a page of a few long rows) share one remedy, a floor under each column, and one print test. Waits on PR #52, which edits the same two files.
+
+### 3. Fit from the browser's layout
+
+- [ ] Carried by move 3, #55
+
+**Touches:** `inst/chf_kable/chf_kable.js`, `R/chf_kable.R`, `inst/chf_kable/chf_kable.css`, `tests/testthat/test-chf_kable.R`, `tests/testthat/helper-render.R`, `research/table-engine.md`
+
+#48's `beforeParsed` handler measures each table in the browser; that measurement reads the line height the document sets (#45), Bootstrap's padding (#51) and a first row the estimate misses (#40). Gate: what stays in R and the margin (#48); #45 closes as superseded by #46 and #48 once PR #52 merges, unless the R warnings stay and must follow a report rule on the cells; whether the handler alone settles #51. The pagedown fork's draft report about a first row that misses its page belongs to #34 but concerns the same handler.
+
+### 4. Forwarders once public
+
+- [ ] Carried by move 4, #56
+
+**Touches:** nothing in this repo's paths; forwarders and issues in the fpr and staticimports repos
+
+#15 (`fpr_kable()` forwards to `chf_kable()`) and #17 (`my_dt_table()` and `my_tab_caption()` forward to `chf_dt()` and `chf_caption()`) wait on chef going public and share one forwarder pattern. fpr has open issues on deprecating forwarders for helpers moved to another package and on `getOption()` defaults; read both before filing.
+
+## Singles
+
+- #46: in flight, PR #52 into `scaffold`; close by hand after it merges (closing keywords do nothing on `scaffold`).
+- #38: a table right after a heading that opens a page prints its caption or first rows twice. The cause is not yet known (chef's stylesheet or pagedown's own), so it starts as a probe; it may join move 3 if the fix lands in chef's handler.
+- #12: the List of Tables lists no `chf_kable()` table. A feature of its own (chef writes the list, or a Lua filter); no other issue shares its cost.
+- #36: send three upstream reports drafted in our quarto-cli and orange-book forks. Each post needs the owner's word, and each waits on a re-run of its reprex on the latest Quarto pre-release.
+
+## Closed and transferred
+
+- None this pass. #45 is proposed for closure, superseded by #46 and #48, once PR #52 merges; the owner's word closes it.
