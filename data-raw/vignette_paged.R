@@ -29,7 +29,12 @@ main <- function() {
     if (!is.null(attr(out, "status"))) stop("git ", paste(args, collapse = " "), " failed")
     out
   }
-  dirty <- git(c("status", "--porcelain", "--untracked-files=no"))
+  # Untracked files count where load_all() and the helper read them (R/, inst/, the tests),
+  # and nowhere else, so a local build's pkgdown/favicon/ does not block the run.
+  dirty <- c(git(c("status", "--porcelain", "--untracked-files=no")),
+             git(c("status", "--porcelain", "--untracked-files=all", "--",
+                   "R", "inst", "tests", "DESCRIPTION", "NAMESPACE")))
+  dirty <- unique(dirty)
   if (length(dirty)) {
     stop("Commit or stash tracked changes first, so the recorded commit is the code that ran:\n",
          paste(dirty, collapse = "\n"))

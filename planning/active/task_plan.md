@@ -46,8 +46,8 @@ What the exploration found:
 
 ## Phase 4: The README (#44)
 
-- [x] `README.Rmd` → `README.md` (`devtools::build_readme()`, `always_allow_html: true`), in `readme.md`'s order: name, hex sticker (`man/figures/logo.png`), lifecycle badge (experimental), tagline; an opening on what chef is and why; the paged figure from Phase 2; installation (`pak::pak("NewGraphEnvironment/chef")`), saying functions change between releases; a short `chf_kable()` example with its real output; Learn more, linking the article; License
-- [x] The tagline, the `DESCRIPTION` Title/Description and the GitHub About text say the same thing; set the repo homepage to the site URL (`gh repo edit`)
+- [x] `README.Rmd` → `README.md` (`devtools::build_readme()`, `always_allow_html: true`), in `readme.md`'s order: name, hex sticker (`man/figures/logo.png`), lifecycle badge (experimental), tagline; an opening on what chef is and why; the paged figure from Phase 2; installation (`pak::pak("NewGraphEnvironment/chef@scaffold")` until the first release, code-check round 2), saying functions change as chef is built; a short `chf_kable()` example with its real output; Learn more, linking the article; License
+- [x] The tagline, the `DESCRIPTION` Title/Description and the GitHub About text say the same thing (the homepage moves to Phase 5, once the site answers)
 - [x] `.Rbuildignore`: `^README\.Rmd$`
 
 ## Phase 5: Deploy and verify, then the PR
@@ -55,6 +55,7 @@ What the exploration found:
 - [ ] Push the branch. The branch's push run deploys to `gh-pages`; turn on Pages from `gh-pages` `/` (`gh api -X POST repos/NewGraphEnvironment/chef/pages -f "source[branch]=gh-pages" -f "source[path]=/"`)
 - [ ] `/code-check branch` runs before this push (review O1)
 - [ ] Verify on the served site (https://www.newgraphenvironment.com/chef/, followed with `curl -L`): the deploy commit names the pushed SHA; the article shows Tables 1-2 and Figures 1-2 numbered; the site URL and the article answer 200; there is no `CLAUDE.html`, no `CLAUDE.md` and no `search.json` entry from it
+- [ ] Set the repo homepage to the site URL (`gh repo edit --homepage https://www.newgraphenvironment.com/chef/`) once it answers 200
 - [ ] The article link goes in the report for the owner's phone review before the merge
 - [ ] Last commit: remove this branch from the push trigger
 
