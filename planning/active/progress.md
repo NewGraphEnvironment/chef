@@ -11,3 +11,4 @@
 - Phase 2: `chf_style_cells()` walker (by element position, every body, no footer or nested table); `chf_kable()` writes the min-width itself on HTML tables, LaTeX keeps `column_spec()`; #41 tests and the identity guard pass
 - Phase 3: built the decided pick, measured 44 pages at 11 px (scaffold 14), asked the owner again; built a floor of 2.5 em on every cell instead (17 pages); done-when print test passes and still fails on scaffold
 - Phase 4: probe_row_height.R re-run (unwrapped rows unchanged; wrapped columns hold the floor, estimate within ~1 px of Chrome); print tests pass; full suite 0 failed / 0 error / 1 skip; research/table-engine.md revised; CLAUDE.md names the floor
+- Phase 5: kableExtra main (1.4.1.1) checked in a scratch library (3 errors, 1 silent no-op); fork NewGraphEnvironment/kableExtra made, draft issue #1 (upstream-draft), soul upstream entry pushed; nothing posted upstream

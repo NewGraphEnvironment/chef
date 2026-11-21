@@ -57,6 +57,13 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 - The premise moved with the fix, as the review warned. Rows 119 and 120 each sit on a page of their own, so the premise now accepts a last page holding 119, 120 or both, and no other row.
 - A manual pick of columns 3 and 11 (the rest whole) hung `chrome_print()`: a header and widest row too wide still hang.
 
+## kableExtra upstream (2026-11-21)
+
+- GitHub `main` (1.4.1.1, 2026-10-25) still stops on no rows, a row with no cells and a second body (`subscript out of bounds`). On a caption of several pieces it no longer errors, but it writes no min-width at all: a silent no-op.
+- Related upstream: `#699` (open, `nodeset_apply` on tables with no `thead`) and `#790` (merged, guards a NULL part).
+- Draft in our fork's issue `NewGraphEnvironment/kableExtra#1` (label `upstream-draft`). Homework in soul's `research/upstream-projects.md` (73b38536). Nothing posted upstream.
+- `NewGraphEnvironment` is a user account, so `gh repo fork --org` fails (HTTP 422); a plain `gh repo fork` makes the fork there.
+
 ## Errors Encountered
 
 | Error | Resolution |

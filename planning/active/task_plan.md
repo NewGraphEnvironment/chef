@@ -80,8 +80,8 @@ Decided by the owner on 2026-11-21, by AskUserQuestion at `/planning-init 54`.
 
 ## Phase 5: Upstream draft (kableExtra)
 
-- [ ] Read soul's `research/upstream-projects.md` for kableExtra, adding the homework if there is none. Search kableExtra's open issues for these two failures.
-- [ ] Fork `haozhu233/kableExtra` into NewGraphEnvironment. File a fork issue labelled `upstream-draft`, of about 200 words:
+- [x] Read soul's `research/upstream-projects.md` for kableExtra, adding the homework if there is none. Search kableExtra's open issues for these two failures.
+- [x] Fork `haozhu233/kableExtra` into NewGraphEnvironment. File a fork issue labelled `upstream-draft`, of about 200 words:
   - thanks;
   - a two-line reprex for each failure;
   - the options as we see them;
