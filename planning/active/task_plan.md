@@ -74,9 +74,9 @@ Decided by the owner on 2026-11-21, by AskUserQuestion at `/planning-init 54`.
 
 ## Phase 4: Check it against Chrome
 
-- [ ] Re-run `research/table-engine/probe_row_height.R`. It reads each column's laid-out width, which shows whether Chrome honours `min-width` on the cells and whether unpicked columns hold their widest word. Update the row-height test's two wrapped-table expectations at 12 px to the new results.
-- [ ] Run the print tests: the new done-when test, "the table that hung at 12 px prints", and the tall-row tests.
-- [ ] `research/table-engine.md`: add a dated revision note for #50 and #41 with the rule, the numbers measured, and the probe that produced them.
+- [x] Re-run `research/table-engine/probe_row_height.R`. It reads each column's laid-out width, which shows whether Chrome honours `min-width` on the cells and whether unpicked columns hold their widest word. Update the row-height test's two wrapped-table expectations at 12 px to the new results.
+- [x] Run the print tests: the new done-when test, "the table that hung at 12 px prints", and the tall-row tests.
+- [x] `research/table-engine.md`: add a dated revision note for #50 and #41 with the rule, the numbers measured, and the probe that produced them.
 
 ## Phase 5: Upstream draft (kableExtra)
 

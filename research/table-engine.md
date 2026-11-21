@@ -3,8 +3,9 @@
 **Verified:** 2026-11-12 (pagedown), 2026-11-13 (Typst; the tall row under "Limits"), 2026-11-14
 (widget captions), 2026-11-15 (kableExtra type size; DT filter sliders), 2026-11-16 (table width),
 2026-11-17 (Markdown in a cell; row height), 2026-11-18 (Typst on Quarto 1.10.19, the book; a
-table starting low on a page), 2026-11-20 (fitting from the browser's layout), 2026-11-21 (type scale) · **Issues:** #1, #3,
-#4, #6, #7, #9, #10, #13, #18, #19, #22, #26, #34, #36, #46, #47 · **Produced by:**
+table starting low on a page), 2026-11-20 (fitting from the browser's layout), 2026-11-21 (type scale; a floor under each column of a wrapped table) · **Issues:** #1, #3,
+#4, #6, #7, #9, #10, #13, #18, #19, #22, #26, #34, #36, #41, #46, #47, #50, #54 · **Produced by:**
+`research/table-engine/probe_row_height.R` re-run 2026-11-21 15:47 UTC for the floor (`results_row_height.csv`) and the print test `in a table marked too wide every column stays readable` in `tests/testthat/test-chf_kable.R`;
 `research/table-engine/probe_type_scale.R` for the type scale (runs 2026-11-21 00:50 UTC,
 `results_type_scale.csv`, `results_type_scale_web.csv`, pictures in `out/type_scale/`; poppler's
 pdftotext 26.08.0 for the word boxes);
@@ -569,6 +570,21 @@ which hold a few rows with long comments, printed every column but the comment o
 characters wide: `overflow-wrap: anywhere` makes each column's narrowest width one character, and
 paged.js lays out each page's rows on their own. The probe's split marks come from chef's estimate
 at a 1.3 line height and a 16 px caption, so under A and B they read a little high.
+
+*Revised 2026-11-21 (#50, #54):* a table marked too wide now gives every cell a `min-width` of
+2.5 em (the floor narrows only where the floors do not fit the text block), so no column narrows to a
+letter.
+- **The pages.** At 11 px the 13-column table prints 17 pages, against 14 when any column could
+  narrow to one character, and its long-comment pages show every column four to five characters
+  wide. The header's printed widths on the last page are 17–22 pt, against 5–10 pt before.
+- **The estimate.** In Chrome at 12 px (`probe_row_height.R`) every other column lays out 32–34 px
+  wide and the comment's column takes the rest. The header no longer grows with a tall cell (112 px,
+  where it was 206–299), and the estimate matches Chrome to about a pixel.
+- **The other way, dropped.** Breaking only the columns that must narrow, with the rest kept whole,
+  was built first. Their minimum widths took 576 of the 589 px, so the long comment's column was left
+  near its floor, and the table printed 44 pages with 10 rows taller than a page. Two columns broken by
+  hand, with the header and widest row still too wide, hung `chrome_print()`. The owner chose the
+  floor on every column.
 
 The owner chose today's table size with a 9 pt bold caption and a line height of 1.3 set by chef.
 chef removes kableExtra's inline caption size in the paged PDF and sets the caption from a rule
