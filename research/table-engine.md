@@ -3,8 +3,11 @@
 **Verified:** 2026-11-12 (pagedown), 2026-11-13 (Typst; the tall row under "Limits"), 2026-11-14
 (widget captions), 2026-11-15 (kableExtra type size; DT filter sliders), 2026-11-16 (table width),
 2026-11-17 (Markdown in a cell; row height), 2026-11-18 (Typst on Quarto 1.10.19, the book; a
-table starting low on a page), 2026-11-20 (fitting from the browser's layout) · **Issues:** #1, #3,
-#4, #6, #7, #9, #10, #13, #18, #19, #22, #26, #34, #36, #47 · **Produced by:**
+table starting low on a page), 2026-11-20 (fitting from the browser's layout), 2026-11-21 (type scale) · **Issues:** #1, #3,
+#4, #6, #7, #9, #10, #13, #18, #19, #22, #26, #34, #36, #46, #47 · **Produced by:**
+`research/table-engine/probe_type_scale.R` for the type scale (runs 2026-11-21 00:50 UTC,
+`results_type_scale.csv`, `results_type_scale_web.csv`, pictures in `out/type_scale/`; poppler's
+pdftotext 26.08.0 for the word boxes);
 `research/table-engine/probe_browser_fit.R` with its handler `probe_browser_fit.js` for fitting from
 the browser's layout (runs 2026-11-20 22:51–23:12 UTC, `results_browser_fit.csv`,
 `results_browser_fit_warn.csv`, `results_browser_fit_hang.csv`, PDFs in `out/browser_fit/`; pagedown
@@ -534,6 +537,50 @@ misses, never false warnings:
 
 The rows chef split, row 5 of tables 5, 6 and 8 under every typography, were all too tall in the
 browser too. Every one printed split across pages wherever the layout finished.
+
+## Type scale (#46)
+
+**Chef prints a `chf_kable()` table in the paged PDF at 9 px (6.75 pt) under a 9 pt bold caption,
+with its lines 1.3 times its type size.** A larger table size reads better, but the 13-column
+assessment table stops fitting the page above about 9.75 px, and then its words break mid-word.
+The caption had printed at 12 pt, as large as a level-1 heading, because kableExtra 1.4.0 writes
+`<caption style="font-size: initial !important;">` whenever it is given a type size, and that
+inline `!important` beats every stylesheet rule.
+
+`probe_type_scale.R` printed the bundled test table (120 rows, all 13 columns and a 9-column cut)
+in a book with a 10 pt Helvetica body and 11 and 12 pt headings, under four scales. It read the
+printed sizes from `pdftotext -bbox` word boxes, whose height is the point size (9.997, 12.000 and
+6.750 for words set at 10 pt, 16 px and 9 px in Chrome's PDF; `pdftools::pdf_data()` rounds the same
+heights to whole numbers, though its `font_info = TRUE` size is exact). Pages side by side are in
+`out/type_scale/`.
+
+| scale | table text | caption | line height | 13 columns | 9 columns |
+|---|---|---|---|---|---|
+| today | 6.75 pt (9 px) | 12 pt | 1.3 | fits, 14 pages | fits, 8 pages |
+| A | 7.5 pt (10 px) | 9 pt bold | 1.2 | wraps, 9 pages | fits, 8 pages |
+| B | 8.25 pt (11 px) | 9 pt bold | 1.25 | wraps, 12 pages | fits, 13 pages |
+| C | 9 pt (12 px) | 10 pt | 1.3 | wraps, 14 pages | fits, 16 pages, a row split |
+
+Every scale printed at exactly the sizes it set. chef's width estimate puts the 13-column table's
+header and widest row at 545 px at 9 px, 572 at 9.5, 586 at 9.75, 600 at 10, 654 at 11 and 709 at
+12, against the 589 px text block; the 9-column cut needs 395 to 514 px. A wrapped table breaks
+words on every page ("Structur/e", "crossi/ng id"). Under B, the last pages of the 13-column table,
+which hold a few rows with long comments, printed every column but the comment one or two
+characters wide: `overflow-wrap: anywhere` makes each column's narrowest width one character, and
+paged.js lays out each page's rows on their own. The probe's split marks come from chef's estimate
+at a 1.3 line height and a 16 px caption, so under A and B they read a little high.
+
+The owner chose today's table size with a 9 pt bold caption and a line height of 1.3 set by chef.
+chef removes kableExtra's inline caption size in the paged PDF and sets the caption from a rule
+with no specificity (`:where(.chf-kable-paged) > caption`), so a report's own rule on `caption`
+wins. It sets the cells' line height at normal specificity, so a report's line height on the body
+no longer reaches the table, and the height estimate reads the same numbers (`chf_kable_type()`).
+paged.js 0.1.43 rewrites rules whose selectors hold `+` or `-of-type`, raising their specificity,
+so chef's rules use neither.
+
+**The web book keeps kableExtra's caption.** bookdown's gitbook theme sets no caption size, so
+without kableExtra's 16 px the caption inherits the table's own 11 px, below the 16 px body
+(`results_type_scale_web.csv`).
 
 ## What the reports already do, which chef takes over
 

@@ -65,7 +65,12 @@ caption, header and a heading right before it included. Kept whole, the row woul
 alone, and pagedown hides the caption and header it leaves behind, so the PDF printed no
 caption. A script for paged.js does this; it joins the document beside the stylesheet and
 does nothing in the web book or Shiny.
-\item \strong{Type size per output}, from \code{\link[=chf_font]{chf_font()}}.
+\item \strong{Type size per output}, from \code{\link[=chf_font]{chf_font()}}. In the paged PDF the caption prints at 9 pt
+bold, below a report's 11 and 12 pt headings, and the table's lines are 1.3 times its type
+size, whatever line height the report gives its body. A report's own rule on \code{caption} sets
+the caption instead. kableExtra fixes a caption at the browser's 16 px, which no stylesheet can
+change, so \code{chf_kable()} removes that size in the paged PDF; the web book and Shiny keep it,
+since the web book's theme sets no caption size of its own.
 }
 
 \strong{A table too wide for the page.} paged.js lays a long table out a page at a time, so what
@@ -142,10 +147,12 @@ that list from pandoc's own tables, and kableExtra writes raw HTML, as every oth
 table engine tested does
 (\href{https://github.com/NewGraphEnvironment/chef/issues/12}{chef#12}).
 \item The row-height estimate makes the same assumptions as the width estimate, and takes the
-line height to be pagedown's, 1.3 times the type size: a report that sets a taller line
-height can see a row too tall for the page go unmarked and hang the print. It does not
-allow for HTML that adds margins in a cell under \code{escape = FALSE} (a paragraph, a list) or
-for a type size in em or a keyword, which is not measured.
+line height and caption to be chef's: 1.3 times the type size, and 9 pt bold. A report rule
+that sets a taller line height on the table's cells, or a larger caption, can see a row too
+tall for the page go unmarked and hang the print. So can piping the table into
+\code{kableExtra::kable_styling(font_size = )}, which writes kableExtra's 16 px caption back. It
+does not allow for HTML that adds margins in a cell under \code{escape = FALSE} (a paragraph, a
+list) or for a type size in em or a keyword, which is not measured.
 }
 }
 \examples{

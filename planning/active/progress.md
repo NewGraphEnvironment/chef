@@ -17,3 +17,6 @@
   height (1.3); chf_kable_type() feeds the estimate. test-chf_kable.R green (94 blocks, 1 Linux-only
   skip), including three print tests (caption 9 pt bold / 6.75 pt text; report caption rule wins;
   body line-height 1.6 does not reach cells).
+- Phase 3: ?chf_font and ?chf_kable state the scale and the new limits; NEWS; research
+  "Type scale (#46)" section and index; #45 body gains "What #46 changes"; #48 notes the probe
+  and #50; filed #50 (wrap + long rows collapse columns).

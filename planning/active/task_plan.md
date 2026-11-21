@@ -54,11 +54,11 @@ Plan review (`review-46.md`) folded into Phase 2 below.
 - [x] Tests: unit tests for the paged class and no override in paged HTML (nested caption: every piece), web and LaTeX output unchanged, a pipe kable left alone, and the estimate's caption at 12 px bold. Render tests: the PDF prints the caption at 9 pt bold and table text at 6.75 pt with no report rule (chef's rule survived paged.js), and a report's `caption { font-size: 14pt }` wins. `render_chf_kable()` gains a `css` argument (review AC1, AC2).
 
 ## Phase 3: Document and record
-- [ ] `?chf_font` states the scale and why, and the line-height limit in `?chf_kable` is updated (tables now take chef's line height; a report rule on `caption`, `td` or `table` overrides chef's size or line height while the estimate reads chef's; a report that pipes into `kable_styling(font_size =)` puts kableExtra's caption size back). Then `devtools::document()`.
-- [ ] NEWS: the paged defaults changed (table size, caption size and weight, table line height), and a report's caption rule now applies.
-- [ ] `research/table-engine.md`: a "Type scale (#46)" section with the measurements and the chosen scale, and that the probe's split marks read high under A and B. Add the issue to the header line and the probe to `research/README.md` if it is indexed there.
-- [ ] Edit #45's body to say what changed for tables (gate decision 1). Note on #48 that `probe_type_scale.R` exists.
-- [ ] File the collapsed-columns defect (wrap with long rows prints columns one letter wide; findings, Phase 1) as its own issue.
+- [x] `?chf_font` states the scale and why, and the line-height limit in `?chf_kable` is updated (tables now take chef's line height; a report rule on `caption`, `td` or `table` overrides chef's size or line height while the estimate reads chef's; a report that pipes into `kable_styling(font_size =)` puts kableExtra's caption size back). Then `devtools::document()`.
+- [x] NEWS: the paged defaults changed (table size, caption size and weight, table line height), and a report's caption rule now applies.
+- [x] `research/table-engine.md`: a "Type scale (#46)" section with the measurements and the chosen scale, and that the probe's split marks read high under A and B. Add the issue to the header line and the probe to `research/README.md` if it is indexed there.
+- [x] Edit #45's body to say what changed for tables (gate decision 1). Note on #48 that `probe_type_scale.R` exists.
+- [x] File the collapsed-columns defect (wrap with long rows prints columns one letter wide; findings, Phase 1) as its own issue: #50.
 
 ## Validation
 - [ ] Tests pass (`devtools::test()`, with render and print tests run locally with Chrome)
