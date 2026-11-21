@@ -822,8 +822,9 @@ test_that("chef.height_paged sets the text height, and is checked in paged outpu
   expect_no_error(chf_kable(dat))
 })
 
-# The first row shares its page with the caption, set in the browser's 16 px by kableExtra. Too
-# tall there, a row printed with its end cut off rather than hanging (probe_tall_row_threshold.R).
+# The first row shares its page with the caption, in chef's 9 pt bold (#46; kableExtra's 16 px
+# before it). Too tall there, a row printed with its end cut off rather than hanging
+# (probe_tall_row_threshold.R).
 test_that("the caption counts against the first row's page", {
   local_mocked_bindings(chf_output = function() "paged")
   t <- read_pscis()[1:20, ]
@@ -887,15 +888,21 @@ test_that("the stylesheet starts a tall row on a new page and lets it break", {
 
 # A caption of several pieces: the browser lifts the tables around the rows' out empty, each as
 # wide as its caption's longest word, so a piece wraps a word or two a line (Chrome 157: 225 px
-# for these two pieces).
+# for these two pieces, measured under kableExtra's 16 px caption, so the type is mocked back to it).
 test_that("each lifted piece of a caption wraps at its longest word", {
   h <- paged_html(read_pscis()[1:5, ], 9, caption_text = c(
     "Stream crossings assessed in 2019 on the Parsnip and Crooked rivers, by site",
     "and their result."
   ))
-  expect_lt(abs(chf_kable_height(h, 40 / 3, 589.23)$caption - 225.3), 2 * 20.8)
+  local({
+    local_mocked_bindings(chf_kable_type = function() {
+      list(line_height = 1.3, caption_px = 16, caption_bold = FALSE)
+    })
+    expect_lt(abs(chf_kable_height(h, 40 / 3, 589.23)$caption - 225.3), 2 * 20.8)
+  })
+  # In chef's type a caption on one line is 1.3 times 12 px.
   one <- paged_html(read_pscis()[1:5, ], 9, caption_text = "One piece of caption.")
-  expect_equal(chf_kable_height(one, 9, 589.23)$caption, 20.8)
+  expect_equal(chf_kable_height(one, 9, 589.23)$caption, 1.3 * 12)
 })
 
 # The guard #7 asks for: count every row in the printed PDF. The CSS is not the proof,
@@ -1186,4 +1193,96 @@ test_that("in the paged PDF's HTML chef's handler loads after pagedown's hooks",
   expect_length(hooks, 1)
   expect_length(chef, 1)
   expect_lt(hooks, chef)
+})
+
+# chef's type in the paged PDF (#46): the caption at 9 pt bold under a 10 pt body, below the report's
+# headings, and the table's own line height. kableExtra writes `font-size: initial !important` on
+# the caption, which no stylesheet rule beats, so chef removes it there.
+test_that("in the paged PDF every table tag carries chef's class and no caption keeps kableExtra's size", {
+  local_mocked_bindings(chf_output = function() "paged")
+  for (cap in list("One piece.", c("Two", "pieces."))) {
+    x <- paste(chf_kable(dat, caption_text = cap), collapse = "\n")
+    tags <- regmatches(x, gregexpr("<table\\b[^>]*>", x))[[1]]
+    expect_length(tags, length(cap))
+    expect_true(all(grepl("chf-kable-paged", tags, fixed = TRUE)))
+    expect_no_match(x, "initial !important", fixed = TRUE)
+    expect_identical(lengths(regmatches(x, gregexpr("<caption>", x, fixed = TRUE))), length(cap))
+  }
+})
+
+test_that("the web book and Shiny keep kableExtra's caption and take no paged class", {
+  for (o in c("web", "shiny")) {
+    local_mocked_bindings(chf_output = function() o)
+    x <- paste(chf_kable(dat, caption_text = "Cap."), collapse = "\n")
+    expect_match(x, "<caption style=\"font-size: initial !important;\">", fixed = TRUE)
+    expect_no_match(x, "chf-kable-paged", fixed = TRUE)
+  }
+})
+
+# A pipe kable that kableExtra rebuilds has lost chef's class, so chef's caption rule would not
+# reach it: it keeps kableExtra's caption size rather than the table's 9 px. LaTeX has no such size.
+test_that("a kable without chef's class, or in LaTeX, is left as kableExtra wrote it", {
+  local_mocked_bindings(chf_output = function() "paged")
+  x <- paste(chf_kable(dat, caption_text = "Cap.", format = "pipe"), collapse = "\n")
+  expect_match(x, "initial !important", fixed = TRUE)
+  expect_no_match(x, "chf-kable-paged", fixed = TRUE)
+  l <- chf_kable(dat, caption_text = "Cap.", font = 9, format = "latex")
+  local_mocked_bindings(chf_output = function() "web")
+  expect_identical(as.character(l),
+                   as.character(chf_kable(dat, caption_text = "Cap.", font = 9, format = "latex")))
+})
+
+# The stylesheet and the height estimate hold the same type, so the estimate measures what prints.
+test_that("the stylesheet sets the caption and line height that chf_kable_type() estimates with", {
+  dep <- chf_kable_dependency()
+  css <- paste(readLines(file.path(dep$src$file, dep$stylesheet)), collapse = " ")
+  cap <- regmatches(css, regexpr(":where\\(\\.chf-kable-paged\\) > caption\\s*\\{[^}]*\\}", css))
+  cell <- regmatches(css, regexpr("\\.chf-kable-paged th,\\s*\\.chf-kable-paged td\\s*\\{[^}]*\\}", css))
+  expect_length(cap, 1)
+  expect_length(cell, 1)
+  num <- function(rule, prop, unit = "") {
+    as.numeric(sub(paste0(".*", prop, ":\\s*([0-9.]+)", unit, ";.*"), "\\1", rule))
+  }
+  type <- chf_kable_type()
+  expect_equal(num(cap, "font-size", "pt") * 4 / 3, type$caption_px)
+  expect_identical(grepl("font-weight:\\s*bold;", cap), type$caption_bold)
+  expect_equal(num(cap, "line-height"), type$line_height)
+  expect_equal(num(cell, "line-height"), type$line_height)
+})
+
+test_that("the PDF prints the caption at 9 pt bold and the table's text at 9 px", {
+  skip_without_print()
+  tab <- read_pscis()[1:10, ]
+  pdf <- render_chf_kable(tab, "paged")
+  w <- do.call(rbind, pdftools::pdf_data(pdf, font_info = TRUE))
+  cap <- w[w$text %in% c("PSCIS", "stream", "crossing", "assessments."), ]
+  # The caption's words, not the header's ("stream crossing id"), which print at the table's size.
+  cap <- cap[cap$font_size > 8, ]
+  expect_gte(nrow(cap), 4)
+  expect_equal(cap$font_size, rep(9, nrow(cap)), tolerance = 0.01)
+  expect_true(all(grepl("Bold", cap$font_name)))
+  id <- w[w$text == as.character(tab[["stream crossing id"]][1]), ]
+  expect_equal(id$font_size, 6.75, tolerance = 0.01)
+})
+
+test_that("a report's rule on caption sizes a chf_kable() caption", {
+  skip_without_print()
+  pdf <- render_chf_kable(read_pscis()[1:10, ], "paged", css = "caption { font-size: 14pt; }")
+  w <- do.call(rbind, pdftools::pdf_data(pdf, font_info = TRUE))
+  cap <- w[w$text == "assessments.", ]
+  expect_equal(cap$font_size, 14, tolerance = 0.01)
+})
+
+# The report's line height on the body no longer reaches the table: the lines of a cell sit 1.3
+# times the 6.75 pt type apart (8.8 pt), not 1.6 times (10.8 pt).
+test_that("a report's line height on the body does not reach the table's cells", {
+  skip_without_print()
+  tab <- read_pscis()[1:3, ]
+  tab[["assessment comment"]][1] <- "lineonemark<br>linetwomark"
+  pdf <- render_chf_kable(tab, "paged", css = "body { line-height: 1.6; }", kable_args = ", escape = FALSE")
+  w <- do.call(rbind, pdftools::pdf_data(pdf, font_info = TRUE))
+  gap <- w$y[w$text == "linetwomark"] - w$y[w$text == "lineonemark"]
+  expect_length(gap, 1)
+  expect_gt(gap, 7.5)
+  expect_lt(gap, 10)
 })

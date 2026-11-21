@@ -12,3 +12,8 @@
 - Phase 1: probe_type_scale.R prints the four scales; results, web caption sizes and pictures
   committed. Finding: above ~9.75 px the 13-column table wraps, and wrap with long rows collapses
   columns to one letter (B page 14). Owner question on the scale is next.
+- Phase 2: chf_kable_paged_type() adds `chf-kable-paged` and drops kableExtra's caption size in
+  the paged PDF; chf_kable.css sets the caption (9 pt bold, zero specificity) and the cells' line
+  height (1.3); chf_kable_type() feeds the estimate. test-chf_kable.R green (94 blocks, 1 Linux-only
+  skip), including three print tests (caption 9 pt bold / 6.75 pt text; report caption rule wins;
+  body line-height 1.6 does not reach cells).

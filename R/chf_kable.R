@@ -198,6 +198,7 @@ chf_kable <- function(dat,
     scroll <- FALSE
   }
   if (paged) {
+    out <- chf_kable_paged_type(out)
     out <- chf_kable_fit(out, font, col_width_min, width_min, caption_text)
   }
   if (identical(scroll, TRUE)) {
@@ -301,13 +302,7 @@ chf_kable_fit <- function(out, font, col_width_min, width_min, caption_text) {
       "Fewer columns or smaller type let it fit.",
       call. = FALSE
     )
-    # Every table tag, since a caption of several pieces makes kable() write more than one, and
-    # in place, so the kableExtra classes and format survive. kableExtra writes its attributes
-    # in double quotes.
-    out[] <- gsub("(<table\\b[^>]*?[[:space:]]class=\")([^\"]*)\"", "\\1\\2 chf-kable-wrap\"", out,
-                  perl = TRUE)
-    out[] <- gsub("<table\\b(?![^>]*[[:space:]]class=)", "<table class=\"chf-kable-wrap\"", out,
-                  perl = TRUE)
+    out <- chf_table_class(out, "chf-kable-wrap")
   }
   h <- chf_kable_height(out, px, text_width, wrap, col_width_min, width_min)
   if (length(h$rows) == 0) {
@@ -319,7 +314,7 @@ chf_kable_fit <- function(out, font, col_width_min, width_min, caption_text) {
   # that would have fit costs only a page break, so three lines of margin go to splitting.
   # The first row shares its page with the caption: too tall there, it printed cut off.
   above <- h$head + c(h$caption, rep(0, length(h$rows) - 1))
-  tall <- which(h$rows + above + 8 > text_height - 3 * 1.3 * px)
+  tall <- which(h$rows + above + 8 > text_height - 3 * chf_kable_type()$line_height * px)
   if (length(tall) == 0) {
     return(out)
   }
@@ -337,6 +332,45 @@ chf_kable_fit <- function(out, font, col_width_min, width_min, caption_text) {
     call. = FALSE
   )
   out[] <- chf_mark_rows(out, tall, "chf-kable-split")
+  out
+}
+
+# `cls` added to every table tag of the kable `out`, since a caption of several pieces makes kable()
+# write more than one, and in place, so the kableExtra classes and format survive. kableExtra
+# writes its attributes in double quotes.
+chf_table_class <- function(out, cls) {
+  out[] <- gsub("(<table\\b[^>]*?[[:space:]]class=\")([^\"]*)\"", paste0("\\1\\2 ", cls, "\""), out,
+                perl = TRUE)
+  out[] <- gsub("<table\\b(?![^>]*[[:space:]]class=)", paste0("<table class=\"", cls, "\""), out,
+                perl = TRUE)
+  out
+}
+
+# The type chef sets for a chf_kable() table in the paged PDF, in chf_kable.css: the line height of
+# its cells and caption (unitless), and its caption's size in px (9 pt) and weight (#46). The
+# height estimate reads it, so the two cannot drift apart; tests measured under kableExtra's 16 px
+# caption mock it.
+chf_kable_type <- function() {
+  list(line_height = 1.3, caption_px = 12, caption_bold = TRUE)
+}
+
+# In the paged PDF, chef's stylesheet sets the caption's size and weight and the table's line height
+# (chf_kable_type()), scoped to the chf-kable-paged class added here to every table tag.
+# kableExtra writes `font-size: initial !important` on the caption whenever it is given a type
+# size, and an inline `!important` beats every stylesheet rule, so it is removed: chef's caption
+# size then holds, and a report's own rule on `caption` beats chef's. Only a kable that carries
+# chef's class is changed: a pipe or markdown kable that kableExtra rebuilds in an HTML knit has
+# lost it, and keeps kableExtra's caption, which chef's rules would not reach. The web keeps
+# kableExtra's caption too, since the web book's theme sets no caption size (#46).
+chf_kable_paged_type <- function(out) {
+  if (!identical(attr(out, "format"), "html") ||
+      !any(grepl("<table\\b[^>]*[[:space:]]class=[\"']([^\"']*[[:space:]])?chf-kable([[:space:]\"'])", out,
+                 perl = TRUE))) {
+    return(out)
+  }
+  out <- chf_table_class(out, "chf-kable-paged")
+  out[] <- gsub("(<caption\\b[^>]*?)[[:space:]]*style=\"font-size: initial !important;\"", "\\1", out,
+                perl = TRUE)
   out
 }
 
@@ -510,11 +544,12 @@ chf_kable_cells <- function(kable_html, br = "\n") {
 # unbreakable run nor, while the text width allows, than its widest line, and the table is as
 # wide as its content, up to the text block (pagedown loads no stylesheet that makes kableExtra's
 # `full_width = TRUE` stretch it). Each cell's words then fill
-# lines of its column greedily, and a line is pagedown's 1.3 times the type size. `font` is the
+# lines of its column greedily, and a line is chef's line height times the type size (1.3,
+# chf_kable_type(), which chf_kable.css sets on the cells in the paged PDF). `font` is the
 # type size in px; `text_width` the text block's width in px; `wrap` is TRUE for a table marked
 # chf-kable-wrap, where any word may break; `col_width_min` and `width_min` are chf_kable()'s.
-# The caption shares the first row's page: kableExtra sets its type to the browser's initial 16
-# px (line height 20.8 px), and it wraps within the table's width; a bookdown label prints as
+# The caption shares the first row's page: chef sets its type (chf_kable_type(), 9 pt bold, line
+# height 15.6 px), and it wraps within the table's width; a bookdown label prints as
 # "Table 0.0:". Returns list(head = <px of the header beside each body row>, rows = <px per body
 # row>, caption = <px of the caption, beside the first row>).
 chf_kable_height <- function(kable_html, font, text_width, wrap = FALSE, col_width_min = NULL,
@@ -524,7 +559,8 @@ chf_kable_height <- function(kable_html, font, text_width, wrap = FALSE, col_wid
   if (is.null(k) || !any(!k$head)) {
     return(list(head = numeric(), rows = numeric(), caption = 0))
   }
-  lh <- 1.3 * font
+  type <- chf_kable_type()
+  lh <- type$line_height * font
   pad <- 2
   text <- k$text
   text[is.na(text)] <- ""
@@ -649,7 +685,7 @@ chf_kable_height <- function(kable_html, font, text_width, wrap = FALSE, col_wid
     cols <- layout(c(hd, b))
     c(if (length(hd) == 0) 0 else height(hd, cols), height(b, cols))
   }, numeric(2))
-  # The caption, at 16 px, wrapped in the table's width beside the first row. The pieces of a
+  # The caption, in chef's type, wrapped in the table's width beside the first row. The pieces of a
   # caption of several pieces sit in tables the browser lifts out empty, each as wide as its
   # caption's longest word, so each wraps there.
   first <- which(!k$head & k$row == body_rows[1])
@@ -661,8 +697,9 @@ chf_kable_height <- function(kable_html, font, text_width, wrap = FALSE, col_wid
       return(0)
     }
     cw <- lapply(strsplit(chf_pandoc_text(caps), "[ \t\n\r\f\u2028]+"), function(w) w[nzchar(w)])
-    cwp <- chf_text_px(unique(unlist(cw)), character(), 16)$regular
-    csp <- chf_text_px(c("a a", "aa"), character(), 16)$regular
+    face <- if (type$caption_bold) "bold" else "regular"
+    cwp <- chf_text_px(unique(unlist(cw)), unique(unlist(cw)), type$caption_px)[[face]]
+    csp <- chf_text_px(c("a a", "aa"), c("a a", "aa"), type$caption_px)[[face]]
     csp <- unname(csp[1] - csp[2])
     total <- 0
     for (w in cw) {
@@ -683,7 +720,8 @@ chf_kable_height <- function(kable_html, font, text_width, wrap = FALSE, col_wid
     }
     total
   }
-  caption_px <- 1.3 * 16 * (caption_lines(k$caption, table_w) + caption_lines(k$caption_outer, NULL))
+  caption_px <- type$line_height * type$caption_px *
+    (caption_lines(k$caption, table_w) + caption_lines(k$caption_outer, NULL))
   list(head = both[1, ], rows = both[2, ], caption = caption_px)
 }
 
