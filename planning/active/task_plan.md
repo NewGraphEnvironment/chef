@@ -52,12 +52,12 @@ What the exploration found:
 
 ## Phase 5: Deploy and verify, then the PR
 
-- [ ] Push the branch. The branch's push run deploys to `gh-pages`; turn on Pages from `gh-pages` `/` (`gh api -X POST repos/NewGraphEnvironment/chef/pages -f "source[branch]=gh-pages" -f "source[path]=/"`)
+- [x] Push the branch. The branch's push run deploys to `gh-pages`; turn on Pages from `gh-pages` `/` (`gh api -X POST repos/NewGraphEnvironment/chef/pages -f "source[branch]=gh-pages" -f "source[path]=/"`)
 - [x] `/code-check branch` runs before this push (review O1)
-- [ ] Verify on the served site (https://www.newgraphenvironment.com/chef/, followed with `curl -L`): the deploy commit names the pushed SHA; the article shows Tables 1-2 and Figures 1-2 numbered; the site URL and the article answer 200; there is no `CLAUDE.html`, no `CLAUDE.md` and no `search.json` entry from it
-- [ ] Set the repo homepage to the site URL (`gh repo edit --homepage https://www.newgraphenvironment.com/chef/`) once it answers 200
-- [ ] The article link goes in the report for the owner's phone review before the merge
-- [ ] Last commit: remove this branch from the push trigger
+- [x] Verify on the served site (https://www.newgraphenvironment.com/chef/, followed with `curl -L`): the deploy commit names the pushed SHA; the article shows Tables 1-2 and Figures 1-2 numbered; the site URL and the article answer 200; there is no `CLAUDE.html`, no `CLAUDE.md` and no `search.json` entry from it
+- [x] Set the repo homepage to the site URL (`gh repo edit --homepage https://www.newgraphenvironment.com/chef/`) once it answers 200
+- [x] The article link goes in the report for the owner's phone review before the merge
+- [x] Last commit: remove this branch from the push trigger
 
 ## Decided during the run
 

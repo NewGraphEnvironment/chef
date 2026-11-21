@@ -42,3 +42,11 @@
 
 - `devtools::check()` at 4249a9c: 0 errors, 0 warnings, 0 notes. It builds the vignette and runs the tests. lintr: 0 lints in the three new files. `check_pkgdown()`: no problems.
 - `/code-check branch`, 4 rounds: r1 2 (the figure script's git guard failed toward pass; the workflow comment), r2 1 (the README installed from `main`), r3 2 (the homepage box ticked but not done; untracked files `load_all()` reads, inside r1's fix), r4 an enumeration of 43 claims about the state of the repo, tools and pages, of which 2 failed (an `.Rprofile` or untracked `data/` getting past the guard; "three frozen columns" unchecked). All fixed, and each guard probed in a worktree.
+
+### Phase 5: deploy and verify
+
+- Pushed e95665d. pkgdown run 44941006106 succeeded, and the `gh-pages` deploy commit reads "Deploying to gh-pages from @ NewGraphEnvironment/chef@e95665d…".
+- Turned on Pages from `gh-pages` `/` (public: true). The site serves at https://www.newgraphenvironment.com/chef/.
+- Served, followed with `curl -L`: home, the article, the news page and `reference/chf_kable.html` answer 200; `CLAUDE.html` and `CLAUDE.md` answer 404; `search.json` has 0 matches for "claude". The article shows Tables 1-2 and Figures 1-2 numbered, and `articles/figures/paged-1.png` answers 200.
+- Repo homepage set to the site URL.
+- This branch removed from the push trigger. The merge push to `scaffold` redeploys from `scaffold` (owed).
