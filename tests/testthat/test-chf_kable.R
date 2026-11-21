@@ -1241,7 +1241,7 @@ test_that("the stylesheet sets the caption and line height that chf_kable_type()
   # The whole selector inside :where(), so the rule has no specificity and a report's caption rule
   # wins wherever it loads (code-check round 1).
   cap <- regmatches(css, regexpr(":where\\(\\.chf-kable-paged > caption\\)\\s*\\{[^}]*\\}", css))
-  cell <- regmatches(css, regexpr("\\.chf-kable-paged th,\\s*\\.chf-kable-paged td\\s*\\{[^}]*\\}", css))
+  cell <- regmatches(css, regexpr("\\.chf-kable-paged\\.chf-kable-paged > tfoot > tr > td\\s*\\{[^}]*\\}", css))
   expect_length(cap, 1)
   expect_length(cell, 1)
   num <- function(rule, prop, unit = "") {
@@ -1277,16 +1277,33 @@ test_that("a report's rule on caption sizes a chf_kable() caption", {
   expect_equal(cap$font_size, 14, tolerance = 0.01)
 })
 
-# The report's line height on the body no longer reaches the table: the lines of a cell sit 1.3
-# times the 6.75 pt type apart (8.8 pt), not 1.6 times (10.8 pt).
-test_that("a report's line height on the body does not reach the table's cells", {
+# The report's line height on the body no longer reaches the table, nor does kableExtra's Bootstrap
+# table stylesheet (`.table>tbody>tr>td { line-height: 1.42857143 }`), which kableExtra adds when
+# the book's index.Rmd lists bookdown::gitbook first (`kableExtra.html.bsTable`; code-check round 3).
+# Four line breaks in one cell sit 4 x 1.3 x 6.75 pt = 35.1 pt apart, against 43.2 pt at 1.6 and
+# 38.6 pt at Bootstrap's 1.43.
+test_that("neither a report's body line height nor kableExtra's Bootstrap rule reaches the cells", {
   skip_without_print()
   tab <- read_pscis()[1:3, ]
-  tab[["assessment comment"]][1] <- "lineonemark<br>linetwomark"
-  pdf <- render_chf_kable(tab, "paged", css = "body { line-height: 1.6; }", kable_args = ", escape = FALSE")
-  w <- do.call(rbind, pdftools::pdf_data(pdf, font_info = TRUE))
-  gap <- w$y[w$text == "linetwomark"] - w$y[w$text == "lineonemark"]
-  expect_length(gap, 1)
-  expect_gt(gap, 7.5)
-  expect_lt(gap, 10)
+  tab[["assessment comment"]][1] <- "lineonemark<br>b<br>c<br>d<br>linefivemark"
+  gap <- function(pdf) {
+    w <- do.call(rbind, pdftools::pdf_data(pdf))
+    w$y[w$text == "linefivemark"] - w$y[w$text == "lineonemark"]
+  }
+  g <- gap(render_chf_kable(tab, "paged", css = "body { line-height: 1.6; }",
+                            kable_args = ", escape = FALSE"))
+  expect_length(g, 1)
+  expect_gt(g, 33)
+  expect_lt(g, 37)
+  withr::local_options(kableExtra.html.bsTable = TRUE)
+  html <- render_chf_kable(tab, "paged", print = FALSE, kable_args = ", escape = FALSE")
+  # The fixture reached the case: kableExtra put its Bootstrap table stylesheet in the book.
+  if (!grepl("line-height:1.42857143", paste(readLines(html, warn = FALSE), collapse = "\n"),
+             fixed = TRUE)) {
+    fail("fixture did not reach the case: no Bootstrap table stylesheet in the book")
+  }
+  g <- gap(render_chf_kable(tab, "paged", kable_args = ", escape = FALSE"))
+  expect_length(g, 1)
+  expect_gt(g, 33)
+  expect_lt(g, 37)
 })

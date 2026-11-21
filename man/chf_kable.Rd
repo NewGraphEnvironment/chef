@@ -152,7 +152,11 @@ that sets a taller line height on the table's cells, or a larger caption, can se
 tall for the page go unmarked and hang the print. So can piping the table into
 \code{kableExtra::kable_styling(font_size = )}, which writes kableExtra's 16 px caption back. It
 does not allow for HTML that adds margins in a cell under \code{escape = FALSE} (a paragraph, a
-list) or for a type size in em or a keyword, which is not measured.
+list) or for a type size in em or a keyword, which is not measured. Nor does it allow for the
+padding of kableExtra's Bootstrap table stylesheet, which kableExtra adds to the paged PDF
+when a book's \code{index.Rmd} lists \code{bookdown::gitbook} first: 5 px around each cell and 8 px above
+and below the caption, so rows print taller than estimated
+(\href{https://github.com/NewGraphEnvironment/chef/issues/51}{chef#51}).
 }
 }
 \examples{
