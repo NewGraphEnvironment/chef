@@ -65,7 +65,7 @@ Plan review (`review-46.md`) folded into Phase 2 below.
 - [x] `lintr::lint_package()` adds nothing; `pkgdown::check_pkgdown()` passes (it stops on the pre-existing missing `url`; no export added)
 - [x] `/code-check branch` clean before the PR (ended by enumeration after 4 rounds; review-verdict.md)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
 How each change is proved: word-box sizes in a printed test book (the issue's done-when 2), a report's caption rule winning in a printed book (done-when 3), the PNGs and script committed and the scale recorded in `research/table-engine.md` (done-when 1). The existing fit tests stay green at line height 1.3, passed explicitly.
 
