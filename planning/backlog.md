@@ -19,7 +19,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | move | umbrella | batches | state | lane | waits on | model |
 |---|---|---|---|---|---|---|
 | - [ ] 1 | #53 | 1: published docs (2 issues) | open: start here | B | — | opus |
-| - [ ] 2 | #54 | 2: column widths (2 issues) | **waiting** on PR #52 | A | — | opus |
+| - [ ] 2 | #54 | 2: column widths (2 issues) | open: PR #52 merged | A | — | opus |
 | - [ ] 3 | #55 | 3: fit from the browser's layout (4 issues) | open | A | 2 | fable then opus |
 | - [ ] 4 | #56 | 4: forwarders once public (2 issues) | **waiting** on chef going public, so fpr and staticimports users can install it | C | — | sonnet |
 
@@ -75,4 +75,4 @@ No tracks.
 
 ## Closed and transferred
 
-- None this pass. #45 is proposed for closure, superseded by #46 and #48, once PR #52 merges; the owner's word closes it.
+- #45: closed 2026-11-21, superseded by #46 (merged in PR #52: chef sets the table's line height, so a report's body line height no longer reaches it) and #48 (the browser measures the line height the document sets). Move 3 carries the rest of its batch.
