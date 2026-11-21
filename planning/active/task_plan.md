@@ -20,12 +20,12 @@ The `scaffold` code this touches:
 
 Decided by the owner on 2026-11-21, by AskUserQuestion at `/planning-init 54`.
 
-1. **#50: only the columns that must narrow may break, and each of those gets a floor.** Every other column keeps its widest word whole, so ids and short columns stop breaking mid-word.
-   - Columns are picked one at a time: each time, the one whose breaking saves the most of the page width needed. Picking stops once the header and the widest row fit the text block.
-   - The cells of a picked column, header cells included, get the class `chf-kable-break` (its rule is `overflow-wrap: anywhere`) and an inline `min-width`.
-   - The floor is about 2.5 em at the table's type size. If every column is picked and the floors still do not fit the text block, the floor shrinks until they do.
-   - The table keeps `chf-kable-wrap` as its marker, and the warning stays.
-   - Options declined: a floor on every column, with every word still free to break; and a fixed table layout.
+1. **#50: a floor of 2.5 em on every cell of a table marked too wide** (owner, 2026-11-21, revised mid-run).
+   - Every word may still break, as before, and every cell carries an inline `min-width` of 2.5 em at the table's type size, header included. If the floors do not fit the text block, the floor narrows until they do.
+   - In a column given `col_width_min`, the floor goes on the header cell only, so the caller's minimum is its body cells' only one.
+   - The gate first chose "break only the columns that must narrow, with a floor on those". It was built, and then dropped once measured: with the other columns kept whole, their minimums filled 576 of 589 px at 11 px. The picked comment column was left near its floor, and the 13-column table printed 44 pages, against 14 on `scaffold`, with 10 rows taller than a page.
+   - The owner was asked again with the estimates (floor on every column 1.5x, room-for-prose 1.8x, decided pick 3.4x) and chose a floor on every column. That option prints 17 pages.
+
 2. **#41: chef writes `min-width` itself for an HTML table.**
    - It goes into the style of the body cells at the `col_width_min` columns of the table that holds the rows, as the same string kableExtra writes: `min-width: <width_min>; `.
    - Rows with no cells are skipped, and every top-level `<tbody>` is styled. A LaTeX table still goes through `column_spec()`.
@@ -62,17 +62,15 @@ Decided by the owner on 2026-11-21, by AskUserQuestion at `/planning-init 54`.
 - [x] `chf_kable()`: an HTML table uses the walker in place of `column_spec()`; a LaTeX table keeps `column_spec()`.
 - [x] Update the comments on `chf_check_col_width_min()` and `chf_kable_ncol()` that cite `column_spec()` failing (#41). The check's bounds stay as they are.
 
-## Phase 3: #50, only the columns that must narrow may break
+## Phase 3: #50, a floor under every column
 
-- [ ] `chf_kable_width()` takes the picked columns and the floor. A picked column counts as the floor, or as its widest single character where that is wider.
-- [ ] Before the code: a quick print of the long-comment page with the class and floor added by hand, to show that Chrome holds `min-width` on cells beside `overflow-wrap: anywhere` (moved forward by the Plan review).
-- [ ] `chf_kable_fit()` picks the columns one at a time as decided: each time the most `page` saved, ties broken by the most `table` saved. It works out the floor in px with `sprintf()`, capped where needed. The cap does not count each column's widest character, the same limit as today's every-cell wrap.
-  - It marks the cells of each picked column through the walker, header and body. In a column with `col_width_min`, the floor goes on the header cell only and its body cells take the class alone.
-  - It keeps `chf-kable-wrap` on the table, and the warning is reworded: no longer "any word may break".
-- [ ] `chf_kable_height()` reads the picked columns and the floor from the `chf-kable-break` header cells of the HTML it is given, in place of `wrap = TRUE/FALSE`, so the picker, the estimate, the tests and the probe cannot drift apart (Plan review). Only picked cells break between characters, and their narrowest width is the floor. In a picked column with `col_width_min`, the body cells keep the caller's floor.
-- [ ] `chf_kable.css`: scope `overflow-wrap: anywhere` to `.chf-kable-wrap .chf-kable-break`, with no `+` or `-of-type` in the selector (paged.js rewrites those).
-- [ ] roxygen: rewrite the "A table too wide for the page" paragraph to say that only the columns that must narrow break, at a floor. Then run `devtools::document()`.
-- [ ] Comments that describe the old every-cell rule (the Plan review's list: `chf_kable.css:9`, `R/chf_kable.R` near `:228`, `:253`, `:290`, `:481`, `:563`, `:600`, `:615`, `:657`, and the test comment near the 12 px print test), and a NEWS.md entry for #41 and #50.
+- [x] Chrome probe before the code. Two hand-picked columns breaking, with the rest whole, hung `chrome_print()` (timeout at 120 s): the header and widest row did not fit. So the pick has to come from the estimate.
+- [x] `chf_kable_width()` takes the broken columns and a floor (`chf_kable_min_widths()`, `chf_width_need()`), so the estimate can measure the floor.
+- [x] Built the greedy pick (`chf_kable_pick()`) as decided, measured it (44 pages at 11 px), took the revision to the owner, and replaced it with `chf_kable_floor()`: 2.5 em, narrowed only where it does not fit.
+- [x] `chf_kable_fit()` writes the floor on every cell (header cells always; body cells except `col_width_min` columns), formatted with `sprintf()`, and keeps `chf-kable-wrap` and its warning.
+- [x] `chf_kable_height()` reads the wrap mark and each cell's own `min-width` from the HTML it is given, in place of the `wrap =` argument.
+- [x] `chf_kable.css`: the every-cell `overflow-wrap` rule stays, so the footer and spanning cells still break; its comment names the floor.
+- [x] roxygen "A table too wide for the page" paragraph, `devtools::document()`, comments, and NEWS.md entries for #41 and #50.
 
 ## Phase 4: Check it against Chrome
 
@@ -96,10 +94,6 @@ Decided by the owner on 2026-11-21, by AskUserQuestion at `/planning-init 54`.
 
 - [ ] Close #41, #50 and #54 by hand after the merge (closing keywords do nothing on `scaffold`).
 - [ ] The kableExtra report goes upstream only on the owner's word.
-
-## Known limit (from the Plan review)
-
-The pick stops once the header and widest row fit (`page`), the same measure that decides whether a table is wrapped at all. A page of many rows can need more, up to `table`, exactly as for a table chef never wraps (declined at review; see `review-54.md`).
 
 ## Validation
 

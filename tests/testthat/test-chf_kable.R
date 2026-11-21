@@ -667,9 +667,9 @@ test_that("measuring leaves the caller's graphics devices as they were", {
   expect_setequal(unname(grDevices::dev.list()), unname(c(d1, d2)))
 })
 
-# Every cell of the table that holds the rows: header or body, its column, whether it carries
-# chf-kable-break, and the px of the min-width in its style (NA for none, the last one if several).
-break_cells <- function(x) {
+# Every cell of the table that holds the rows: header or body, its column, the px of the min-width
+# in its style (NA for none, the last one if several), and how many min-widths its style holds.
+floor_cells <- function(x) {
   doc <- xml2::read_html(paste(x, collapse = "\n"))
   table <- xml2::xml_find_first(doc, "(//table[thead or tbody])[1]")
   cells <- xml2::xml_find_all(table, "./thead/tr/*|./tbody/tr/*")
@@ -680,45 +680,31 @@ break_cells <- function(x) {
   data.frame(
     head = xml2::xml_find_lgl(cells, "boolean(ancestor::thead)"),
     col = xml2::xml_find_num(cells, "count(preceding-sibling::*)") + 1,
-    brk = grepl("(^|\\s)chf-kable-break(\\s|$)", xml2::xml_attr(cells, "class", default = "")),
     min_px = px,
     min_n = lengths(regmatches(style, gregexpr("min-width", style)))
   )
 }
 
-# #50: a table marked too wide let every word in it break, so each column could narrow to one
+# #50: a table marked too wide lets any word in it break, so each column could narrow to one
 # character, and on a page of a few long rows every column but the long one printed a letter or two
-# wide. Now only the columns that must narrow may break, each picked in turn as the one that saves
-# the most of the width the table needs, and each holds a floor of 2.5 em; the rest keep their
-# widest word whole, ids among them.
-test_that("a table too wide breaks only the columns it must, each at a floor", {
+# wide. Each cell now carries a floor of 2.5 em. (Breaking only the columns that must narrow kept
+# ids whole but left the long text almost no width: 44 pages for the 13-column table at 11 px.)
+test_that("a table marked too wide gives every cell a floor of 2.5 em", {
   skip_if_not_installed("xml2")
   local_mocked_bindings(chf_output = function() "paged")
   tab <- read_pscis()
   expect_warning(x <- chf_kable(tab, font = 11), "589 px")
   expect_true(has_wrap(x))
-  cells <- break_cells(x)
-  picked <- sort(unique(cells$col[cells$brk]))
-  expect_gt(length(picked), 0)
-  expect_lt(length(picked), 13)
-  expect_false(1 %in% picked)
-  # Every cell of a picked column, header and body, carries the class and the floor; no other
-  # cell carries either.
-  expect_identical(cells$brk, cells$col %in% picked)
-  expect_identical(!is.na(cells$min_px), cells$col %in% picked)
-  expect_equal(unique(cells$min_px[cells$brk]), 2.5 * 11)
-  # With those columns broken at the floor, the header and widest row fit the text block.
-  w <- chf_kable_width(knitr::kable(tab, format = "html"), 11, broken = picked, floor_px = 2.5 * 11)
+  cells <- floor_cells(x)
+  expect_identical(nrow(cells), 13L * 121L)
+  expect_true(all(cells$min_px == 2.5 * 11))
+  expect_true(all(cells$min_n == 1))
+  # With the floor under every column, the header and widest row still fit the text block.
+  w <- chf_kable_width(knitr::kable(tab, format = "html"), 11, broken = 1:13, floor_px = 2.5 * 11)
   expect_lte(w[["page"]], 589)
-  # And picking one column fewer would not have fitted.
-  for (j in picked) {
-    w <- chf_kable_width(knitr::kable(tab, format = "html"), 11, broken = setdiff(picked, j),
-                         floor_px = 2.5 * 11)
-    expect_gt(w[["page"]], 589)
-  }
-  # A table that fits marks no column.
+  # A table that fits carries no floor.
   expect_no_warning(x <- chf_kable(tab, font = 9))
-  expect_false(any(break_cells(x)$brk))
+  expect_true(all(is.na(floor_cells(x)$min_px)))
 })
 
 test_that("with too many columns for the floor, the floor narrows until they fit", {
@@ -726,36 +712,33 @@ test_that("with too many columns for the floor, the floor narrows until they fit
   local_mocked_bindings(chf_output = function() "paged")
   d <- as.data.frame(matrix("Electrofishing", 2, 30), stringsAsFactors = FALSE)
   expect_warning(x <- chf_kable(d, font = 11), "589 px")
-  cells <- break_cells(x)
-  expect_true(all(cells$brk))
-  floor <- unique(cells$min_px)
+  floor <- unique(floor_cells(x)$min_px)
   expect_length(floor, 1)
   expect_lt(floor, 2.5 * 11)
+  expect_gt(floor, 0)
   w <- chf_kable_width(knitr::kable(d, format = "html"), 11, broken = 1:30, floor_px = floor)
   expect_lte(w[["page"]], 589 + 1e-6)
 })
 
-# A column given col_width_min keeps that minimum on its body cells when it is picked to break:
-# chef's floor goes on its header cell only, so the caller's min-width is the cell's only one.
-test_that("a picked column with col_width_min keeps the caller's minimum on its body cells", {
+# A column given col_width_min keeps that minimum on its body cells: chef's floor goes on its header
+# cell only, so the caller's min-width is the cell's only one.
+test_that("in a table marked too wide a col_width_min column keeps the caller's minimum", {
   skip_if_not_installed("xml2")
   skip_if_not_installed("withr")
   local_mocked_bindings(chf_output = function() "paged")
   withr::local_options(chef.width_paged = 300)
   d <- data.frame(a = c(strrep("w", 30), "x"), b = c(strrep("m", 30), "y"))
   expect_warning(x <- chf_kable(d, font = 12, col_width_min = 1, width_min = "40px"), "300 px")
-  cells <- break_cells(x)
-  expect_true(all(cells$brk))
+  cells <- floor_cells(x)
   expect_identical(cells$min_n, rep(1L, nrow(cells)))
   expect_equal(cells$min_px[!cells$head & cells$col == 1], c(40, 40))
-  expect_equal(cells$min_px[cells$head | cells$col == 2], rep(2.5 * 12, 3))
+  expect_equal(cells$min_px[cells$head | cells$col == 2], rep(2.5 * 12, 4))
 })
 
-test_that("the stylesheet lets words break only in the columns marked to break", {
+test_that("the stylesheet lets any word break in a table marked too wide", {
   dep <- chf_kable_dependency()
   css <- paste(readLines(file.path(dep$src$file, dep$stylesheet)), collapse = " ")
-  expect_match(css, "\\.chf-kable-wrap \\.chf-kable-break\\s*\\{\\s*overflow-wrap: anywhere;")
-  expect_no_match(css, "\\.chf-kable-wrap t[hd]")
+  expect_match(css, "\\.chf-kable-wrap th,\\s*\\.chf-kable-wrap td\\s*\\{\\s*overflow-wrap: anywhere;")
 })
 
 # fpr_kable() reached its label through a pipe table that kable_styling() rebuilds, and
@@ -1190,9 +1173,10 @@ test_that("the table that hung at 12 px prints, with the warning in the document
   expect_match(txt, "Table [0-9]+(\\.[0-9]+)?: PSCIS stream crossing assessments")
 })
 
-# #50's done-when. At 11 px the 13-column table is marked too wide, and its last page holds its two
-# longest comments (rows 119 and 120) alone. When every word could break, every column but the
-# comment printed one or two characters wide there, header included ("str / ea / m"). The header's
+# #50's done-when. At 11 px the 13-column table is marked too wide, and its last page holds only
+# its long last comments: rows 119 and 120 when every word could break, row 120 alone once each cell
+# has its floor. When every word could break, every column but the comment printed one or two
+# characters wide there, header included ("str / ea / m"). The header's
 # words on that page are read in order, which is the order Chrome writes them, and each label's
 # extent is its column's printed width, at least a few characters wide.
 test_that("in a table marked too wide every column stays readable on a page of a few long rows", {
@@ -1204,16 +1188,17 @@ test_that("in a table marked too wide every column stays readable on a page of a
   norm <- function(x) gsub("[\\s ]+", " ", paste(x, collapse = " "), perl = TRUE)
   last <- max(which(vapply(words, function(w) "After" %in% w$text, logical(1))))
   w <- words[[last]]
-  # The premise: of every row, only rows 119 and 120 open their comment on that page. The ids
-  # cannot carry it, since they broke mid-number when every word could break.
+  # The premise: of every row, only rows 119 or 120, or both, open their comment on that page. The
+  # ids cannot carry it, since they break mid-number in a table marked too wide.
   opening <- vapply(strsplit(tab[["assessment comment"]], "\\s+"), function(x) {
     paste(utils::head(x, 6), collapse = " ")
   }, character(1))
   page_text <- norm(w$text)
   on_page <- which(vapply(opening, function(o) grepl(o, page_text, fixed = TRUE), logical(1)))
-  expect_identical(unname(on_page), 119:120)
-  # The header: the words below the top margin and above row 119's first comment line.
-  first <- strsplit(opening[119], " ")[[1]]
+  expect_gt(length(on_page), 0)
+  expect_true(all(on_page %in% 119:120), info = paste(on_page, collapse = ", "))
+  # The header: the words below the top margin and above the page's first comment line.
+  first <- strsplit(opening[min(on_page)], " ")[[1]]
   at <- which(w$text == first[2] & c(w$text[-1], "") == first[3])[1]
   margin_pt <- 30 / 25.4 * 72
   hd <- w[w$y >= margin_pt - 1 & w$y < w$y[at] - 1, ]

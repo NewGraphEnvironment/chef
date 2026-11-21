@@ -32,7 +32,10 @@
 #' has to fit the text block is the header with the widest row, each column as narrow as its
 #' longest word. In the paged PDF `chf_kable()` estimates that width, and where it is wider
 #' than the text block it warns, naming the table, and lets any word in that table break so
-#' the table fits. Ids, names and roads then break mid-word, so fewer columns or smaller type
+#' the table fits. Each cell keeps a minimum width of 2.5 em, about four characters, so no column
+#' narrows to a letter on a page holding a few rows of long text; a column given `col_width_min`
+#' keeps that minimum instead, and with too many columns for 2.5 em the minimum narrows until the
+#' table fits. Ids, names and roads still break mid-word, so fewer columns or smaller type
 #' are the fix. In chef's tests a header too wide for the page hung
 #' `pagedown::chrome_print()`, and a row too wide printed past the margin
 #' (`research/table-engine.md` in the source repository).
@@ -294,10 +297,15 @@ chf_caption_name <- function(caption_text) {
 }
 
 # In the paged PDF, a table that cannot fit the text block on some page gets a warning and the
-# chf-kable-wrap class, whose rule lets any word in it break, so the page can hold it. What has
-# to fit is the header with the widest row (chf_kable_width()). Then a row too tall for the text
-# block, which would hang chrome_print() under the rule that keeps rows whole (#13), gets a
-# warning and the chf-kable-split class, whose rule starts it on a fresh page and lets it break
+# chf-kable-wrap class, whose rule lets any word in it break, and each of its cells a min-width of
+# 2.5 em (chf_kable_floor()), so the page can hold it and no column narrows to a letter on a page of
+# a few long rows (#50). What has to fit is the header with the widest row
+# (chf_kable_width()). In a column given col_width_min the floor goes on its header cell only, so
+# the caller's min-width stays its body cells' only one. Breaking only the columns that must narrow
+# was tried first and dropped: with the rest kept whole they took nearly the whole width, and the
+# 13-column test table at 11 px printed 44 pages, not 14 (research/table-engine.md). Then a row
+# too tall for the text block, which would hang chrome_print() under the rule that keeps rows
+# whole (#13), gets a warning and the chf-kable-split class, whose rule starts it on a fresh page and lets it break
 # there, or for the first row lets it break in place below the caption (chf_kable_height()). A
 # table that is not HTML, or a type size that is not px or pt, is not measured.
 chf_kable_fit <- function(out, font, col_width_min, width_min, caption_text) {
@@ -311,9 +319,9 @@ chf_kable_fit <- function(out, font, col_width_min, width_min, caption_text) {
   # the browser lifts it out, and kableExtra's size stays with the outer table, so the rows print
   # at the body's size, 10 pt in the reports, as for font = NULL.
   if (chf_kable_nested(out)) px <- chf_font_px(NULL)
-  need <- chf_kable_width(out, px, col_width_min, width_min)[["page"]]
-  wrap <- need > text_width
-  if (wrap) {
+  m <- chf_kable_min_widths(out, px, col_width_min, width_min)
+  need <- if (is.null(m)) 0 else chf_width_need(m)[["page"]]
+  if (need > text_width) {
     # sprintf(), not format(): the numbers must not take the session's OutDec.
     warning(
       "chf_kable(): ", chf_caption_name(caption_text), " needs at least ",
@@ -323,8 +331,13 @@ chf_kable_fit <- function(out, font, col_width_min, width_min, caption_text) {
       call. = FALSE
     )
     out <- chf_table_class(out, "chf-kable-wrap")
+    cols <- seq_len(m$ncol)
+    floor_css <- paste0("min-width: ", sprintf("%.2f", chf_kable_floor(m, text_width, 2.5 * px)), "px; ")
+    own <- intersect(cols, as.integer(col_width_min))
+    out[] <- chf_style_cells(out, cols, style = floor_css, head = TRUE, body = FALSE)
+    out[] <- chf_style_cells(out, setdiff(cols, own), style = floor_css)
   }
-  h <- chf_kable_height(out, px, text_width, wrap, col_width_min, width_min)
+  h <- chf_kable_height(out, px, text_width, col_width_min, width_min)
   if (length(h$rows) == 0) {
     return(out)
   }
@@ -457,8 +470,8 @@ chf_mark_rows <- function(html, rows, cls) {
 }
 
 # Add `style` (CSS declarations, appended to the cell's own) and `cls` (a class) to the cells at the
-# columns `cols` of the table in `html` that holds the rows: the cells of its body rows, and of its
-# header rows where `head`. A column is the cell's position among its row's cells, as kableExtra's
+# columns `cols` of the table in `html` that holds the rows: the cells of its body rows where `body`,
+# and of its header rows where `head`. A column is the cell's position among its row's cells, as kableExtra's
 # column_spec(), chf_kable_ncol() and chf_kable_cells() count it, so a cell spanning columns is the
 # one it starts in and a cell written by another cell under escape = FALSE is a column of its own.
 # The table starts at the first <thead> or <tbody> in `html`: a caption of several pieces makes
@@ -467,10 +480,10 @@ chf_mark_rows <- function(html, rows, cls) {
 # <tbody>, since a row the browser opens itself has none. A cell with no style attribute gets one,
 # as column_spec() writes it. kableExtra 1.4.0's column_spec() stops on a table with no body rows, a
 # caption of several pieces, a body row with no cells and a second body (#41); this styles them.
-chf_style_cells <- function(html, cols, style = NULL, cls = NULL, head = FALSE) {
+chf_style_cells <- function(html, cols, style = NULL, cls = NULL, head = FALSE, body = TRUE) {
   x <- paste(html, collapse = "\n")
   start <- regexpr("<(thead|tbody)\\b[^>]*>", x, perl = TRUE, ignore.case = TRUE)
-  if (start < 0 || length(cols) == 0 || (is.null(style) && is.null(cls))) {
+  if (start < 0 || length(cols) == 0 || (is.null(style) && is.null(cls)) || !(head || body)) {
     return(x)
   }
   tags <- gregexpr("<(/?)(table|thead|tbody|tfoot|tr|th|td)\\b[^>]*>", substring(x, start), perl = TRUE,
@@ -497,7 +510,9 @@ chf_style_cells <- function(html, cols, style = NULL, cls = NULL, head = FALSE) 
       if (!closing) col <- 0
     } else if (!closing) {
       col <- col + 1
-      if (col %in% cols && (section == "tbody" || (head && section == "thead"))) hits <- c(hits, j)
+      if (col %in% cols && ((body && section == "tbody") || (head && section == "thead"))) {
+        hits <- c(hits, j)
+      }
     }
   }
   # From the last cell back, so earlier positions stay put.
@@ -566,46 +581,116 @@ chf_font_px <- function(font) {
 # page at a time, so a page holds the header and some of the rows, and a page with the header
 # and only the widest row cannot be narrower than this. With no rows it is the header's.
 # `font` is the type size in px; `col_width_min` and `width_min` are chf_kable()'s, a floor
-# under those columns' body cells.
-chf_kable_width <- function(kable_html, font, col_width_min = NULL, width_min = "1.0in") {
-  none <- c(table = 0, page = 0)
+# under those columns' body cells. `broken` are columns whose words may break anywhere, each as
+# narrow as its widest character but no narrower than `floor_px`, as chf_kable_fit() marks them
+# (chf_width_need()).
+chf_kable_width <- function(kable_html, font, col_width_min = NULL, width_min = "1.0in",
+                            broken = integer(), floor_px = 0) {
+  m <- chf_kable_min_widths(kable_html, font, col_width_min, width_min)
+  if (is.null(m)) {
+    return(c(table = 0, page = 0))
+  }
+  chf_width_need(m, broken, floor_px)
+}
+
+# The narrowest width in px of each cell of a table written by knitr::kable() as HTML, laid out in
+# columns: `header` per column and `body` per body row and column, as its widest run of text
+# Chrome cannot break, and `header_char` and `body_char` as its widest character, for a column
+# whose words may break anywhere. `cwm` and `cwm_px` are chf_kable()'s col_width_min columns and
+# their floor in px (NA for a unit that depends on the layout). NULL for no table or no cells.
+chf_kable_min_widths <- function(kable_html, font, col_width_min = NULL, width_min = "1.0in") {
   k <- chf_kable_cells(kable_html)
   if (is.null(k)) {
-    return(none)
+    return(NULL)
   }
   col <- k$col
   head <- k$head
   row <- k$row
   runs <- chf_unbreakable(k$text)
+  chars <- lapply(runs, function(r) unique(unlist(strsplit(r, ""))))
   # Header cells are bold (the browser's default for th), body cells regular.
-  px <- chf_text_px(unlist(runs[!head]), unlist(runs[head]), font)
-  cell_px <- vapply(seq_along(runs), function(i) {
-    r <- runs[[i]]
-    if (length(r) == 0) 0 else max((if (head[i]) px$bold else px$regular)[r])
-  }, numeric(1))
+  px <- chf_text_px(unique(c(unlist(runs[!head]), unlist(chars[!head]))),
+                    unique(c(unlist(runs[head]), unlist(chars[head]))), font)
+  widest <- function(parts) {
+    vapply(seq_along(parts), function(i) {
+      r <- parts[[i]]
+      if (length(r) == 0) 0 else max((if (head[i]) px$bold else px$regular)[r])
+    }, numeric(1))
+  }
+  cell_px <- widest(runs)
+  char_px <- widest(chars)
   ncol <- max(col)
-  header <- numeric(ncol)
-  for (i in which(head)) header[col[i]] <- max(header[col[i]], cell_px[i])
+  header <- header_char <- numeric(ncol)
+  for (i in which(head)) {
+    header[col[i]] <- max(header[col[i]], cell_px[i])
+    header_char[col[i]] <- max(header_char[col[i]], char_px[i])
+  }
   body_rows <- sort(unique(row[!head]))
-  body <- matrix(0, nrow = length(body_rows), ncol = ncol)
-  if (any(!head)) body[cbind(match(row[!head], body_rows), col[!head])] <- cell_px[!head]
-  floor_px <- chf_css_px(width_min, font)
-  if (!is.null(col_width_min) && !is.na(floor_px) && nrow(body) > 0) {
-    hit <- intersect(as.integer(col_width_min), seq_len(ncol))
-    body[, hit] <- pmax(body[, hit], floor_px)
+  body <- body_char <- matrix(0, nrow = length(body_rows), ncol = ncol)
+  if (any(!head)) {
+    at <- cbind(match(row[!head], body_rows), col[!head])
+    body[at] <- cell_px[!head]
+    body_char[at] <- char_px[!head]
+  }
+  list(header = header, header_char = header_char, body = body, body_char = body_char,
+       ncol = ncol, cwm = intersect(as.integer(col_width_min), seq_len(ncol)),
+       cwm_px = chf_css_px(width_min, font))
+}
+
+# The narrowest widths in px (`table` and `page`, as chf_kable_width() reads them) of the table
+# measured in `m` (chf_kable_min_widths()) when the columns `broken` may break their words anywhere:
+# each of their cells is then as narrow as its widest character, and no narrower than `floor_px`,
+# except the body cells of a col_width_min column, whose floor is the caller's.
+chf_width_need <- function(m, broken = integer(), floor_px = 0) {
+  header <- m$header
+  body <- m$body
+  b <- intersect(as.integer(broken), seq_len(m$ncol))
+  header[b] <- pmax(m$header_char[b], floor_px)
+  if (nrow(body) > 0) {
+    body[, b] <- m$body_char[, b, drop = FALSE]
+    nb <- setdiff(b, m$cwm)
+    body[, nb] <- pmax(body[, nb, drop = FALSE], floor_px)
+    if (length(m$cwm) > 0 && !is.na(m$cwm_px)) {
+      body[, m$cwm] <- pmax(body[, m$cwm, drop = FALSE], m$cwm_px)
+    }
   }
   # The browser's defaults, which neither kableExtra nor pagedown changes: 1 px of padding on
   # each side of a cell, and border-spacing of 2 px between the columns and at both edges.
-  edges <- 2 * ncol + 2 * (ncol + 1)
+  edges <- 2 * m$ncol + 2 * (m$ncol + 1)
   if (nrow(body) == 0) {
     return(c(table = sum(header), page = sum(header)) + edges)
   }
-  with_header <- pmax(body, matrix(header, nrow(body), ncol, byrow = TRUE))
+  with_header <- pmax(body, matrix(header, nrow(body), m$ncol, byrow = TRUE))
   c(table = sum(apply(with_header, 2, max)), page = max(rowSums(with_header))) + edges
 }
 
+# The floor in px under every column of the table measured in `m` (chf_kable_min_widths()) once
+# all of its words may break (#50): `floor_px`, the floor wanted, where the table's header and widest
+# row then fit `text_width` px, and otherwise narrowed until they do, to 0 at least (where even that
+# does not fit, the widest characters are too wide, as when every word could break before #50). It
+# does not count each column's widest character in the cap beyond that. Rounded down to a
+# hundredth of a px, as it is written.
+chf_kable_floor <- function(m, text_width, floor_px) {
+  cols <- seq_len(m$ncol)
+  fits <- function(f) chf_width_need(m, cols, f)[["page"]] <= text_width
+  floor_px <- floor(floor_px * 100) / 100
+  if (fits(floor_px)) {
+    return(floor_px)
+  }
+  lo <- 0
+  hi <- floor_px
+  if (fits(lo)) {
+    for (i in seq_len(40)) {
+      mid <- (lo + hi) / 2
+      if (fits(mid)) lo <- mid else hi <- mid
+    }
+  }
+  floor(lo * 100) / 100
+}
+
 # The cells of a table written by knitr::kable() as HTML: their text, column, row (counted within
-# the header or the body) and whether they are header cells, or NULL for no table or no cells.
+# the header or the body), whether they are header cells, and their style attribute, or NULL for
+# no table or no cells.
 # A line break in a cell (`<br>`, under escape = FALSE) becomes `br`: "\n" for the width, where
 # it is somewhere to break as a space is and pandoc joins no abbreviation across it, or a mark the
 # height estimate reads as a forced line break, where a newline in the text is only a space.
@@ -634,7 +719,8 @@ chf_kable_cells <- function(kable_html, br = "\n") {
     text = xml2::xml_text(cells),
     col = xml2::xml_find_num(cells, "count(preceding-sibling::*)") + 1,
     head = xml2::xml_find_lgl(cells, "boolean(ancestor::thead)"),
-    row = xml2::xml_find_num(cells, "count(../preceding-sibling::tr)") + 1
+    row = xml2::xml_find_num(cells, "count(../preceding-sibling::tr)") + 1,
+    style = xml2::xml_attr(cells, "style", default = "")
   )
 }
 
@@ -647,14 +733,16 @@ chf_kable_cells <- function(kable_html, br = "\n") {
 # `full_width = TRUE` stretch it). Each cell's words then fill
 # lines of its column greedily, and a line is chef's line height times the type size (1.3,
 # chf_kable_type(), which chf_kable.css sets on the cells in the paged PDF). `font` is the
-# type size in px; `text_width` the text block's width in px; `wrap` is TRUE for a table marked
-# chf-kable-wrap, where any word may break; `col_width_min` and `width_min` are chf_kable()'s.
+# type size in px; `text_width` the text block's width in px; `col_width_min` and `width_min` are
+# chf_kable()'s. In a table marked chf-kable-wrap any word may break, and a cell's own min-width
+# (chef's floor, or col_width_min's) is a floor under it, both read from the HTML, so the estimate
+# is of the table as chf_kable_fit() marked it.
 # The caption shares the first row's page: chef sets its type (chf_kable_type(), 9 pt bold, line
 # height 15.6 px; kableExtra's 16 px for a kable without chef's class), and it wraps within the
 # table's width; a bookdown label prints as
 # "Table 0.0:". Returns list(head = <px of the header beside each body row>, rows = <px per body
 # row>, caption = <px of the caption, beside the first row>).
-chf_kable_height <- function(kable_html, font, text_width, wrap = FALSE, col_width_min = NULL,
+chf_kable_height <- function(kable_html, font, text_width, col_width_min = NULL,
                              width_min = "1.0in") {
   # U+2028, LINE SEPARATOR, marks a <br>: a newline in the text is a space in HTML.
   k <- chf_kable_cells(kable_html, br = "\u2028")
@@ -687,6 +775,7 @@ chf_kable_height <- function(kable_html, font, text_width, wrap = FALSE, col_wid
   # In a table marked chf-kable-wrap a word wider than its column breaks between characters.
   # Every character of the words wrapped below and of the runs, so none is unmeasured; one that
   # is (none should be) counts as the widest measured.
+  wrap <- any(grepl("chf-kable-wrap", kable_html, fixed = TRUE))
   chars <- if (wrap) unique(unlist(strsplit(c(unlist(runs), unlist(words)), ""))) else character()
   char_px <- chf_text_px(chars, chars, font)
   char_of <- function(i, ch) {
@@ -711,6 +800,13 @@ chf_kable_height <- function(kable_html, font, text_width, wrap = FALSE, col_wid
   floored <- !k$head & k$col %in% as.integer(col_width_min) & !is.na(floor_px)
   cell_min[floored] <- pmax(cell_min[floored], floor_px)
   cell_max[floored] <- pmax(cell_max[floored], floor_px)
+  # A cell's own min-width, the last one in its style as the browser reads it.
+  own_min <- vapply(regmatches(k$style, gregexpr("min-width:[^;]*", k$style)), function(d) {
+    if (length(d) == 0) NA_real_ else chf_css_px(trimws(sub("^min-width:", "", d[length(d)])), font)
+  }, numeric(1))
+  has_min <- !is.na(own_min)
+  cell_min[has_min] <- pmax(cell_min[has_min], own_min[has_min])
+  cell_max[has_min] <- pmax(cell_max[has_min], own_min[has_min])
   avail <- text_width - 2 * (ncol + 1)
   layout <- function(idx) {
     mn <- mx <- numeric(ncol)

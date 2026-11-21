@@ -38,8 +38,29 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 - The #41 shapes fail inside column_spec() (`subscript out of bounds` first); the identity guard passes on scaffold, as a regression guard should.
 - The Plan review (`review-54.md`) was folded into the plan; one finding was disproved by probe (the two-body fixture counts 3 columns).
 
+## #50: the decided pick measured, and the revision (2026-11-21)
+
+- Greedy pick at 11 px: assessment date and assessment comment, page need 576 of 589 px. At 12 px: stream name, assessment date, barrier result description and assessment comment.
+- Estimated row heights for the 13-column table (`chf_kable_height()`; rows too tall / row 119 px / sum of rows px):
+
+  | design | 11 px | 12 px |
+  |---|---|---|
+  | scaffold, every cell breaks | 0 / 302 / 7,090 | 0 / 345 / 8,680 |
+  | decided pick | 10 / 2,033 / 24,135 | 12 / 2,358 / 26,542 |
+  | floor 2.5 em on every column | 0 / 588 / 10,464 | 1 / 876 / 13,718 |
+  | pick to 80% of the text block | 1 / 803 / 12,552 | 1 / 1,000 / 14,842 |
+
+- Printed at 11 px: scaffold 14 pages; decided pick 44 pages; floor on every column 17 pages.
+- Why the pick starves the long column: Chrome's automatic layout gives each column at least its minimum width, then shares out what is left over. With the unpicked columns' words whole, the minimums took nearly the whole width.
+- The owner chose a floor on every column. In the print, the long-comment pages show every column 4 to 5 characters wide.
+- Done-when print test, header extents on the last table page: fix 17 to 22 pt (comment 85); scaffold 5 to 10 pt (comment 86). The threshold is 15 pt.
+- The premise moved with the fix, as the review warned. Rows 119 and 120 each sit on a page of their own, so the premise now accepts a last page holding 119, 120 or both, and no other row.
+- A manual pick of columns 3 and 11 (the rest whole) hung `chrome_print()`: a header and widest row too wide still hang.
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
+| `strsplit(NULL)` in the height estimate when no cell breaks | Wrapped in `as.character()`; gone once the per-cell flag returned to one `wrap` |
+| Print test premise failed on the fix (row 120 alone on the last page) | Premise accepts rows 119 and/or 120 only; band ends at the page's first comment |
 | Print test: header words read in order did not spell the labels (`bahocrri...`) | poppler reads a line at a time across the columns; group word boxes by horizontal overlap, then join groups left to right until they spell each label |

@@ -9,3 +9,4 @@
 - Plan review returned (spawned 08:33Z); findings and verdicts in `review-54.md`, corrections folded into `task_plan.md`
 - Phase 1: failing tests for #41 (four shapes, identity with column_spec, walker) and #50 (pick, floor cap, col_width_min column, stylesheet, done-when print test); all red on scaffold for the reported reasons
 - Phase 2: `chf_style_cells()` walker (by element position, every body, no footer or nested table); `chf_kable()` writes the min-width itself on HTML tables, LaTeX keeps `column_spec()`; #41 tests and the identity guard pass
+- Phase 3: built the decided pick, measured 44 pages at 11 px (scaffold 14), asked the owner again; built a floor of 2.5 em on every cell instead (17 pages); done-when print test passes and still fails on scaffold
