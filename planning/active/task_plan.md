@@ -61,8 +61,8 @@ Plan review (`review-46.md`) folded into Phase 2 below.
 - [x] File the collapsed-columns defect (wrap with long rows prints columns one letter wide; findings, Phase 1) as its own issue: #50.
 
 ## Validation
-- [ ] Tests pass (`devtools::test()`, with render and print tests run locally with Chrome)
-- [ ] `lintr::lint_package()` adds nothing; `pkgdown::check_pkgdown()` passes
+- [x] Tests pass (`devtools::test()`, with render and print tests run locally with Chrome)
+- [x] `lintr::lint_package()` adds nothing; `pkgdown::check_pkgdown()` passes (it stops on the pre-existing missing `url`; no export added)
 - [ ] `/code-check branch` clean before the PR
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion

@@ -74,3 +74,18 @@ After #45, which supplies the line-height option, and so after #41.
   override without a chef rule shrinks the caption below the table's own text size.
 - Page count of the 13-column table: today 14 pages, A 9, B 12, C 14. A is shorter because
   wrapping narrows the columns, not because the type is smaller.
+
+## Phase 2: guards proved by mutation (2026-11-21 01:03 UTC)
+
+Each mutation in a detached worktree of dd427b3, `test-chf_kable.R` run whole; tests that went red:
+
+| mutation | red |
+|---|---|
+| M1 caption rule's size and weight removed from the CSS | CSS/type consistency; PDF caption 9 pt bold |
+| M2 kableExtra's override kept (regex never matches) | paged class/no override; PDF caption 9 pt bold; report caption rule wins |
+| M3 cells' line height removed from the CSS | CSS/type consistency; body line height does not reach cells |
+| M4 `chf_kable_type()` caption px 12 -> 16 | lifted caption pieces; CSS/type consistency |
+
+Full suite after Phase 3: 146 blocks, 0 failed, 0 errors, 1 skip (Linux-only temp-dir test).
+`lintr::lint_package()` 0 lints. `pkgdown::check_pkgdown()` stops on `_pkgdown.yml` having no
+`url`, pre-existing (no Pages site while private); this branch adds no export.
