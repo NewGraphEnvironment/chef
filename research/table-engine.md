@@ -3,8 +3,13 @@
 **Verified:** 2026-11-12 (pagedown), 2026-11-13 (Typst; the tall row under "Limits"), 2026-11-14
 (widget captions), 2026-11-15 (kableExtra type size; DT filter sliders), 2026-11-16 (table width),
 2026-11-17 (Markdown in a cell; row height), 2026-11-18 (Typst on Quarto 1.10.19, the book; a
-table starting low on a page) · **Issues:** #1, #3, #4, #6, #7, #9, #10, #13, #18, #19, #22, #26,
-#34, #36 · **Produced by:** `research/table-engine/probe_caption_low.R` for a table starting low
+table starting low on a page), 2026-11-20 (fitting from the browser's layout) · **Issues:** #1, #3,
+#4, #6, #7, #9, #10, #13, #18, #19, #22, #26, #34, #36, #47 · **Produced by:**
+`research/table-engine/probe_browser_fit.R` with its handler `probe_browser_fit.js` for fitting from
+the browser's layout (runs 2026-11-20 22:51–23:12 UTC, `results_browser_fit.csv`,
+`results_browser_fit_warn.csv`, `results_browser_fit_hang.csv`, PDFs in `out/browser_fit/`; pagedown
+0.25 with paged.js 0.1.43, bookdown 0.48, rmarkdown 2.32, chromote 0.5.1, headless Chrome 158 on
+macOS); `research/table-engine/probe_caption_low.R` for a table starting low
 on a page (runs 2026-11-18 17:19–17:27 UTC on the shipped handler, `results_caption_low.csv`,
 `results_caption_low_cases.csv`, `results_caption_low_fork.csv`);
 `research/table-engine/probe_markdown_cells.R` for Markdown in a cell (run 2026-11-17,
@@ -78,6 +83,14 @@ Three things chef has to do around kableExtra, each measured here:
    hold it. Tables up to 600 px wide as a whole printed inside the margins, since each page held
    only rows that fitted. One row too wide under a header that fits printed too, running 5–12
    words past the margin on its page. Details under `chf_kable()`'s Width, below.
+
+   *Revised 2026-11-20 (#47):* chef's width and row-height estimates match the browser's layout
+   at the reports' typography, on letter and A4. Under another font or a taller line height
+   they read low, and a row they missed hung the layout. A paged.js handler can measure the
+   browser's layout before pagination (a row alone with its header; beside other rows a row printed
+   up to 8 lines taller, the largest gaps on pages that also held part of a split row), and its
+   warnings reach R through `chrome_print()`. Details under
+   [Fitting from the browser's layout](#fitting-from-the-browsers-layout-47).
 
 DT stays the web book and Shiny path whatever the print engine is. Its caption is numbered and
 cross-referenced in the web book the same way the reports do it now.
@@ -389,6 +402,138 @@ The grid ran as our machines do, with juice failing; the `_juice` rows are the r
 
 So chef builds the pagedown renderer first, and Typst second, with the juice defects (#36) settled
 before a Typst report ships.
+
+## Fitting from the browser's layout (#47)
+
+chef decides at knit time, in R, which tables are too wide and which rows too tall, from an
+estimate (`chf_kable_width()`, `chf_kable_height()`): Helvetica's widths, pagedown's 1.3 line
+height, the browser's cell padding, and a text block of 589 × 829 px unless the report sets
+`chef.width_paged` and `chef.height_paged`. #47 asked whether a paged.js handler could measure the
+same things in the browser before paged.js cuts the document into pages, whether a warning from
+it can reach R, and where the browser and the estimate part.
+
+### What was rendered
+
+`probe_browser_fit.R` knits the tests' book (bookdown, `pagedown::html_paged`, a 10 pt body,
+30 mm margins, chef from the source tree) with eight `chf_kable()` tables: rows 1–20 of the test
+table, at 9 and 12 px, with 13 columns and with 9, and with row 5's comment as it is or replaced by
+the longest comment twice. These are cases of `probe_row_height.R`. It appends a handler,
+`probe_browser_fit.js`, to the book's copy of `chf_kable.js`, the place an implementation would
+run from. In paged.js's `beforeParsed` hook, the handler reads the `@page` content box from the
+variables paged.js writes for the page. It then clones each table into a hidden box in the
+document's body and lays the clone out three ways: whole, in a 1 px box (its min-content width);
+the header with each row alone, in a 1 px box; and the header with each row alone, at the text
+block's width (the row's height). After layout it reads each row back from the pages. The book was
+measured under five typographies, read back through chromote with page scripts on: `default`
+(Helvetica, pagedown's line height, letter), `georgia`, `lh16` (`line-height: 1.6`), `a4` (with
+chef's options set to A4's text block, as `?chf_kable` tells such a report to do) and `all3`
+(Georgia, 1.6 and A4). Seven warning modes were each printed with `pagedown::chrome_print()`.
+Runs 2026-11-20 UTC: the typographies 22:51–22:53, the `all3` isolation (`hang`) 23:08–23:10, the
+warning modes 23:10–23:12. Results are in
+`results_browser_fit.csv`, `results_browser_fit_warn.csv` and `results_browser_fit_hang.csv`;
+the PDFs that answer a question are in `out/browser_fit/`.
+
+### Can a beforeParsed handler measure a table before chunking?
+
+**Yes, and it reads what #13 measured.** Laid out offscreen in `beforeParsed`, every row of the 160
+under the default typography matched `probe_row_height.R`'s heights and header heights to 0 px.
+That probe measured with page scripts off, in an unpaginated page. The clones carried the
+document's stylesheets as paged.js had rewritten them: the cells reported the book's font
+(`Georgia, Arial, sans-serif` under `georgia`) and its line height (14.4 px at 9 px under `lh16`).
+The `@page` content box read 589.25 × 829.25 px on letter and 566.94 × 895.77 px on A4. The page
+content area paged.js then laid out was 589.22 × 829.22 and 566.92 × 895.73, the same to 0.04 px.
+Measuring eight tables of 20 rows took 41–44 ms.
+
+**A row measured alone is not the row as printed.** On a printed page a table at the text block's
+width shares its column widths with every other row on that page, while the measure lays the
+header out with one row. On the rows paged.js did not split, the printed height matched the
+measured one at the median, but 28 to 43 of 157 per typography printed more than 1 px taller, by
+up to +78.0 px (default), +93.6 (georgia), +153.5 (lh16) and +62.4 (a4), about 8 lines at most.
+In each typography the largest gap was on a page that also held part of a row paged.js split
+across pages, which it lays out in overflow columns (the reason the width read-back skips such
+pages), so the extremes may owe something to that. Others printed shorter, by down to −14.4 px.
+Table 7's row 5, a row near the limit, printed one line taller than measured under default,
+georgia and A4 (574.69 → 586.38 px under default). paged.js 0.1.43 checks a page for overflow only
+after adding a budget of characters (1,500 at first, then the running average per page), so a row
+is normally laid out beside the rows that follow it on its page. A handler that marks rows from the
+measure alone therefore still needs a margin, or has to measure each row with the rows that share
+its page. No printed rows exist for `all3`, whose layout never finished.
+
+**A class set in `beforeParsed` takes effect:**
+`chf-kable-split` added there to row 10 of the first table moved that row to the next page (row 9
+on page 3, row 10 on page 4; both on page 3 in the control), and the PDF printed everything after
+it.
+
+### Can a warning from the handler reach R?
+
+**Yes, as an exception the page does not catch, raised outside paged.js's own call.** pagedown 0.25's
+`print_page()` (the same as 0.23's, read on 2026-11-20) turns `Runtime.exceptionThrown` into an R
+warning and handles no console event:
+
+| mode | R warnings naming a table | print |
+|---|---|---|
+| none (control) | 0 | ok, 23 pages, 8 captions |
+| `console.warn()` in `beforeParsed` | 0 | ok, as the control |
+| `throw` in `beforeParsed` | 1 | **hung**: timeout at 60 s, no PDF |
+| `throw` from a `setTimeout(0)` set in `beforeParsed` | 8 of 8 | ok, as the control |
+| the same, set in `afterRendered` | 8 of 8 | ok, as the control |
+| an unhandled promise rejection in `beforeParsed` | 8 of 8 | ok, as the control |
+
+A throw inside the hook reaches R but stops paged.js: pagedown's `PagedConfig.after` never runs,
+and `chrome_print()` waits until its timeout. A throw deferred out of the hook, or a promise
+rejected and left unhandled, arrives once per table, and the PDF is the same as the control's.
+The warning reads `A runtime exception has occured while executing JavaScript` / `Runtime
+exception message:` / `Error: <the handler's message>`, then a stack line when the throw comes
+from inside a call. The handler's message can name the table by its caption, and bookdown's
+number is part of the caption by then (`Table 1.1: …`). kableExtra's `kePrint.js` raises one
+warning through the same channel in every print (`$ is not defined`, once per print in each of the
+seven runs; the tests' render helper muffles it), so a report sees that one beside chef's.
+
+**The warning comes from `chrome_print()`, not from the knit.** It is raised in the R session that
+prints, after knitr has finished, so it cannot appear in the document as chef's knit-time warnings
+do. A report that renders and prints in one call (`knit: pagedown::chrome_print`) sees it in that
+call's output; one that prints in a separate step sees it there. So nothing in pagedown has to
+change for a warning to reach R. What changes is where it shows: in the build's output, not in
+the document.
+
+### Do the browser and the estimate agree?
+
+Browser minus estimate. The width is the header with the widest row, which is what chef warns on;
+"whole table" is the table's min-content width:
+
+| typography | width (header + widest row) | whole table | row height | header height |
+|---|---|---|---|---|
+| default | −0.1 to +1.3 px | −1.0 to −0.6 px | 157 of 160 rows within 1 px; −12.3 px (2.1 %) on a 575 px row, and −24.9 and +30.5 px on the two rows over 1,400 px (2 %) | +0.9 to +1.0 px |
+| georgia | +18.4 to +42.7 px (4.8–6.0 %) | +17.5 to +40.3 px | 124 within 1 px; the other 36 taller, up to +594.5 px (42 %) on the long comment | up to +16.6 px |
+| lh16 | as default | as default | none within 1 px; +22 % on a typical row (median +10.8 px), up to +436.6 px | +6.4 to +58.4 px |
+| a4 | as default | as default | 159 within 1 px; −25.4 px on one 1,800 px row | as default |
+| all3 | as georgia | as georgia | none within 1 px; +22 % typical, up to +1,057.6 px (52 %) on the long comment, and up to 101 % on a short row (+49.1 px) | up to +116.0 px |
+
+The caption beside the first row was 20.8 px in the browser and in the estimate. Under a 1.6 line
+height the browser read 25.6 px and the estimate stayed at 20.8.
+
+**At chef's default typography the estimate holds**, on letter and on A4 once chef's options name
+the page. In every case it agreed with the browser on which tables are too wide and which rows too
+tall. **A font other than Helvetica moves the widths, and a taller line height moves the heights,**
+and the estimate cannot see either. The estimate under-reads in every case here, so the errors are
+misses, never false warnings:
+
+- **A row too tall, unmarked, hung the layout.** Under `all3`, table 7's row 5 (9 px, 9 columns,
+  the long comment twice) needs 905 px with its header against an 896 px text block. The estimate
+  read 679 px, below the 861 px at which chef splits, so the row was kept whole. paged.js had not
+  finished the layout after 120 s. Table 7 alone hung; the other seven tables together, and table 5
+  alone, laid out. This is #13's hang, reached through typography the estimate does not read, and
+  #45's case.
+- **A table too wide, not marked.** Under `all3`, table 5 (9 px, 13 columns) needs 579 px for its
+  header and widest row, against a 567 px text block. The estimate read 547 px, so chef let no word
+  break. It laid out without hanging. No printed width was recorded for it: the `all3` run's layout did
+  not finish, and the isolation run records only whether the layout finished. Whether it ran past
+  the margin was not read.
+- Under `georgia` and `lh16` alone, no table or row crossed a limit the estimate placed on the
+  other side, but the margins shrank: under `georgia`, table 5 needs 579 of 589 px.
+
+The rows chef split, row 5 of tables 5, 6 and 8 under every typography, were all too tall in the
+browser too. Every one printed split across pages wherever the layout finished.
 
 ## What the reports already do, which chef takes over
 
@@ -771,3 +916,10 @@ a time.
   fixed=1`, `kableExtra fixed=1`, `kableExtra wrap=1` and `kableExtra wrap=1 avoid=1`. #10 added
   three on 2026-11-16: `kableExtra font=11 ncol=11`, `kableExtra ncol=10` and
   `kableExtra font=10 ncol=12`.
+- The browser-fit probe (#47) ran on one machine, one Chrome (158, headless, macOS), one paged.js
+  (0.1.43, pagedown 0.25) and one font other than Helvetica (Georgia), with the eight tables of
+  `probe_row_height.R` only. Its offscreen boxes sit straight in the document's body, so a
+  report's rule that styles a table through its ancestors (`.section table`) would not reach the
+  clone. It reads the `@page` box of a right-hand page, so a report with other margins on its
+  first or left pages, or a named page for a landscape table, was not covered. A layout that had
+  not finished after 120 s is recorded as hung; one run each.
