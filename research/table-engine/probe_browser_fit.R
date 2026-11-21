@@ -180,7 +180,7 @@ estimate <- function(i, ty) {
   px <- chf_font_px(cases$font[i])
   wrap <- grepl("chf-kable-wrap", paste(html, collapse = "\n"), fixed = TRUE)
   w <- chf_kable_width(html, px)
-  h <- chf_kable_height(html, px, pg$w, wrap)
+  h <- chf_kable_height(html, px, pg$w)
   list(wrap = wrap, table = w[["table"]], page = w[["page"]], head = h$head, rows = h$rows,
        caption = h$caption)
 }

@@ -940,9 +940,10 @@ test_that("a row's height is within a line of Chrome's, laid out alone with the 
   check(tall_tab(1), 9, 726.62, 38.06)
   check(pscis_9(tall_tab(1)), 12, 890.84, 49.78)
   check(pscis_9(tall_tab(2)), 9, 574.69, 38.06)
-  # Marked too wide at 12 px: any word breaks, and the header grows with the tall cell.
-  check(tall_tab(1), 12, 360.66, 205.72)
-  check(tall_tab(3), 12, 968.81, 299.28)
+  # Marked too wide at 12 px: any word breaks, every column holds its 2.5 em floor (#50), and the
+  # comment's column takes the rest of the width.
+  check(tall_tab(1), 12, 890.84, 112.16)
+  check(tall_tab(3), 12, 2481.41, 112.16)
 })
 
 test_that("rows that hung split and rows that printed stay whole, as the probes saw", {
