@@ -529,8 +529,14 @@ chf_style_cells <- function(html, cols, style = NULL, head = FALSE, body = TRUE)
       m <- regexec(own, new, perl = TRUE)
       p <- regmatches(new, m)[[1]]
       # A declaration the cell's own style leaves unterminated would swallow chef's, and the
-      # browser would drop both; a style ending in `;` is joined as column_spec() joins it.
-      sep <- if (nzchar(trimws(p[4])) && !grepl(";[[:space:]]*$", p[4])) "; " else ""
+      # browser would drop both; a style ending in `;` is joined as column_spec() joins it. The
+      # value is read decoded, as the browser reads it: `&quot;` ends in `;` only as text.
+      own_style <- if (grepl("&", p[4], fixed = TRUE)) {
+        xml2::xml_text(xml2::read_html(paste0("<p>", p[4], "</p>")))
+      } else {
+        p[4]
+      }
+      sep <- if (nzchar(trimws(own_style)) && !grepl(";[[:space:]]*$", own_style)) "; " else ""
       paste0(substring(new, 1, m[[1]][1] - 1), p[2], p[3], p[4], sep, chf_html_attr(style), p[3],
              substring(new, m[[1]][1] + attr(m[[1]], "match.length")[1]))
     } else {

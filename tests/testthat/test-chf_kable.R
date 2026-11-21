@@ -320,6 +320,13 @@ test_that("cells are styled by position, past nested tables and the footer", {
   o <- chf_style_cells(open, 1:2, style = "min-width: 1px; ")
   expect_match(o, "style=\"color:red; min-width: 1px; \">q", fixed = TRUE)
   expect_match(o, "style=\" min-width: 1px; \">r", fixed = TRUE)
+  # The style is read decoded, as the browser reads it: one ending in an entity such as &quot;
+  # is still unterminated.
+  quoted <- paste0("<table><tbody><tr><td style=\"font-family:'Segoe UI',&quot;Gill Sans&quot;\">q</td>",
+                   "<td style=\"a:b&#59;\">r</td></tr></tbody></table>")
+  o <- chf_style_cells(quoted, 1:2, style = "min-width: 1px; ")
+  expect_match(o, "&quot;Gill Sans&quot;; min-width: 1px; \">q", fixed = TRUE)
+  expect_match(o, "a:b&#59;min-width: 1px; \">r", fixed = TRUE)
   # No column, no style, or a table with no body changes nothing.
   expect_identical(chf_style_cells(html, integer(), style = "z; "), html)
   expect_identical(chf_style_cells(html, 2), html)

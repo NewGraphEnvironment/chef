@@ -15,3 +15,4 @@
 - /code-check branch round 1: 1 finding (a style attribute over two lines or in capitals got a second style attribute); fixed with (?is), cls argument dropped as unused, width_min = NULL writes nothing; Phase 1 text corrected
 - /code-check branch round 2: Clean; closed one case it noted (col_width_min with width_min = NULL now takes chef's floor on body cells)
 - /code-check branch round 3: 1 finding inside round 1's fix (an existing style with no closing ';' swallowed chef's declaration); fixed with a separator, and the estimate reads min-width per declaration in any case, without !important; round 3 enumerated the mechanism's reach (9 matchers, 8 agreements)
+- /code-check branch round 4: enumeration complete (19 pattern calls, 10 agreements); 1 finding inside round 3's fix (the separator check read the entity-encoded style, so one ending in &quot; looked closed); fixed by reading the style decoded, as the browser does
