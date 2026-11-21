@@ -47,3 +47,30 @@ After #45, which supplies the line-height option, and so after #41.
 
 | Error | Resolution |
 |-------|------------|
+
+## Phase 1: the candidate scales, printed (2026-11-21)
+
+`research/table-engine/probe_type_scale.R`; numbers in `results_type_scale.csv` and
+`results_type_scale_web.csv`, pictures in `out/type_scale/`.
+
+- **Word boxes**: `pdftotext -bbox` box height is the point size exactly (9.997, 12.000, 6.750 for
+  10 pt, 16 px, 9 px in Chrome's PDF). The issue's "1.6 × pt" was from another reader;
+  `pdftools::pdf_data()` rounds heights to whole numbers (9, 11, 6), too coarse. Each scale
+  printed at exactly the sizes set: today 6.75 pt table / 12 pt caption; A 7.5 / 9; B 8.25 / 9;
+  C 9 / 10; body 10 in all.
+- **The 13-column test table fits only up to about 9.75 px.** chef's width estimate (min-content
+  of header with widest row): 545 px at 9, 572 at 9.5, 586 at 9.75, 600 at 10, 654 at 11, 709 at
+  12, of the 589 px text block. The 9-column cut needs 395-514 px, fitting at every candidate.
+  So A, B and C all mark the 13-column table `chf-kable-wrap`: words break mid-word
+  ("Structur/e", "crossi/ng id") on every page.
+- **Wrap plus long rows prints columns one letter wide.** Under B (page 14) the last rows of the
+  13-column table, with long comments, printed with every column but the comment one or two
+  characters wide. `overflow-wrap: anywhere` makes each column's min-content one character, and
+  paged.js lays out each page's rows on their own, so a page of a few long-comment rows gives the
+  comment all the width. It is #10's wrap rule, not the scale, though a larger scale is what
+  brings it on. To be filed as its own issue.
+- **Web**: bookdown::gitbook sets no caption size. With kableExtra's inline size removed, the
+  caption inherits the table's 11 px (body 16 px); with it, 16 px. So on the web, removing the
+  override without a chef rule shrinks the caption below the table's own text size.
+- Page count of the 13-column table: today 14 pages, A 9, B 12, C 14. A is shorter because
+  wrapping narrows the columns, not because the type is smaller.
