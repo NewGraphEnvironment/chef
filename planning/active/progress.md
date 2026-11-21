@@ -6,3 +6,5 @@
 - Created branch `54-backlog-move-2-column-widths-col-width-m` off origin/scaffold
 - Scaffolded PWF baseline from issue #54 with approved phases
 - Next: start Phase 1
+- Plan review returned (spawned 08:33Z); findings and verdicts in `review-54.md`, corrections folded into `task_plan.md`
+- Phase 1: failing tests for #41 (four shapes, identity with column_spec, walker) and #50 (pick, floor cap, col_width_min column, stylesheet, done-when print test); all red on scaffold for the reported reasons

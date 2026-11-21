@@ -31,7 +31,15 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 - `probe_row_height.R` records each column's laid-out width in Chrome, so it can show whether `min-width` on the cells is honoured.
 - Two row-height test expectations (tall_tab(1) and tall_tab(3) at 12 px) were measured under the every-cell wrap rule and must be re-measured.
 
+## Phase 1 control run on scaffold code (2026-11-21)
+
+- The full test table at 11 px: 14 pages; the last page holds rows 119 and 120 alone (premise holds on scaffold), and pages 10 to 14 hold no whole id, since ids break mid-number.
+- Header extents on that page, in pt: stream crossing id 10, stream name 7, road name 8, assessment date 9, crossing type desc 10, diameter or span 9, length or width 9, outlet drop 5, culvert slope 7, final score 7, barrier result description 10, habitat value desc 9, assessment comment 86. The 15 pt threshold fails every collapsed column.
+- The #41 shapes fail inside column_spec() (`subscript out of bounds` first); the identity guard passes on scaffold, as a regression guard should.
+- The Plan review (`review-54.md`) was folded into the plan; one finding was disproved by probe (the two-body fixture counts 3 columns).
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
+| Print test: header words read in order did not spell the labels (`bahocrri...`) | poppler reads a line at a time across the columns; group word boxes by horizontal overlap, then join groups left to right until they spell each label |
