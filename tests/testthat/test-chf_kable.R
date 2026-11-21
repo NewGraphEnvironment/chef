@@ -254,6 +254,8 @@ test_that("on a table column_spec() can style, col_width_min writes what it writ
   rownames(three) <- c("r1", "r2")
   # A cell's own <td> under escape = FALSE starts a cell kable() gave no style.
   bare <- data.frame(a = c("<td>q", "y"), b = 1:2)
+  # A cell's own style over two lines, which column_spec() merges into.
+  multi <- data.frame(a = c("<td style=\"color:red;\n x:y;\">q", "y"), b = 1:2)
   same <- function(a, b, info) {
     expect_identical(as.character(xml2::read_html(paste(a, collapse = "\n"))),
                      as.character(xml2::read_html(paste(b, collapse = "\n"))), info = info)
@@ -263,7 +265,8 @@ test_that("on a table column_spec() can style, col_width_min writes what it writ
     plain = list(dat = three, cols = c(2, 4), args = list()),
     footnote = list(dat = three, cols = c(2, 4), args = list(footnote_text = "Measured in 2019.")),
     marker = list(dat = three, cols = 3, args = list()),
-    bare = list(dat = bare, cols = 2, args = list(escape = FALSE))
+    bare = list(dat = bare, cols = 2, args = list(escape = FALSE)),
+    multi = list(dat = multi, cols = 2, args = list(escape = FALSE))
   )
   for (nm in names(cases)) {
     s <- cases[[nm]]
@@ -275,6 +278,8 @@ test_that("on a table column_spec() can style, col_width_min writes what it writ
   }
   expect_match(chf_kable(bare, escape = FALSE, scroll = FALSE, col_width_min = 2),
                "<td style=\"min-width: 1.0in; \">q", fixed = TRUE)
+  # width_min = NULL writes no min-width, as column_spec() writes none.
+  expect_no_match(chf_kable(three, scroll = FALSE, col_width_min = 2, width_min = NULL), "min-width")
 })
 
 # chef styles cells by column with a walker over the table's tags: the table that holds the rows,
@@ -288,27 +293,32 @@ test_that("cells are styled by position, past nested tables and the footer", {
     "<tr><td><table><tr><td>in1</td><td>in2</td></tr></table></td><td style='y;'>b2</td><td>c2</td></tr>\n",
     "</tbody><tfoot><tr><td>f</td><td>g</td></tr></tfoot></table>"
   )
-  x <- chf_style_cells(html, 2, style = "min-width: 1px; ", cls = "k")
-  expect_match(x, "<td style='y;min-width: 1px; ' class=\"k\">b2", fixed = TRUE)
-  expect_identical(lengths(regmatches(x, gregexpr("min-width", x))), 2L)
-  # The spanning cell's own column is the second cell of its row, c1.
-  x <- chf_style_cells(html, 2, cls = "k")
-  expect_match(x, "<td colspan=\"2\">ab</td><td class=\"k\">c1</td>", fixed = TRUE)
-  expect_identical(lengths(regmatches(x, gregexpr("class=\"k\"", x))), 2L)
-  h <- chf_style_cells(html, c(2, 3), cls = "k", head = TRUE)
-  expect_match(h, "<th style=\"x;\" class=\"k\">b</th><th class=\"k\">c</th>", fixed = TRUE)
+  n_min <- function(x) lengths(regmatches(x, gregexpr("min-width", x)))
+  x <- chf_style_cells(html, 2, style = "min-width: 1px; ")
+  # The spanning cell's own column is the first, so the second cell of its row is c1.
+  expect_match(x, "<td colspan=\"2\">ab</td><td style=\"min-width: 1px; \">c1</td>", fixed = TRUE)
+  expect_match(x, "<td style='y;min-width: 1px; '>b2", fixed = TRUE)
+  expect_identical(n_min(x), 2L)
+  h <- chf_style_cells(html, c(2, 3), style = "min-width: 1px; ", head = TRUE)
+  expect_match(h, "<th style=\"x;min-width: 1px; \">b</th><th style=\"min-width: 1px; \">c</th>",
+               fixed = TRUE)
   expect_match(h, "<td>in2</td>", fixed = TRUE)
   expect_match(h, "<td>g</td>", fixed = TRUE)
-  # A cell with no style gains one; a cell directly under a second tbody counts from 1.
-  expect_match(chf_style_cells(html, 3, style = "min-width: 1px; "),
-               "<td style=\"min-width: 1px; \">c2", fixed = TRUE)
+  expect_identical(n_min(chf_style_cells(html, 2, style = "min-width: 1px; ", head = TRUE, body = FALSE)), 1L)
+  # A cell directly under a second tbody counts from 1.
   two <- "<table><tbody><tr><td>a</td><td>b</td></tr></tbody><tbody><td>c</td><td>d</td></tbody></table>"
-  expect_match(chf_style_cells(two, 2, cls = "k"), "<td>c</td><td class=\"k\">d", fixed = TRUE)
-  # A cell that already has a class gains one; no column, or a table with no body, changes nothing.
-  expect_match(chf_style_cells(sub("<td>c1", "<td class=\"q\">c1", html), 2, cls = "k"),
-               "class=\"q k\">c1", fixed = TRUE)
-  expect_identical(chf_style_cells(html, integer(), cls = "k"), html)
-  expect_identical(chf_style_cells("<table><tr><td>a</td></tr></table>", 1, cls = "k"),
+  expect_match(chf_style_cells(two, 2, style = "z; "), "<td>c</td><td style=\"z; \">d", fixed = TRUE)
+  # A style attribute over two lines, or written in capitals, takes the declaration: a second
+  # style attribute would be dropped by the browser.
+  odd <- "<table><tbody><tr><td style=\"color:red;\n x:y;\">q</td><td STYLE=\"a:b;\">r</td></tr></tbody></table>"
+  o <- chf_style_cells(odd, 1:2, style = "min-width: 1px; ")
+  expect_match(o, "x:y;min-width: 1px; \">q", fixed = TRUE)
+  expect_match(o, "STYLE=\"a:b;min-width: 1px; \">r", fixed = TRUE)
+  expect_identical(lengths(regmatches(o, gregexpr("style=", o, ignore.case = TRUE))), 2L)
+  # No column, no style, or a table with no body changes nothing.
+  expect_identical(chf_style_cells(html, integer(), style = "z; "), html)
+  expect_identical(chf_style_cells(html, 2), html)
+  expect_identical(chf_style_cells("<table><tr><td>a</td></tr></table>", 1, style = "z; "),
                    "<table><tr><td>a</td></tr></table>")
 })
 

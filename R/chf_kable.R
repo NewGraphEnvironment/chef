@@ -204,7 +204,9 @@ chf_kable <- function(dat,
   # On an HTML table chef writes the min-width itself, as column_spec() writes it, since
   # column_spec() stops on tables chef otherwise prints (#41); a LaTeX table still takes it there.
   if (!is.null(col_width_min) && identical(attr(out, "format"), "html")) {
-    out[] <- chf_style_cells(out, col_width_min, style = paste0("min-width: ", width_min, "; "))
+    # column_spec() writes nothing for width_min = NULL; NULL style leaves the table as it is.
+    out[] <- chf_style_cells(out, col_width_min,
+                             style = if (!is.null(width_min)) paste0("min-width: ", width_min, "; "))
   } else if (!is.null(col_width_min)) {
     out <- kableExtra::column_spec(out, column = col_width_min, width_min = width_min)
   }
@@ -469,9 +471,9 @@ chf_mark_rows <- function(html, rows, cls) {
   x
 }
 
-# Add `style` (CSS declarations, appended to the cell's own) and `cls` (a class) to the cells at the
-# columns `cols` of the table in `html` that holds the rows: the cells of its body rows where `body`,
-# and of its header rows where `head`. A column is the cell's position among its row's cells, as kableExtra's
+# Add `style` (CSS declarations, appended to the cell's own style attribute, in either quote or
+# case and over any number of lines) to the cells at the columns `cols` of the table in `html` that
+# holds the rows: the cells of its body rows where `body`, and of its header rows where `head`. A column is the cell's position among its row's cells, as kableExtra's
 # column_spec(), chf_kable_ncol() and chf_kable_cells() count it, so a cell spanning columns is the
 # one it starts in and a cell written by another cell under escape = FALSE is a column of its own.
 # The table starts at the first <thead> or <tbody> in `html`: a caption of several pieces makes
@@ -480,10 +482,10 @@ chf_mark_rows <- function(html, rows, cls) {
 # <tbody>, since a row the browser opens itself has none. A cell with no style attribute gets one,
 # as column_spec() writes it. kableExtra 1.4.0's column_spec() stops on a table with no body rows, a
 # caption of several pieces, a body row with no cells and a second body (#41); this styles them.
-chf_style_cells <- function(html, cols, style = NULL, cls = NULL, head = FALSE, body = TRUE) {
+chf_style_cells <- function(html, cols, style = NULL, head = FALSE, body = TRUE) {
   x <- paste(html, collapse = "\n")
   start <- regexpr("<(thead|tbody)\\b[^>]*>", x, perl = TRUE, ignore.case = TRUE)
-  if (start < 0 || length(cols) == 0 || (is.null(style) && is.null(cls)) || !(head || body)) {
+  if (start < 0 || length(cols) == 0 || is.null(style) || !(head || body)) {
     return(x)
   }
   tags <- gregexpr("<(/?)(table|thead|tbody|tfoot|tr|th|td)\\b[^>]*>", substring(x, start), perl = TRUE,
@@ -519,24 +521,16 @@ chf_style_cells <- function(html, cols, style = NULL, cls = NULL, head = FALSE, 
   for (j in rev(hits)) {
     at <- start + tags[j] - 1
     new <- substring(x, at, at + len[j] - 1)
-    if (!is.null(style)) {
-      own <- "(\\sstyle\\s*=\\s*)([\"'])(.*?)\\2"
-      new <- if (grepl(own, new, perl = TRUE)) {
-        # A function replacement, so a backslash or & in the style is not read as a reference.
-        m <- regexec(own, new, perl = TRUE)
-        p <- regmatches(new, m)[[1]]
-        paste0(substring(new, 1, m[[1]][1] - 1), p[2], p[3], p[4], chf_html_attr(style), p[3],
-               substring(new, m[[1]][1] + attr(m[[1]], "match.length")[1]))
-      } else {
-        sub(">$", paste0(" style=\"", gsub("\\\\", "\\\\\\\\", chf_html_attr(style)), "\">"), new)
-      }
-    }
-    if (!is.null(cls)) {
-      new <- if (grepl("\\sclass=\"", new)) {
-        sub("(\\sclass=\")([^\"]*)\"", paste0("\\1\\2 ", cls, "\""), new)
-      } else {
-        sub(">$", paste0(" class=\"", cls, "\">"), new)
-      }
+    # An attribute name in any case, and a value over any number of lines.
+    own <- "(?is)(\\sstyle\\s*=\\s*)([\"'])(.*?)\\2"
+    new <- if (grepl(own, new, perl = TRUE)) {
+      # Pasted, not a replacement string, so a backslash in the style is not read as a reference.
+      m <- regexec(own, new, perl = TRUE)
+      p <- regmatches(new, m)[[1]]
+      paste0(substring(new, 1, m[[1]][1] - 1), p[2], p[3], p[4], chf_html_attr(style), p[3],
+             substring(new, m[[1]][1] + attr(m[[1]], "match.length")[1]))
+    } else {
+      paste0(sub(">$", "", new), " style=\"", chf_html_attr(style), "\">")
     }
     x <- paste0(substring(x, 1, at - 1), new, substring(x, at + len[j]))
   }

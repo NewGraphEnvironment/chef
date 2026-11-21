@@ -40,11 +40,11 @@ Decided by the owner on 2026-11-21, by AskUserQuestion at `/planning-init 54`.
   - an `escape = FALSE` body row with no cells;
   - an `escape = FALSE` cell that writes `</tbody><tbody>`.
 - [x] #41: chef's own `min-width` output is identical to the HTML of `kableExtra::column_spec(width_min = )` (the regression guard for existing callers), on a plain table and on a table with a footnote, row names, a list-marker cell and a cell with no style (the last two added by the Plan review).
-- [x] #50 unit: the 13-column test table at 11 px in paged output.
-  - It picks a strict subset of the columns, and stream crossing id is not among them.
-  - Every cell of a picked column, `th` and `td`, carries the class and `min-width`; unpicked cells carry neither.
-  - For a table with very many columns, the floors still fit the text block.
-- [x] #50 stylesheet: `.chf-kable-wrap` no longer sets `overflow-wrap` on every cell; the rule applies to `chf-kable-break` cells only.
+- [x] #50 unit tests, written for the pick and rewritten when the floor replaced it in Phase 3:
+  - every header and body cell of the 13-column table at 11 px carries the 2.5 em floor, and the floors fit;
+  - for a table with very many columns, the floor narrows until it fits;
+  - a `col_width_min` column keeps the caller's minimum on its body cells.
+- [x] #50 stylesheet: the every-cell `overflow-wrap` rule stays (the class-scoped rule went with the pick).
 - [x] #50 print test, the issue's done-when. Print the 13-column table at 11 px with two long-comment rows alone on its last page.
   - First assert the premise: of all the rows, only those two have their comment's opening words on the last table page. Ids break mid-number on `scaffold`, so they cannot carry the premise (Plan review).
   - Then take the header's word boxes on that page, from the top margin down to the first comment's opening word. Assign them to the 13 labels in reading order, asserting that their text joins to the labels'. Expect each label's extent to be at least a threshold in pt, set between the widest collapsed group measured on `scaffold` and the floor (15 pt to start).
