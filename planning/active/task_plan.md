@@ -46,9 +46,9 @@ What the exploration found:
 
 ## Phase 4: The README (#44)
 
-- [ ] `README.Rmd` → `README.md` (`devtools::build_readme()`, `always_allow_html: true`), in `readme.md`'s order: name, hex sticker (`man/figures/logo.png`), lifecycle badge (experimental), tagline; an opening on what chef is and why; the paged figure from Phase 2; installation (`pak::pak("NewGraphEnvironment/chef")`), saying functions change between releases; a short `chf_kable()` example with its real output; Learn more, linking the article; License
-- [ ] The tagline, the `DESCRIPTION` Title/Description and the GitHub About text say the same thing; set the repo homepage to the site URL (`gh repo edit`)
-- [ ] `.Rbuildignore`: `^README\.Rmd$`
+- [x] `README.Rmd` → `README.md` (`devtools::build_readme()`, `always_allow_html: true`), in `readme.md`'s order: name, hex sticker (`man/figures/logo.png`), lifecycle badge (experimental), tagline; an opening on what chef is and why; the paged figure from Phase 2; installation (`pak::pak("NewGraphEnvironment/chef")`), saying functions change between releases; a short `chf_kable()` example with its real output; Learn more, linking the article; License
+- [x] The tagline, the `DESCRIPTION` Title/Description and the GitHub About text say the same thing; set the repo homepage to the site URL (`gh repo edit`)
+- [x] `.Rbuildignore`: `^README\.Rmd$`
 
 ## Phase 5: Deploy and verify, then the PR
 
