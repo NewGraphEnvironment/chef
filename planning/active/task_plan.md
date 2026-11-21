@@ -39,20 +39,26 @@ Approved by the owner at the plan gate, 2026-11-20 (the plan as presented, recom
 - [x] For each candidate the probe records the PDF's word-box heights for body, table and caption (pdftools; height = 1.6 × pt), its page count, and how many tables and rows chef marks wrap or split. These go in `research/table-engine/results_type_scale.csv`. It also writes a `browser_fit` check of the same tables, so the pick is judged on fit as well as looks. (Done as a fit check on the print itself instead: the right edge of the table's words against the text block, and chef's wrap and split marks; plus chef's width estimate per size in findings.md.)
 - [x] PNGs: the first table page and one mid-table page for each candidate, joined side by side with magick, saved to `research/table-engine/out/type_scale/`.
 - [x] Web: render the gitbook with the override stripped and record the caption size the theme gives. This answers the issue's open question 1.
-- [ ] Send the PNGs to the owner and ask which scale, and whether the web caption takes chef's rule or is left to the theme. Record the answer in `task_plan.md`.
+- [x] Send the PNGs to the owner and ask which scale, and whether the web caption takes chef's rule or is left to the theme. Record the answer in `task_plan.md`.
+
+**Owner's answer, 2026-11-21:** table text stays **9 px** (6.75 pt), so a 13-column table prints
+unbroken (it wraps from ~9.75 px); caption **9 pt bold**; line height **1.3, set by chef**. The
+**web keeps today's caption** (kableExtra's 16 px): the override is removed in the paged PDF only.
+Plan review (`review-46.md`) folded into Phase 2 below.
 
 ## Phase 2: Ship the chosen scale
-- [ ] `R/chf_font.R`: the paged default becomes the chosen px. The web default stays 11.
-- [ ] `R/chf_kable.R`: in every output, remove kableExtra's `font-size: initial !important` from the caption tag(s), including the outer tables a multi-piece caption makes.
-- [ ] `inst/chf_kable/chf_kable.css`: a zero-specificity rule, `:where(.chf-kable) > caption`, for the caption's size and weight, plus the table's and caption's line height. Paged only, through a class `chf_kable()` adds in paged output, unless the owner's web answer says otherwise.
-- [ ] The height estimate follows the scale. One internal constant for line height and caption px and weight replaces `:322`, `:527`, `:664-665` and `:686`. Caption words are measured in bold where the caption is bold. `chf_kable_height()` takes a `line_height` argument, default chef's, and the 1.3-era Chrome tests pass 1.3 explicitly.
-- [ ] Tests: unit tests for no `initial !important` in the caption, the `chf_font()` default, and the estimate's caption height at the new size. A render test whose PDF word boxes show table text and caption at the chosen sizes. A render test where a report's `caption { font-size: … }` changes a `chf_kable()` caption's size in the PDF. `render_chf_kable()` gains a `css` argument for that.
+- [ ] `R/chf_font.R`: no change to the default (9 px stays); `?chf_font` states the scale (Phase 3).
+- [ ] `R/chf_kable.R`: in the paged PDF, HTML only, after `kable_styling()` and outside `chf_kable_fit()`'s early return, and only where the kable carries `chf-kable` (review B1, G3): add `chf-kable-paged` to every `<table` tag and remove kableExtra's `font-size: initial !important` from every caption. Web, Shiny and LaTeX unchanged.
+- [ ] `inst/chf_kable/chf_kable.css`: `:where(.chf-kable-paged) > caption { font-size: 9pt; font-weight: bold; line-height: 1.3 }` (zero specificity, so a report's `caption` rule wins), and `.chf-kable-paged th, .chf-kable-paged td { line-height: 1.3 }` (normal specificity, so a report's body line height no longer reaches the table). A comment: no `+` or `-of-type` in these selectors, which paged.js rewrites (review A1).
+- [ ] The height estimate reads one internal `chf_kable_type()` (line height 1.3, caption 12 px, bold) at `:322`, `:527`, `:664-665`, `:686`; caption words measured bold. Tests measured at 16 px normal (`test-chf_kable.R:825-839`, `:891-901`, the low-caption render fixtures) mock it back to 16 px normal or are re-measured (review G1).
+- [ ] Tests: unit tests for the paged class and no override in paged HTML (nested caption: every piece), web and LaTeX output unchanged, a pipe kable left alone, and the estimate's caption at 12 px bold. Render tests: the PDF prints the caption at 9 pt bold and table text at 6.75 pt with no report rule (chef's rule survived paged.js), and a report's `caption { font-size: 14pt }` wins. `render_chf_kable()` gains a `css` argument (review AC1, AC2).
 
 ## Phase 3: Document and record
-- [ ] `?chf_font` states the scale and why, and the line-height limit in `?chf_kable` is updated (tables now take chef's line height). Then `devtools::document()`.
+- [ ] `?chf_font` states the scale and why, and the line-height limit in `?chf_kable` is updated (tables now take chef's line height; a report rule on `caption`, `td` or `table` overrides chef's size or line height while the estimate reads chef's; a report that pipes into `kable_styling(font_size =)` puts kableExtra's caption size back). Then `devtools::document()`.
 - [ ] NEWS: the paged defaults changed (table size, caption size and weight, table line height), and a report's caption rule now applies.
-- [ ] `research/table-engine.md`: a "Type scale (#46)" section with the measurements and the chosen scale. Add the issue to the header line and the probe to `research/README.md` if it is indexed there.
+- [ ] `research/table-engine.md`: a "Type scale (#46)" section with the measurements and the chosen scale, and that the probe's split marks read high under A and B. Add the issue to the header line and the probe to `research/README.md` if it is indexed there.
 - [ ] Edit #45's body to say what changed for tables (gate decision 1). Note on #48 that `probe_type_scale.R` exists.
+- [ ] File the collapsed-columns defect (wrap with long rows prints columns one letter wide; findings, Phase 1) as its own issue.
 
 ## Validation
 - [ ] Tests pass (`devtools::test()`, with render and print tests run locally with Chrome)
