@@ -101,7 +101,7 @@ Decided by the owner on 2026-11-21, by AskUserQuestion at `/planning-init 54`.
 - [x] `lintr::lint_package()` shows no new lint against `origin/scaffold` (none on either). `pkgdown::check_pkgdown()` stops the same way on `scaffold` ("url is missing" in `_pkgdown.yml`, Pages off while private), and this branch adds no export.
 - [x] `/code-check branch`: 5 rounds, ended on an enumeration (`review-verdict.md`); rounds 3 and 4 each found a defect inside the previous fix.
 - [x] PWF checkboxes match the landed work.
-- [ ] `/planning-archive` on completion, then `/gh-pr-push` into `scaffold`.
+- [x] `/planning-archive` on completion, then `/gh-pr-push` into `scaffold`.
 
 How each change is proved:
 - **#41:** a test for each failing shape, and byte-for-byte identity with kableExtra's output on a plain table.
