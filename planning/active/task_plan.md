@@ -34,8 +34,8 @@ What the exploration found:
 
 ## Phase 2: The paged figure (#44)
 
-- [ ] `data-raw/vignette_paged.R`: `pkgload::load_all()` on the source tree, then source `tests/testthat/helper-render.R` and print the PSCIS table through `render_chf_kable(fmt = "paged")`. Before writing anything it stops if any row id is missing from the PDF text (`output_text()`), or if `rows_split()` is not 0. It then writes the first pages as PNGs with `pdftools::pdf_convert()` to `vignettes/figures/`, page 1 again as `man/figures/README-paged.png`, and a provenance file (commit sha, UTC date, chef version) that the article prints. It refuses a dirty tree, so the sha names what was built.
-- [ ] Verify: run it, read each PNG at its published width (about 700 px), and keep the files small
+- [x] `data-raw/vignette_paged.R`: `pkgload::load_all()` on the source tree, then source `tests/testthat/helper-render.R` and print the PSCIS table through `render_chf_kable(fmt = "paged")`. Before writing anything it stops if any row id is missing from the PDF text (`output_text()`), or if `rows_split()` is not 0. It then writes the first pages as PNGs with `pdftools::pdf_convert()` to `vignettes/figures/`, page 1 again as `man/figures/README-paged.png`, and a provenance file (commit sha, UTC date, chef version) that the article prints. It refuses a dirty tree, so the sha names what was built.
+- [x] Verify: run it, read each PNG at its published width (about 700 px), and keep the files small
 
 ## Phase 3: The Get started article (#44)
 

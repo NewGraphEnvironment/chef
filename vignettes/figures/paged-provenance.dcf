@@ -1,0 +1,7 @@
+commit: fd3dbeb0e44ed21bfa3a616bbf2ea31b7f004530
+built: 2026-11-21
+chef: 0.0.0.9000
+pagedown: 0.24
+rows: 120
+pdf_pages: 16
+table_pages: 3-16
