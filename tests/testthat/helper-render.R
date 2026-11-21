@@ -33,9 +33,12 @@ read_pscis <- function() {
 # returns its HTML, unprinted. `before` is lines of the document put between the first
 # cross-reference and the table, to place the table on its page; `toc = TRUE` gives the paged
 # PDF a table of contents; `intro = FALSE` drops the cross-reference before the table, so the
-# table follows the chapter heading. The files live until the calling test ends.
+# table follows the chapter heading. `css` is lines added to the report's stylesheet, and
+# `kable_args` text added to the chf_kable() call (", escape = FALSE"). The files live until the
+# calling test ends.
 render_chf_kable <- function(tab, fmt, print = TRUE, before = character(), toc = FALSE,
-                             intro = TRUE, env = parent.frame()) {
+                             intro = TRUE, css = character(), kable_args = "",
+                             env = parent.frame()) {
   d <- withr::local_tempdir("chef-kable-", .local_envir = env)
   saveRDS(tab, file.path(d, "tab.rds"))
   writeLines(c(
@@ -44,7 +47,8 @@ render_chf_kable <- function(tab, fmt, print = TRUE, before = character(), toc =
     if (intro) c("Table \\@ref(tab:pscis) lists the crossings.", ""),
     before,
     "```{r pscis, echo = FALSE}",
-    "chef::chf_kable(readRDS('tab.rds'), caption_text = 'PSCIS stream crossing assessments.')",
+    paste0("chef::chf_kable(readRDS('tab.rds'), caption_text = 'PSCIS stream crossing assessments.'",
+           kable_args, ")"),
     "```", "",
     "After the table: Table \\@ref(tab:pscis) again."
   ), file.path(d, "index.Rmd"))
@@ -52,7 +56,8 @@ render_chf_kable <- function(tab, fmt, print = TRUE, before = character(), toc =
   writeLines(c(
     "@page { size: 8.5in 11in; margin: 30mm; }",
     "body { font-family: Helvetica, Arial, sans-serif; font-size: 10pt; }",
-    "caption { break-inside: avoid; break-after: avoid; }"
+    "caption { break-inside: avoid; break-after: avoid; }",
+    css
   ), file.path(d, "page.css"))
   output_format <- switch(fmt,
     paged = pagedown::html_paged(css = c("default-fonts", "default-page", "default", "page.css"),

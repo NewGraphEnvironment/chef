@@ -24,6 +24,15 @@ Set the sizes once in the report's setup chunk:
 With an option unset, the size falls back to 9 for the paged PDF and 11 for the web,
 the sizes the reports pass now. A Shiny app takes the web size. \code{\link[=chf_kable]{chf_kable()}} passes the
 size to kableExtra, which reads it as pixels.
+
+The paged PDF's type scale, under the reports' 10 pt body and 11 and 12 pt headings: table
+text at 9 px (6.75 pt), its caption at 9 pt bold, and its lines 1.3 times the type size. The
+table text stays small so a wide table fits the page: the 13 columns of a PSCIS assessment
+table fit a letter page with 30 mm margins up to about 9.75 px, and a larger size lets words
+break mid-word to fit. The caption is set by chef's stylesheet, below the headings, where
+kableExtra would print it at 16 px, as large as a chapter heading
+(\code{research/table-engine.md}, "Type scale", in the source repository). A report with narrower
+tables can set a larger size.
 }
 \examples{
 # At the console, outside any knit, the web size:

@@ -26,3 +26,29 @@
 .chf-kable tbody > tr.chf-kable-split:first-child {
   break-before: auto;
 }
+
+/* chef: the type of a chf_kable() table in the paged PDF (#46), where chf_kable() adds the
+   chf-kable-paged class to every table tag and removes kableExtra's inline caption size. The
+   caption sits below the report's headings: 9 pt bold. Its whole selector sits inside :where(), so
+   the rule has no specificity at all and a report's own rule on `caption` sets it instead, loaded
+   before chef's stylesheet or after it. The cells' line height is chef's own, on the
+   class, so a report's line height on the body, or a rule on `td`, does not reach the table; chf_kable() estimates
+   row heights at it (chf_kable_type() in R/chf_kable.R holds the same numbers). No `+` or
+   `-of-type` in these selectors: paged.js rewrites such rules with a specificity of its own. */
+:where(.chf-kable-paged > caption) {
+  font-size: 9pt;
+  font-weight: bold;
+  line-height: 1.3;
+}
+
+/* The class twice and the table's parts named, (0,2,3): above kableExtra's Bootstrap table rule,
+   `.table>tbody>tr>td { line-height: 1.42857143 }` at (0,1,3), which kableExtra adds after this
+   stylesheet when a book's index.Rmd lists bookdown::gitbook first (kableExtra.html.bsTable). */
+.chf-kable-paged.chf-kable-paged > thead > tr > th,
+.chf-kable-paged.chf-kable-paged > tbody > tr > th,
+.chf-kable-paged.chf-kable-paged > tfoot > tr > th,
+.chf-kable-paged.chf-kable-paged > thead > tr > td,
+.chf-kable-paged.chf-kable-paged > tbody > tr > td,
+.chf-kable-paged.chf-kable-paged > tfoot > tr > td {
+  line-height: 1.3;
+}
