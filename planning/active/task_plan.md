@@ -26,7 +26,7 @@ What the exploration found:
 
 ## Phase 1: The site (#43)
 
-- [x] `_pkgdown.yml`: `url: https://newgraphenvironment.github.io/chef/`, and a reference index in groups: the print table (`chf_kable`), the interactive table (`chf_dt`), captions (`chf_caption`), output and type size (`chf_output`, `chf_font`)
+- [x] `_pkgdown.yml`: `url: https://www.newgraphenvironment.com/chef/` (github.io redirects there, review A2), and a reference index in groups: the print table (`chf_kable`), the interactive table (`chf_dt`), captions (`chf_caption`), output and type size (`chf_output`, `chf_font`)
 - [x] `DESCRIPTION` `URL`: the repository and the site
 - [x] `.github/workflows/pkgdown.yaml` from soul's template. Triggers: push to `main`, `scaffold` and (until Phase 5's last commit) this branch; `pull_request`; `workflow_dispatch`. The header says why `scaffold` is a trigger until the first release.
 - [x] `CLAUDE.md`'s pkgdown paragraph and `dev/dev.R` step 3: the site deploys while chef is in development
@@ -52,10 +52,16 @@ What the exploration found:
 
 ## Phase 5: Deploy and verify, then the PR
 
-- [ ] Push the branch. The branch's push run deploys to `gh-pages`; turn on Pages from `gh-pages` `/` (`gh api -X POST repos/NewGraphEnvironment/chef/pages`)
-- [ ] Verify on the served site: the deploy commit names the pushed SHA; the site URL and the article answer 200; there is no `CLAUDE.html`, no `CLAUDE.md` and no `search.json` entry from it
+- [ ] Push the branch. The branch's push run deploys to `gh-pages`; turn on Pages from `gh-pages` `/` (`gh api -X POST repos/NewGraphEnvironment/chef/pages -f "source[branch]=gh-pages" -f "source[path]=/"`)
+- [ ] `/code-check branch` runs before this push (review O1)
+- [ ] Verify on the served site (https://www.newgraphenvironment.com/chef/, followed with `curl -L`): the deploy commit names the pushed SHA; the article shows Tables 1-2 and Figures 1-2 numbered; the site URL and the article answer 200; there is no `CLAUDE.html`, no `CLAUDE.md` and no `search.json` entry from it
 - [ ] The article link goes in the report for the owner's phone review before the merge
 - [ ] Last commit: remove this branch from the push trigger
+
+## Decided during the run
+
+- 2026-11-21, owner: keep the PSCIS table in the article, README and figures, with no NOTICE (#58).
+- Review folded in: `planning/active/review-53.md`.
 
 ## Owed at the end (reported, done after merge)
 

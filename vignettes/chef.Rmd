@@ -3,6 +3,8 @@ title: "Get started with chef"
 output:
   bookdown::html_vignette2:
     number_sections: false
+pkgdown:
+  as_is: true
 vignette: >
   %\VignetteIndexEntry{Get started with chef}
   %\VignetteEngine{knitr::rmarkdown}
@@ -14,9 +16,15 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 library(chef)
 ```
 
+```{css, echo = FALSE}
+/* Bootstrap 5, which this site uses, puts a caption below its table, out of sight at the end of
+   the scroll box. Remove once chef's stylesheet sets it (chef#60). */
+table.chf-kable > caption { caption-side: top; }
+```
+
 chef lets a report define each table once and serve it to every place the report is read.
-One `chf_kable()` call prints a numbered table in the paged PDF, keeping every row whole and
-the caption with it, and shows the same table in the web book. `chf_dt()` gives the web book
+One `chf_kable()` call prints a numbered table in the paged PDF, keeping its rows whole across
+pages and its caption with it, and shows the same table in the web book. `chf_dt()` gives the web book
 and Shiny an interactive table, to filter, sort and export, from the same data. A report
 stops keeping a second copy of each table, and a switch rewritten before each build, for
 each output.
@@ -77,11 +85,15 @@ All `r nrow(crossings)` rows print, on `r n_pages` pages. The pages were built b
 `r prov[, "pagedown"]`. That script stops before writing a page if any row is missing from
 the PDF or any row splits across pages.
 
+```{r paged-files, include = FALSE}
+stopifnot(length(list.files("figures", "^paged-[0-9]+[.]png$")) == 2)
+```
+
 ## How do I give the web book an interactive table?
 
 `chf_dt()` builds an interactive table with [DT](https://rstudio.github.io/DT/): a filter box
 above each column, Excel and CSV buttons that export the rows the filters leave, and the first
-column frozen while the rest scroll sideways. Given `caption_text` in a bookdown knit, it
+three columns frozen while the rest scroll sideways. Given `caption_text` in a bookdown knit, it
 writes a caption bookdown numbers.
 
 ```{r dt}
@@ -94,16 +106,17 @@ of its own and name the table's chunk as its `label`.
 ## How does a report choose a table for each output?
 
 `chf_output()` reads from the knit whether a chunk is rendering the paged PDF, the web book or
-a Shiny app, so a report needs no switch of its own. A report puts the interactive table in
-the web book and the print table in the paged PDF:
+a Shiny app, so a report needs no switch of its own. One chunk puts the print table in the
+paged PDF and the interactive table everywhere else, under one label, so `\@ref(tab:crossings)`
+refers to whichever table the output shows:
 
 ````markdown
-```{r crossings, eval = chef::chf_output() != "paged"}`r ''`
-chef::chf_dt(crossings, caption_text = "PSCIS stream crossing assessments.")
-```
-
-```{r crossings-print, eval = chef::chf_output() == "paged"}`r ''`
-chef::chf_kable(crossings, caption_text = "PSCIS stream crossing assessments.")
+```{r crossings}`r ''`
+if (chef::chf_output() == "paged") {
+  chef::chf_kable(crossings, caption_text = "PSCIS stream crossing assessments.")
+} else {
+  chef::chf_dt(crossings, caption_text = "PSCIS stream crossing assessments.")
+}
 ```
 ````
 
@@ -119,6 +132,14 @@ At the console, outside any knit, both read as the web:
 ```{r output}
 chf_output()
 chf_font()
+```
+
+```{r font-check, include = FALSE}
+stopifnot(chf_font() == 11)
+old <- knitr::opts_knit$get("is.paged.js")
+knitr::opts_knit$set(is.paged.js = TRUE)
+stopifnot(chf_output() == "paged", chf_font() == 9)
+knitr::opts_knit$set(is.paged.js = old)
 ```
 
 In a Shiny app, return the interactive table from `DT::renderDT()` with `server = FALSE`, so
@@ -153,5 +174,4 @@ Each limit is described in full in `?chf_kable`.
 - A chunk with `cache = TRUE` read back from the cache brings no stylesheet or script, so its
   rows can split again.
 
-The crossings are from the BC Data Catalogue (`WHSE_FISH.PSCIS_ASSESSMENT_SVW`) and contain
-information licensed under the Open Government Licence – British Columbia.
+The crossings are from PSCIS on the BC Data Catalogue (`WHSE_FISH.PSCIS_ASSESSMENT_SVW`).

@@ -11,7 +11,7 @@ Description: One table definition rendered to each place a report is read:
     formats and interactive filtering and export where the output supports
     them. Under active development.
 License: MIT + file LICENSE
-URL: https://github.com/NewGraphEnvironment/chef, https://newgraphenvironment.github.io/chef/
+URL: https://github.com/NewGraphEnvironment/chef, https://www.newgraphenvironment.com/chef/
 BugReports: https://github.com/NewGraphEnvironment/chef/issues
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)

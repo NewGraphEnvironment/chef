@@ -23,3 +23,12 @@
 - Dropped `\@ref(tab:)` cross-references from the prose: under pkgdown they print as literal text (`r-packages.md`). Gave each paged page its own figure chunk, because one chunk with two images numbered both under one caption.
 - `rmarkdown::render()` after `load_all()`: Tables 1 and 2 and Figures 1 and 2 are numbered, and the provenance sentence names fd3dbeb. The R CMD check build waits for the validation run.
 - `VignetteBuilder: knitr`; `.gitignore` gains `inst/doc`, `/doc/`, `/Meta/`.
+
+### Plan review folded in (`review-53.md`)
+
+- `pkgdown: as_is: true`: without it, pkgdown's html_document numbered no caption on the site (measured: 0 "Table N:").
+- The site URL is the www domain; github.io answers with a 301.
+- Article fixes: three frozen columns, one if/else chunk under one label, `stopifnot()` for 2 figures and font sizes 9 and 11, rows kept whole "across pages", the OGL claim dropped (#58: owner keeps PSCIS, no NOTICE).
+- The figure script uses `ids_missing()`. `.Rbuildignore` gains `^doc$`, `^Meta$`, `^README\.Rmd$`.
+- Filed #60: under Bootstrap 5 the kable caption prints below the table, out of sight in the scroll box. The article sets `caption-side: top` until chef does.
+- Rebuilt the site in scratch: Tables 1-2 and Figures 1-2 numbered, and the caption above the table.

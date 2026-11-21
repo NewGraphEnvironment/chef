@@ -36,9 +36,9 @@ main <- function() {
   pdf <- render_chf_kable(tab, "paged", env = environment())
 
   # Every row prints, and none splits: the two properties the figure shows.
-  txt <- output_text(pdf)
+  # Whole words of the PDF, not a substring search: an id inside a date or a comment would pass.
   ids <- as.character(tab[["stream crossing id"]])
-  missing <- ids[!vapply(ids, grepl, TRUE, x = txt, fixed = TRUE)]
+  missing <- ids_missing(pdf, tab)
   if (length(missing)) {
     stop(length(missing), " row id(s) missing from the PDF: ", paste(missing, collapse = ", "))
   }
