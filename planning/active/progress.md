@@ -20,3 +20,8 @@
 - Phase 3: ?chf_font and ?chf_kable state the scale and the new limits; NEWS; research
   "Type scale (#46)" section and index; #45 body gains "What #46 changes"; #48 notes the probe
   and #50; filed #50 (wrap + long rows collapse columns).
+- /code-check branch: 4 rounds. R1 three findings (pipe caption estimate, `:where()` specificity,
+  probe control) fixed; R2 clean; R3 Bootstrap cell rule beat chef's line height, fixed at (0,2,3),
+  Bootstrap padding filed #51; R4 found a gap inside R1's fix (pipe kable line height), fixed in the
+  docs; ended by enumeration (12 table populations, 9 competing stylesheets). Verdict in
+  review-verdict.md.
