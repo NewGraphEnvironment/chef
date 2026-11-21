@@ -1226,6 +1226,8 @@ test_that("a kable without chef's class, or in LaTeX, is left as kableExtra wrot
   x <- paste(chf_kable(dat, caption_text = "Cap.", format = "pipe"), collapse = "\n")
   expect_match(x, "initial !important", fixed = TRUE)
   expect_no_match(x, "chf-kable-paged", fixed = TRUE)
+  # Its caption is estimated in kableExtra's 16 px, as it prints (code-check round 1).
+  expect_equal(chf_kable_height(x, 9, 589)$caption, 1.3 * 16)
   l <- chf_kable(dat, caption_text = "Cap.", font = 9, format = "latex")
   local_mocked_bindings(chf_output = function() "web")
   expect_identical(as.character(l),
@@ -1236,7 +1238,9 @@ test_that("a kable without chef's class, or in LaTeX, is left as kableExtra wrot
 test_that("the stylesheet sets the caption and line height that chf_kable_type() estimates with", {
   dep <- chf_kable_dependency()
   css <- paste(readLines(file.path(dep$src$file, dep$stylesheet)), collapse = " ")
-  cap <- regmatches(css, regexpr(":where\\(\\.chf-kable-paged\\) > caption\\s*\\{[^}]*\\}", css))
+  # The whole selector inside :where(), so the rule has no specificity and a report's caption rule
+  # wins wherever it loads (code-check round 1).
+  cap <- regmatches(css, regexpr(":where\\(\\.chf-kable-paged > caption\\)\\s*\\{[^}]*\\}", css))
   cell <- regmatches(css, regexpr("\\.chf-kable-paged th,\\s*\\.chf-kable-paged td\\s*\\{[^}]*\\}", css))
   expect_length(cap, 1)
   expect_length(cell, 1)

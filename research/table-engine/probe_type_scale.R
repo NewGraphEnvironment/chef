@@ -62,6 +62,15 @@ sel <- if (web_run) character() else if (length(words)) words else names(scales)
 stopifnot(all(sel %in% names(scales)))
 full <- !web_run && length(words) == 0
 if (!web_run && !full && !length(arg("out"))) stop("a run of a subset needs out=<file>")
+# The control, today, is chf_kable() as it was before #46 shipped its type. From then on
+# chf_kable() sets chef's caption and line height itself, so today would print chef's scale under
+# kableExtra's labels. The committed results come from a2ddc45; to print the scales again, run this
+# from a worktree there (`git worktree add --detach <dir> a2ddc45`). The web run reads only the web
+# book, which #46 left as it was.
+if (!web_run && exists("chf_kable_type", envir = asNamespace("chef"), inherits = FALSE)) {
+  stop("this tree's chf_kable() already sets chef's type, so the control would not be today's; ",
+       "run from a worktree at a2ddc45 (see the comment above)", call. = FALSE)
+}
 f_out <- if (length(arg("out"))) arg("out") else
   file.path(dir_eng, if (web_run) "results_type_scale_web.csv" else "results_type_scale.csv")
 

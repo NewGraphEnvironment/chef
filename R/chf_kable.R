@@ -556,7 +556,8 @@ chf_kable_cells <- function(kable_html, br = "\n") {
 # type size in px; `text_width` the text block's width in px; `wrap` is TRUE for a table marked
 # chf-kable-wrap, where any word may break; `col_width_min` and `width_min` are chf_kable()'s.
 # The caption shares the first row's page: chef sets its type (chf_kable_type(), 9 pt bold, line
-# height 15.6 px), and it wraps within the table's width; a bookdown label prints as
+# height 15.6 px; kableExtra's 16 px for a kable without chef's class), and it wraps within the
+# table's width; a bookdown label prints as
 # "Table 0.0:". Returns list(head = <px of the header beside each body row>, rows = <px per body
 # row>, caption = <px of the caption, beside the first row>).
 chf_kable_height <- function(kable_html, font, text_width, wrap = FALSE, col_width_min = NULL,
@@ -567,6 +568,12 @@ chf_kable_height <- function(kable_html, font, text_width, wrap = FALSE, col_wid
     return(list(head = numeric(), rows = numeric(), caption = 0))
   }
   type <- chf_kable_type()
+  # A kable chf_kable_paged_type() left alone (a pipe or markdown kable kableExtra rebuilt, which
+  # has lost chef's class) keeps kableExtra's caption: the browser's 16 px, in regular weight.
+  if (!any(grepl("chf-kable-paged", kable_html, fixed = TRUE))) {
+    type$caption_px <- 16
+    type$caption_bold <- FALSE
+  }
   lh <- type$line_height * font
   pad <- 2
   text <- k$text

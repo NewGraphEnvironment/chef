@@ -29,12 +29,13 @@
 
 /* chef: the type of a chf_kable() table in the paged PDF (#46), where chf_kable() adds the
    chf-kable-paged class to every table tag and removes kableExtra's inline caption size. The
-   caption sits below the report's headings: 9 pt bold. Its rule has no specificity (:where), so a
-   report's own rule on `caption` sets it instead. The cells' line height is chef's own, on the
+   caption sits below the report's headings: 9 pt bold. Its whole selector sits inside :where(), so
+   the rule has no specificity at all and a report's own rule on `caption` sets it instead, loaded
+   before chef's stylesheet or after it. The cells' line height is chef's own, on the
    class, so a report's line height on the body does not reach the table; chf_kable() estimates
    row heights at it (chf_kable_type() in R/chf_kable.R holds the same numbers). No `+` or
    `-of-type` in these selectors: paged.js rewrites such rules with a specificity of its own. */
-:where(.chf-kable-paged) > caption {
+:where(.chf-kable-paged > caption) {
   font-size: 9pt;
   font-weight: bold;
   line-height: 1.3;

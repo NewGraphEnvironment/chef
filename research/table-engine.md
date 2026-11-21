@@ -572,8 +572,9 @@ at a 1.3 line height and a 16 px caption, so under A and B they read a little hi
 
 The owner chose today's table size with a 9 pt bold caption and a line height of 1.3 set by chef.
 chef removes kableExtra's inline caption size in the paged PDF and sets the caption from a rule
-with no specificity (`:where(.chf-kable-paged) > caption`), so a report's own rule on `caption`
-wins. It sets the cells' line height at normal specificity, so a report's line height on the body
+with no specificity (`:where(.chf-kable-paged > caption)`, the whole selector inside `:where()`;
+`:where(.chf-kable-paged) > caption` would keep the element's own specificity and win over a report
+rule loaded before it), so a report's own rule on `caption` wins wherever it loads. It sets the cells' line height at normal specificity, so a report's line height on the body
 no longer reaches the table, and the height estimate reads the same numbers (`chf_kable_type()`).
 paged.js 0.1.43 rewrites rules whose selectors hold `+` or `-of-type`, raising their specificity,
 so chef's rules use neither.
