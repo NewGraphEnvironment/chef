@@ -33,8 +33,12 @@ margin. Names are proposed in that file and settled one issue per function. A se
 renderer, Quarto with Typst, comes after pagedown (#4); what chef must supply for it, a row taller
 than a page among them, is in the same file, "Quarto with Typst".
 
-**pkgdown:** `_pkgdown.yml` exists, but there is no pkgdown workflow and GitHub Pages is off
-while the repo is private, since Pages from a private repo can still serve publicly.
+**pkgdown:** the site deploys while chef is in development, from pushes to `scaffold` as well
+as `main` (`.github/workflows/pkgdown.yaml`, a caller of flows), and GitHub Pages serves the
+`gh-pages` branch at https://newgraphenvironment.github.io/chef/. Pages from a private repo
+serves publicly, so the site is public and unlisted while the repo is private (#43); flows
+removes `CLAUDE.md` before the build and deploys with `clean: true`. Drop `scaffold` from the
+push branches once the first release merges it into `main`.
 
 **Branches:** `scaffold` is the integration branch. Cut each issue's branch from
 `origin/scaffold` and open its PR into `scaffold`. `main` holds only the initial commit until

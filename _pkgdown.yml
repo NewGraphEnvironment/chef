@@ -1,4 +1,21 @@
-url: ~
+url: https://newgraphenvironment.github.io/chef/
 template:
   bootstrap: 5
 
+reference:
+- title: The print table
+  desc: One table for the paged PDF and the web book.
+  contents:
+  - chf_kable
+- title: The interactive table
+  desc: A table to filter, sort and export, in the web book and Shiny.
+  contents:
+  - chf_dt
+- title: Captions
+  contents:
+  - chf_caption
+- title: Output and type size
+  desc: Which output a knit is rendering, and the report's type size for it.
+  contents:
+  - chf_output
+  - chf_font

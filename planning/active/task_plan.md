@@ -26,11 +26,11 @@ What the exploration found:
 
 ## Phase 1: The site (#43)
 
-- [ ] `_pkgdown.yml`: `url: https://newgraphenvironment.github.io/chef/`, and a reference index in groups: the print table (`chf_kable`), the interactive table (`chf_dt`), captions (`chf_caption`), output and type size (`chf_output`, `chf_font`)
-- [ ] `DESCRIPTION` `URL`: the repository and the site
-- [ ] `.github/workflows/pkgdown.yaml` from soul's template. Triggers: push to `main`, `scaffold` and (until Phase 5's last commit) this branch; `pull_request`; `workflow_dispatch`. The header says why `scaffold` is a trigger until the first release.
-- [ ] `CLAUDE.md`'s pkgdown paragraph and `dev/dev.R` step 3: the site deploys while chef is in development
-- [ ] Verify: `pkgdown::check_pkgdown()` passes. `pkgdown::build_site()` runs in a temp copy of the repo with `CLAUDE.md` removed, which also keeps favicons out of the source tree. The built `docs/` holds no `CLAUDE*` and no `CLAUDE` text in `search.json`.
+- [x] `_pkgdown.yml`: `url: https://newgraphenvironment.github.io/chef/`, and a reference index in groups: the print table (`chf_kable`), the interactive table (`chf_dt`), captions (`chf_caption`), output and type size (`chf_output`, `chf_font`)
+- [x] `DESCRIPTION` `URL`: the repository and the site
+- [x] `.github/workflows/pkgdown.yaml` from soul's template. Triggers: push to `main`, `scaffold` and (until Phase 5's last commit) this branch; `pull_request`; `workflow_dispatch`. The header says why `scaffold` is a trigger until the first release.
+- [x] `CLAUDE.md`'s pkgdown paragraph and `dev/dev.R` step 3: the site deploys while chef is in development
+- [x] Verify: `pkgdown::check_pkgdown()` passes. `pkgdown::build_site()` runs in a temp copy of the repo with `CLAUDE.md` removed, which also keeps favicons out of the source tree. The built `docs/` holds no `CLAUDE*` and no `CLAUDE` text in `search.json`.
 
 ## Phase 2: The paged figure (#44)
 
