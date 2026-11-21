@@ -42,7 +42,7 @@ What the exploration found:
 - [x] `vignettes/chef.Rmd`, `bookdown::html_vignette2`, on `inst/testdata/pscis_assessments.csv`, with headings as the reader's questions. In order: what chef does and why; `chf_kable()` run live (the web book); the same chunk in the paged PDF (Phase 2's PNGs and provenance); `chf_dt()` with `chf_caption()` run live; switching by output with `chf_output()` and `chf_font()`, and a Shiny snippet (`eval = FALSE`); limits last, one sentence each, as `?chf_kable` defines them now (List of Tables #12; a table too wide warns and breaks words; a row too tall starts a page and splits; the estimate assumes Helvetica, chef's 1.3 line height and 9 pt caption, and a letter page with 30 mm margins, reset by `chef.width_paged` / `chef.height_paged`; Bootstrap padding #51; `cache = TRUE` brings no stylesheet or script)
 - [x] A `stopifnot()` for every number the prose quotes (120 crossings, 13 columns, and so on) in the chunk that computes it; kableExtra, DT, pagedown and bookdown linked at first mention
 - [x] `DESCRIPTION`: `VignetteBuilder: knitr` (bookdown and rmarkdown are already in Suggests); `.gitignore` covers `inst/doc`, `doc`, `Meta`
-- [ ] Verify: `devtools::build_vignettes()` / `R CMD check` builds it; the rendered HTML shows numbered captions and both tables
+- [x] Verify: `devtools::build_vignettes()` / `R CMD check` builds it; the rendered HTML shows numbered captions and both tables
 
 ## Phase 4: The README (#44)
 
@@ -53,7 +53,7 @@ What the exploration found:
 ## Phase 5: Deploy and verify, then the PR
 
 - [ ] Push the branch. The branch's push run deploys to `gh-pages`; turn on Pages from `gh-pages` `/` (`gh api -X POST repos/NewGraphEnvironment/chef/pages -f "source[branch]=gh-pages" -f "source[path]=/"`)
-- [ ] `/code-check branch` runs before this push (review O1)
+- [x] `/code-check branch` runs before this push (review O1)
 - [ ] Verify on the served site (https://www.newgraphenvironment.com/chef/, followed with `curl -L`): the deploy commit names the pushed SHA; the article shows Tables 1-2 and Figures 1-2 numbered; the site URL and the article answer 200; there is no `CLAUDE.html`, no `CLAUDE.md` and no `search.json` entry from it
 - [ ] Set the repo homepage to the site URL (`gh repo edit --homepage https://www.newgraphenvironment.com/chef/`) once it answers 200
 - [ ] The article link goes in the report for the owner's phone review before the merge
@@ -71,11 +71,11 @@ What the exploration found:
 
 ## Validation
 
-- [ ] Tests pass (`devtools::test()`)
-- [ ] `devtools::check()`: no errors or warnings; any note is explained
-- [ ] `lintr::lint_package()` adds no lints
-- [ ] `pkgdown::check_pkgdown()` passes
-- [ ] `/code-check branch` clean
+- [x] Tests pass (`devtools::test()`)
+- [x] `devtools::check()`: no errors or warnings; any note is explained
+- [x] `lintr::lint_package()` adds no lints
+- [x] `pkgdown::check_pkgdown()` passes
+- [x] `/code-check branch` clean: 4 rounds, ended by enumeration (43 claims, 2 fixed); `review-verdict.md`
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 

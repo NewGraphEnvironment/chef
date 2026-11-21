@@ -33,8 +33,13 @@ main <- function() {
   # and nowhere else, so a local build's pkgdown/favicon/ does not block the run.
   dirty <- c(git(c("status", "--porcelain", "--untracked-files=no")),
              git(c("status", "--porcelain", "--untracked-files=all", "--",
-                   "R", "inst", "tests", "DESCRIPTION", "NAMESPACE")))
+                   "R", "inst", "tests", "data", "DESCRIPTION", "NAMESPACE")))
   dirty <- unique(dirty)
+  # A chef option set before the run (an .Rprofile, an open session) changes the figures and is
+  # in no commit.
+  set <- grep("^chef[.]", names(options()), value = TRUE)
+  if (length(set)) stop("Unset these options first, so the figures use chef's defaults: ",
+                        paste(set, collapse = ", "))
   if (length(dirty)) {
     stop("Commit or stash tracked changes first, so the recorded commit is the code that ran:\n",
          paste(dirty, collapse = "\n"))

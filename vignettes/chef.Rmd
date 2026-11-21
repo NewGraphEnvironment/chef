@@ -96,6 +96,10 @@ above each column, Excel and CSV buttons that export the rows the filters leave,
 three columns frozen while the rest scroll sideways. Given `caption_text` in a bookdown knit, it
 writes a caption bookdown numbers.
 
+```{r dt-check, include = FALSE}
+stopifnot(formals(chf_dt)$cols_freeze_left == 3)
+```
+
 ```{r dt}
 chf_dt(crossings, caption_text = "PSCIS stream crossing assessments, to filter and export.")
 ```
