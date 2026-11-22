@@ -1766,8 +1766,11 @@ test_that("neither a report's body line height nor kableExtra's Bootstrap rule r
 # probe_browser_fit.R, `bs`). chef's stylesheet now sets the padding it estimates, above Bootstrap's
 # rules. render_chf_kable() fails on a warning from chf_kable.js, so the handler cannot be what
 # saves these prints. Read from printed positions: one-line rows at 9 px sit 11.7 + 2 + 1 px apart
-# under Bootstrap's collapsed borders (11.0 pt) with chef's padding, 17 pt with Bootstrap's; the
-# caption sits as far above the header as without Bootstrap, not 6 pt more.
+# under Bootstrap's collapsed borders (11.0 pt) with chef's padding, 17 pt with Bootstrap's. The
+# caption sits as far below the sentence above the table as without Bootstrap (Bootstrap's top
+# padding moved it 6 pt down), and its header 13 pt below it, where Bootstrap's bottom padding made
+# it 19 (measured 2026-11-22). The header's first word is the first "stream" below the caption,
+# which holds one too.
 bs_table_in <- function(html) {
   grepl("padding:5px", paste(readLines(html, warn = FALSE), collapse = "\n"), fixed = TRUE)
 }
@@ -1778,8 +1781,10 @@ test_that("kableExtra's Bootstrap stylesheet does not change the padding chef es
   ids <- as.character(tab[["stream crossing id"]])
   place <- function(pdf) {
     w <- do.call(rbind, pdftools::pdf_data(pdf))
+    cap <- w$y[w$text == "PSCIS"][1]
     list(pitch = diff(sort(w$y[w$text %in% ids])),
-         cap_to_head = w$y[w$text == "stream"][1] - w$y[w$text == "PSCIS"][1])
+         above = cap - w$y[w$text == "lists"][1],
+         cap_to_head = min(w$y[w$text == "stream" & w$y > cap + 1]) - cap)
   }
   plain <- place(render_chf_kable(tab, "paged"))
   withr::local_options(kableExtra.html.bsTable = TRUE)
@@ -1790,7 +1795,8 @@ test_that("kableExtra's Bootstrap stylesheet does not change the padding chef es
   bs <- place(render_chf_kable(tab, "paged"))
   expect_length(bs$pitch, 5)
   expect_true(all(abs(bs$pitch - 11.0) < 0.6), info = paste(round(bs$pitch, 2), collapse = ", "))
-  expect_lt(abs(bs$cap_to_head - plain$cap_to_head), 1.5)
+  expect_lt(abs(bs$above - plain$above), 1.5)
+  expect_lt(bs$cap_to_head, 16)
 })
 
 test_that("under kableExtra's Bootstrap stylesheet the 13-column table prints whole at 9 px", {

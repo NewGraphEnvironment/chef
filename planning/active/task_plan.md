@@ -157,9 +157,9 @@ outside paged.js. Plan review (`review-55.md`) folded in: B1, G1–G8, S1.
       paged cells (1 px) beside the line-height rule at (0,2,3), and `padding-top/bottom: 0` on
       `.chf-kable-paged > caption`, above Bootstrap's `caption` rule. Bootstrap's caption colour and
       alignment stay (a look, not a fit), and are stated.
-- [ ] `R/chf_kable.R`: `chf_kable_fit()` stays as it is (gate decision 1). Update the comments that describe
+- [x] `R/chf_kable.R`: `chf_kable_fit()` stays as it is (gate decision 1). Update the comments that describe
       who marks what, and the dependency's comment (`chf_kable_dependency()`).
-- [ ] `?chf_kable` (roxygen, then `devtools::document()`): the paged PDF is also checked in the
+- [x] `?chf_kable` (roxygen, then `devtools::document()`): the paged PDF is also checked in the
       browser at print time, and its warnings come from `chrome_print()` in the build's output, not
       the document. The "first row the estimate misses" sentence goes (#40). Update the Limits
       bullet on the estimate's assumptions and the #51 bullet. Add the measuring limits (a named
@@ -171,8 +171,8 @@ outside paged.js. Plan review (`review-55.md`) folded in: B1, G1–G8, S1.
       handler is in, since it would mix R's marks with the handler's, O1): revise "Fitting from the
       browser's layout (#47)" with what shipped, Phase 1's re-run and the margin, and update the header line and the Limits section.
       Keep it short (#64 flags the file's length).
-- [ ] `CLAUDE.md`, the print paragraph: the handler marks what the estimate misses.
-- [ ] Grep `vignettes/chef.Rmd` and `README.Rmd` for sentences about warnings in the document or
+- [x] `CLAUDE.md`, the print paragraph: the handler marks what the estimate misses.
+- [x] Grep `vignettes/chef.Rmd` and `README.Rmd` for sentences about warnings in the document or
       the estimate's limits, and revise any found.
 
 ## Owed at the end (reported, done after merge)

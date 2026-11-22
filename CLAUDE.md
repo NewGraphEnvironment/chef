@@ -29,7 +29,11 @@ rows loses its start; kept whole it hung the print, #13), moves a table whose fi
 its page whole to the next page with a paged.js handler of its own, since pagedown hides the
 caption left behind (#34; the same fix on our pagedown fork awaits upstream), and warns where a table cannot fit the text block, letting its words break (#10) while each cell keeps a floor of 2.5 em, so no column narrows to a letter (#50): paged.js lays a table out a page at a time, so the header with the widest
 row is what must fit. A header too wide hung `chrome_print()`; a row too wide printed past the
-margin. Names are proposed in that file and settled one issue per function. A second print
+margin. Those marks come from an estimate in R at knit time; when the PDF prints, `chf_kable.js`
+lays each table out again in the browser (a paged.js `beforeParsed` handler, after loading the
+fonts) and adds what the estimate missed, never removing an R mark, with a warning through
+`chrome_print()` (#48). chef's stylesheet sets the cell and caption padding the estimate assumes,
+above kableExtra's Bootstrap rules (#51). Names are proposed in that file and settled one issue per function. A second print
 renderer, Quarto with Typst, comes after pagedown (#4); what chef must supply for it, a row taller
 than a page among them, is in the same file, "Quarto with Typst".
 

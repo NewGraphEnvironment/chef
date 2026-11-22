@@ -75,8 +75,29 @@ Second run, after fixing the option leak, 21:39–21:42 UTC (this is the run
 - **Typography fixture:** Georgia on A4, table 5 (wrap; skipped without Georgia), and the cell
   rule (split; needs no particular font).
 
+## Restore the defect: each guard against its mutation (2026-11-22, 21:58–22:01 UTC)
+
+In a detached worktree of `dbbaae0` (session scratchpad `wt-mut`, `mutate.py`), one mutation at a
+time, each against the tests that guard it:
+
+| mutation | test | result |
+|---|---|---|
+| no font load before measuring (B1) | a table in a web font | red, 3 failed |
+| no floor on the browser's wrap (#50) | a table too wide the estimate misses | red, 5 failed (the readable-columns check) |
+| no `padding: 1px` on the paged cells (#51) | the Bootstrap padding test; the 13-column table under Bootstrap | red, 1 and 2 failed |
+| no caption padding rule (#51) | the Bootstrap padding test | **green**: the measure was wrong (below) |
+| a throw at the top of each table's measure (A5, the failure path) | the R-marked tall row; the 120-row print; a row too tall the estimate misses | the first two green: the print finishes with R's marks. The third times out, as without the handler: a failure leaves the table as R wrote it. |
+
+The caption mutation stayed green because the test's header word, the first "stream" on the page,
+is in the caption itself ("PSCIS stream crossing assessments"), so the distance it read was 0 with
+Bootstrap and without. Measured by hand: with chef's rule under Bootstrap, the caption sits 21 pt
+below the sentence above (21 pt without Bootstrap) and the header 13 pt below the caption. Without
+the rule it sits 27 pt below that sentence, and the header 19 pt below the caption. The test now
+reads both, the header's word being the first "stream" below the caption.
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
 | The probe's `cellrule` run showed Bootstrap's 5 px padding | `options(kableExtra.html.bsTable = TRUE)`, set in the `bs` book's setup chunk, leaked into the next book: every book knits in one R session (`new_session: no`). The setup chunk now sets the option for every typography. |
+| The #51 caption-padding guard did not fire on its mutation | The header word the test read ("stream") is also in the caption; it now takes the first one below the caption, and also checks the caption's offset from the sentence above. |
