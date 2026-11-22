@@ -21,7 +21,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | move | umbrella | batches | state | lane | waits on | model |
 |---|---|---|---|---|---|---|
 | - [x] 1 | #53 | 1: published docs (2 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/61 | B | — | opus |
-| - [ ] 2 | #54 | 2: column widths (2 issues) | open: PR #52 merged | A | — | opus |
+| - [x] 2 | #54 | 2: column widths (2 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/59 | A | — | opus |
 | - [ ] 3 | #55 | 3: fit from the browser's layout (4 issues) | open | A | 2, 5 | fable then opus |
 | - [ ] 4 | #56 | 4: forwarders once public (2 issues) | **waiting** on chef going public, so fpr and staticimports users can install it | C | — | sonnet |
 | - [ ] 5 | #63 | 5, 6: captions on any page, test data licence line (3 issues) | open | A | 2 | sonnet |
@@ -49,7 +49,7 @@ No tracks.
 
 ### 2. Column widths
 
-- [ ] Carried by move 2, #54
+- [x] Carried by move 2, #54 (merged in https://github.com/NewGraphEnvironment/chef/pull/59)
 
 **Touches:** `R/chf_kable.R`, `inst/chf_kable/chf_kable.css`, `tests/testthat/test-chf_kable.R`, `tests/testthat/helper-render.R`
 
