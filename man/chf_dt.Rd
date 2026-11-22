@@ -63,7 +63,8 @@ PDF) bookdown numbers it, and a cross-reference to the chunk's label (\verb{tab:
 label) refers to it, as for \code{\link[=chf_kable]{chf_kable()}}: the caption is written by \code{\link[=chf_caption]{chf_caption()}},
 without its tip, in front of the widget. Anywhere else, such as a plain R Markdown page, a
 Shiny app or the console, the text becomes DT's own caption, unnumbered, as bookdown is
-not there to number it. In a Quarto knit it stops with an error, as \code{\link[=chf_caption]{chf_caption()}} does.
+not there to number it, and placed above the table, as on a Bootstrap 5 page it would
+otherwise print under the rows. In a Quarto knit it stops with an error, as \code{\link[=chf_caption]{chf_caption()}} does.
 The label is the chunk's, so a chunk draws one captioned table: two in one chunk would both
 read as the same number. For the tip, write the caption with \code{\link[=chf_caption]{chf_caption()}} in a chunk of
 its own. A caption given

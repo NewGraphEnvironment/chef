@@ -6,7 +6,9 @@
 #'
 #' The caption is a one-cell HTML table whose caption starts with `(#tab:` and the label.
 #' bookdown turns that into "Table N:" and points every `\@ref(tab:label)` at it. The
-#' caption prints as HTML in a knit, so its chunk needs no `results = "asis"`.
+#' caption prints as HTML in a knit, so its chunk needs no `results = "asis"`. The table takes
+#' the full width of the page's text, so the caption reads as a line of text on any page, one
+#' that gives tables no width of their own included.
 #'
 #' The label defaults to the current chunk's. Give `label` to name another chunk, such as
 #' the one that draws the table, so a cross-reference reads `\@ref(tab:` and that chunk's
@@ -87,7 +89,10 @@ chf_caption <- function(caption_text,
       call. = FALSE
     )
   }
-  htmltools::tags$table(htmltools::tags$caption(htmltools::HTML(paste0(
+  # A table with no rows is as wide as its widest word, and its caption is laid out at that width,
+  # so where a page gives tables no width the caption broke after every word (#62). Inline, since
+  # chef's stylesheet joins only a knit that calls chf_kable().
+  htmltools::tags$table(style = "width: 100%;", htmltools::tags$caption(htmltools::HTML(paste0(
     "(#tab:", label, ")", caption_text, if (tip_flag) tip_text
   ))))
 }

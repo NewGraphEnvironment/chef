@@ -16,18 +16,27 @@ test_that("the caption carries the label bookdown numbers, the text and the tip"
   expect_s3_class(x, "shiny.tag")
   expect_identical(
     cap_html(x),
-    paste0("<table><caption>(#tab:crossings)Crossings.", tip, "</caption></table>")
+    paste0("<table style=\"width: 100%;\"><caption>(#tab:crossings)Crossings.", tip, "</caption></table>")
   )
+})
+
+# A table with no rows is as wide as its widest word, and its caption is laid out at that width,
+# so on a page that sets no table width the caption wrapped one word to a line (#62). The width
+# is inline because chef's stylesheet joins only a knit that calls chf_kable().
+test_that("the caption's table takes the width of its container", {
+  x <- chf_caption("Crossings.", label = "crossings")
+  expect_identical(x$name, "table")
+  expect_identical(x$attribs$style, "width: 100%;")
 })
 
 test_that("tip_flag = FALSE drops the tip, and tip_text replaces it", {
   expect_identical(
     cap_html(chf_caption("Crossings.", tip_flag = FALSE, label = "crossings")),
-    "<table><caption>(#tab:crossings)Crossings.</caption></table>"
+    "<table style=\"width: 100%;\"><caption>(#tab:crossings)Crossings.</caption></table>"
   )
   expect_identical(
     cap_html(chf_caption("Crossings.", tip_text = " Sort to scroll.", label = "crossings")),
-    "<table><caption>(#tab:crossings)Crossings. Sort to scroll.</caption></table>"
+    "<table style=\"width: 100%;\"><caption>(#tab:crossings)Crossings. Sort to scroll.</caption></table>"
   )
 })
 

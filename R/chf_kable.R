@@ -18,13 +18,15 @@
 #'   caption, header and a heading right before it included. Kept whole, the row would move
 #'   alone, and pagedown hides the caption and header it leaves behind, so the PDF printed no
 #'   caption. A script for paged.js does this; it joins the document beside the stylesheet and
-#'   does nothing in the web book or Shiny.
+#'   does nothing in the web book or Shiny. On the web the caption prints above the table on
+#'   any page, a Bootstrap 5 page included (a pkgdown site, a bslib Shiny app), whose own rule
+#'   would put it under the last row, out of sight in the scroll box.
 #' * **Type size per output**, from [chf_font()]. In the paged PDF the caption prints at 9 pt
 #'   bold, below a report's 11 and 12 pt headings, and the table's lines are 1.3 times its type
 #'   size, whatever line height the report gives its body (not for `format = "pipe"` or
 #'   `"markdown"` in `...`, whose table kableExtra rebuilds without chef's class: it keeps
 #'   kableExtra's caption and the report's line height). A report's own rule on `caption` sets
-#'   the caption instead. kableExtra fixes a caption at the browser's 16 px, which no stylesheet can
+#'   the caption's size instead. kableExtra fixes a caption at the browser's 16 px, which no stylesheet can
 #'   change, so `chf_kable()` removes that size in the paged PDF; the web book and Shiny keep it,
 #'   since the web book's theme sets no caption size of its own.
 #'
@@ -224,6 +226,8 @@ chf_kable <- function(dat,
     out <- chf_kable_paged_type(out)
     out <- chf_kable_fit(out, font, col_width_min, width_min, caption_text)
   }
+  # After chf_kable_paged_type(), which matches kableExtra's caption style as it wrote it.
+  out <- chf_caption_top(out)
   if (identical(scroll, TRUE)) {
     out <- kableExtra::scroll_box(out, width = "100%", height = scroll_box_height)
   }
@@ -382,6 +386,20 @@ chf_table_class <- function(out, cls) {
   out
 }
 
+# `caption-side: top` on every caption tag of the HTML kable `out`, in front of any style it has.
+# Bootstrap 5 sets `table { caption-side: bottom; }`, which put a scrolling table's caption under
+# its last row, out of sight in the scroll box (#60). Inline, since chef's stylesheet joins only a
+# knit, never a Shiny app. kableExtra writes its attributes in double quotes.
+chf_caption_top <- function(out) {
+  if (!identical(attr(out, "format"), "html")) {
+    return(out)
+  }
+  out[] <- gsub("(<caption\\b[^>]*?[[:space:]]style=\")", "\\1caption-side: top; ", out, perl = TRUE)
+  out[] <- gsub("<caption\\b(?![^>]*[[:space:]]style=)", "<caption style=\"caption-side: top;\"", out,
+                perl = TRUE)
+  out
+}
+
 # The type chef sets for a chf_kable() table in the paged PDF, in chf_kable.css: the line height of
 # its cells and caption (unitless), and its caption's size in px (9 pt) and weight (#46). The
 # height estimate reads it, so the two cannot drift apart; tests measured under kableExtra's 16 px
@@ -405,6 +423,7 @@ chf_kable_paged_type <- function(out) {
     return(out)
   }
   out <- chf_table_class(out, "chf-kable-paged")
+  # Matches kableExtra's style exactly, so this runs before chf_caption_top() adds to it.
   out[] <- gsub("(<caption\\b[^>]*?)[[:space:]]*style=\"font-size: initial !important;\"", "\\1", out,
                 perl = TRUE)
   out

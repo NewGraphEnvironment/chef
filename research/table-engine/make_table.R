@@ -1,7 +1,7 @@
 # Build the test table for the engine comparison (chef#1).
 #
 # Public data: PSCIS stream crossing assessments, BC Data Catalogue layer
-# WHSE_FISH.PSCIS_ASSESSMENT_SVW, Open Government Licence - British Columbia.
+# WHSE_FISH.PSCIS_ASSESSMENT_SVW.
 # Fetched once here and committed as table.csv, so a render needs no network.
 #
 # The table has to be long (several letter pages), wide (13 columns, so text

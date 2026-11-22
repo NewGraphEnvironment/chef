@@ -14,13 +14,6 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 library(chef)
 ```
 
-```{css, echo = FALSE}
-/* Bootstrap 5, which this site uses, puts a caption below its table: out of sight at the end of
-   chf_kable()'s scroll box, and under chf_dt()'s rows. Remove once chef's stylesheet sets it
-   (chef#60). */
-table.chf-kable > caption, table.dataTable > caption { caption-side: top; }
-```
-
 chef lets a report define each table once and serve it to every place the report is read.
 One `chf_kable()` call prints a numbered table in the paged PDF, keeping its rows whole across
 pages and its caption with it, and shows the same table in the web book. `chf_dt()` gives the web book

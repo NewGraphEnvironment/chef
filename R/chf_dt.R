@@ -20,7 +20,8 @@
 #' label) refers to it, as for [chf_kable()]: the caption is written by [chf_caption()],
 #' without its tip, in front of the widget. Anywhere else, such as a plain R Markdown page, a
 #' Shiny app or the console, the text becomes DT's own caption, unnumbered, as bookdown is
-#' not there to number it. In a Quarto knit it stops with an error, as [chf_caption()] does.
+#' not there to number it, and placed above the table, as on a Bootstrap 5 page it would
+#' otherwise print under the rows. In a Quarto knit it stops with an error, as [chf_caption()] does.
 #' The label is the chunk's, so a chunk draws one captioned table: two in one chunk would both
 #' read as the same number. For the tip, write the caption with [chf_caption()] in a chunk of
 #' its own. A caption given
@@ -151,8 +152,10 @@ chf_dt <- function(dat,
     return(dt(...))
   }
   if (is.null(label)) {
-    # As HTML, as the numbered caption reads it: a plain string would be escaped by DT.
-    return(dt(..., caption = htmltools::tags$caption(htmltools::HTML(caption_text))))
+    # As HTML, as the numbered caption reads it: a plain string would be escaped by DT. Above the
+    # table, where chef's other captions print: Bootstrap 5 puts a caption under the rows (#60).
+    return(dt(..., caption = htmltools::tags$caption(style = "caption-side: top;",
+                                                     htmltools::HTML(caption_text))))
   }
   # bookdown numbers a caption only on a line of HTML that starts `<caption`, which DT's own
   # caption, kept in the widget's JSON, never is. prependContent() writes it as HTML in front

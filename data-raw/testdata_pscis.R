@@ -1,9 +1,8 @@
 # Bundle the engine comparison's test table as the package's test data (#7).
 #
 # research/table-engine/table.csv is built by research/table-engine/make_table.R from the
-# BC Data Catalogue (WHSE_FISH.PSCIS_ASSESSMENT_SVW, Open Government Licence - British
-# Columbia, retrieved 2026-11-12). research/ does not ship with the package, so the tests
-# and examples read this copy. It is the same table #1 measured, so chf_kable()'s render
+# BC Data Catalogue (WHSE_FISH.PSCIS_ASSESSMENT_SVW, retrieved 2026-11-12). research/ does
+# not ship with the package, so the tests and examples read this copy. It is the same table #1 measured, so chf_kable()'s render
 # test reproduces that run.
 #
 # Usage, from the repo root:

@@ -72,15 +72,19 @@ render_chf_kable <- function(tab, fmt, print = TRUE, before = character(), toc =
   if (fmt == "web" || !print) {
     return(html)
   }
-  pdf <- file.path(d, "probe.pdf")
+  print_pdf(html, file.path(d, "probe.pdf"))
+}
+
+# Print the HTML page `html` to the PDF `pdf` with Chrome, and return `pdf`.
+print_pdf <- function(html, pdf) {
   # kableExtra's kePrint.js calls jQuery to set up tooltips, and a pagedown page loads no
   # jQuery, so Chrome reports "$ is not defined". It changes nothing in the PDF, and
   # fpr_kable() pages raise it too. Only that warning is muffled.
   # Chrome on Linux writes scratch directories (com.google.Chrome.*) into $TMPDIR and is
   # killed before it removes them, so R CMD check reported them as detritus (#16). For the
   # print, $TMPDIR is R's own tempdir(), which the check skips and R deletes at exit. It is
-  # not `d`, which is longer: Chrome's socket lives two levels below $TMPDIR and a Unix
-  # socket path is capped at 108 bytes on Linux. R's tempdir() is fixed at start-up, so
+  # not the render's own directory, which is longer: Chrome's socket lives two levels below
+  # $TMPDIR and a Unix socket path is capped at 108 bytes on Linux. R's tempdir() is fixed at start-up, so
   # chrome_print()'s tempfile() work_dir does not move.
   # macOS Chrome ignores $TMPDIR and writes the same scratch, and hidden component .crx files,
   # into its per-user temp directory (getconf DARWIN_USER_TEMP_DIR), which R CMD check does not
@@ -134,6 +138,22 @@ render_web_book <- function(tab, chunk_lines, env = parent.frame()) {
     "index.Rmd", output_format = bookdown::gitbook(), quiet = TRUE, envir = new.env(),
     output_dir = "_out"
   ))
+}
+
+# Knit a plain R Markdown page on Bootstrap 5 (rmarkdown::html_document with bslib's version 5
+# theme, the framework of a pkgdown site and a bslib Shiny app) whose chunks are `chunk_lines`, with
+# `tab` saved as tab.rds beside it, print it with Chrome, and return the PDF. Bootstrap 5 sets
+# `table { caption-side: bottom; }` and gives a bare table no width (#60, #62). The files live
+# until the calling test ends.
+render_bs5_page <- function(tab, chunk_lines, env = parent.frame()) {
+  d <- withr::local_tempdir("chef-bs5-", .local_envir = env)
+  saveRDS(tab, file.path(d, "tab.rds"))
+  writeLines(c("---", "title: probe", "---", "", chunk_lines), file.path(d, "page.Rmd"))
+  html <- withr::with_dir(d, rmarkdown::render(
+    "page.Rmd", output_format = rmarkdown::html_document(theme = list(version = 5)),
+    quiet = TRUE, envir = new.env()
+  ))
+  print_pdf(html, file.path(d, "page.pdf"))
 }
 
 # The visible text of a rendered output: every page of a PDF, the body of an HTML page.
