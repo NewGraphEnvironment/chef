@@ -24,7 +24,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 2 | #54 | 2: column widths (2 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/59 | A | — | opus |
 | - [ ] 3 | #55 | 3: fit from the browser's layout (4 issues) | open | A | 2, 5 | fable then opus |
 | - [ ] 4 | #56 | 4: forwarders once public (2 issues) | **waiting** on chef going public, so fpr and staticimports users can install it | C | — | sonnet |
-| - [ ] 5 | #63 | 5, 6: captions on any page, test data licence line (3 issues) | open | A | 2 | sonnet |
+| - [x] 5 | #63 | 5, 6: captions on any page, test data licence line (3 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/65 | A | 2 | sonnet |
 
 No tracks.
 
@@ -73,7 +73,7 @@ No tracks.
 
 ### 5. Captions on any page
 
-- [ ] Carried by move 5, #63
+- [x] Carried by move 5, #63 (merged in https://github.com/NewGraphEnvironment/chef/pull/65)
 
 **Touches:** `inst/chf_kable/chf_kable.css`, `R/chf_caption.R`, `tests/testthat/test-chf_caption.R`, `tests/testthat/test-chf_kable.R`, `vignettes/chef.Rmd`
 
@@ -81,7 +81,7 @@ No tracks.
 
 ### 6. Test data licence line
 
-- [ ] Carried by move 5, #63
+- [x] Carried by move 5, #63 (merged in https://github.com/NewGraphEnvironment/chef/pull/65)
 
 **Touches:** `inst/testdata/README.md`
 
