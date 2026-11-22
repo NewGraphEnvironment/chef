@@ -90,33 +90,61 @@ so the R estimate missed. A test that does not reach its case fails; it does not
       estimate marks it at knit time, the PDF shows the row's start on a fresh page, and the cell
       and caption padding read as chef's. Check printed positions, as `:1604` does. The test fails
       on `scaffold`.
-- [ ] **No double warning:** a table the R estimate already marked (`tall_tab(6)` with the default
-      options) gets the knit-time warning and no `chrome_print()` warning.
+- [ ] **No false or double marks (A3):** the render helper fails any paged print test on a `chef:`
+      warning it did not ask for, so the default-typography prints and the #34 tests keep testing
+      what they test, and a table the estimate already marked gets no second warning.
+- [ ] **#51's width hang (A2):** the 120-row 13-column table at 9 px under `bsTable` prints every id
+      with no `chef:` warning and no wrap. It hangs on `scaffold`; the padding rule alone fixes it,
+      so the handler cannot mask it (O2).
+- [ ] **A web font (B1):** a table in a font loaded through `@font-face` from a local TTF (Courier
+      New, wider than the fallback) is measured in that font. Skipped where the file is absent.
 - [ ] Extend the dependency test (`:1329`) so it covers the `beforeParsed` hook. The web book still
       never marks anything (`:501`, `:1031` stay green).
 
 ## Phase 3: The handler (`inst/chf_kable/chf_kable.js`)
 
 Add a `beforeParsed(content)` hook to the class that already holds `onOverflow`. It does nothing
-outside paged.js.
+outside paged.js. Plan review (`review-55.md`) folded in: B1, G1–G8, S1.
 
+- [ ] **Fonts first (B1):** the hook is `async`. It loads every `document.fonts` face not yet loaded,
+      as paged.js's `loadFonts()` does, but before measuring: paged.js loads them only after
+      `beforeParsed`, so a web font (pagedown's own Old Standard TT) would otherwise be measured in
+      its fallback. Everything is caught inside, because a rejected promise stops paged.js and the
+      print hangs.
 - [ ] **Text block:** the `@page` content box from paged.js's page variables, measured on hosts
-      classed as a first, left and right page. Take the smallest width and height (the probe's
-      `pageBox()`, `research/table-engine/probe_browser_fit.js`). A named page is a stated limit.
+      classed as a first, left and right page, and as each named page the stylesheets define
+      (`pagedjs_named_page pagedjs_<name>_page`; pagedown puts every chapter on `chapter`). Subtract
+      `--pagedjs-padding-*` and `--pagedjs-border-*` too (G4). Take the smallest width and height (the
+      probe's `pageBox()`, `research/table-engine/probe_browser_fit.js`).
 - [ ] **Where to measure:** clone each `table.chf-kable` into an offscreen box, inside shallow
-      copies of its ancestors (tag and class, no id), so a report rule such as `.section table`
-      still applies.
-- [ ] **Width:** the header with each body row in a 1 px box. Where the widest exceeds the text
-      block and R did not mark the table, add `chf-kable-wrap` to every table tag of that table. Then
+      copies of its ancestors (every attribute but `id`: class, style, lang, dir; G2), so a report
+      rule such as `.section table` still applies. The width to fit is the width available inside
+      those copies at the text block's width. Rules paged.js has taken out by then (`+`,
+      `-of-type`, page-scoped) are a stated limit (G3).
+- [ ] **Captions in several pieces (G5):** skip a `table.chf-kable` with no body rows. The caption
+      pieces the browser lifts into sibling tables before the table with the rows count against
+      row 1's page and name the table.
+- [ ] **Width:** the header with each body row in a 1 px box. Where the widest exceeds the available
+      width, add `chf-kable-wrap` if R did not. Then
       give each cell a floor, as `chf_kable_fit()` does: every header cell, plus each body cell that
       has no `min-width` of its own. The floor is 2.5 em, narrowed by bisection until the header and
-      widest row fit, as `chf_kable_floor()` narrows it.
+      widest row fit, as `chf_kable_floor()` narrows it. A table R already wrapped is checked too,
+      and where R's px floors (sized for `chef.width_paged`) still do not fit, they are narrowed the
+      same way (G1). Only `thead` and `tbody` cells, never `tfoot` or a table inside a cell (G7).
 - [ ] **Height (after any wrap):** each row with the header, and row 1 with the caption, at the text
       block's width. Mark `chf-kable-split` where the row, the header (and caption), plus the
       border spacing exceed the text block less the margin (Phase 1; 3 × the cell's computed line
-      height by default). Only rows R left unmarked.
+      height, or 1.2 em where it reads `normal`, G6). Only rows R left unmarked. Rows count in the first
+      `tbody`, as `chf_mark_rows()` counts them (G7). The floors and class go on the copies before
+      this pass.
+- [ ] **S1, the margin's blind spot:** build an adversarial fixture. A row about 4–5 lines under the
+      threshold alone is followed by a row with a long unbreakable token in a narrow column. Print
+      it. If it hangs, put the choice to the owner with the numbers (measure near-limit rows inside
+      the whole table at the text width, or keep the margin and state it). Either way, record it.
 - [ ] **Atomic per table:** measure first, change the source only after that table's measuring
-      succeeds, and catch everything. On failure, R's classes stay as they are.
+      succeeds, and catch everything. On failure, R's classes stay as they are. Prove the failure
+      path once by hand (a throw inside the measure): the print finishes with R's marks. Record it
+      in findings (A5).
 - [ ] **Warn** once per table changed, from a `setTimeout` set in the hook (never a throw inside
       it). The message names the caption and says what was done (words may break; rows N start a
       new page). Prefix it `chef:` so it is identifiable among pagedown's runtime-exception lines.
@@ -139,8 +167,9 @@ outside paged.js.
 
 ## Phase 5: Records
 
-- [ ] `research/table-engine.md`: revise "Fitting from the browser's layout (#47)" with what
-      shipped, Phase 1's re-run and the margin, and update the header line and the Limits section.
+- [ ] `research/table-engine.md` (Phase 1's CSV is the record; the probe is not re-run once the
+      handler is in, since it would mix R's marks with the handler's, O1): revise "Fitting from the
+      browser's layout (#47)" with what shipped, Phase 1's re-run and the margin, and update the header line and the Limits section.
       Keep it short (#64 flags the file's length).
 - [ ] `CLAUDE.md`, the print paragraph: the handler marks what the estimate misses.
 - [ ] Grep `vignettes/chef.Rmd` and `README.Rmd` for sentences about warnings in the document or
@@ -150,6 +179,7 @@ outside paged.js.
 
 - [ ] Close #48, #40, #51 and #55 by hand after the merge (closing keywords do nothing on `scaffold`).
 - [ ] Tick move 3 in `planning/backlog.md` (`/gh-pr-merge` step 9c).
+- [ ] File follow-ups naming move 3 for whatever of S1 is not done here.
 
 ## Validation
 
