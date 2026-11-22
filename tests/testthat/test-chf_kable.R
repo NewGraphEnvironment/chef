@@ -1499,15 +1499,37 @@ test_that("in the paged PDF every table tag carries chef's class and no caption 
     expect_length(tags, length(cap))
     expect_true(all(grepl("chf-kable-paged", tags, fixed = TRUE)))
     expect_no_match(x, "initial !important", fixed = TRUE)
-    expect_identical(lengths(regmatches(x, gregexpr("<caption>", x, fixed = TRUE))), length(cap))
+    expect_identical(lengths(regmatches(x, gregexpr("<caption style=\"caption-side: top;\">", x, fixed = TRUE))),
+                     length(cap))
   }
+})
+
+# Bootstrap 5 sets `caption { caption-side: bottom; }`, so on the pkgdown site or a bslib Shiny app
+# a scrolling table's caption sat under its last row, out of sight in the scroll box (#60). The
+# rule is inline because chef's stylesheet joins only a knit, never a Shiny app.
+test_that("every caption chf_kable() writes sits above its table, in every output", {
+  for (o in c("web", "shiny", "paged")) {
+    local_mocked_bindings(chf_output = function() o)
+    for (cap in list("One piece.", c("Two", "pieces."))) {
+      x <- paste(chf_kable(dat, caption_text = cap), collapse = "\n")
+      tags <- regmatches(x, gregexpr("<caption\\b[^>]*>", x, perl = TRUE))[[1]]
+      expect_length(tags, length(cap))
+      expect_true(all(grepl("style=\"caption-side: top;", tags, fixed = TRUE)), info = o)
+    }
+  }
+  # A pipe kable that kableExtra rebuilds has lost chef's class; its caption moves too.
+  x <- paste(chf_kable(dat, caption_text = "Cap.", format = "pipe"), collapse = "\n")
+  expect_match(x, "<caption style=\"caption-side: top; font-size: initial !important;\">", fixed = TRUE)
+  # In a scroll box, which wraps the table, the caption is still the table's and still on top.
+  x <- paste(chf_kable(dat, caption_text = "Cap.", scroll = TRUE), collapse = "\n")
+  expect_match(x, "<caption style=\"caption-side: top;", fixed = TRUE)
 })
 
 test_that("the web book and Shiny keep kableExtra's caption and take no paged class", {
   for (o in c("web", "shiny")) {
     local_mocked_bindings(chf_output = function() o)
     x <- paste(chf_kable(dat, caption_text = "Cap."), collapse = "\n")
-    expect_match(x, "<caption style=\"font-size: initial !important;\">", fixed = TRUE)
+    expect_match(x, "<caption style=\"caption-side: top; font-size: initial !important;\">", fixed = TRUE)
     expect_no_match(x, "chf-kable-paged", fixed = TRUE)
   }
 })
@@ -1522,6 +1544,7 @@ test_that("a kable without chef's class, or in LaTeX, is left as kableExtra wrot
   # Its caption is estimated in kableExtra's 16 px, as it prints (code-check round 1).
   expect_equal(chf_kable_height(x, 9, 589)$caption, 1.3 * 16)
   l <- chf_kable(dat, caption_text = "Cap.", font = 9, format = "latex")
+  expect_no_match(l, "caption-side", fixed = TRUE)
   local_mocked_bindings(chf_output = function() "web")
   expect_identical(as.character(l),
                    as.character(chf_kable(dat, caption_text = "Cap.", font = 9, format = "latex")))
@@ -1599,4 +1622,35 @@ test_that("neither a report's body line height nor kableExtra's Bootstrap rule r
   expect_length(g, 1)
   expect_gt(g, 33)
   expect_lt(g, 37)
+})
+
+# On a Bootstrap 5 page, which sets `caption { caption-side: bottom; }` and no table width (#60,
+# #62): a scrolling chf_kable() table's caption under 120 rows is out of the scroll box's view, so
+# Chrome's print leaves it out; DT's own caption printed under its rows; and chf_caption()'s
+# caption, laid out at the width of a table with no rows, broke after every word.
+test_that("on a Bootstrap 5 page every chef caption prints above its table, on one line", {
+  skip_without_print()
+  skip_if_not_installed("bslib")
+  pdf <- render_bs5_page(read_pscis(), c(
+    "```{r crossings, echo = FALSE}",
+    "chef::chf_kable(readRDS('tab.rds'), caption_text = 'The kable caption on top.')",
+    "```", "",
+    "```{r sites, echo = FALSE}",
+    "chef::chf_dt(data.frame(dtalpha = 1:3, dtbeta = c('x', 'y', 'z')),",
+    "             caption_text = 'The DT caption on top.')",
+    "```", "",
+    "```{r note, echo = FALSE}",
+    "chef::chf_caption('A caption that reads as one line of text above its table.',",
+    "                  tip_flag = FALSE, label = 'note')",
+    "```"
+  ))
+  txt <- gsub("[\\s ]+", " ", paste(pdftools::pdf_text(pdf), collapse = " "), perl = TRUE)
+  lines <- trimws(unlist(strsplit(pdftools::pdf_text(pdf), "\n")))
+  expect_match(txt, "The kable caption on top.", fixed = TRUE)
+  dt_cap <- regexpr("The DT caption on top.", txt, fixed = TRUE)
+  dt_head <- regexpr("dtalpha", txt, fixed = TRUE)
+  expect_gt(dt_cap, 0)
+  expect_gt(dt_head, 0)
+  expect_lt(dt_cap, dt_head)
+  expect_true(any(grepl("A caption that reads as one line of text above its table.", lines, fixed = TRUE)))
 })

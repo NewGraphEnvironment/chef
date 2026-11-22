@@ -183,6 +183,14 @@ test_that("outside a knit caption_text becomes DT's own caption, read as HTML", 
   expect_no_match(w$x$caption, "(#tab:", fixed = TRUE)
 })
 
+# Bootstrap 5 puts a caption below its table, so DT's caption printed under the rows (#60). chef
+# places the caption it writes; a caption given as DT's own `caption` is the caller's to place.
+test_that("outside a knit the caption from caption_text sits above the table, and DT's own is untouched", {
+  w <- chf_dt(crossings(), caption_text = "Crossings.")
+  expect_identical(w$x$caption, "<caption style=\"caption-side: top;\">Crossings.</caption>")
+  expect_identical(chf_dt(crossings(), caption = "Crossings.")$x$caption, "<caption>Crossings.</caption>")
+})
+
 test_that("in a bookdown knit DT's own caption stays DT's: caption = is not taken for caption_text", {
   md <- knit_bookdown(c(
     "```{r sites, echo = FALSE, results = 'asis'}",
@@ -204,7 +212,7 @@ test_that("in a plain knit, which bookdown does not number, caption_text is DT's
     "```"
   ), quiet = TRUE, envir = environment())
   expect_match(md, "prepended: 0", fixed = TRUE)
-  expect_match(md, "dt caption: <caption>Sites.</caption>", fixed = TRUE)
+  expect_match(md, "dt caption: <caption style=\"caption-side: top;\">Sites.</caption>", fixed = TRUE)
 })
 
 test_that("in a bookdown knit a chunk label bookdown cannot read is refused, naming the chunk", {
@@ -237,6 +245,7 @@ test_that("in a bookdown knit caption_text goes in front of the widget, numbered
   ))
   expect_match(md, "prepended: 1", fixed = TRUE)
   expect_match(md, "dt caption: TRUE", fixed = TRUE)
+  expect_match(md, "<table style=\"width: 100%;\">", fixed = TRUE)
   expect_match(md, "<caption>(#tab:sites)Sites.</caption>", fixed = TRUE)
 })
 

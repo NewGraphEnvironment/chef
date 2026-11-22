@@ -64,7 +64,9 @@ does not fit below its caption and header, moves whole to the next page in the p
 caption, header and a heading right before it included. Kept whole, the row would move
 alone, and pagedown hides the caption and header it leaves behind, so the PDF printed no
 caption. A script for paged.js does this; it joins the document beside the stylesheet and
-does nothing in the web book or Shiny.
+does nothing in the web book or Shiny. On the web the caption prints above the table on
+any page, a Bootstrap 5 page included (a pkgdown site, a bslib Shiny app), whose own rule
+would put it under the last row, out of sight in the scroll box.
 \item \strong{Type size per output}, from \code{\link[=chf_font]{chf_font()}}. In the paged PDF the caption prints at 9 pt
 bold, below a report's 11 and 12 pt headings, and the table's lines are 1.3 times its type
 size, whatever line height the report gives its body (not for \code{format = "pipe"} or

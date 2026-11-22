@@ -34,7 +34,9 @@ Writes the caption bookdown numbers for a table it cannot caption itself, such a
 \details{
 The caption is a one-cell HTML table whose caption starts with \verb{(#tab:} and the label.
 bookdown turns that into "Table N:" and points every \verb{\\@ref(tab:label)} at it. The
-caption prints as HTML in a knit, so its chunk needs no \code{results = "asis"}.
+caption prints as HTML in a knit, so its chunk needs no \code{results = "asis"}. The table takes
+the full width of the page's text, so the caption reads as a line of text on any page, one
+that gives tables no width of their own included.
 
 The label defaults to the current chunk's. Give \code{label} to name another chunk, such as
 the one that draws the table, so a cross-reference reads \verb{\\@ref(tab:} and that chunk's
