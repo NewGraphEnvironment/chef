@@ -34,12 +34,16 @@ read_pscis <- function() {
 # cross-reference and the table, to place the table on its page; `toc = TRUE` gives the paged
 # PDF a table of contents; `intro = FALSE` drops the cross-reference before the table, so the
 # table follows the chapter heading. `css` is lines added to the report's stylesheet, and
-# `kable_args` text added to the chf_kable() call (", escape = FALSE"). The files live until the
-# calling test ends.
+# `kable_args` text added to the chf_kable() call (", escape = FALSE"). A paged print fails the test
+# on a warning from chf_kable.js unless `js = TRUE`, so a print whose premise is that the browser
+# finds nothing to mark keeps testing it; with `js = TRUE` they are on the PDF, `chef_js()`. `files`
+# are copied beside the book, for the stylesheet to reach (a font). The files live until the calling
+# test ends.
 render_chf_kable <- function(tab, fmt, print = TRUE, before = character(), toc = FALSE,
-                             intro = TRUE, css = character(), kable_args = "",
-                             env = parent.frame()) {
+                             intro = TRUE, css = character(), kable_args = "", js = FALSE,
+                             files = character(), env = parent.frame()) {
   d <- withr::local_tempdir("chef-kable-", .local_envir = env)
+  stopifnot(all(file.copy(files, d)))
   saveRDS(tab, file.path(d, "tab.rds"))
   writeLines(c(
     "---", "title: probe", "site: bookdown::bookdown_site", "---", "",
@@ -72,10 +76,35 @@ render_chf_kable <- function(tab, fmt, print = TRUE, before = character(), toc =
   if (fmt == "web" || !print) {
     return(html)
   }
-  print_pdf(html, file.path(d, "probe.pdf"))
+  pdf <- print_pdf(html, file.path(d, "probe.pdf"))
+  if (!js && length(chef_js(pdf))) {
+    testthat::fail(paste("chf_kable.js marked a table the test expects it to leave:",
+                         paste(chef_js(pdf), collapse = " | ")))
+  }
+  pdf
 }
 
-# Print the HTML page `html` to the PDF `pdf` with Chrome, and return `pdf`.
+# The warnings chf_kable.js raised in the browser while the PDF `pdf` printed (#48), which
+# chrome_print() raises in R at print time, with pagedown's wrapping ("Runtime exception message:
+# Error: ") taken off and runs of white space made one space. chef's knit-time warnings go into the
+# document instead.
+chef_js <- function(pdf) attr(pdf, "chef_js")
+
+# The text of the PDF `pdf` from a paged render, after a check that chef's estimate marked nothing
+# at knit time: no warning of its in the document, where knitr prints it, for a table too wide
+# ("width") or a row too tall ("height"), as `what` names. A test whose premise is that the estimate
+# missed a table fails here when it did not.
+knit_silent <- function(pdf, what = c("width", "height")) {
+  txt <- gsub(" ## ", " ", output_text(pdf), fixed = TRUE)
+  said <- c(width = "for its header and widest row", height = "too tall to keep on one page")
+  if (grepl(paste(said[match.arg(what, several.ok = TRUE)], collapse = "|"), txt)) {
+    testthat::fail("fixture did not reach the case: chef's estimate marked the table at knit time")
+  }
+  invisible(txt)
+}
+
+# Print the HTML page `html` to the PDF `pdf` with Chrome, and return `pdf`, carrying the
+# warnings chf_kable.js raised (chef_js()), which are taken out of the warnings raised.
 print_pdf <- function(html, pdf) {
   # kableExtra's kePrint.js calls jQuery to set up tooltips, and a pagedown page loads no
   # jQuery, so Chrome reports "$ is not defined". It changes nothing in the PDF, and
@@ -109,15 +138,21 @@ print_pdf <- function(html, pdf) {
   # one commit stopped there ("Cannot find headless Chrome after 20 attempts") and one run of
   # the same helper passed, cause not found, so the wait is 30 s.
   withr::local_options(pagedown.remote.maxattempts = 60L)
+  js <- character()
   withr::with_envvar(chrome_env, withCallingHandlers(
     pagedown::chrome_print(html, output = pdf, timeout = 120),
     warning = function(w) {
-      if (grepl("$ is not defined", conditionMessage(w), fixed = TRUE)) {
+      msg <- gsub("\\s+", " ", conditionMessage(w))
+      if (grepl("$ is not defined", msg, fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+      if (grepl("Error: chef: ", msg, fixed = TRUE)) {
+        js <<- c(js, sub("^.*?Error: chef: ", "chef: ", msg))
         invokeRestart("muffleWarning")
       }
     }
   ))
-  pdf
+  structure(pdf, chef_js = js)
 }
 
 # Knit a one-chapter web book (bookdown::gitbook) whose chunks are `chunk_lines`, with

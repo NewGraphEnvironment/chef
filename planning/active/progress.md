@@ -6,3 +6,13 @@
 - Created branch `55-backlog-move-3-fit-tables-in-the-paged-p` off origin/scaffold (7c7f4c1); claimed #55 (in-flight)
 - Scaffolded PWF baseline from issue #55 with approved phases
 - Next: start Phase 1; Plan review in the background beside it
+- Phase 1 done (`a1f257c`): probe re-run twice; the first run's `cellrule` was contaminated by a leaked option (findings, Errors). Plan review delivered and folded (`d5e22b5`, `review-55.md`).
+- Red run of the new tests on the code before the handler, 21:44–21:50 UTC (`run_new.R` in the session scratchpad, one `test_file(desc =)` per test):
+  - three hang until `chrome_print()`'s 120 s timeout (error): the tall row the estimate misses, the table too wide the estimate misses, the row a report's cell rule makes too tall;
+  - #40's test fails 6 expectations (the print ends at the table);
+  - Georgia on A4 fails 2 (no wrap, no warning);
+  - #51's pitch fails 1;
+  - the dependency test fails 1 (no `beforeParsed`);
+  - green as expected: the R-marked tall row and the 11 px readable-columns test.
+  - Added after the red run, from the review: #51's width hang (expected to hang on `scaffold`), and the web-font test (needs the handler's font load; checked by restoring the defect).
+- Phases 2–3 and the #51 rule: the handler (`beforeParsed`, async, fonts first) in `chf_kable.js`; the render helper carries the handler's warnings on the PDF (`chef_js()`) and fails a print that gets one it did not ask for (review A3); `knit_silent()` moved to the helper, and checks the width, the height or both. The full file ran 21:52–21:55 UTC: 111 tests, 544 passed; the five failures were the #51 tests (before the padding rule), the width test (`knit_silent()` defined below its first use) and Georgia (wrong table: the probe's table 5 is row 5 with the longest comment). All re-run green after the fixes.
