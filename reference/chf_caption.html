@@ -84,7 +84,9 @@ letters, digits and <code>-</code>. Defaults to the current chunk's label.</p></
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The caption is a one-cell HTML table whose caption starts with <code>(#tab:</code> and the label.
 bookdown turns that into "Table N:" and points every <code>\@ref(tab:label)</code> at it. The
-caption prints as HTML in a knit, so its chunk needs no <code>results = "asis"</code>.</p>
+caption prints as HTML in a knit, so its chunk needs no <code>results = "asis"</code>. The table takes
+the full width of the page's text, so the caption reads as a line of text on any page, one
+that gives tables no width of their own included.</p>
 <p>The label defaults to the current chunk's. Give <code>label</code> to name another chunk, such as
 the one that draws the table, so a cross-reference reads <code>\@ref(tab:</code> and that chunk's
 label. To keep the caption in the same chunk as the table, pass <code>caption_text</code> to
@@ -112,7 +114,7 @@ book: gate its chunk with <code>eval = chef::chf_output() != "paged"</code>.</p>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># In a report chunk the label comes from the chunk; at the console it is given.</span></span></span>
 <span class="r-in"><span><span class="fu">chf_caption</span><span class="op">(</span><span class="st">"Stream crossings assessed in 2019."</span>, label <span class="op">=</span> <span class="st">"crossings"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;table&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;table style="width: 100%;"&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   &lt;caption&gt;(#tab:crossings)Stream crossings assessed in 2019. &lt;b&gt;NOTE: To view all columns in the table - please click on one of the sort arrows within column headers before scrolling to the right.&lt;/b&gt;&lt;/caption&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;/table&gt;</span>
 <span class="r-in"><span></span></span>

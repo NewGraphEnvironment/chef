@@ -2,6 +2,21 @@
 
 ## chef 0.0.0.9000 (development version)
 
+- [`chf_kable()`](https://www.newgraphenvironment.com/chef/reference/chf_kable.md),
+  [`chf_dt()`](https://www.newgraphenvironment.com/chef/reference/chf_dt.md)
+  and
+  [`chf_caption()`](https://www.newgraphenvironment.com/chef/reference/chf_caption.md)
+  print their captions above the table, on one line, on any page. On a
+  Bootstrap 5 page (a pkgdown site, a bslib Shiny app) a scrolling
+  [`chf_kable()`](https://www.newgraphenvironment.com/chef/reference/chf_kable.md)
+  table’s caption sat under its last row, out of sight in the scroll
+  box, and the caption
+  [`chf_dt()`](https://www.newgraphenvironment.com/chef/reference/chf_dt.md)
+  gives DT printed under the rows; and where a page sets no table width,
+  [`chf_caption()`](https://www.newgraphenvironment.com/chef/reference/chf_caption.md)’s
+  caption broke after every word. Each fix is an inline style, so it
+  holds in Shiny and on a page that loads no chef stylesheet; a report’s
+  own `caption-side` rule no longer moves these captions.
 - [`chf_kable()`](https://www.newgraphenvironment.com/chef/reference/chf_kable.md)
   keeps every column of a table too wide for the paged PDF at least 2.5
   em wide, about four characters, header included. Its words still break

@@ -124,13 +124,15 @@ does not fit below its caption and header, moves whole to the next page in the p
 caption, header and a heading right before it included. Kept whole, the row would move
 alone, and pagedown hides the caption and header it leaves behind, so the PDF printed no
 caption. A script for paged.js does this; it joins the document beside the stylesheet and
-does nothing in the web book or Shiny.</p></li>
+does nothing in the web book or Shiny. On the web the caption prints above the table on
+any page, a Bootstrap 5 page included (a pkgdown site, a bslib Shiny app), whose own rule
+would put it under the last row, out of sight in the scroll box.</p></li>
 <li><p><strong>Type size per output</strong>, from <code><a href="chf_font.html">chf_font()</a></code>. In the paged PDF the caption prints at 9 pt
 bold, below a report's 11 and 12 pt headings, and the table's lines are 1.3 times its type
 size, whatever line height the report gives its body (not for <code>format = "pipe"</code> or
 <code>"markdown"</code> in <code>...</code>, whose table kableExtra rebuilds without chef's class: it keeps
 kableExtra's caption and the report's line height). A report's own rule on <code>caption</code> sets
-the caption instead. kableExtra fixes a caption at the browser's 16 px, which no stylesheet can
+the caption's size instead. kableExtra fixes a caption at the browser's 16 px, which no stylesheet can
 change, so <code>chf_kable()</code> removes that size in the paged PDF; the web book and Shiny keep it,
 since the web book's theme sets no caption size of its own.</p></li>
 </ul><p><strong>A table too wide for the page.</strong> paged.js lays a long table out a page at a time, so what
@@ -225,7 +227,7 @@ and below the caption, so rows print taller than estimated
 <span class="r-in"><span><span class="co"># reads as the web book, so the table scrolls.</span></span></span>
 <span class="r-in"><span><span class="fu">chf_kable</span><span class="op">(</span><span class="va">crossings</span>, caption_text <span class="op">=</span> <span class="st">"Stream crossings assessed in 2019."</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;div style="border: 1px solid #ddd; padding: 0px; overflow-y: scroll; height:500px; overflow-x: scroll; width:100%; "&gt;&lt;table class="chf-kable table table-condensed table-responsive" style="font-size: 11px; margin-left: auto; margin-right: auto;"&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;caption style="font-size: initial !important;"&gt;Stream crossings assessed in 2019.&lt;/caption&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;caption style="caption-side: top; font-size: initial !important;"&gt;Stream crossings assessed in 2019.&lt;/caption&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  &lt;thead&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   &lt;tr&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    &lt;th style="text-align:right;position: sticky; top:0; background-color: #FFFFFF;"&gt; STREAM_CROSSING_ID &lt;/th&gt;</span>
@@ -278,7 +280,7 @@ and below the caption, so rows print taller than estimated
 <span class="r-in"><span><span class="fu">chf_kable</span><span class="op">(</span><span class="va">crossings</span>, caption_text <span class="op">=</span> <span class="st">"Stream crossings assessed in 2019."</span>,</span></span>
 <span class="r-in"><span>          footnote_text <span class="op">=</span> <span class="st">"From the PSCIS assessment form."</span>, scroll <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;table class="chf-kable table table-condensed table-responsive" style="font-size: 11px; margin-left: auto; margin-right: auto;border-bottom: 0;"&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;caption style="font-size: initial !important;"&gt;Stream crossings assessed in 2019.&lt;/caption&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;caption style="caption-side: top; font-size: initial !important;"&gt;Stream crossings assessed in 2019.&lt;/caption&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  &lt;thead&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   &lt;tr&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    &lt;th style="text-align:right;"&gt; STREAM_CROSSING_ID &lt;/th&gt;</span>

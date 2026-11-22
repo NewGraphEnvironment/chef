@@ -95,7 +95,10 @@ table.
   before it included. Kept whole, the row would move alone, and pagedown
   hides the caption and header it leaves behind, so the PDF printed no
   caption. A script for paged.js does this; it joins the document beside
-  the stylesheet and does nothing in the web book or Shiny.
+  the stylesheet and does nothing in the web book or Shiny. On the web
+  the caption prints above the table on any page, a Bootstrap 5 page
+  included (a pkgdown site, a bslib Shiny app), whose own rule would put
+  it under the last row, out of sight in the scroll box.
 
 - **Type size per output**, from
   [`chf_font()`](https://www.newgraphenvironment.com/chef/reference/chf_font.md).
@@ -105,9 +108,9 @@ table.
   `format = "pipe"` or `"markdown"` in `...`, whose table kableExtra
   rebuilds without chef's class: it keeps kableExtra's caption and the
   report's line height). A report's own rule on `caption` sets the
-  caption instead. kableExtra fixes a caption at the browser's 16 px,
-  which no stylesheet can change, so `chf_kable()` removes that size in
-  the paged PDF; the web book and Shiny keep it, since the web book's
+  caption's size instead. kableExtra fixes a caption at the browser's 16
+  px, which no stylesheet can change, so `chf_kable()` removes that size
+  in the paged PDF; the web book and Shiny keep it, since the web book's
   theme sets no caption size of its own.
 
 **A table too wide for the page.** paged.js lays a long table out a page
@@ -241,7 +244,7 @@ crossings <- utils::read.csv(f, check.names = FALSE)[1:5, c(1:4, 10)]
 # reads as the web book, so the table scrolls.
 chf_kable(crossings, caption_text = "Stream crossings assessed in 2019.")
 #> <div style="border: 1px solid #ddd; padding: 0px; overflow-y: scroll; height:500px; overflow-x: scroll; width:100%; "><table class="chf-kable table table-condensed table-responsive" style="font-size: 11px; margin-left: auto; margin-right: auto;">
-#> <caption style="font-size: initial !important;">Stream crossings assessed in 2019.</caption>
+#> <caption style="caption-side: top; font-size: initial !important;">Stream crossings assessed in 2019.</caption>
 #>  <thead>
 #>   <tr>
 #>    <th style="text-align:right;position: sticky; top:0; background-color: #FFFFFF;"> STREAM_CROSSING_ID </th>
@@ -294,7 +297,7 @@ chf_kable(crossings, caption_text = "Stream crossings assessed in 2019.")
 chf_kable(crossings, caption_text = "Stream crossings assessed in 2019.",
           footnote_text = "From the PSCIS assessment form.", scroll = FALSE)
 #> <table class="chf-kable table table-condensed table-responsive" style="font-size: 11px; margin-left: auto; margin-right: auto;border-bottom: 0;">
-#> <caption style="font-size: initial !important;">Stream crossings assessed in 2019.</caption>
+#> <caption style="caption-side: top; font-size: initial !important;">Stream crossings assessed in 2019.</caption>
 #>  <thead>
 #>   <tr>
 #>    <th style="text-align:right;"> STREAM_CROSSING_ID </th>

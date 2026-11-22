@@ -48,7 +48,9 @@ An HTML tag (class `shiny.tag`), which prints in a knit as the caption.
 The caption is a one-cell HTML table whose caption starts with `(#tab:`
 and the label. bookdown turns that into "Table N:" and points every
 `\@ref(tab:label)` at it. The caption prints as HTML in a knit, so its
-chunk needs no `results = "asis"`.
+chunk needs no `results = "asis"`. The table takes the full width of the
+page's text, so the caption reads as a line of text on any page, one
+that gives tables no width of their own included.
 
 The label defaults to the current chunk's. Give `label` to name another
 chunk, such as the one that draws the table, so a cross-reference reads
@@ -90,7 +92,7 @@ which takes `caption_text` and writes this caption itself.
 ``` r
 # In a report chunk the label comes from the chunk; at the console it is given.
 chf_caption("Stream crossings assessed in 2019.", label = "crossings")
-#> <table>
+#> <table style="width: 100%;">
 #>   <caption>(#tab:crossings)Stream crossings assessed in 2019. <b>NOTE: To view all columns in the table - please click on one of the sort arrows within column headers before scrolling to the right.</b></caption>
 #> </table>
 
