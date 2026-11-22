@@ -16,7 +16,7 @@ On Bootstrap 5 pages (the pkgdown site, bslib Shiny), Bootstrap's reboot sets `c
 
 ## Phase 1: Captions on any page (#60, #62)
 
-- [ ] Tests first (they fail until the code lands):
+- [x] Tests first (they fail until the code lands):
   - `test-chf_caption.R`: the returned `<table>` carries `style="width: 100%;"`. The exact-HTML expectations change to match.
   - `test-chf_kable.R`: in web and paged output, every `<caption` carries `caption-side: top`. This holds next to kableExtra's `font-size: initial !important` style on the web, after the paged rewrite removes that style, and on a caption of several pieces. A LaTeX kable is unchanged. The existing test at ~line 1510, which checks that the web keeps kableExtra's caption style, is updated to match.
   - `test-chf_dt.R`: outside a knit, `w$x$caption` carries `caption-side: top`. In a bookdown knit, the prepended `chf_caption()` carries the width. A caller's own `caption =` is untouched.
@@ -24,12 +24,12 @@ On Bootstrap 5 pages (the pkgdown site, bslib Shiny), Bootstrap's reboot sets `c
     - the kable caption is printed (a caption at the bottom of the box is clipped out of the print);
     - the DT caption comes before its header text;
     - the `chf_caption()` caption is on one line.
-- [ ] `tests/testthat/helper-render.R`: move the Chrome print block out of `render_chf_kable()` into a shared `print_pdf()`, so the new test reuses the TMPDIR and MAC_CHROMIUM_TMPDIR handling (#16, #32). Add a `render_bs5_page()`. The skip needs `bslib`.
-- [ ] `R/chf_caption.R`: `htmltools::tags$table(style = "width: 100%;", ...)`. The roxygen says why.
-- [ ] `R/chf_kable.R`: a helper adds `caption-side: top;` to every `<caption>` tag of an HTML kable, merging it into any style already there. It runs after `chf_kable_paged_type()` (whose regex matches kableExtra's exact style string) and before `scroll_box()`. The roxygen names it among the defaults.
-- [ ] `R/chf_dt.R`: `htmltools::tags$caption(style = "caption-side: top;", htmltools::HTML(caption_text))`, and the roxygen.
-- [ ] `vignettes/chef.Rmd`: remove the interim `caption-side: top` css chunk (the comment naming chef#60).
-- [ ] `DESCRIPTION`: add `bslib` to Suggests. Then `devtools::document()`.
+- [x] `tests/testthat/helper-render.R`: move the Chrome print block out of `render_chf_kable()` into a shared `print_pdf()`, so the new test reuses the TMPDIR and MAC_CHROMIUM_TMPDIR handling (#16, #32). Add a `render_bs5_page()`. The skip needs `bslib`.
+- [x] `R/chf_caption.R`: `htmltools::tags$table(style = "width: 100%;", ...)`. The roxygen says why.
+- [x] `R/chf_kable.R`: a helper adds `caption-side: top;` to every `<caption>` tag of an HTML kable, merging it into any style already there. It runs after `chf_kable_paged_type()` (whose regex matches kableExtra's exact style string) and before `scroll_box()`. The roxygen names it among the defaults.
+- [x] `R/chf_dt.R`: `htmltools::tags$caption(style = "caption-side: top;", htmltools::HTML(caption_text))`, and the roxygen.
+- [x] `vignettes/chef.Rmd`: remove the interim `caption-side: top` css chunk (the comment naming chef#60).
+- [x] `DESCRIPTION`: add `bslib` to Suggests. Then `devtools::document()`.
 
 ## Phase 2: Test data licence line (#58)
 

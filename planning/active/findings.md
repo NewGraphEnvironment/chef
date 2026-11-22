@@ -46,3 +46,21 @@ Read 2026-11-22: `knitr::knit_meta_add(list(chf_kable_dependency()))` at `R/chf_
 
 | Error | Resolution |
 |-------|------------|
+
+## Plan review (2026-11-22)
+
+`planning/active/review-63.md`: each finding with its verdict. What changed the work: the Bootstrap 5 render test reads word positions (`pdftools::pdf_data()`), not text order or presence; NEWS gained a bullet; `bslib` left Suggests (rmarkdown imports it); Bootstrap's rule is `table { caption-side: bottom; }`, inherited by the caption.
+
+## Render test: the guard fires
+
+`tests/testthat/test-chf_kable.R`, "on a Bootstrap 5 page every chef caption prints above its table, on one line", 2026-11-22 ~19:47 UTC: 6 expectations, 0 failed on the branch. With each fix reverted in a scratch worktree: `chf_caption_top()` call removed, 2 failed; DT caption's inline style removed, 1 failed; `chf_caption()`'s width removed, 1 failed. Before any fix (first version of the test, 19:42 UTC) all three parts failed.
+
+## Phone-width look (390 px, chromote, 2026-11-22)
+
+- pkgdown build of the Get started article (branch installed to a scratch library; `build_article()` with the destination overridden): the `chf_kable()` caption sits at the top of its scroll box, left-aligned, whole; the `chf_dt()` caption (DT's own, no bookdown) sits above the header, whole. DataTables moves a top caption into its scroll head (overflow hidden); the article's caption fits the screen, a longer one is cut at the right edge until the table is scrolled sideways, as the bottom caption was in the body table before.
+- Installed vignette (`bookdown::html_vignette2`): the `chf_caption()` caption from `chf_dt()` spans the text width and wraps to two lines; no rule shows from the empty table. The `chf_kable()` caption is centred (html_vignette's caption style) across a 773 px table in a sideways scroll box, so a phone shows only its middle until scrolled. This predates this branch and does not concern the caption's side.
+- A local `build_article()` wrote `pkgdown/favicon/` into the source tree (untracked); removed.
+
+| Error | Resolution |
+|-------|------------|
+| Render test's `at("Notecap")` found nothing | Outside bookdown the label prints joined to the first word, `(#tab:note)Notecap`; match by substring |
