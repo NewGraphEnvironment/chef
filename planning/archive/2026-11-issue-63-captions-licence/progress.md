@@ -16,3 +16,4 @@
 - Second full suite 19:50-19:52 UTC: 158 tests, 0 failed, 0 errors, 1 skip, 685 expectations
 - `/code-check branch`: 3 rounds; round 1 found a test whose loop left the paged mock in force, so its scroll-box assertion built no box (fixed in 37cca85, which fails 8 of 15 with `chf_caption_top()` a no-op); rounds 2 and 3 Clean, round 3 enumerating the branch's 11 new or changed assertions against that shape; ended clean, no inside-a-fix finding (`review-verdict.md`)
 - Next: `/planning-archive`, `/gh-pr-push`
+- Review copy: https://claude.ai/artifact/Y2qhfud4jkAMRAG5kXq5cg (vignettes/chef.Rmd, login third@m1)
