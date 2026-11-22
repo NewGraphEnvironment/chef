@@ -18,7 +18,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 
 | move | umbrella | batches | state | lane | waits on | model |
 |---|---|---|---|---|---|---|
-| - [ ] 1 | #53 | 1: published docs (2 issues) | open: start here | B | — | opus |
+| - [x] 1 | #53 | 1: published docs (2 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/61 | B | — | opus |
 | - [ ] 2 | #54 | 2: column widths (2 issues) | open: PR #52 merged | A | — | opus |
 | - [ ] 3 | #55 | 3: fit from the browser's layout (4 issues) | open | A | 2 | fable then opus |
 | - [ ] 4 | #56 | 4: forwarders once public (2 issues) | **waiting** on chef going public, so fpr and staticimports users can install it | C | — | sonnet |
@@ -36,7 +36,7 @@ No tracks.
 
 ### 1. Published docs
 
-- [ ] Carried by move 1, #53
+- [x] Carried by move 1, #53 (merged in https://github.com/NewGraphEnvironment/chef/pull/61)
 
 **Touches:** `_pkgdown.yml`, `DESCRIPTION`, `.github/workflows/`, `README.md`, `data-raw/`, `man/figures/`, `dev/dev.R`, `CLAUDE.md`, and two new files, the Get started article under vignettes and an R Markdown source for the README
 
