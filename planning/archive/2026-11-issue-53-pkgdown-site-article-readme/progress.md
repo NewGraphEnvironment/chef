@@ -36,7 +36,7 @@
 ### Phase 4: the README (#44)
 
 - `README.Rmd` knit by `devtools::build_readme()`, in readme.md's order. Name, hex sticker, lifecycle badge (no check badge: main has no runs), tagline. Then an opening; the paged figure with alt text and a caption; installation, with the pin line, NEWS and what the paged PDF needs; a 3-row `chf_kable(scroll = FALSE)` example with its real output; the `chf_output()` switch; Learn more; data; license.
-- No Ecosystem block: chef is not a `readme: true` member of soul's ecosystem.yml. No Citation section: no `CITATION.cff` yet. The GitHub About text already equals the tagline. The repo homepage is set in Phase 5, once the site answers.
+- No Ecosystem block: chef is not a `readme: true` member of the shared ecosystem registry. No Citation section: no `CITATION.cff` yet. The GitHub About text already equals the tagline. The repo homepage is set in Phase 5, once the site answers.
 
 ### Validation and code-check
 

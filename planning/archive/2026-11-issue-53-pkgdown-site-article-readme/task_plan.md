@@ -10,8 +10,8 @@ chef has five exported functions and no published docs. `pkgdown::check_pkgdown(
 
 What the exploration found:
 - `_pkgdown.yml` holds only `url: ~` and bootstrap 5. `DESCRIPTION` has one `URL`, no `VignetteBuilder`, and already lists `bookdown`, `rmarkdown`, `pdftools`, `pagedown` and `shiny` in Suggests. There is no `vignettes/` and no `README.Rmd`.
-- soul's `templates/pkgdown.yaml` calls `flows/r-pkgdown.yaml@v1`. That workflow already runs `rm -f CLAUDE.md`, deploys with `clean: true`, refuses root pages outside `allowed-pages`, and deploys on any event except a pull request.
-- The repo is private and has no Pages site and no `gh-pages` branch. A private org repo (rfp) serves Pages from `gh-pages`, so the plan allows it.
+- The shared `templates/pkgdown.yaml` calls `flows/r-pkgdown.yaml@v1`. That workflow already runs `rm -f CLAUDE.md`, deploys with `clean: true`, refuses root pages outside `allowed-pages`, and deploys on any event except a pull request.
+- The repo is private and has no Pages site and no `gh-pages` branch. Another private repo of ours serves Pages from `gh-pages`, so the plan allows it.
 - PR #52 has merged, so `scaffold` carries #46's type scale and the paged PNGs can be built now. The issue's second gate item is settled.
 - `tests/testthat/helper-render.R` already holds the paged render recipe: `render_chf_kable()` (a letter page, 30 mm margins, `chrome_print()` with chef's temp-dir handling), `output_text()` and `rows_split()`. The figure script sources it instead of copying it.
 - #44's limit "the fit assumes … a 1.3 line height" is now stated differently in `?chf_kable`: since #46 the 1.3 line height and the 9 pt caption are chef's own. #51 (Bootstrap padding) is a further limit. The article states the limits as the code now defines them.
@@ -28,7 +28,7 @@ What the exploration found:
 
 - [x] `_pkgdown.yml`: `url: https://www.newgraphenvironment.com/chef/` (github.io redirects there, review A2), and a reference index in groups: the print table (`chf_kable`), the interactive table (`chf_dt`), captions (`chf_caption`), output and type size (`chf_output`, `chf_font`)
 - [x] `DESCRIPTION` `URL`: the repository and the site
-- [x] `.github/workflows/pkgdown.yaml` from soul's template. Triggers: push to `main`, `scaffold` and (until Phase 5's last commit) this branch; `pull_request`; `workflow_dispatch`. The header says why `scaffold` is a trigger until the first release.
+- [x] `.github/workflows/pkgdown.yaml` from the shared template. Triggers: push to `main`, `scaffold` and (until Phase 5's last commit) this branch; `pull_request`; `workflow_dispatch`. The header says why `scaffold` is a trigger until the first release.
 - [x] `CLAUDE.md`'s pkgdown paragraph and `dev/dev.R` step 3: the site deploys while chef is in development
 - [x] Verify: `pkgdown::check_pkgdown()` passes. `pkgdown::build_site()` runs in a temp copy of the repo with `CLAUDE.md` removed, which also keeps favicons out of the source tree. The built `docs/` holds no `CLAUDE*` and no `CLAUDE` text in `search.json`.
 

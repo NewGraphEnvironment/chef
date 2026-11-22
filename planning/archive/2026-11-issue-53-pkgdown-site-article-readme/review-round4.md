@@ -75,7 +75,7 @@ Note: the prompt's `diff.txt` predates rounds 1-3 (it still shows the one-line `
 | 34 | the job needs `contents: write` | pkgdown.yaml:27-30 | flows header ("inherits the caller job's token permissions") | holds |
 | 35 | flows removes CLAUDE.md before the build and deploys with `clean: true` | CLAUDE.md | flows v1 steps | holds |
 | 36 | `main` holds only the initial commit | workflow, CLAUDE.md | round 3: `refs/heads/main` is 8e6fdbf | holds |
-| 37 | dev.R is "soul's templates/pkgdown.yaml with scaffold added" | dev/dev.R:11-14 | soul's template: same jobs and permissions, `branches: [main]` | holds |
+| 37 | dev.R is "the shared templates/pkgdown.yaml with scaffold added" | dev/dev.R:11-14 | the shared template: same jobs and permissions, `branches: [main]` | holds |
 | 38 | `gh api … -f "source[branch]=gh-pages" -f "source[path]=/"` sends a nested `source` object | dev/dev.R:16 | `gh api --help` (gh 2.92.0): `key[subkey]=value` nests | holds |
 | 39 | DESCRIPTION `URL`, `_pkgdown.yml` `url`: the site at www…/chef/ | DESCRIPTION, _pkgdown.yml | round 3: github.io 301s to www; `/drift/` answers 200 | holds for the domain; this site is **scheduled (Phase 5)** |
 | 40 | "GitHub Pages serves the `gh-pages` branch", present tense | CLAUDE.md | Pages and `gh-pages` do not exist yet | **scheduled (Phase 5)**, not a finding |
