@@ -11,7 +11,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/NewGraphEnvironment/chef/blob/53-backlog-move-1-the-pkgdown-site-a-get-st/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/NewGraphEnvironment/chef/blob/scaffold/DESCRIPTION)
 
 Irvine A (2026). *chef: Define a Table Once and Serve It to PDF, Web and
 Shiny*. R package version 0.0.0.9000,
