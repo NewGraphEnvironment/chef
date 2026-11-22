@@ -2,6 +2,8 @@
 
 **Verified:** 2026-11-21 against 14 open issues · **Produced by:** a read of every open issue body (`gh issue list --state open`) and its comments · `col_width_min` re-run on `scaffold` for #41 (both errors still reproduce) · `pkgdown::check_pkgdown()` still stops on a missing `url` (#43) · open issues and pull requests searched in the pagedown fork, fpr, staticimports and the quarto-cli fork
 
+**Verified:** 2026-11-21 against 16 open issues · **Produced by:** a read of the three open issues the file did not name (#58, #60, #62) and their comments · `research_check.sh`: `research/table-engine.md` flagged at 11,042 words, filed as #64 · open issues and pull requests searched in fpr and staticimports for caption work (none on this subject)
+
 How to use this file: `/backlog-sweep` writes it. Take the first move in **Moves** that is not
 ticked and not **waiting**; `/planning-init <umbrella>` plans it, one phase per batch, one PR.
 When the plan finds that a batch, or one of its members, is more than one PR's work, it carries the first piece and files each other piece as its own issue, naming the move it was split from, and leaves it out of this file: the next `/backlog-sweep` reads an issue the file does not name as unplaced, and folds it into a move other than the one it was split from.
@@ -20,8 +22,9 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 |---|---|---|---|---|---|---|
 | - [x] 1 | #53 | 1: published docs (2 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/61 | B | — | opus |
 | - [ ] 2 | #54 | 2: column widths (2 issues) | open: PR #52 merged | A | — | opus |
-| - [ ] 3 | #55 | 3: fit from the browser's layout (4 issues) | open | A | 2 | fable then opus |
+| - [ ] 3 | #55 | 3: fit from the browser's layout (4 issues) | open | A | 2, 5 | fable then opus |
 | - [ ] 4 | #56 | 4: forwarders once public (2 issues) | **waiting** on chef going public, so fpr and staticimports users can install it | C | — | sonnet |
+| - [ ] 5 | #63 | 5, 6: captions on any page, test data licence line (3 issues) | open | A | 2 | sonnet |
 
 No tracks.
 
@@ -33,6 +36,8 @@ No tracks.
 | 2 | #54 | Column widths: #41, #50 | 2 | how a wrapped table's columns get a floor; skip or stop for `col_width_min` on edge tables | one floor-under-each-column remedy and one wrapped-table print test |
 | 3 | #55 | Fit from the browser's layout: #48, #40, #45, #51 | 4 | #48's two decisions; close #45 as superseded once PR #52 merges; whether the handler settles #51 | one paged.js measurement is the remedy all four name |
 | 4 | #56 | Forwarders once public: #15, #17 | 2 | the shared warning text and `Remotes:` pin; fpr's open forwarder and `getOption()` work | one event releases both, one forwarder pattern |
+| 5 | #63 | Captions on any page: #60, #62 | 2 | a stylesheet rule or an inline style for `chf_caption()`'s width; whether chef places DT's own caption outside bookdown | two caption rules in the stylesheet every knit loads, one Bootstrap 5 render test, and the article's interim rule out |
+| 6 | #63 | Test data licence line: #58 | 1 | none: decided 2026-11-21, keep the table with no NOTICE | one sentence, carried by move 5's PR |
 
 ### 1. Published docs
 
@@ -65,6 +70,22 @@ No tracks.
 **Touches:** nothing in this repo's paths; forwarders and issues in the fpr and staticimports repos
 
 #15 (`fpr_kable()` forwards to `chf_kable()`) and #17 (`my_dt_table()` and `my_tab_caption()` forward to `chf_dt()` and `chf_caption()`) wait on chef going public and share one forwarder pattern. fpr has open issues on deprecating forwarders for helpers moved to another package and on `getOption()` defaults; read both before filing.
+
+### 5. Captions on any page
+
+- [ ] Carried by move 5, #63
+
+**Touches:** `inst/chf_kable/chf_kable.css`, `R/chf_caption.R`, `tests/testthat/test-chf_caption.R`, `tests/testthat/test-chf_kable.R`, `vignettes/chef.Rmd`
+
+#60 (under Bootstrap 5 a `chf_kable()` caption prints below its table, out of sight in the scroll box; `chf_dt()`'s own DT caption sits under its rows) and #62 (`chf_caption()`'s empty one-cell table is a word wide, so its caption wraps one word to a line on a page that sets no table width) are both caption rules in the stylesheet that joins every knit, checked by one render test on a Bootstrap 5 page. The Get started article's interim `caption-side: top` rule comes out once both land. Waits on move 2, which edits the same stylesheet and test file; move 3 waits on this move for the same reason. Gate: a stylesheet rule or an inline style for the width; whether chef places DT's own caption.
+
+### 6. Test data licence line
+
+- [ ] Carried by move 5, #63
+
+**Touches:** `inst/testdata/README.md`
+
+#58: drop the sentence that puts the bundled PSCIS table under the Open Government Licence, since the catalogue lists the layer as Access Only; the owner decided on 2026-11-21 to keep the table with no NOTICE. Carried by move 5's PR, being one sentence.
 
 ## Singles
 
