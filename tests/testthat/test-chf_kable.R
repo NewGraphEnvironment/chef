@@ -1648,9 +1648,10 @@ test_that("on a Bootstrap 5 page every chef caption prints above its table, on o
   words <- do.call(rbind, Map(function(p, i) {
     if (nrow(p)) data.frame(text = p$text, page = i, y = p$y) else NULL
   }, pages, seq_along(pages)))
-  # Where a word first prints, as one number that orders by page, then down the page.
+  # Where a word holding `w` first prints, as one number that orders by page, then down the page.
+  # Outside bookdown the label prints joined to the first word: "(#tab:note)Notecap".
   at <- function(w) {
-    hit <- words[words$text == w, ]
+    hit <- words[grepl(w, words$text, fixed = TRUE), ]
     if (!nrow(hit)) return(NA_real_)
     min(hit$page * 1e5 + hit$y)
   }
