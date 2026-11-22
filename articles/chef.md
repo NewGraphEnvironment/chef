@@ -164,7 +164,7 @@ chf_kable(crossings, caption_text = "PSCIS stream crossing assessments.")
 | 199278 | Teepee Creek | Highway 5 | 2024-10-09 | Closed Bottom Structure | 1.40 | 22.0 | 0.40 | 2.0 | 34 | Barrier | High habitat value | A moderate outlet drop was present and would be substantial at lower flows. Flow was steady at the time of assessment. The culvert was in good condition. A large, deep outlet pool indicated the culvert was likely undersized for the stream. Additionally, minimal road fill made this crossing a significant flood hazard, which could wash out Highway 5. Downstream, the stream had frequent pools 0.3-0.5m deep, providing good overwintering habitat for fish, and abundant gravels suitable for spawning. Roughly 150m downstream of the culvert, several cattle pens crossed the stream and appeared to be set up to provide cattle access for drinking. These areas were visibly trampled, with significant loss of riparian vegetation. Upstream, the stream was relatively confined, with only rare pockets of unembedded gravels. Deep pools were present, formed by boulder and large woody debris scour. Numerous small steps, ranging from 30-60cm, were present due to the steep, boulder-dominated nature of the stream. A salmon point was noted near the pipeline location in FISS. Bull trout have previously been captured both upstream and downstream of the highway crossing by Triton Environmental Consultants Ltd. Electrofishing would be beneficial for further assessment. The site was a highway crossing, making replacement difficult. Upstream of the Mount Tinsley Pit Road crossing, a hiking trail follows Teepee Creek and provides access to Mount Terry Fox Provincial Park. MoTi chris_culvert_id: 1467202 |
 | 204365 | Craig Creek | E&N Railway | 2025-04-01 | Closed Bottom Structure | 2.45 | 60.0 | 0.38 | 1.1 | 37 | Barrier | High habitat value | The crossing consists of a concrete arch culvert with concrete bottom and aprons. The culvert had a outlet drop of 38cm at the time of the survey. The culvert is also very long, has a large stream width ration and lacks embeddedness. Due to these factors the culvert scored as a barrier and in all aspects appears to be a complete barrier to fish passage. This being said coho are known to pass through this culvert and spawn upstream of it. Coho juveniles were observed below the culvert but none we seen above during the survey. There is a large amount of fill on top of this crossing making removal or replacement difficult and very costly. Baffles could be installed in this culvert to alleviate some of the fish passage issues. |
 
-Table 1: PSCIS stream crossing assessments. {.table .chf-kable .table
+PSCIS stream crossing assessments. {.table .chf-kable .table
 .table-condensed .table-responsive
 style="font-size: 11px; margin-left: auto; margin-right: auto;"}
 
@@ -181,14 +181,13 @@ on a letter page with 30 mm margins.
 ![The table's first page in the paged PDF, under its numbered
 caption.](figures/paged-1.png)
 
-Figure 1: The table’s first page in the paged PDF, under its numbered
-caption.
+The table’s first page in the paged PDF, under its numbered caption.
 
 ![The table's second page in the paged PDF: the header repeats, and no
 row is split between the pages.](figures/paged-2.png)
 
-Figure 2: The table’s second page in the paged PDF: the header repeats,
-and no row is split between the pages.
+The table’s second page in the paged PDF: the header repeats, and no row
+is split between the pages.
 
 All 120 rows print, on 14 pages. The pages were built by
 `data-raw/vignette_paged.R` in chef’s source repository, at commit
@@ -209,8 +208,6 @@ caption bookdown numbers.
 
 chf_dt(crossings, caption_text = "PSCIS stream crossing assessments, to filter and export.")
 ```
-
-Table 2: PSCIS stream crossing assessments, to filter and export.
 
 For a caption with a tip on how to see every column, write it with
 [`chf_caption()`](https://www.newgraphenvironment.com/chef/reference/chf_caption.md)
