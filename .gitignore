@@ -1,3 +1,6 @@
 .Rproj.user
 docs
 research/table-engine/out/web
+inst/doc
+/doc/
+/Meta/
