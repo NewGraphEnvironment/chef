@@ -33,6 +33,11 @@ margin. Names are proposed in that file and settled one issue per function. A se
 renderer, Quarto with Typst, comes after pagedown (#4); what chef must supply for it, a row taller
 than a page among them, is in the same file, "Quarto with Typst".
 
+**chef's stylesheet and paged.js script reach a document only through `chf_kable()` in a knit**
+(`knitr::knit_meta_add()` in `chf_kable()`), never a Shiny app or a page with only `chf_dt()` or
+`chf_caption()`. A rule that must hold there is written inline on the tag, as the caption rules
+are (`caption-side: top`, `width: 100%`; #63).
+
 **pkgdown:** the site deploys while chef is in development, from pushes to `scaffold` as well as
 `main` (`.github/workflows/pkgdown.yaml`, a caller of flows), and GitHub Pages serves the
 `gh-pages` branch, which the organisation's domain serves at
