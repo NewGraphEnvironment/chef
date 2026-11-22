@@ -110,8 +110,7 @@ report ships. Details are under [Quarto with Typst](#quarto-with-typst).
 ## What was rendered
 
 The test table is 120 PSCIS stream crossing assessments since 2019 (BC Data Catalogue,
-`WHSE_FISH.PSCIS_ASSESSMENT_SVW`, Open Government Licence – British Columbia, retrieved
-2026-11-12 by `make_table.R`). It has 13 columns and 114 non-empty free-text comments, three
+`WHSE_FISH.PSCIS_ASSESSMENT_SVW`, retrieved 2026-11-12 by `make_table.R`). It has 13 columns and 114 non-empty free-text comments, three
 of them 600 characters or longer (606, 732 and 1,495). Comments containing a URL were left
 out: a URL is one unbreakable token far longer than any word, which would test something other
 than long text. Each run also cut every comment to 300 characters.

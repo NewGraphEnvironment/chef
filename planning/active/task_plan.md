@@ -33,8 +33,8 @@ On Bootstrap 5 pages (the pkgdown site, bslib Shiny), Bootstrap's reboot sets `c
 
 ## Phase 2: Test data licence line (#58)
 
-- [ ] `inst/testdata/README.md`: drop "Contains information licensed under the Open Government Licence – British Columbia." The source line stays.
-- [ ] The same claim in `data-raw/testdata_pscis.R:4`, `research/table-engine/make_table.R:4` and `research/table-engine.md:113`: keep the layer name, drop the licence words.
+- [x] `inst/testdata/README.md`: drop "Contains information licensed under the Open Government Licence – British Columbia." The source line stays.
+- [x] The same claim in `data-raw/testdata_pscis.R:4`, `research/table-engine/make_table.R:4` and `research/table-engine.md:113`: keep the layer name, drop the licence words.
 
 ## Owed at the end (reported, done after merge)
 
