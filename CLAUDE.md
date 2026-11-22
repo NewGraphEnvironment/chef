@@ -40,7 +40,10 @@ https://www.newgraphenvironment.com/chef/. Pages from a private repo serves publ
 site is public and unlisted while the repo is private (#43); flows removes `CLAUDE.md` before
 the build and deploys with `clean: true`. Once the first release merges `scaffold` into `main`,
 drop `scaffold` from the push branches and from the README's install line
-(`pak::pak("NewGraphEnvironment/chef@scaffold")`).
+(`pak::pak("NewGraphEnvironment/chef@scaffold")`). The site prints the Get started article's
+captions unnumbered: pkgdown renders articles through its own format, and `pkgdown: as_is:
+true`, which would number them, drops every htmlwidget's scripts, so `chf_dt()` draws nothing
+(#44); the installed vignette numbers them.
 
 **Branches:** `scaffold` is the integration branch. Cut each issue's branch from
 `origin/scaffold` and open its PR into `scaffold`. `main` holds only the initial commit until
