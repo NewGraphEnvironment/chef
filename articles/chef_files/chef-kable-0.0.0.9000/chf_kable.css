@@ -7,7 +7,9 @@
 }
 
 /* chef: a table chf_kable() found too wide for the paged PDF's text block, where it can hang
-   the print. Any word may break, so the table fits the page (research/table-engine.md). */
+   the print. Any word may break, so the table fits the page, and chf_kable() gives each cell a
+   min-width of its own (2.5 em, or the col_width_min asked for), so no column narrows to a letter
+   on a page of a few long rows (#50, research/table-engine.md). */
 .chf-kable-wrap th,
 .chf-kable-wrap td {
   overflow-wrap: anywhere;

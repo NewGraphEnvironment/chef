@@ -3,6 +3,20 @@
 ## chef 0.0.0.9000 (development version)
 
 - [`chf_kable()`](https://www.newgraphenvironment.com/chef/reference/chf_kable.md)
+  keeps every column of a table too wide for the paged PDF at least 2.5
+  em wide, about four characters, header included. Its words still break
+  to fit, but on a page holding a few rows with long text every other
+  column printed one or two letters wide (the floor narrows only where a
+  table has too many columns for it). A column given `col_width_min`
+  keeps that minimum.
+- [`chf_kable()`](https://www.newgraphenvironment.com/chef/reference/chf_kable.md)
+  takes `col_width_min` on a table with no rows, a caption of several
+  pieces, and a table a cell under `escape = FALSE` gives an empty row
+  or a second body. kableExtra’s `column_spec()` stopped on each with an
+  error naming nothing the caller passed; for an HTML table
+  [`chf_kable()`](https://www.newgraphenvironment.com/chef/reference/chf_kable.md)
+  now writes the same minimum width itself.
+- [`chf_kable()`](https://www.newgraphenvironment.com/chef/reference/chf_kable.md)
   prints a table’s caption in the paged PDF at 9 pt bold, below the
   report’s headings, where kableExtra printed it at the browser’s 16 px,
   and sets the table’s lines at 1.3 times its type size, whatever line
