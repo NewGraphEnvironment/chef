@@ -33,7 +33,50 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 
 #48, #40 and #51 are open; #45 was closed 2026-11-21, superseded by #46 and #48. Their bodies and comments were read at the gate (2026-11-22); what bears on the build is in task_plan.md's Context.
 
+## Phase 1: the probe re-run after #46 (2026-11-22)
+
+`research/table-engine/probe_browser_fit.R`, the full seven typographies, on this Mac (pagedown 0.24,
+paged.js 0.1.43, kableExtra 1.4.0, bookdown 0.47, headless Chrome). Two new typographies: `bs`
+(`kableExtra.html.bsTable = TRUE`, #51) and `cellrule` (a report rule on the cells above chef's,
+`line-height: 1.6`).
+
+First run, 21:34–21:39 UTC:
+
+- `lh16` now matches `default` row for row (worst |browser − chef| 30.49 px in both). That confirms
+  #46: a line height on the body no longer reaches the table.
+- `all3` (now Georgia on A4 in effect) lays out (`ok`). In #47 it hung. Table 5 is still too wide
+  in the browser (579.08 px against 566.94), and the estimate reads 547.01 px and does not wrap it.
+  That is the width half of the typography fixture, and it needs Georgia.
+- `bs` **hangs** (layout timeout at 120 s). Bootstrap's 5 px padding makes tables 1 and 5 too wide
+  in the browser (605.42 and 623.72 px against 589.25), and the estimate reads 528.38 and 547.01,
+  so neither is wrapped. A header too wide hangs, as in #10. This is #51 reaching a hang, not only
+  a taller row.
+- `cellrule` was **not valid** in this run: it showed 5 px padding (see the error table). It is
+  re-run.
+- No row within 10 lines of the page height printed at all, so the run gives no new check of the
+  margin. The first-run file had one such row (lh16 table 7 row 5, 753 of 829 px), and it printed
+  with no gap.
+
+Second run, after fixing the option leak, 21:39–21:42 UTC (this is the run
+`results_browser_fit.csv` now holds):
+
+- `default` to `all3` came out as in the first run.
+- `bs` **hangs** again, on tables 1 and 5, too wide (above). Its table 7 row 5 needs 790.68 px
+  against a 794.15 px limit, just under.
+- `cellrule` lays out. Its table 7 row 5 needs 753.20 px against a 786.05 px limit, printed at
+  707.14 px against 707.14 measured: no gap. The 1.6 line height alone does not push that row
+  over, so the test fixture lengthens it. With the longest comment twice plus 600 characters, R
+  estimates 704 px (it marks at 748), and 1.6 scales that to about 912 px of the page
+  (`test-chf_kable.R`, "a row a report's cell rule makes too tall").
+- **Margin:** every row within 10 lines of the page that chef did not split printed exactly as
+  measured. That is one row per run (cellrule t7 r5 here, lh16 t7 r5 in #47's file), so the
+  evidence is thin but points one way. The gap of up to 4–8 lines is on short rows sharing a page
+  with many others. The 3-line margin stands (gate decision 2).
+- **Typography fixture:** Georgia on A4, table 5 (wrap; skipped without Georgia), and the cell
+  rule (split; needs no particular font).
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
+| The probe's `cellrule` run showed Bootstrap's 5 px padding | `options(kableExtra.html.bsTable = TRUE)`, set in the `bs` book's setup chunk, leaked into the next book: every book knits in one R session (`new_session: no`). The setup chunk now sets the option for every typography. |

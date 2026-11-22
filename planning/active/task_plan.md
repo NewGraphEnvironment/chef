@@ -57,18 +57,18 @@ Answered by the owner on 2026-11-22, at the plan gate:
 
 ## Phase 1: Re-find the cases the estimate misses, after #46
 
-- [ ] Re-run `research/table-engine/probe_browser_fit.R` under `default`, `georgia`, `a4` and `all3`
+- [x] Re-run `research/table-engine/probe_browser_fit.R` under `default`, `georgia`, `a4` and `all3`
       (which is now Georgia on A4). Add a `bs` typography (`kableExtra.html.bsTable = TRUE`) and a
       `cellrule` one: a report rule on the cells above chef's specificity
       (`body .chf-kable-paged.chf-kable-paged > tbody > tr > td { line-height: 1.6 }`). Rewrite
       `results_browser_fit.csv`.
-- [ ] From it, pick the typography fixture for Phase 2: a table the estimate leaves unwrapped and a
+- [x] From it, pick the typography fixture for Phase 2: a table the estimate leaves unwrapped and a
       row it leaves unmarked that the browser finds too wide or too tall, the successors of `all3`
       table 5 and table 7. Record whether Georgia is present (the fixture skips where it is not).
-- [ ] Size the split margin. For rows within 10 lines of the page height, compare `printed_row`
+- [x] Size the split margin. For rows within 10 lines of the page height, compare `printed_row`
       with `browser_row` on pages with no split row; confirm a 3-line margin covers them, or set the
       margin from the largest gap.
-- [ ] Record the numbers in `findings.md`.
+- [x] Record the numbers in `findings.md`.
 
 ## Phase 2: Tests first (failing on `scaffold`)
 
