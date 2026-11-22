@@ -79,7 +79,10 @@ since the web book's theme sets no caption size of its own.
 has to fit the text block is the header with the widest row, each column as narrow as its
 longest word. In the paged PDF \code{chf_kable()} estimates that width, and where it is wider
 than the text block it warns, naming the table, and lets any word in that table break so
-the table fits. Ids, names and roads then break mid-word, so fewer columns or smaller type
+the table fits. Each cell keeps a minimum width of 2.5 em, about four characters, so no column
+narrows to a letter on a page holding a few rows of long text; a column given \code{col_width_min}
+keeps that minimum instead, and with too many columns for 2.5 em the minimum narrows until the
+table fits. Ids, names and roads still break mid-word, so fewer columns or smaller type
 are the fix. In chef's tests a header too wide for the page hung
 \code{pagedown::chrome_print()}, and a row too wide printed past the margin
 (\code{research/table-engine.md} in the source repository).

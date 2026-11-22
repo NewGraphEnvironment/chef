@@ -192,6 +192,148 @@ test_that("a table with no body rows is counted by its header", {
   expect_error(chf_kable(three[0, ], col_width_min = 4), "from 1 to 3")
 })
 
+# The cells of the table that holds the rows, with their column and row and whether their style
+# carries a min-width, for a check of which cells col_width_min reached.
+min_width_cells <- function(x) {
+  doc <- xml2::read_html(paste(x, collapse = "\n"))
+  table <- xml2::xml_find_first(doc, "(//table[thead or tbody])[1]")
+  cells <- xml2::xml_find_all(table, "./tbody/tr/td|./tbody/tr/th")
+  data.frame(
+    row = xml2::xml_find_num(cells, "count(../preceding-sibling::tr) + count(../../preceding-sibling::tbody/tr)") + 1,
+    col = xml2::xml_find_num(cells, "count(preceding-sibling::*)") + 1,
+    min = grepl("min-width: 1in;", xml2::xml_attr(cells, "style", default = ""), fixed = TRUE)
+  )
+}
+
+# kableExtra 1.4.0's column_spec() stops on each of these tables whatever the column, with an
+# error naming nothing the caller passed (#41). chf_kable() writes the min-width itself on an HTML
+# table, so each takes col_width_min: a table with no rows (knitr writes one body row with no
+# cells), a caption of several pieces (kable() nests the table that holds the rows inside another,
+# and kableExtra reads the outer one), a body row with no cells written by a cell under
+# escape = FALSE, and a cell under escape = FALSE that gives the table a second body.
+test_that("col_width_min reaches every table column_spec() stops on", {
+  skip_if_not_installed("xml2")
+  three <- data.frame(a = 1:2, b = c("x", "y"), c = 3:4)
+  empty_row <- data.frame(a = 1:2, b = c("x", "y"), c = c("3", "4</td></tr><tr>"))
+  two_bodies <- data.frame(a = 1:2, b = c("x", "y"),
+                           c = c("3</td></tr></tbody><tbody><tr><td>9</td><td>z</td><td>5", "4"))
+  shapes <- list(
+    no_rows = list(dat = three[0, ], args = list(), rows = 0),
+    pieces = list(dat = three, args = list(caption_text = c("a", "b")), rows = 2),
+    empty_row = list(dat = empty_row, args = list(escape = FALSE), rows = 2),
+    two_bodies = list(dat = two_bodies, args = list(escape = FALSE), rows = 3)
+  )
+  for (nm in names(shapes)) {
+    s <- shapes[[nm]]
+    # The shape is one kableExtra fails on, so the test reaches #41 (until kableExtra fixes it).
+    if (utils::packageVersion("kableExtra") <= "1.4.0") {
+      k <- kableExtra::kable_styling(do.call(knitr::kable, c(
+        list(s$dat, format = "html", caption = s$args$caption_text, escape = !isFALSE(s$args$escape))
+      )))
+      expect_error(kableExtra::column_spec(k, 3, width_min = "1in"), info = nm)
+    }
+    for (out in c("paged", "web")) {
+      local_mocked_bindings(chf_output = function() out)
+      expect_no_error(x <- do.call(chf_kable, c(list(s$dat, col_width_min = 3, width_min = "1in"),
+                                                s$args)))
+      cells <- min_width_cells(x)
+      # The third cell of every body row, and no other cell.
+      expect_identical(sum(cells$min), as.integer(s$rows), info = paste(nm, out))
+      expect_true(all(cells$col[cells$min] == 3), info = paste(nm, out))
+      expect_identical(sort(cells$row[cells$min]), as.numeric(seq_len(s$rows)), info = paste(nm, out))
+    }
+  }
+})
+
+# On a table kableExtra can style, chf_kable() writes what column_spec() writes: the same
+# min-width on the same cells, with a footnote and a row-name column as well.
+test_that("on a table column_spec() can style, col_width_min writes what it writes", {
+  skip_if_not_installed("xml2")
+  local_mocked_bindings(chf_output = function() "web")
+  three <- data.frame(a = 1:2, b = c("x", "- y"), c = 3:4)
+  rownames(three) <- c("r1", "r2")
+  # A cell's own <td> under escape = FALSE starts a cell kable() gave no style.
+  bare <- data.frame(a = c("<td>q", "y"), b = 1:2)
+  # A cell's own style over two lines, which column_spec() merges into.
+  multi <- data.frame(a = c("<td style=\"color:red;\n x:y;\">q", "y"), b = 1:2)
+  same <- function(a, b, info) {
+    expect_identical(as.character(xml2::read_html(paste(a, collapse = "\n"))),
+                     as.character(xml2::read_html(paste(b, collapse = "\n"))), info = info)
+    expect_identical(attributes(a), attributes(b), info = info)
+  }
+  cases <- list(
+    plain = list(dat = three, cols = c(2, 4), args = list()),
+    footnote = list(dat = three, cols = c(2, 4), args = list(footnote_text = "Measured in 2019.")),
+    marker = list(dat = three, cols = 3, args = list()),
+    bare = list(dat = bare, cols = 2, args = list(escape = FALSE)),
+    multi = list(dat = multi, cols = 2, args = list(escape = FALSE))
+  )
+  for (nm in names(cases)) {
+    s <- cases[[nm]]
+    a <- do.call(chf_kable, c(list(s$dat, scroll = FALSE, col_width_min = s$cols,
+                                   width_min = "1.5in"), s$args))
+    b <- kableExtra::column_spec(do.call(chf_kable, c(list(s$dat, scroll = FALSE), s$args)),
+                                 s$cols, width_min = "1.5in")
+    same(a, b, nm)
+  }
+  expect_match(chf_kable(bare, escape = FALSE, scroll = FALSE, col_width_min = 2),
+               "<td style=\"min-width: 1.0in; \">q", fixed = TRUE)
+  # width_min = NULL writes no min-width, as column_spec() writes none.
+  expect_no_match(chf_kable(three, scroll = FALSE, col_width_min = 2, width_min = NULL), "min-width")
+})
+
+# chef styles cells by column with a walker over the table's tags: the table that holds the rows,
+# its body (and its header when asked), and never a table inside a cell or the footer. A column is
+# the cell's position among its row's cells, as column_spec(), chf_kable_ncol() and
+# chf_kable_cells() count it, so a spanning cell is the one column it starts in.
+test_that("cells are styled by position, past nested tables and the footer", {
+  html <- paste0(
+    "<table><thead><tr><th>a</th><th style=\"x;\">b</th><th>c</th></tr></thead><tbody>\n",
+    "<tr><td colspan=\"2\">ab</td><td>c1</td></tr>\n",
+    "<tr><td><table><tr><td>in1</td><td>in2</td></tr></table></td><td style='y;'>b2</td><td>c2</td></tr>\n",
+    "</tbody><tfoot><tr><td>f</td><td>g</td></tr></tfoot></table>"
+  )
+  n_min <- function(x) lengths(regmatches(x, gregexpr("min-width", x)))
+  x <- chf_style_cells(html, 2, style = "min-width: 1px; ")
+  # The spanning cell's own column is the first, so the second cell of its row is c1.
+  expect_match(x, "<td colspan=\"2\">ab</td><td style=\"min-width: 1px; \">c1</td>", fixed = TRUE)
+  expect_match(x, "<td style='y;min-width: 1px; '>b2", fixed = TRUE)
+  expect_identical(n_min(x), 2L)
+  h <- chf_style_cells(html, c(2, 3), style = "min-width: 1px; ", head = TRUE)
+  expect_match(h, "<th style=\"x;min-width: 1px; \">b</th><th style=\"min-width: 1px; \">c</th>",
+               fixed = TRUE)
+  expect_match(h, "<td>in2</td>", fixed = TRUE)
+  expect_match(h, "<td>g</td>", fixed = TRUE)
+  expect_identical(n_min(chf_style_cells(html, 2, style = "min-width: 1px; ", head = TRUE, body = FALSE)), 1L)
+  # A cell directly under a second tbody counts from 1.
+  two <- "<table><tbody><tr><td>a</td><td>b</td></tr></tbody><tbody><td>c</td><td>d</td></tbody></table>"
+  expect_match(chf_style_cells(two, 2, style = "z; "), "<td>c</td><td style=\"z; \">d", fixed = TRUE)
+  # A style attribute over two lines, or written in capitals, takes the declaration: a second
+  # style attribute would be dropped by the browser.
+  odd <- "<table><tbody><tr><td style=\"color:red;\n x:y;\">q</td><td STYLE=\"a:b;\">r</td></tr></tbody></table>"
+  o <- chf_style_cells(odd, 1:2, style = "min-width: 1px; ")
+  expect_match(o, "x:y;min-width: 1px; \">q", fixed = TRUE)
+  expect_match(o, "STYLE=\"a:b;min-width: 1px; \">r", fixed = TRUE)
+  expect_identical(lengths(regmatches(o, gregexpr("style=", o, ignore.case = TRUE))), 2L)
+  # A cell's own style with no closing `;` is closed first, or the browser would drop both.
+  open <- "<table><tbody><tr><td style=\"color:red\">q</td><td style=\" \">r</td></tr></tbody></table>"
+  o <- chf_style_cells(open, 1:2, style = "min-width: 1px; ")
+  expect_match(o, "style=\"color:red; min-width: 1px; \">q", fixed = TRUE)
+  expect_match(o, "style=\" min-width: 1px; \">r", fixed = TRUE)
+  # The style is read decoded, as the browser reads it: one ending in an entity such as &quot;
+  # is still unterminated.
+  quoted <- paste0("<table><tbody><tr><td style=\"font-family:'Segoe UI',&quot;Gill Sans&quot;\">q</td>",
+                   "<td style=\"a:b&#59;\">r</td></tr></tbody></table>")
+  o <- chf_style_cells(quoted, 1:2, style = "min-width: 1px; ")
+  expect_match(o, "&quot;Gill Sans&quot;; min-width: 1px; \">q", fixed = TRUE)
+  expect_match(o, "a:b&#59;min-width: 1px; \">r", fixed = TRUE)
+  # No column, no style, or a table with no body changes nothing.
+  expect_identical(chf_style_cells(html, integer(), style = "z; "), html)
+  expect_identical(chf_style_cells(html, 2), html)
+  expect_identical(chf_style_cells("<table><tr><td>a</td></tr></table>", 1, style = "z; "),
+                   "<table><tr><td>a</td></tr></table>")
+})
+
 # kableExtra accepts any column number on a LaTeX table, so there only the type is checked.
 test_that("a LaTeX kable checks col_width_min's type and not the count", {
   local_mocked_bindings(chf_output = function() "paged")
@@ -547,6 +689,77 @@ test_that("measuring leaves the caller's graphics devices as they were", {
   expect_setequal(unname(grDevices::dev.list()), unname(c(d1, d2)))
 })
 
+# Every cell of the table that holds the rows: header or body, its column, the px of the min-width
+# in its style (NA for none, the last one if several), and how many min-widths its style holds.
+floor_cells <- function(x) {
+  doc <- xml2::read_html(paste(x, collapse = "\n"))
+  table <- xml2::xml_find_first(doc, "(//table[thead or tbody])[1]")
+  cells <- xml2::xml_find_all(table, "./thead/tr/*|./tbody/tr/*")
+  style <- xml2::xml_attr(cells, "style", default = "")
+  px <- vapply(regmatches(style, gregexpr("min-width: *[0-9.]+px", style)), function(m) {
+    if (length(m) == 0) NA_real_ else as.numeric(sub("^min-width: *([0-9.]+)px$", "\\1", m[length(m)]))
+  }, numeric(1))
+  data.frame(
+    head = xml2::xml_find_lgl(cells, "boolean(ancestor::thead)"),
+    col = xml2::xml_find_num(cells, "count(preceding-sibling::*)") + 1,
+    min_px = px,
+    min_n = lengths(regmatches(style, gregexpr("min-width", style)))
+  )
+}
+
+# #50: a table marked too wide lets any word in it break, so each column could narrow to one
+# character, and on a page of a few long rows every column but the long one printed a letter or two
+# wide. Each cell now carries a floor of 2.5 em. (Breaking only the columns that must narrow kept
+# ids whole but left the long text almost no width: 44 pages for the 13-column table at 11 px.)
+test_that("a table marked too wide gives every cell a floor of 2.5 em", {
+  skip_if_not_installed("xml2")
+  local_mocked_bindings(chf_output = function() "paged")
+  tab <- read_pscis()
+  expect_warning(x <- chf_kable(tab, font = 11), "589 px")
+  expect_true(has_wrap(x))
+  cells <- floor_cells(x)
+  expect_identical(nrow(cells), 13L * 121L)
+  expect_true(all(cells$min_px == 2.5 * 11))
+  expect_true(all(cells$min_n == 1))
+  # With the floor under every column, the header and widest row still fit the text block.
+  w <- chf_kable_width(knitr::kable(tab, format = "html"), 11, broken = 1:13, floor_px = 2.5 * 11)
+  expect_lte(w[["page"]], 589)
+  # A table that fits carries no floor.
+  expect_no_warning(x <- chf_kable(tab, font = 9))
+  expect_true(all(is.na(floor_cells(x)$min_px)))
+})
+
+test_that("with too many columns for the floor, the floor narrows until they fit", {
+  skip_if_not_installed("xml2")
+  local_mocked_bindings(chf_output = function() "paged")
+  d <- as.data.frame(matrix("Electrofishing", 2, 30), stringsAsFactors = FALSE)
+  expect_warning(x <- chf_kable(d, font = 11), "589 px")
+  floor <- unique(floor_cells(x)$min_px)
+  expect_length(floor, 1)
+  expect_lt(floor, 2.5 * 11)
+  expect_gt(floor, 0)
+  w <- chf_kable_width(knitr::kable(d, format = "html"), 11, broken = 1:30, floor_px = floor)
+  expect_lte(w[["page"]], 589 + 1e-6)
+})
+
+# A column given col_width_min keeps that minimum on its body cells: chef's floor goes on its header
+# cell only, so the caller's min-width is the cell's only one.
+test_that("in a table marked too wide a col_width_min column keeps the caller's minimum", {
+  skip_if_not_installed("xml2")
+  skip_if_not_installed("withr")
+  local_mocked_bindings(chf_output = function() "paged")
+  withr::local_options(chef.width_paged = 300)
+  d <- data.frame(a = c(strrep("w", 30), "x"), b = c(strrep("m", 30), "y"))
+  expect_warning(x <- chf_kable(d, font = 12, col_width_min = 1, width_min = "40px"), "300 px")
+  cells <- floor_cells(x)
+  expect_identical(cells$min_n, rep(1L, nrow(cells)))
+  expect_equal(cells$min_px[!cells$head & cells$col == 1], c(40, 40))
+  expect_equal(cells$min_px[cells$head | cells$col == 2], rep(2.5 * 12, 4))
+  # width_min = NULL writes no minimum, so those body cells take chef's floor like any other.
+  expect_warning(x <- chf_kable(d, font = 12, col_width_min = 1, width_min = NULL), "300 px")
+  expect_true(all(floor_cells(x)$min_px == 2.5 * 12))
+})
+
 test_that("the stylesheet lets any word break in a table marked too wide", {
   dep <- chf_kable_dependency()
   css <- paste(readLines(file.path(dep$src$file, dep$stylesheet)), collapse = " ")
@@ -745,16 +958,17 @@ test_that("a row's height is within a line of Chrome's, laid out alone with the 
   # Chrome 157, row 5 with the header in a 589 px box (results_row_height.csv).
   check <- function(tab, font, row_px, head_px) {
     h <- paged_html(tab, font)
-    e <- chf_kable_height(h, font, 589, wrap = grepl("chf-kable-wrap", h))
+    e <- chf_kable_height(h, font, 589)
     expect_lt(abs(e$rows[5] - row_px), 1.3 * font + 1)
     expect_lt(abs(e$head[5] - head_px), 1.3 * font + 1)
   }
   check(tall_tab(1), 9, 726.62, 38.06)
   check(pscis_9(tall_tab(1)), 12, 890.84, 49.78)
   check(pscis_9(tall_tab(2)), 9, 574.69, 38.06)
-  # Marked too wide at 12 px: any word breaks, and the header grows with the tall cell.
-  check(tall_tab(1), 12, 360.66, 205.72)
-  check(tall_tab(3), 12, 968.81, 299.28)
+  # Marked too wide at 12 px: any word breaks, every column holds its 2.5 em floor (#50), and the
+  # comment's column takes the rest of the width.
+  check(tall_tab(1), 12, 890.84, 112.16)
+  check(tall_tab(3), 12, 2481.41, 112.16)
 })
 
 test_that("rows that hung split and rows that printed stay whole, as the probes saw", {
@@ -788,6 +1002,22 @@ test_that("only the tall rows get the class, and the warning names the table and
   expect_identical(which(grepl("chf-kable-split", trs)) - 1L, 5L)
   t[["assessment comment"]][1:13] <- t[["assessment comment"]][5]
   expect_warning(chf_kable(t, font = 9), "\\(rows 1, 2, .*, 10 and 3 more\\)")
+})
+
+# The estimate reads a cell's own min-width as the browser does: the last declaration of it, the
+# property in any case, a space before the colon, an !important after the value.
+test_that("a cell's own min-width is read as the browser reads it", {
+  h <- function(style) {
+    x <- paste0("<table class=\"chf-kable-wrap\"><thead><tr><th>a</th><th>b</th></tr></thead><tbody>",
+                "<tr><td>", strrep("word ", 40), "</td><td style=\"", style, "\">x</td></tr></tbody></table>")
+    chf_kable_height(x, 12, 589)$rows
+  }
+  # A floor on the short column takes width from the long one, so the row grows taller.
+  wide <- h("min-width: 400px;")
+  expect_gt(wide, h(""))
+  expect_equal(h("MIN-WIDTH : 400px"), wide)
+  expect_equal(h("color:red; min-width: 400px !important;"), wide)
+  expect_equal(h("min-width: 10px; min-width: 400px;"), wide)
 })
 
 test_that("a <br> is a forced line break, and a newline in the text a space", {
@@ -983,6 +1213,69 @@ test_that("the table that hung at 12 px prints, with the warning in the document
   txt <- gsub(" ## ", " ", output_text(pdf), fixed = TRUE)
   expect_match(txt, "needs at least [0-9]+ px for its header and widest row")
   expect_match(txt, "Table [0-9]+(\\.[0-9]+)?: PSCIS stream crossing assessments")
+})
+
+# #50's done-when. At 11 px the 13-column table is marked too wide, and its last page holds only
+# its long last comments: rows 119 and 120 when every word could break, row 120 alone once each cell
+# has its floor. When every word could break, every column but the comment printed one or two
+# characters wide there, header included ("str / ea / m"). The header's
+# words on that page are read in order, which is the order Chrome writes them, and each label's
+# extent is its column's printed width, at least a few characters wide.
+test_that("in a table marked too wide every column stays readable on a page of a few long rows", {
+  skip_without_print()
+  withr::local_options(chef.font_paged = 11)
+  tab <- read_pscis()
+  pdf <- render_chf_kable(tab, "paged")
+  words <- pdftools::pdf_data(pdf)
+  norm <- function(x) gsub("[\\s ]+", " ", paste(x, collapse = " "), perl = TRUE)
+  last <- max(which(vapply(words, function(w) "After" %in% w$text, logical(1))))
+  w <- words[[last]]
+  # The premise: of every row, only rows 119 or 120, or both, open their comment on that page. The
+  # ids cannot carry it, since they break mid-number in a table marked too wide.
+  opening <- vapply(strsplit(tab[["assessment comment"]], "\\s+"), function(x) {
+    paste(utils::head(x, 6), collapse = " ")
+  }, character(1))
+  page_text <- norm(w$text)
+  on_page <- which(vapply(opening, function(o) grepl(o, page_text, fixed = TRUE), logical(1)))
+  expect_gt(length(on_page), 0)
+  expect_true(all(on_page %in% 119:120), info = paste(on_page, collapse = ", "))
+  # The header: the words below the top margin and above the page's first comment line.
+  first <- strsplit(opening[min(on_page)], " ")[[1]]
+  at <- which(w$text == first[2] & c(w$text[-1], "") == first[3])[1]
+  margin_pt <- 30 / 25.4 * 72
+  hd <- w[w$y >= margin_pt - 1 & w$y < w$y[at] - 1, ]
+  # poppler reads the header a line at a time across the columns, so the words are grouped by
+  # column instead: boxes that overlap across the page share a column, and the groups, left to
+  # right, are joined until their words, top to bottom, spell the next label. Columns are 4 px
+  # apart, so no group crosses one.
+  hd <- hd[order(hd$x), ]
+  group <- integer(nrow(hd))
+  right <- -Inf
+  for (i in seq_len(nrow(hd))) {
+    if (hd$x[i] > right) {
+      group[i] <- max(group) + 1L
+      right <- hd$x[i] + hd$width[i]
+    } else {
+      group[i] <- max(group)
+      right <- max(right, hd$x[i] + hd$width[i])
+    }
+  }
+  labels <- gsub("\\s+", "", names(tab))
+  spelled <- function(rows) paste(hd$text[rows][order(hd$y[rows], hd$x[rows])], collapse = "")
+  groups <- split(seq_len(nrow(hd)), group)
+  g <- 1
+  extent <- numeric(length(labels))
+  for (i in seq_along(labels)) {
+    rows <- integer()
+    while (g <= length(groups) && nchar(spelled(rows)) < nchar(labels[i])) {
+      rows <- c(rows, groups[[g]])
+      g <- g + 1
+    }
+    expect_identical(spelled(rows), labels[i])
+    extent[i] <- max(hd$x[rows] + hd$width[rows]) - min(hd$x[rows])
+  }
+  expect_gt(g, length(groups))
+  expect_true(all(extent >= 15), info = paste(names(tab), round(extent, 1), collapse = "; "))
 })
 
 test_that("in the web book the caption is numbered and both cross-references resolve", {
