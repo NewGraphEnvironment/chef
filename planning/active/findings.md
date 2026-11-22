@@ -1,0 +1,39 @@
+# Findings — Backlog move 3: fit tables in the paged PDF from the browser's layout (#55)
+
+## Issue context
+
+**If we do it:** chef marks a table too wide and a row too tall in the paged PDF from the layout the browser prints, under whatever font, line height, padding and page the report sets, and warns where it acts. **If we never do:** the fit stays an estimate that misses under another font, a report rule on the cells, or kableExtra's Bootstrap padding, and a row it misses can hang `chrome_print()` or end the PDF at that table.
+
+Backlog move 3 in `planning/backlog.md`. Run `/planning-init <this issue>`: one phase per batch, one PR into `scaffold`. It waits on move 2, which edits the same files. This is the largest move: the plan is the hard part.
+When the plan finds that a batch, or one of its members, is more than one PR's work, it carries the first piece and files each other piece as its own issue naming move 3, and leaves it out of `planning/backlog.md`: the next `/backlog-sweep` folds it into another move.
+
+## Batch 3: Fit from the browser's layout (#48, #40, #45, #51)
+
+**Why together:** #48's paged.js handler measures each table in the browser before pagination. That one measurement is the remedy the other three name: it reads the line height the document sets (#45), the padding kableExtra's Bootstrap stylesheet adds (#51), and the real height of a first row the R estimate misses (#40's second option). One handler and one set of print tests pay for all four.
+
+**Touches:** `inst/chf_kable/chf_kable.js`, `R/chf_kable.R`, `inst/chf_kable/chf_kable.css`, `tests/testthat/test-chf_kable.R`, `tests/testthat/helper-render.R`, `research/table-engine.md`
+
+**Decide at the gate:**
+- #48's two decisions: what stays in R (keep the R estimate as a floor, drop it, or keep its warnings only), and the margin or what to measure.
+- #45: closed 2026-11-21, superseded by #46 (PR #52 merged: chef sets the cells' line height itself) and #48. If the gate keeps the R estimate's warnings, a report rule on the cells stays a stated limit in `?chf_kable`.
+- #51: whether the handler's measurement settles it, or chef's stylesheet also sets the padding it estimates.
+
+**Other work:** the pagedown fork holds a draft upstream report about a table whose first row does not fit below its caption (search: open issues in our pagedown fork). It is #34's, not this move's, but the handler this move extends is the same one.
+
+| issue | title |
+|---|---|
+| #48 | chf_kable(): fit tables in the paged PDF from the browser's layout, with a paged.js handler that warns through chrome_print() |
+| #40 | chf_kable(): a first row the height estimate misses, too tall for any page, ends the PDF at that table |
+| #45 | chf_kable(): take the paged PDF's line height from chef.line_height, not a fixed 1.3 |
+| #51 | chf_kable(): kableExtra's Bootstrap table stylesheet pads cells and captions beyond chef's row-height estimate in the paged PDF |
+
+
+
+## Member issues
+
+#48, #40 and #51 are open; #45 was closed 2026-11-21, superseded by #46 and #48. Their bodies and comments were read at the gate (2026-11-22); what bears on the build is in task_plan.md's Context.
+
+## Errors Encountered
+
+| Error | Resolution |
+|-------|------------|
