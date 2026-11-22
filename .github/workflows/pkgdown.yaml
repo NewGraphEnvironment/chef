@@ -13,7 +13,7 @@
 # release has merged it into main.
 on:
   push:
-    branches: [main, scaffold, 53-backlog-move-1-the-pkgdown-site-a-get-st]
+    branches: [main, scaffold]
   pull_request:
   release:
     types: [published]
