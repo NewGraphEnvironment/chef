@@ -1517,12 +1517,15 @@ test_that("every caption chf_kable() writes sits above its table, in every outpu
       expect_true(all(grepl("style=\"caption-side: top;", tags, fixed = TRUE)), info = o)
     }
   }
+  # On the web, where the table scrolls: the loop above leaves its last output, the paged PDF, mocked.
+  local_mocked_bindings(chf_output = function() "web")
   # A pipe kable that kableExtra rebuilds has lost chef's class; its caption moves too.
   x <- paste(chf_kable(dat, caption_text = "Cap.", format = "pipe"), collapse = "\n")
   expect_match(x, "<caption style=\"caption-side: top; font-size: initial !important;\">", fixed = TRUE)
   # In a scroll box, which wraps the table, the caption is still the table's and still on top.
-  x <- paste(chf_kable(dat, caption_text = "Cap.", scroll = TRUE), collapse = "\n")
-  expect_match(x, "<caption style=\"caption-side: top;", fixed = TRUE)
+  x <- chf_kable(dat, caption_text = "Cap.", scroll = TRUE)
+  expect_true(has_scroll_box(x))
+  expect_match(paste(x, collapse = "\n"), "<caption style=\"caption-side: top;", fixed = TRUE)
 })
 
 test_that("the web book and Shiny keep kableExtra's caption and take no paged class", {
