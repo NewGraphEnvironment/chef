@@ -3,8 +3,6 @@ title: "Get started with chef"
 output:
   bookdown::html_vignette2:
     number_sections: false
-pkgdown:
-  as_is: true
 vignette: >
   %\VignetteIndexEntry{Get started with chef}
   %\VignetteEngine{knitr::rmarkdown}
@@ -17,9 +15,10 @@ library(chef)
 ```
 
 ```{css, echo = FALSE}
-/* Bootstrap 5, which this site uses, puts a caption below its table, out of sight at the end of
-   the scroll box. Remove once chef's stylesheet sets it (chef#60). */
-table.chf-kable > caption { caption-side: top; }
+/* Bootstrap 5, which this site uses, puts a caption below its table: out of sight at the end of
+   chf_kable()'s scroll box, and under chf_dt()'s rows. Remove once chef's stylesheet sets it
+   (chef#60). */
+table.chf-kable > caption, table.dataTable > caption { caption-side: top; }
 ```
 
 chef lets a report define each table once and serve it to every place the report is read.
