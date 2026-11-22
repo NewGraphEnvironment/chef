@@ -143,7 +143,7 @@ render_web_book <- function(tab, chunk_lines, env = parent.frame()) {
 # Knit a plain R Markdown page on Bootstrap 5 (rmarkdown::html_document with bslib's version 5
 # theme, the framework of a pkgdown site and a bslib Shiny app) whose chunks are `chunk_lines`, with
 # `tab` saved as tab.rds beside it, print it with Chrome, and return the PDF. Bootstrap 5 sets
-# `caption { caption-side: bottom; }` and gives a bare table no width (#60, #62). The files live
+# `table { caption-side: bottom; }` and gives a bare table no width (#60, #62). The files live
 # until the calling test ends.
 render_bs5_page <- function(tab, chunk_lines, env = parent.frame()) {
   d <- withr::local_tempdir("chef-bs5-", .local_envir = env)

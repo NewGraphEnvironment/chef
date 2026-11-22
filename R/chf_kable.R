@@ -26,7 +26,7 @@
 #'   size, whatever line height the report gives its body (not for `format = "pipe"` or
 #'   `"markdown"` in `...`, whose table kableExtra rebuilds without chef's class: it keeps
 #'   kableExtra's caption and the report's line height). A report's own rule on `caption` sets
-#'   the caption instead. kableExtra fixes a caption at the browser's 16 px, which no stylesheet can
+#'   the caption's size instead. kableExtra fixes a caption at the browser's 16 px, which no stylesheet can
 #'   change, so `chf_kable()` removes that size in the paged PDF; the web book and Shiny keep it,
 #'   since the web book's theme sets no caption size of its own.
 #'
@@ -387,7 +387,7 @@ chf_table_class <- function(out, cls) {
 }
 
 # `caption-side: top` on every caption tag of the HTML kable `out`, in front of any style it has.
-# Bootstrap 5 sets `caption { caption-side: bottom; }`, which put a scrolling table's caption under
+# Bootstrap 5 sets `table { caption-side: bottom; }`, which put a scrolling table's caption under
 # its last row, out of sight in the scroll box (#60). Inline, since chef's stylesheet joins only a
 # knit, never a Shiny app. kableExtra writes its attributes in double quotes.
 chf_caption_top <- function(out) {
@@ -423,6 +423,7 @@ chf_kable_paged_type <- function(out) {
     return(out)
   }
   out <- chf_table_class(out, "chf-kable-paged")
+  # Matches kableExtra's style exactly, so this runs before chf_caption_top() adds to it.
   out[] <- gsub("(<caption\\b[^>]*?)[[:space:]]*style=\"font-size: initial !important;\"", "\\1", out,
                 perl = TRUE)
   out

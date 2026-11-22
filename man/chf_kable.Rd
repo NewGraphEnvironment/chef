@@ -72,7 +72,7 @@ bold, below a report's 11 and 12 pt headings, and the table's lines are 1.3 time
 size, whatever line height the report gives its body (not for \code{format = "pipe"} or
 \code{"markdown"} in \code{...}, whose table kableExtra rebuilds without chef's class: it keeps
 kableExtra's caption and the report's line height). A report's own rule on \code{caption} sets
-the caption instead. kableExtra fixes a caption at the browser's 16 px, which no stylesheet can
+the caption's size instead. kableExtra fixes a caption at the browser's 16 px, which no stylesheet can
 change, so \code{chf_kable()} removes that size in the paged PDF; the web book and Shiny keep it,
 since the web book's theme sets no caption size of its own.
 }

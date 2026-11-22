@@ -1504,7 +1504,7 @@ test_that("in the paged PDF every table tag carries chef's class and no caption 
   }
 })
 
-# Bootstrap 5 sets `caption { caption-side: bottom; }`, so on the pkgdown site or a bslib Shiny app
+# Bootstrap 5 sets `table { caption-side: bottom; }`, so on the pkgdown site or a bslib Shiny app
 # a scrolling table's caption sat under its last row, out of sight in the scroll box (#60). The
 # rule is inline because chef's stylesheet joins only a knit, never a Shiny app.
 test_that("every caption chf_kable() writes sits above its table, in every output", {
@@ -1624,33 +1624,41 @@ test_that("neither a report's body line height nor kableExtra's Bootstrap rule r
   expect_lt(g, 37)
 })
 
-# On a Bootstrap 5 page, which sets `caption { caption-side: bottom; }` and no table width (#60,
-# #62): a scrolling chf_kable() table's caption under 120 rows is out of the scroll box's view, so
-# Chrome's print leaves it out; DT's own caption printed under its rows; and chf_caption()'s
-# caption, laid out at the width of a table with no rows, broke after every word.
+# On a Bootstrap 5 page, which puts a caption below its table and gives a bare table no width (#60,
+# #62): a scrolling chf_kable() table's caption under 120 rows is out of the scroll box's view; DT's
+# own caption printed under its rows; and chf_caption()'s caption, laid out at the width of a table
+# with no rows, broke after every word. Read from the printed words' positions, so a caption Chrome
+# clips but still writes into the PDF reads as below its rows, not as present.
 test_that("on a Bootstrap 5 page every chef caption prints above its table, on one line", {
   skip_without_print()
-  skip_if_not_installed("bslib")
   pdf <- render_bs5_page(read_pscis(), c(
     "```{r crossings, echo = FALSE}",
-    "chef::chf_kable(readRDS('tab.rds'), caption_text = 'The kable caption on top.')",
+    "chef::chf_kable(readRDS('tab.rds'), caption_text = 'Kablecap on top.')",
     "```", "",
     "```{r sites, echo = FALSE}",
     "chef::chf_dt(data.frame(dtalpha = 1:3, dtbeta = c('x', 'y', 'z')),",
-    "             caption_text = 'The DT caption on top.')",
+    "             caption_text = 'Dtcap on top.')",
     "```", "",
     "```{r note, echo = FALSE}",
-    "chef::chf_caption('A caption that reads as one line of text above its table.',",
+    "chef::chf_caption('Notecap reads as one line of text above its table, Noteend.',",
     "                  tip_flag = FALSE, label = 'note')",
     "```"
   ))
-  txt <- gsub("[\\s ]+", " ", paste(pdftools::pdf_text(pdf), collapse = " "), perl = TRUE)
-  lines <- trimws(unlist(strsplit(pdftools::pdf_text(pdf), "\n")))
-  expect_match(txt, "The kable caption on top.", fixed = TRUE)
-  dt_cap <- regexpr("The DT caption on top.", txt, fixed = TRUE)
-  dt_head <- regexpr("dtalpha", txt, fixed = TRUE)
-  expect_gt(dt_cap, 0)
-  expect_gt(dt_head, 0)
-  expect_lt(dt_cap, dt_head)
-  expect_true(any(grepl("A caption that reads as one line of text above its table.", lines, fixed = TRUE)))
+  pages <- pdftools::pdf_data(pdf)
+  words <- do.call(rbind, Map(function(p, i) {
+    if (nrow(p)) data.frame(text = p$text, page = i, y = p$y) else NULL
+  }, pages, seq_along(pages)))
+  # Where a word first prints, as one number that orders by page, then down the page.
+  at <- function(w) {
+    hit <- words[words$text == w, ]
+    if (!nrow(hit)) return(NA_real_)
+    min(hit$page * 1e5 + hit$y)
+  }
+  expect_false(is.na(at("Kablecap")))
+  expect_lt(at("Kablecap"), at("197380"))
+  expect_false(is.na(at("Dtcap")))
+  expect_lt(at("Dtcap"), at("dtalpha"))
+  # Its first and last words on one line: broken after every word, they were six lines apart.
+  expect_false(is.na(at("Notecap")))
+  expect_identical(at("Notecap"), at("Noteend."))
 })
