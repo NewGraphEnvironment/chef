@@ -145,7 +145,7 @@ outside paged.js. Plan review (`review-55.md`) folded in: B1, G1–G8, S1.
       threshold alone is followed by a row with a long unbreakable token in a narrow column. Print
       it. If it hangs, put the choice to the owner with the numbers (measure near-limit rows inside
       the whole table at the text width, or keep the margin and state it). Either way, record it.
-- [ ] **Atomic per table:** measure first, change the source only after that table's measuring
+- [x] **Atomic per table:** measure first, change the source only after that table's measuring
       succeeds, and catch everything. On failure, R's classes stay as they are. Prove the failure
       path once by hand (a throw inside the measure): the print finishes with R's marks. Record it
       in findings (A5).
