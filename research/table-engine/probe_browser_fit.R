@@ -26,6 +26,12 @@
 #   a4        A4 (chef's estimate given chef.width_paged and chef.height_paged for A4's text
 #             block, as ?chf_kable tells a report on another page to do)
 #   all3      Georgia, line-height 1.6 and A4
+#   bs        kableExtra's Bootstrap table stylesheet in the book (kableExtra.html.bsTable = TRUE,
+#             as when a book's index.Rmd lists bookdown::gitbook first; chef#51)
+#   cellrule  a report rule on the cells above chef's own (line-height 1.6), which the estimate
+#             does not read (chef#55)
+# Since chef#46 chef sets the cells' line height itself, so a line height on the body (lh16, and
+# the 1.6 of all3) no longer reaches the table; they stay to show that.
 # For each table and row: the browser's widths and heights beside chef's estimate, the text block
 # read from `@page` beside chef's, and the row as printed (page, height, split).
 #
@@ -48,7 +54,7 @@
 #   Rscript research/table-engine/probe_browser_fit.R [typographies...] [cases=1,2] [out=<file>]
 #   Rscript research/table-engine/probe_browser_fit.R warn [modes...] [keep=<dir>] [out=<file>]
 #   Rscript research/table-engine/probe_browser_fit.R hang [out=<file>]
-# With no typography, all five; with no mode, all seven; with no cases=, the book holds all eight
+# With no typography, all seven; with no mode, all seven; with no cases=, the book holds all eight
 # tables (cases= keeps those, by number). `hang` measures `all3` three times, with tables 1-6 and
 # 8, with table 7 alone and with table 5 alone, to find which table hangs its layout, and writes
 # one line per set. A full run writes research/table-engine/results_browser_fit.csv (measure),
@@ -73,7 +79,10 @@ typos <- list(
   georgia = list(font = "Georgia", lh = NA, page = "letter"),
   lh16 = list(font = "Helvetica", lh = 1.6, page = "letter"),
   a4 = list(font = "Helvetica", lh = NA, page = "a4"),
-  all3 = list(font = "Georgia", lh = 1.6, page = "a4")
+  all3 = list(font = "Georgia", lh = 1.6, page = "a4"),
+  bs = list(font = "Helvetica", lh = NA, page = "letter", bs = TRUE),
+  cellrule = list(font = "Helvetica", lh = NA, page = "letter",
+                  css = "body .chf-kable-paged.chf-kable-paged > tbody > tr > td { line-height: 1.6; }")
 )
 modes <- c("none", "console", "throw", "defer", "defer_after", "reject", "mark")
 sel <- if (hang_run) hang_sets else if (length(words)) words else if (warn_run) modes else names(typos)
@@ -138,6 +147,8 @@ render_book <- function(ty, config, mark = FALSE) {
     "```{r setup, include = FALSE}",
     sprintf("pkgload::load_all('%s', quiet = TRUE)", dir_repo),
     sprintf("options(chef.width_paged = %.4f, chef.height_paged = %.4f)", pg$w, pg$h),
+    # Set for every typography: the books knit in this one R session, so it would carry over.
+    sprintf("options(kableExtra.html.bsTable = %s)", isTRUE(ty$bs)),
     "```", "",
     "# Results", "",
     sprintf("Table \\@ref(tab:t%d) is the first of the probe's tables.", in_book[1]), "",
@@ -149,7 +160,8 @@ render_book <- function(ty, config, mark = FALSE) {
     sprintf("@page { size: %s; margin: 30mm; }", pg$css),
     sprintf("body { font-family: %s, Arial, sans-serif; font-size: 10pt;%s }", ty$font,
             if (is.na(ty$lh)) "" else sprintf(" line-height: %g;", ty$lh)),
-    "caption { break-inside: avoid; break-after: avoid; }"
+    "caption { break-inside: avoid; break-after: avoid; }",
+    ty$css
   ), file.path(d, "page.css"))
   fmt <- pagedown::html_paged(css = c("default-fonts", "default-page", "default", "page.css"),
                               self_contained = FALSE)

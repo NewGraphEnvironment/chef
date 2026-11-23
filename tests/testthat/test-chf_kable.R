@@ -1221,11 +1221,8 @@ test_that("the table that hung at 12 px prints, with the warning in the document
 # characters wide there, header included ("str / ea / m"). The header's
 # words on that page are read in order, which is the order Chrome writes them, and each label's
 # extent is its column's printed width, at least a few characters wide.
-test_that("in a table marked too wide every column stays readable on a page of a few long rows", {
-  skip_without_print()
-  withr::local_options(chef.font_paged = 11)
-  tab <- read_pscis()
-  pdf <- render_chf_kable(tab, "paged")
+# The check of the test below, on the PDF `pdf` of the 13-column table `tab` at 11 px.
+expect_readable_last_page <- function(pdf, tab) {
   words <- pdftools::pdf_data(pdf)
   norm <- function(x) gsub("[\\s ]+", " ", paste(x, collapse = " "), perl = TRUE)
   last <- max(which(vapply(words, function(w) "After" %in% w$text, logical(1))))
@@ -1276,6 +1273,33 @@ test_that("in a table marked too wide every column stays readable on a page of a
   }
   expect_gt(g, length(groups))
   expect_true(all(extent >= 15), info = paste(names(tab), round(extent, 1), collapse = "; "))
+}
+
+test_that("in a table marked too wide every column stays readable on a page of a few long rows", {
+  skip_without_print()
+  withr::local_options(chef.font_paged = 11)
+  tab <- read_pscis()
+  pdf <- render_chf_kable(tab, "paged")
+  expect_readable_last_page(pdf, tab)
+})
+
+# The same table when chef's estimate misses its width (chef.width_paged far too large): the browser
+# finds it too wide, lets its words break and gives each cell the same floor chf_kable() would have
+# (#48, #50). Kept unwrapped, a header too wide hung chrome_print(), and a row too wide printed past
+# the margin.
+test_that("a table too wide that the estimate misses wraps with its floor, with a warning from the print", {
+  skip_without_print()
+  withr::local_options(chef.font_paged = 11, chef.width_paged = 1e5)
+  tab <- read_pscis()
+  pdf <- render_chf_kable(tab, "paged", js = TRUE)
+  knit_silent(pdf)
+  expect_readable_last_page(pdf, tab)
+  # Nothing prints past the right margin of the 8.5 in page.
+  right <- max(unlist(lapply(pdftools::pdf_data(pdf), function(w) w$x + w$width)))
+  expect_lte(right, 8.5 * 72 - 30 / 25.4 * 72 + 1)
+  w <- chef_js(pdf)
+  expect_length(w, 1)
+  expect_match(w, "PSCIS stream crossing assessments.*needs at least [0-9]+ px for its header and widest row")
 })
 
 test_that("in the web book the caption is numbered and both cross-references resolve", {
@@ -1294,6 +1318,9 @@ test_that("in the web book the caption is numbered and both cross-references res
 # the chf-kable-split class it starts a new page and breaks across pages, and the PDF builds. The
 # 8,986-character row is far past the threshold, so a font change in CI cannot bring it near.
 # The split row's own id is not asserted: a split row is accepted to risk its cells (#13).
+# The estimate marked the row at knit time, so chf_kable.js, which marks only what the estimate left
+# unmarked, adds nothing and raises no warning of its own at print time (#48; render_chf_kable()
+# fails on one): one warning, in the document.
 test_that("a row taller than a page prints, with every other id and the end of its comment", {
   skip_without_print()
   tab <- tall_tab(6, "tallrowend")
@@ -1303,6 +1330,26 @@ test_that("a row taller than a page prints, with every other id and the end of i
   expect_identical(setdiff(ids_missing(pdf, tab), as.character(tab[["stream crossing id"]][5])),
                    character(0))
   expect_match(txt, "has a row too tall to keep on one page")
+})
+
+# Where chef's estimate misses, chf_kable.js measures the table in the browser before paged.js lays
+# out the pages, and marks what the estimate left unmarked (#48). `chef.height_paged` and
+# `chef.width_paged` set far too large make the estimate miss whatever the fonts on the machine:
+# the browser reads the page from `@page`, not from chef's options. Each test checks that the knit
+# was silent (knit_silent()), so the mark is the browser's.
+test_that("a row too tall that the estimate misses starts a new page, with a warning from the print", {
+  skip_without_print()
+  withr::local_options(chef.height_paged = 1e5)
+  tab <- tall_tab(6, "tallrowend")
+  pdf <- render_chf_kable(tab, "paged", js = TRUE)
+  txt <- knit_silent(pdf)
+  expect_match(txt, "tallrowend", fixed = TRUE)
+  expect_identical(setdiff(ids_missing(pdf, tab), as.character(tab[["stream crossing id"]][5])),
+                   character(0))
+  expect_match(txt, "Table [0-9]+(\\.[0-9]+)? again")
+  w <- chef_js(pdf)
+  expect_length(w, 1)
+  expect_match(w, "Table [0-9]+(\\.[0-9]+)?: PSCIS stream crossing assessments.*too tall.*\\(row 5\\)")
 })
 
 # A first row too tall for its page breaks where it is, below the caption and header. Given a new
@@ -1321,6 +1368,168 @@ test_that("a first row taller than a page prints with the numbered caption and i
   expect_identical(ids_missing(pdf, tab), character(0))
 })
 
+# A web font: paged.js loads the document's fonts only after the hook that measures the tables, so
+# chf_kable.js loads them first, or it measures in the fallback font (Plan review for #55; pagedown's
+# own default-fonts.css imports a web font for the body). Here the body's font is Courier New, given
+# through @font-face from a copy beside the book (embedded in the page), much wider than the
+# fallback: the 13-column table's first 20 rows at 9 px are too wide for the page in it, and fit in
+# the fallback.
+test_that("a table in a web font is measured in that font", {
+  skip_without_print()
+  ttf <- "/System/Library/Fonts/Supplemental/Courier New.ttf"
+  skip_if_not(file.exists(ttf), "no Courier New TTF to load as a web font")
+  tab <- read_pscis()[1:20, ]
+  pdf <- render_chf_kable(
+    tab, "paged",
+    css = c("@font-face { font-family: chefwide; src: url('Courier New.ttf'); font-display: block; }",
+            "body { font-family: chefwide, serif; }"),
+    files = ttf, js = TRUE
+  )
+  if (!any(grepl("Courier", pdftools::pdf_fonts(pdf)$name))) {
+    fail("fixture did not reach the case: the web font did not print")
+  }
+  knit_silent(pdf)
+  right <- max(unlist(lapply(pdftools::pdf_data(pdf), function(w) w$x + w$width)))
+  expect_lte(right, 8.5 * 72 - 30 / 25.4 * 72 + 1)
+  w <- chef_js(pdf)
+  expect_length(w, 1)
+  expect_match(w, "needs at least [0-9]+ px for its header and widest row")
+})
+
+# The text block the browser measures against is the page content paged.js lays out. paged.js 0.1.43
+# narrows it by an `@page` padding and not by an `@page` border, which it writes into a variable it
+# does not lay out by (code-check round 1, measured 2026-11-23). The 13-column table's first 20 rows
+# at 9 px need about 529 px for the header and widest row (results_browser_fit.csv), which fits the
+# 589 px block and not the 509 px one inside a 40 px padding; the estimate, which knows nothing of
+# either, lets no word break.
+test_that("an @page padding narrows the text block the browser measures against, a border does not", {
+  skip_without_print()
+  tab <- read_pscis()[1:20, ]
+  pdf <- render_chf_kable(tab, "paged", css = "@page { padding: 40px; }", js = TRUE)
+  knit_silent(pdf, "width")
+  w <- chef_js(pdf)
+  expect_length(w, 1)
+  expect_match(w, "needs at least [0-9]+ px for its header and widest row, wider than the 509 px")
+  # render_chf_kable() fails on a warning from chf_kable.js: nothing is marked.
+  render_chf_kable(tab, "paged", css = "@page { border: 40px solid #000; }")
+})
+
+# A table inside a bordered parent has the parent's content width to fit in, not the text block's:
+# the browser's measure reads the parent's client width (inside its borders) less its padding. With
+# the border box it counted the borders as room, and a table between the two widths went unmarked
+# (code-check round 3). Here the chapter's section has 40 px borders at each side, leaving 509 px; the
+# 13-column table's first 20 rows at 9 px need about 529 px for the header and widest row.
+test_that("a table in a bordered parent is measured against the width inside the borders", {
+  skip_without_print()
+  tab <- read_pscis()[1:20, ]
+  pdf <- render_chf_kable(tab, "paged", css = ".level1 { border-left: 40px solid #ccc; border-right: 40px solid #ccc; }",
+                          js = TRUE)
+  knit_silent(pdf, "width")
+  w <- chef_js(pdf)
+  expect_length(w, 1)
+  expect_match(w, "needs at least [0-9]+ px for its header and widest row, wider than the 509 px")
+  # Nothing in the text block prints past the inside of the right border (30 mm margin, then 30 pt of
+  # border); the page number and running heads sit in the margins, outside the section.
+  top <- 30 / 25.4 * 72
+  right <- max(unlist(lapply(pdftools::pdf_data(pdf), function(x) {
+    x <- x[x$y > top & x$y < 792 - top, ]
+    x$x + x$width
+  })))
+  expect_lte(right, 8.5 * 72 - top - 30 + 1)
+})
+
+# A table's own side margins take room too: the browser's measure adds them to the table's width
+# (code-check round 4, where a report's 70 px left margin printed the table past the margin and 120 px
+# hung the print, both without a warning). kableExtra writes `margin-left: auto` inline on the table,
+# so a report's rule needs `!important`. The 13-column table's first 20 rows at 9 px need about 529 px
+# for the header and widest row; with 70 px of margin, 599 of the 589 px block.
+test_that("a table's own side margins count against the width it has", {
+  skip_without_print()
+  tab <- read_pscis()[1:20, ]
+  pdf <- render_chf_kable(tab, "paged", css = ".chf-kable { margin-left: 70px !important; }", js = TRUE)
+  knit_silent(pdf, "width")
+  w <- chef_js(pdf)
+  expect_length(w, 1)
+  expect_match(w, "needs at least [0-9]+ px for its header and widest row, wider than the 589 px")
+  top <- 30 / 25.4 * 72
+  right <- max(unlist(lapply(pdftools::pdf_data(pdf), function(x) {
+    x <- x[x$y > top & x$y < 792 - top, ]
+    x$x + x$width
+  })))
+  expect_lte(right, 8.5 * 72 - top + 1)
+})
+
+# A table R wrapped whose floor does not fit the page the browser reads: chf_kable.js narrows R's
+# floor, which it finds by the value R writes on the table tag (data-chf-floor), not on a header
+# cell. A table with no header (col.names = NULL) has none, and R's floor stayed, printing past the
+# margin (code-check round 2, measured). Here R wraps the 13-column table's first 20 rows at 9 px
+# for a 350 px block, and the page is 4 in wide with 10 mm margins, a 308 px block.
+test_that("a table with no header that R wrapped has its floor narrowed to the page", {
+  skip_without_print()
+  withr::local_options(chef.width_paged = 350)
+  tab <- read_pscis()[1:20, ]
+  pdf <- render_chf_kable(tab, "paged", css = "@page { size: 4in 11in; margin: 10mm; }",
+                          kable_args = ", col.names = NULL", js = TRUE)
+  txt <- gsub(" ## ", " ", output_text(pdf), fixed = TRUE)
+  # The fixture reached the case: R wrapped the table at knit time.
+  if (!grepl("for its header and widest row", txt, fixed = TRUE)) {
+    fail("fixture did not reach the case: chef's estimate did not wrap the table")
+  }
+  right <- max(unlist(lapply(pdftools::pdf_data(pdf), function(w) w$x + w$width)))
+  expect_lte(right, 4 * 72 - 10 / 25.4 * 72 + 1)
+  w <- chef_js(pdf)
+  expect_length(w, 1)
+  expect_match(w, "needs at least [0-9]+ px for its header and widest row, wider than the 308 px")
+})
+
+# Typography the estimate cannot read (research/table-engine/probe_browser_fit.R, re-run for #55): a
+# report rule on the cells above chef's own sets a 1.6 line height. Row 5 of the 9-column table at
+# 9 px, given the longest comment twice and 600 more characters of it, is estimated at 704 px at
+# chef's 1.3, short of the 748 px at which chef marks it; at 1.6 it needs about 912 px of the 829 px
+# page. Kept whole, a row too tall for any page hangs the layout (#13).
+test_that("a row a report's cell rule makes too tall is marked in the browser, and the print finishes", {
+  skip_without_print()
+  tab <- pscis_9(tall_tab(2))
+  tab[["assessment comment"]][5] <- paste(tab[["assessment comment"]][5], substr(tab0_longest(), 1, 600),
+                                          "tallrowend")
+  pdf <- render_chf_kable(
+    tab, "paged",
+    css = "body .chf-kable-paged.chf-kable-paged > tbody > tr > td { line-height: 1.6; }",
+    js = TRUE
+  )
+  txt <- knit_silent(pdf)
+  expect_match(txt, "tallrowend", fixed = TRUE)
+  expect_identical(setdiff(ids_missing(pdf, tab), as.character(tab[["stream crossing id"]][5])),
+                   character(0))
+  w <- chef_js(pdf)
+  expect_length(w, 1)
+  expect_match(w, "too tall.*\\(row 5\\)")
+})
+
+# Georgia on A4, with chef's options naming A4's text block as ?chf_kable asks: the 13-column table's
+# first 20 rows at 9 px, row 5 given the longest comment, need about 579 px for the header and widest
+# row against 567, where the estimate (Helvetica's widths) reads 547 px and lets no word break.
+test_that("a table another font makes too wide is wrapped in the browser", {
+  skip_without_print()
+  mm <- 96 / 25.4
+  withr::local_options(chef.width_paged = 150 * mm, chef.height_paged = 237 * mm)
+  tab <- tall_tab(1)
+  pdf <- render_chf_kable(
+    tab, "paged",
+    css = c("@page { size: A4; margin: 30mm; }", "body { font-family: Georgia, serif; }"),
+    js = TRUE
+  )
+  fonts <- pdftools::pdf_fonts(pdf)$name
+  skip_if_not(any(grepl("Georgia", fonts)), "Georgia is not installed")
+  # The estimate marks row 5 too tall at A4's width; the width is what it misses.
+  knit_silent(pdf, "width")
+  right <- max(unlist(lapply(pdftools::pdf_data(pdf), function(w) w$x + w$width)))
+  expect_lte(right, 210 / 25.4 * 72 - 30 / 25.4 * 72 + 1)
+  w <- chef_js(pdf)
+  expect_length(w, 1)
+  expect_match(w, "needs at least [0-9]+ px for its header and widest row, wider than the 567 px")
+})
+
 # A table that starts low on a page, whose first row does not fit below the caption and header
 # (#34): kept whole, the row moved to the next page alone, pagedown hid the caption and header left
 # behind (its hideEmptyTables()), and the PDF printed no caption. chf_kable.js, a paged.js handler
@@ -1337,6 +1546,8 @@ test_that("the dependency carries the paged.js handler, which waits for paged.js
   # The dependency joins the web book too, where paged.js is absent.
   expect_match(js, "if (typeof window === \"undefined\" || !window.Paged", fixed = TRUE)
   expect_match(js, "registerHandlers", fixed = TRUE)
+  # The browser's measure of each table before paged.js lays out the pages (#48).
+  expect_match(js, "beforeParsed(content)", fixed = TRUE)
   expect_true(file.exists(file.path(dep$src$file, dep$stylesheet)))
 })
 
@@ -1458,19 +1669,26 @@ test_that("a table whose headings open the page moves nothing, and the rest stil
   expect_match(txt, "Table [0-9]+(\\.[0-9]+)? again")
 })
 
-# Something must print before what moves, so a table already first on its page is not moved
-# again. Here a first row too tall for any page (chef's estimate says it fits: the text block is
-# set far too tall) moves once, and the print ends.
-test_that("a first row that fits no page is moved once, and the print ends", {
+# #40: a first row too tall for any page that chef's estimate says fits (the text block is set far
+# too tall) was moved once by chf_kable.js's onOverflow, did not fit the fresh page either, and
+# paged.js ended the PDF at that table, losing the caption and every later row. The browser's
+# measure now marks it, so it breaks in place below the caption and the rest prints.
+test_that("a first row that fits no page and the estimate misses breaks in place, and the rest prints", {
   skip_without_print()
   withr::local_options(chef.height_paged = 1e5)
   tab <- tall_tab(0)
-  tab[["assessment comment"]][1] <- paste(rep(tab0_longest(), 2), collapse = " ")
-  pdf <- render_chf_kable(tab, "paged")
-  expect_lt(pdftools::pdf_info(pdf)$pages, 10)
-  txt <- pdftools::pdf_text(pdf)
-  expect_lte(sum(vapply(gregexpr("Table [0-9]+(\\.[0-9]+)?: PSCIS", txt), function(m) sum(m > 0), 1L)),
-             1L)
+  tab[["assessment comment"]][1] <- paste(paste(rep(tab0_longest(), 2), collapse = " "), "rowoneend")
+  pdf <- render_chf_kable(tab, "paged", js = TRUE)
+  txt <- knit_silent(pdf)
+  expect_identical(ids_missing(pdf, tab), character(0))
+  expect_match(txt, "rowoneend", fixed = TRUE)
+  expect_match(txt, "Table [0-9]+(\\.[0-9]+)? again")
+  pages <- pdftools::pdf_text(pdf)
+  expect_identical(sum(vapply(gregexpr("Table [0-9]+(\\.[0-9]+)?: PSCIS", pages),
+                              function(m) sum(m > 0), 1L)), 1L)
+  w <- chef_js(pdf)
+  expect_length(w, 1)
+  expect_match(w, "PSCIS stream crossing assessments.*too tall.*\\(row 1\\)")
 })
 
 # The handler registers with paged.js when its script runs, so the script must come after paged.js
@@ -1625,6 +1843,59 @@ test_that("neither a report's body line height nor kableExtra's Bootstrap rule r
   expect_length(g, 1)
   expect_gt(g, 33)
   expect_lt(g, 37)
+})
+
+# #51: kableExtra's Bootstrap table stylesheet (the same `kableExtra.html.bsTable` case) pads each cell
+# 5 px and the caption 8 px above and below, where chf_kable()'s estimate assumes 1 px and 0, so rows
+# printed taller than estimated, and the 13-column table, 605 px wide with Bootstrap's padding, was
+# not marked too wide for the 589 px page and hung the layout (research/table-engine/
+# probe_browser_fit.R, `bs`). chef's stylesheet now sets the padding it estimates, above Bootstrap's
+# rules. render_chf_kable() fails on a warning from chf_kable.js, so the handler cannot be what
+# saves these prints. Read from printed positions: one-line rows at 9 px sit 11.7 + 2 + 1 px apart
+# under Bootstrap's collapsed borders (11.0 pt) with chef's padding, 17 pt with Bootstrap's. The
+# caption sits as far below the sentence above the table as without Bootstrap (Bootstrap's top
+# padding moved it 6 pt down), and its header 13 pt below it, where Bootstrap's bottom padding made
+# it 19 (measured 2026-11-22). The header's first word is the first "stream" below the caption,
+# which holds one too.
+bs_table_in <- function(html) {
+  grepl("padding:5px", paste(readLines(html, warn = FALSE), collapse = "\n"), fixed = TRUE)
+}
+
+test_that("kableExtra's Bootstrap stylesheet does not change the padding chef estimates", {
+  skip_without_print()
+  tab <- read_pscis()[1:6, 1:3]
+  ids <- as.character(tab[["stream crossing id"]])
+  place <- function(pdf) {
+    w <- do.call(rbind, pdftools::pdf_data(pdf))
+    cap <- w$y[w$text == "PSCIS"][1]
+    list(pitch = diff(sort(w$y[w$text %in% ids])),
+         above = cap - w$y[w$text == "lists"][1],
+         cap_to_head = min(w$y[w$text == "stream" & w$y > cap + 1]) - cap)
+  }
+  plain <- place(render_chf_kable(tab, "paged"))
+  withr::local_options(kableExtra.html.bsTable = TRUE)
+  # The fixture reached the case: kableExtra put its Bootstrap table stylesheet in the book.
+  if (!bs_table_in(render_chf_kable(tab, "paged", print = FALSE))) {
+    fail("fixture did not reach the case: no Bootstrap table stylesheet in the book")
+  }
+  bs <- place(render_chf_kable(tab, "paged"))
+  expect_length(bs$pitch, 5)
+  expect_true(all(abs(bs$pitch - 11.0) < 0.6), info = paste(round(bs$pitch, 2), collapse = ", "))
+  expect_lt(abs(bs$above - plain$above), 1.5)
+  expect_lt(bs$cap_to_head, 16)
+})
+
+test_that("under kableExtra's Bootstrap stylesheet the 13-column table prints whole at 9 px", {
+  skip_without_print()
+  withr::local_options(kableExtra.html.bsTable = TRUE)
+  tab <- read_pscis()
+  if (!bs_table_in(render_chf_kable(tab, "paged", print = FALSE))) {
+    fail("fixture did not reach the case: no Bootstrap table stylesheet in the book")
+  }
+  pdf <- render_chf_kable(tab, "paged")
+  txt <- knit_silent(pdf)
+  expect_identical(ids_missing(pdf, tab), character(0))
+  expect_match(txt, "Table [0-9]+(\\.[0-9]+)? again")
 })
 
 # On a Bootstrap 5 page, which puts a caption below its table and gives a bare table no width (#60,

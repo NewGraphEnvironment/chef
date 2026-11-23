@@ -3,8 +3,9 @@
 **Verified:** 2026-11-12 (pagedown), 2026-11-13 (Typst; the tall row under "Limits"), 2026-11-14
 (widget captions), 2026-11-15 (kableExtra type size; DT filter sliders), 2026-11-16 (table width),
 2026-11-17 (Markdown in a cell; row height), 2026-11-18 (Typst on Quarto 1.10.19, the book; a
-table starting low on a page), 2026-11-20 (fitting from the browser's layout), 2026-11-21 (type scale; a floor under each column of a wrapped table) · **Issues:** #1, #3,
-#4, #6, #7, #9, #10, #13, #18, #19, #22, #26, #34, #36, #41, #46, #47, #50, #54 · **Produced by:**
+table starting low on a page), 2026-11-20 (fitting from the browser's layout), 2026-11-21 (type scale; a floor under each column of a wrapped table), 2026-11-22 (the browser's fit shipped; re-run after #46) · **Issues:** #1, #3,
+#4, #6, #7, #9, #10, #13, #18, #19, #22, #26, #34, #36, #40, #41, #46, #47, #48, #50, #51, #54, #55, #66 · **Produced by:**
+`research/table-engine/probe_browser_fit.R` re-run 2026-11-22 21:39–21:42 UTC with two more typographies (`results_browser_fit.csv`; pagedown 0.24 with paged.js 0.1.43, bookdown 0.47; #47's own run is that file at commit 9d2085a) and `probe_late_word.R` (2026-11-22 22:04 UTC) for what shipped in #48;
 `research/table-engine/probe_row_height.R` re-run 2026-11-21 15:47 UTC for the floor (`results_row_height.csv`) and the print test `in a table marked too wide every column stays readable` in `tests/testthat/test-chf_kable.R`;
 `research/table-engine/probe_type_scale.R` for the type scale (runs 2026-11-21 00:50 UTC,
 `results_type_scale.csv`, `results_type_scale_web.csv`, pictures in `out/type_scale/`; poppler's
@@ -538,6 +539,49 @@ misses, never false warnings:
 The rows chef split, row 5 of tables 5, 6 and 8 under every typography, were all too tall in the
 browser too. Every one printed split across pages wherever the layout finished.
 
+### The handler chef ships, and where it stops
+
+The run record, wrong turns included, is `planning/archive/2026-11-issue-55-browser-fit/README.md`.
+
+**The re-run after #46.** chef now sets the cells' line height itself, so `lh16` prints the same
+as `default`, row for row. Under `all3` (in effect Georgia on A4) the layout finishes, but table 5
+is still too wide in the browser (579 px against 567), where the estimate reads 547 px. Two new
+typographies:
+- `bs`, kableExtra's Bootstrap table stylesheet (#51). It **hangs**: 5 px of cell padding makes
+  tables 1 and 5 too wide (605 and 624 px against 589), and the estimate (528 and 547 px) did not
+  wrap them.
+- `cellrule`, a report rule on the cells above chef's at a 1.6 line height. It lays out, but the
+  estimate cannot read it.
+
+The one row within ten lines of the page that chef did not split printed exactly as measured
+alone, as in #47's run.
+
+**What chef does now.** `chf_kable.js` adds a `beforeParsed` handler. paged.js awaits it before it
+reads the content.
+- It loads the document's fonts first: paged.js loads them only after this hook, so a web font,
+  pagedown's own Old Standard TT among them, would otherwise be measured in its fallback.
+- It reads the text block as the smallest of the first, left, right and named pages, less margins,
+  padding and border.
+- It lays copies of each table out inside copies of the table's ancestors.
+- It adds what chf_kable()'s estimate missed. A table too wide gets `chf-kable-wrap`, and a 2.5 em
+  floor under each cell, narrowed by bisection as `chf_kable_floor()` narrows it. R's floors, where
+  they still do not fit, are narrowed the same way. A row within three lines of the page gets
+  `chf-kable-split`.
+- It never removes an R mark.
+- It warns once per table changed, by a throw from a `setTimeout`, which `chrome_print()` raises
+  in R.
+- It took 55 ms for the 120-row table, and 96 ms when the table's width had to be bisected.
+
+chef's stylesheet also sets the 1 px cell padding and the zero caption padding the estimate
+assumes, above Bootstrap's rules, which ends the `bs` hang without the handler.
+
+**The margin's blind spot** (`probe_late_word.R`, #66). Row 5 sits 3.9 or 7.9 lines under the
+threshold alone. A 50-letter word in row 6's narrow stream-name column narrows row 5's column on the
+page they share, and both prints timed out at 120 s; without the word both printed. Measuring each
+row inside the whole table as well catches both. It also marks row 119 of the plain 120-row test
+table at chef's defaults, which prints whole. So chef keeps the margin, and the case is a stated
+limit.
+
 ## Type scale (#46)
 
 **Chef prints a `chf_kable()` table in the paged PDF at 9 px (6.75 pt) under a 9 pt bold caption,
@@ -938,10 +982,10 @@ a time.
   about 690 px, printed 9 pages with the check and 3 without, nothing after the table). Re-run on #13's cases, the handler printed the same pages, ids and
   splits as the stylesheet alone for a tall row 1 and a tall row 5, and kept the caption the
   stylesheet lost with a footnote, with a caption of two pieces, with a heading before the table
-  and in the 120-row table (no row printed twice). A row 1 too tall for any page that chef does
-  not mark (an estimate miss; here the text block set far too tall) still loses the caption, and
-  the report printed nothing after that row with or without the handler; the handler adds one
-  blank page there. Unrelated to the handler, a level-2 heading right before the table at the
+  and in the 120-row table (no row printed twice). A row 1 too tall for any page that chef's estimate does
+  not mark (here the text block set far too tall) lost the caption, and the report printed nothing
+  after that row with or without the handler; since #48 the browser's measure marks it, and it
+  breaks in place below the caption (#40). Unrelated to the handler, a level-2 heading right before the table at the
   start of a chapter printed the caption and the first three rows twice, after a blank page, with
   or without it (#38). The same fix in `hooks.js` is on a branch of our fork of pagedown
   (`move-empty-table-fragment`), also in `onOverflow`: with it the prints are the same, and chef's
@@ -981,10 +1025,14 @@ a time.
   fixed=1`, `kableExtra fixed=1`, `kableExtra wrap=1` and `kableExtra wrap=1 avoid=1`. #10 added
   three on 2026-11-16: `kableExtra font=11 ncol=11`, `kableExtra ncol=10` and
   `kableExtra font=10 ncol=12`.
-- The browser-fit probe (#47) ran on one machine, one Chrome (158, headless, macOS), one paged.js
-  (0.1.43, pagedown 0.25) and one font other than Helvetica (Georgia), with the eight tables of
-  `probe_row_height.R` only. Its offscreen boxes sit straight in the document's body, so a
-  report's rule that styles a table through its ancestors (`.section table`) would not reach the
-  clone. It reads the `@page` box of a right-hand page, so a report with other margins on its
-  first or left pages, or a named page for a landscape table, was not covered. A layout that had
-  not finished after 120 s is recorded as hung; one run each.
+- The browser-fit probe (#47, re-run for #55) ran on one machine, one Chrome (headless, macOS), one
+  paged.js (0.1.43) and one font other than Helvetica (Georgia), with the eight tables of
+  `probe_row_height.R` only. A layout that had not finished after 120 s is recorded as hung; one run
+  each. The probe's offscreen boxes sit straight in the document's body and read a right-hand page.
+  chef's shipped handler (#48) measures inside copies of the table's ancestors and reads the first,
+  left, right and named pages. What it does not see:
+  - rules paged.js sets aside while it reads the stylesheets (selectors with `+` or `-of-type`,
+    re-inserted after the hook);
+  - rules for a page box;
+  - a rule on an ancestor's id, or on the table's place among its siblings (`:first-child`);
+  - a row that prints taller beside a later row's long word than alone (#66).
