@@ -359,7 +359,11 @@ chf_kable_fit <- function(out, font, col_width_min, width_min, caption_text) {
     )
     out <- chf_table_class(out, "chf-kable-wrap")
     cols <- seq_len(m$ncol)
-    floor_css <- paste0("min-width: ", sprintf("%.2f", chf_kable_floor(m, text_width, 2.5 * px)), "px; ")
+    floor_px <- sprintf("%.2f", chf_kable_floor(m, text_width, 2.5 * px))
+    floor_css <- paste0("min-width: ", floor_px, "px; ")
+    # The floor on every table tag too, for chf_kable.js, which narrows it where the browser finds it
+    # does not fit and tells R's floor from a col_width_min by it (#48).
+    out[] <- gsub("<table\\b([^>]*)>", paste0("<table\\1 data-chf-floor=\"", floor_px, "\">"), out, perl = TRUE)
     # Columns whose body cells carry the caller's min-width; width_min = NULL writes none.
     own <- if (is.null(width_min)) integer() else intersect(cols, as.integer(col_width_min))
     out[] <- chf_style_cells(out, cols, style = floor_css, head = TRUE, body = FALSE)

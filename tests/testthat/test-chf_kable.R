@@ -1414,6 +1414,29 @@ test_that("an @page padding narrows the text block the browser measures against,
   render_chf_kable(tab, "paged", css = "@page { border: 40px solid #000; }")
 })
 
+# A table R wrapped whose floor does not fit the page the browser reads: chf_kable.js narrows R's
+# floor, which it finds by the value R writes on the table tag (data-chf-floor), not on a header
+# cell. A table with no header (col.names = NULL) has none, and R's floor stayed, printing past the
+# margin (code-check round 2, measured). Here R wraps the 13-column table's first 20 rows at 9 px
+# for a 350 px block, and the page is 4 in wide with 10 mm margins, a 308 px block.
+test_that("a table with no header that R wrapped has its floor narrowed to the page", {
+  skip_without_print()
+  withr::local_options(chef.width_paged = 350)
+  tab <- read_pscis()[1:20, ]
+  pdf <- render_chf_kable(tab, "paged", css = "@page { size: 4in 11in; margin: 10mm; }",
+                          kable_args = ", col.names = NULL", js = TRUE)
+  txt <- gsub(" ## ", " ", output_text(pdf), fixed = TRUE)
+  # The fixture reached the case: R wrapped the table at knit time.
+  if (!grepl("for its header and widest row", txt, fixed = TRUE)) {
+    fail("fixture did not reach the case: chef's estimate did not wrap the table")
+  }
+  right <- max(unlist(lapply(pdftools::pdf_data(pdf), function(w) w$x + w$width)))
+  expect_lte(right, 4 * 72 - 10 / 25.4 * 72 + 1)
+  w <- chef_js(pdf)
+  expect_length(w, 1)
+  expect_match(w, "needs at least [0-9]+ px for its header and widest row, wider than the 308 px")
+})
+
 # Typography the estimate cannot read (research/table-engine/probe_browser_fit.R, re-run for #55): a
 # report rule on the cells above chef's own sets a 1.6 line height. Row 5 of the 9-column table at
 # 9 px, given the longest comment twice and 600 more characters of it, is estimated at 704 px at

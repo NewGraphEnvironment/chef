@@ -240,18 +240,19 @@
   };
 
   // The cells chf_kable() floors (chf_kable_fit()): every header cell, and each body cell with no
-  // min-width of its own, a col_width_min's. In a table R wrapped, R's floor is
-  // the min-width of every header cell, and a body cell holding that same min-width holds R's floor,
-  // not a col_width_min of its own. `table` is the table or a copy of it.
+  // min-width of its own, a col_width_min's. In a table R wrapped, R writes the floor it gave in
+  // px on the table tag (data-chf-floor), and a body cell holding that min-width holds R's floor, not
+  // a col_width_min of its own; read from the tag, since a table with no header, or one given another
+  // header row after chf_kable() returned, has no header cell R floored. `table` is the table or a
+  // copy of it.
   const floorCells = table => {
     const out = [];
-    const head = headRows(table);
-    head.forEach(tr => out.push(...cellsOf(tr)));
-    const first = head.length ? cellsOf(head[0])[0] : null;
-    const rFloor = table.classList.contains("chf-kable-wrap") && first ? first.style.minWidth : "";
+    headRows(table).forEach(tr => out.push(...cellsOf(tr)));
+    const rFloor = parseFloat(table.getAttribute("data-chf-floor"));
     everyRow(table).forEach(tr => cellsOf(tr).forEach(td => {
       const own = td.style.minWidth;
-      if (!own || td.dataset.chefFloor !== undefined || (rFloor && own === rFloor)) out.push(td);
+      const isR = !isNaN(rFloor) && /px$/.test(own) && Math.abs(parseFloat(own) - rFloor) < 0.006;
+      if (!own || td.dataset.chefFloor !== undefined || isR) out.push(td);
     }));
     return out;
   };
@@ -350,6 +351,13 @@
     return out;
   };
 
+  // `msg` raised in R: thrown outside paged.js's call, so the page does not catch it, chrome_print()
+  // raises it in R as a warning, and paged.js goes on; thrown inside the hook, it stops paged.js and
+  // the print waits until its timeout (#47). console.warn() never reaches R.
+  const toR = msg => setTimeout(() => {
+    throw new Error(msg);
+  }, 0);
+
   // The marks of `fit` put on the source table, and the warning that names it.
   const apply = (table, fit, block) => {
     const said = [];
@@ -374,12 +382,7 @@
     if (!said.length) return;
     const msg = "chef: " + nameOf(table) + " " + said.join(" It also ") + " (found by chf_kable.js " +
       "in the browser, where chf_kable()'s estimate missed it)";
-    // Thrown outside paged.js's call, so the page does not catch it, chrome_print() raises it in R as
-    // a warning, and paged.js goes on; thrown inside the hook, it stops paged.js and the print waits
-    // until its timeout (#47).
-    setTimeout(() => {
-      throw new Error(msg);
-    }, 0);
+    toR(msg);
   };
 
   // Fonts first: paged.js loads the document's fonts only after beforeParsed, so a web font would be
@@ -395,7 +398,9 @@
         const fit = fitOf(table, block);
         if (fit) apply(table, fit, block);
       } catch (e) {
-        console.warn("chef: chf_kable.js could not measure " + nameOf(table) + ": " + e);
+        // Said in R, so a check that could not run does not read as one that found nothing.
+        toR("chef: chf_kable.js could not measure " + nameOf(table) + ", which prints as chf_kable() " +
+          "marked it: " + e);
       }
     }
   };
@@ -405,7 +410,8 @@
     // a rejection stops paged.js, and the print waits until its timeout.
     beforeParsed(content) {
       return fitAll(content).catch(e => {
-        console.warn("chef: chf_kable.js could not measure the tables: " + e);
+        toR("chef: chf_kable.js could not measure the tables, which print as chf_kable() marked " +
+          "them: " + e);
       });
     }
 
