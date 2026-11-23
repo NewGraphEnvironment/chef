@@ -104,16 +104,16 @@ None open. The owner answered the three forks on 2026-11-23 (recorded below).
 
 ## Phase 2: README and site for a stranger
 
-- [ ] `README.Rmd`: install line `pak::pak("NewGraphEnvironment/chef")`; the "on the
+- [x] `README.Rmd`: install line `pak::pak("NewGraphEnvironment/chef")`; the "on the
       `scaffold` branch until its first release" sentence goes; links to the site's home,
       Reference and Get started pages; the runnable example stays and runs; then
       `devtools::build_readme()`. Phases 3 and 4 run back to back, both before the flip: the
       install line names a `main` that holds no package until Phase 4 (review Ordering 3)
-- [ ] `.github/workflows/pkgdown.yaml`: `scaffold` out of the push branches, its comment
+- [x] `.github/workflows/pkgdown.yaml`: `scaffold` out of the push branches, its comment
       reworded; `dev/dev.R:11-14` reworded the same way (review Gap 4)
-- [ ] Confirmed: `.github/workflows/R-CMD-check.yaml` runs on pushes to `main` and on PRs
-- [ ] `pkgdown::check_pkgdown()` clean; `pkgdown::build_site()` builds locally
-- [ ] Verified: Pages serves `gh-pages` at `/` (`gh api repos/NewGraphEnvironment/chef/pages`)
+- [x] Confirmed: `.github/workflows/R-CMD-check.yaml` runs on pushes to `main` and on PRs
+- [x] `pkgdown::check_pkgdown()` clean; `pkgdown::build_site()` builds locally
+- [x] Verified: Pages serves `gh-pages` at `/` (`gh api repos/NewGraphEnvironment/chef/pages`)
 
 ## Phase 3: Check, then the PR into `scaffold`
 

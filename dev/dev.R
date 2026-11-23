@@ -8,10 +8,10 @@ usethis::use_mit_license("New Graph Environment Ltd.")
 # 2. Testing
 usethis::use_testthat(edition = 3)
 
-# 3. Documentation site. The site deploys while chef is in development, public and
-#    unlisted while the repo is private (#43): the shared templates/pkgdown.yaml, copied to
-#    .github/workflows/ with scaffold added to the push branches until the first release,
-#    and GitHub Pages turned on from the gh-pages branch once the first deploy has made it.
+# 3. Documentation site, public and unlisted while the repo was private (#43): the shared
+#    templates/pkgdown.yaml, copied to .github/workflows/ (scaffold sat in its push branches
+#    until v0.1.0), and GitHub Pages turned on from the gh-pages branch once the first deploy
+#    had made it.
 usethis::use_pkgdown()
 #    gh api -X POST repos/NewGraphEnvironment/chef/pages -f "source[branch]=gh-pages" -f "source[path]=/"
 

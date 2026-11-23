@@ -1,4 +1,4 @@
-# Build the pkgdown site, and deploy it from scaffold while chef is in development.
+# Build the pkgdown site, and deploy it from main.
 #
 # The job is New Graph Environment's shared workflow, so a runner, a timeout or a step
 # changes in one place: https://github.com/NewGraphEnvironment/flows
@@ -6,14 +6,12 @@
 # Inputs go under `with:` (allowed-pages, deploy, extra-packages, runs-on, timeout-minutes).
 # An entry in allowed-pages is a decision that the page is public.
 #
-# Pushes to scaffold deploy as well as pushes to main, until the first release: work merges
-# into scaffold, and main holds only the initial commit until then. flows deploys on every event
-# but a pull request: a push, a published release, and a dispatch from any branch once this file
-# is on main, so each of them publishes its own build over the last. Drop scaffold once the first
-# release has merged it into main.
+# flows deploys on every event but a pull request: a push to main, a published release, and a
+# dispatch from any branch once this file is on main, so each of them publishes its own build
+# over the last. Until v0.1.0, pushes to scaffold deployed too, while work merged there.
 on:
   push:
-    branches: [main, scaffold]
+    branches: [main]
   pull_request:
   release:
     types: [published]
