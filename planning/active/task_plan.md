@@ -18,7 +18,7 @@ and neither may anything added to it: describe them in words.
 
 No plan gate ran in this pane: the coordinator dispatched this `park review`, and its plan
 gate reads this file and `review-plan.md`. The decisions below are the planning session's,
-2026-11-22, on mechanism; the owner's forks are under `## Open decisions`. A Plan review ran
+2026-11-22, on mechanism; the owner's answers to its forks are under `## Owner's decisions`. A Plan review ran
 before the park; each phase says what it changed.
 
 - **Marker sequence.** `.claude/visibility` reads `public` today (tracked since the scaffold
@@ -60,22 +60,15 @@ before the park; each phase says what it changed.
 
 ## Open decisions
 
-Ask each before the phase that needs it.
+None open. The owner answered the three forks on 2026-11-23 (recorded below).
 
-1. **Git history (before Phase 1 commits).** Seven archived files carry the user's home
-   directory (five as an absolute path, two in dashed form inside a temp path), two name a
-   login on one of our Macs, and sixteen lines name the private conventions repo. Phase 1
-   rewrites the files, but earlier commits keep them, and so do the 25 `refs/pull/*/head`
-   refs: a force-push of `scaffold` would not clear PRs' commits and "Files changed" without
-   GitHub Support. Recommended: leave history as it is.
-2. **The coordinator's in-flight comment on #68 (Phase 5).** Its claimed branch name carries a
-   host label. Edit it (leaves a revision for the owner to delete) or delete the comment
-   (destructive, cleaner)? The coordinator will keep writing such comments after the flip:
-   the owner may want that raised with its maintainers.
-3. **Three false positives at the release PR's public scan (Phase 4).** The scan of
-   `origin/main..origin/scaffold` reports three hits, all compressed bytes inside three PDFs
-   under `research/table-engine/out/typst/`. Accept them as binary noise at `/gh-pr-merge`
-   step 3b (the PDFs untouched), or hold the release until the scan skips binaries?
+## Owner's decisions (2026-11-23)
+
+1. **Git history: leave it as it is.** Phase 1 rewrites the files; earlier commits and the
+   25 `refs/pull/*/head` refs keep the old text, and no force-push is made.
+2. **The coordinator's in-flight comment on #68: delete it** (Phase 5), rather than edit it.
+3. **The three PDF hits at the release PR's public scan: accepted as binary noise** at
+   `/gh-pr-merge` step 3b; the PDFs stay untouched.
 
 ## Phase 1: Public-safe tree
 
@@ -134,8 +127,8 @@ Ask each before the phase that needs it.
 
 - [ ] PR `scaffold` into `main` with `/gh-pr-push` (the R&D tracking cross-reference in its
       body); R CMD check green on it
-- [ ] `/gh-pr-merge <N> no-release`, a merge commit; at step 3b, the three PDF hits handled as
-      open decision 3 says (review Blocker 2)
+- [ ] `/gh-pr-merge <N> no-release`, a merge commit; at step 3b, the three PDF hits accepted as
+      binary noise (owner's decision 3) (review Blocker 2)
 - [ ] On `main`, one commit by hand: `Version: 0.1.0` and `Date:` in `DESCRIPTION`, NEWS
       heading `# chef 0.1.0`; push; `git tag v0.1.0` and push the tag;
       `gh release create v0.1.0` with that NEWS section as its notes (review Blocker 1)
@@ -153,10 +146,10 @@ Ask each before the phase that needs it.
       comment on #68, the #68 body naming the conventions repo, private issue numbers in #44
       and #61, a private file path in #36 (review Gap 2, Gap 5)
 - [ ] Each hit in a current body or comment rewritten in place (`gh api -X PATCH`) in the
-      package's own terms; the R&D tracking cross-reference exempt; the #68 comment as open
-      decision 2 says. Each edit leaves a revision: it joins the owner's list (review Scope 1)
+      package's own terms; the R&D tracking cross-reference exempt; the #68 comment deleted
+      (owner's decision 2). Each edit leaves a revision: it joins the owner's list (review Scope 1)
 - [ ] Commit messages scanned over `origin/main` after the release; hits are listed, never
-      rewritten (open decision 1)
+      rewritten (owner's decision 1)
 - [ ] What only the owner can clear (each edit-history revision with its issue and the web-UI
       route, a leaked title, a history hit) listed in the final report and in a private notes
       file, never in chef
