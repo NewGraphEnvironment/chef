@@ -72,11 +72,11 @@ None open. The owner answered the three forks on 2026-11-23 (recorded below).
 
 ## Phase 1: Public-safe tree
 
-- [ ] `/claude-md-init --pre-public`: marker `public` to `pre-public`, `.claude/visibility`
+- [x] `/claude-md-init --pre-public`: marker `public` to `pre-public`, `.claude/visibility`
       still tracked, `CLAUDE.md` rebuilt; `check_public_render.sh` clean below the marker.
       `--above` reports chef naming itself (lines 8 and 52 today) until the flip: expected,
       leave it (review Acceptance 1)
-- [ ] CLAUDE.md project section (lines 1-62): **Status** says chef is going public (#68), not
+- [x] CLAUDE.md project section (lines 1-62): **Status** says chef is going public (#68), not
       "private while it is built". **pkgdown** and **Branches** worded for both states,
       "until v0.1.0 ... from v0.1.0 ...", since this text sits on `scaffold` before the
       release (review Ordering 1)
