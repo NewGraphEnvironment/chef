@@ -22,7 +22,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 |---|---|---|---|---|---|---|
 | - [x] 1 | #53 | 1: published docs (2 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/61 | B | — | opus |
 | - [x] 2 | #54 | 2: column widths (2 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/59 | A | — | opus |
-| - [ ] 3 | #55 | 3: fit from the browser's layout (4 issues) | open | A | 2, 5 | fable then opus |
+| - [x] 3 | #55 | 3: fit from the browser's layout (4 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/67 | A | 2, 5 | fable then opus |
 | - [ ] 4 | #56 | 4: forwarders once public (2 issues) | **waiting** on chef going public, so fpr and staticimports users can install it | C | — | sonnet |
 | - [x] 5 | #63 | 5, 6: captions on any page, test data licence line (3 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/65 | A | 2 | sonnet |
 
@@ -57,7 +57,7 @@ No tracks.
 
 ### 3. Fit from the browser's layout
 
-- [ ] Carried by move 3, #55
+- [x] Carried by move 3, #55 (merged in https://github.com/NewGraphEnvironment/chef/pull/67)
 
 **Touches:** `inst/chf_kable/chf_kable.js`, `R/chf_kable.R`, `inst/chf_kable/chf_kable.css`, `tests/testthat/test-chf_kable.R`, `tests/testthat/helper-render.R`, `research/table-engine.md`
 
