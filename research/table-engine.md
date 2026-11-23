@@ -539,7 +539,9 @@ misses, never false warnings:
 The rows chef split, row 5 of tables 5, 6 and 8 under every typography, were all too tall in the
 browser too. Every one printed split across pages wherever the layout finished.
 
-### What shipped (#48, 2026-11-22)
+### The handler chef ships, and where it stops
+
+The run record, wrong turns included, is `planning/archive/2026-11-issue-55-browser-fit/README.md`.
 
 **The re-run after #46.** chef now sets the cells' line height itself, so `lh16` prints the same
 as `default`, row for row. Under `all3` (in effect Georgia on A4) the layout finishes, but table 5
