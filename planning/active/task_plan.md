@@ -187,10 +187,10 @@ outside paged.js. Plan review (`review-55.md`) folded in: B1, G1–G8, S1.
 
 ## Validation
 
-- [ ] Tests pass (`devtools::test()`; print tests on this Mac with Chrome)
-- [ ] `lintr::lint_package()` adds no lint; `pkgdown::check_pkgdown()` clean
-- [ ] `/code-check branch` clean (three-round floor)
-- [ ] PWF checkboxes match landed work
+- [x] Tests pass (`devtools::test()`; print tests on this Mac with Chrome)
+- [x] `lintr::lint_package()` adds no lint; `pkgdown::check_pkgdown()` clean
+- [x] `/code-check branch` clean (three-round floor)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 Verification: the Phase 2 tests fail on `scaffold` (shown before Phase 3) and pass after. Restore
