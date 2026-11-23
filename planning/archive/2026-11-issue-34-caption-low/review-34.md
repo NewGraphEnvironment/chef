@@ -110,7 +110,7 @@ While I was reviewing, three untracked files appeared: `research/table-engine/pr
 - B also depends on paged.js 0.1.43 internals (hook names, `data-ref`, `data-split-from`). With `try/catch` and the `Paged` check it fails safe. Note this in findings.md.
 
 ### 12. Scope
-- The Phase 3 homework writes to soul's `research/upstream-projects.md`, which is another repo with its own commit, and nothing in Validation covers it.
+- The Phase 3 homework writes to our notes on upstream projects, which is another repo with its own commit, and nothing in Validation covers it.
 - The fork and its labelled issue are public writes, approved by the owner. Keep "posting nothing upstream" explicit.
 - Leave redesigning #13's marked row 1 (finding 6) out of #34.
 
@@ -125,9 +125,9 @@ While I was reviewing, three untracked files appeared: `research/table-engine/pr
 - Leaving the fragment hidden rather than removed would also be wrong for pagedown's page numbers. Target counters take the first id match across all pages (`chunker.pagesArea.querySelector`, paged.js:29935-29950). A hidden copy of the caption on page N would give the list of tables and the cross-references page N. Removing the fragment (as the probe JS does at :30) avoids this; keep it.
 
 ### Critical Files for Implementation
-- /Users/airvine/Projects/repo/chef-4/research/table-engine/probe_caption_low.js (the B draft: guards, the caption-pieces case, try/catch, `window.Paged` check)
-- /Users/airvine/Projects/repo/chef-4/R/chf_kable.R (`chf_kable_dependency()` at :771, roxygen :13-15, :29-38, :79-81)
-- /Users/airvine/Projects/repo/chef-4/inst/css/chf_kable.css (keep the :22-26 first-child rule; comments)
-- /Users/airvine/Projects/repo/chef-4/tests/testthat/helper-render.R (placement argument, precondition, script-order check)
-- /Users/airvine/Library/R/arm64/4.5/library/pagedown/resources/js/hooks.js (:566-605, the handler B must match and the fork patches)
+- `research/table-engine/probe_caption_low.js` (the B draft: guards, the caption-pieces case, try/catch, `window.Paged` check)
+- `R/chf_kable.R` (`chf_kable_dependency()` at :771, roxygen :13-15, :29-38, :79-81)
+- `inst/css/chf_kable.css` (keep the :22-26 first-child rule; comments)
+- `tests/testthat/helper-render.R` (placement argument, precondition, script-order check)
+- pagedown's installed `resources/js/hooks.js` (:566-605, the handler B must match and the fork patches)
 
