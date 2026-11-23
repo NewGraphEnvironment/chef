@@ -95,6 +95,23 @@ below the sentence above (21 pt without Bootstrap) and the header 13 pt below th
 the rule it sits 27 pt below that sentence, and the header 19 pt below the caption. The test now
 reads both, the header's word being the first "stream" below the caption.
 
+## S1: the margin's blind spot (2026-11-22, 22:04–22:14 UTC)
+
+Session scratchpad `s1.R`: the 9-column table's first 20 rows at 9 px, row 5 given the longest
+comment twice plus 400 or 600 characters (7.9 or 3.9 lines under the threshold alone), with and
+without a 50-character word as row 6's stream name. A 60-character word made the table too wide,
+so the estimate wrapped it and the case changed. 50 characters keeps the table at 575 of 589 px.
+
+| row 5 alone | no word | word: alone + 3 lines (shipped) | word: + whole-table max | word: + whole table > page |
+|---|---|---|---|---|
+| 7.9 lines under | prints | timeout 120 s | prints, row 5 marked | prints, row 5 marked |
+| 3.9 lines under | prints | timeout 120 s | prints, row 5 marked | prints, row 5 marked |
+
+Both whole-table variants (prototyped in the worktree, never committed) also mark row 119 of the
+plain 120-row table at chef's default settings, and row 1 of the headings-open-the-page fixture.
+In the full file, the first variant failed those two and the 13-column table under Bootstrap; the
+second failed the first two. The owner kept the margin (gate decision 5); filed as #66.
+
 ## Errors Encountered
 
 | Error | Resolution |

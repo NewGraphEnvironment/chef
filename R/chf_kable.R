@@ -129,7 +129,8 @@
 #'   `kableExtra::kable_styling(font_size = )`, which writes kableExtra's 16 px caption back. The
 #'   browser's check marks such a row when the PDF prints. Neither allows for a row that comes out
 #'   taller beside the rows it shares its page with by more than three lines, as when a later row's
-#'   long word widens another column; kept whole, such a row can still hang the print.
+#'   long word widens another column; kept whole, such a row can still hang the print
+#'   ([chef#66](https://github.com/NewGraphEnvironment/chef/issues/66)).
 #' * In a book whose `index.Rmd` lists `bookdown::gitbook` first, kableExtra adds its Bootstrap
 #'   table stylesheet to the paged PDF. chef's stylesheet sets the cell and caption padding the
 #'   estimate assumes above Bootstrap's

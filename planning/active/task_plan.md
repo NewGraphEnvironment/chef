@@ -52,6 +52,10 @@ Answered by the owner on 2026-11-22, at the plan gate:
 3. **#51: chef's stylesheet sets the padding it estimates too.** That is 1 px on the paged cells
    and none on the caption, above Bootstrap's rules, as #46 did for the line height. The handler
    measures as well. Bootstrap's grey, left-aligned caption stays and is stated as a limit.
+5. **S1, the margin's blind spot (asked mid-run, 2026-11-22, answered by the owner): keep the 3-line
+   margin and file it.** The adversarial fixture hangs (findings). The whole-table measure that
+   catches it also marks row 119 of the plain 120-row test table at chef's default settings.
+   Stated as a limit in `?chf_kable`; follow-up #66.
 4. **#45 stays closed.** Under (a) the R estimate keeps the line height chef sets. A report rule on
    the cells stays a stated limit for the knit-time warning, and the handler covers it at print time.
 
@@ -137,7 +141,7 @@ outside paged.js. Plan review (`review-55.md`) folded in: B1, G1–G8, S1.
       height, or 1.2 em where it reads `normal`, G6). Only rows R left unmarked. Rows count in the first
       `tbody`, as `chf_mark_rows()` counts them (G7). The floors and class go on the copies before
       this pass.
-- [ ] **S1, the margin's blind spot:** build an adversarial fixture. A row about 4–5 lines under the
+- [x] **S1, the margin's blind spot:** build an adversarial fixture. A row about 4–5 lines under the
       threshold alone is followed by a row with a long unbreakable token in a narrow column. Print
       it. If it hangs, put the choice to the owner with the numbers (measure near-limit rows inside
       the whole table at the text width, or keep the margin and state it). Either way, record it.
@@ -179,7 +183,7 @@ outside paged.js. Plan review (`review-55.md`) folded in: B1, G1–G8, S1.
 
 - [ ] Close #48, #40, #51 and #55 by hand after the merge (closing keywords do nothing on `scaffold`).
 - [ ] Tick move 3 in `planning/backlog.md` (`/gh-pr-merge` step 9c).
-- [ ] File follow-ups naming move 3 for whatever of S1 is not done here.
+- [x] File follow-ups naming move 3 for whatever of S1 is not done here.
 
 ## Validation
 
