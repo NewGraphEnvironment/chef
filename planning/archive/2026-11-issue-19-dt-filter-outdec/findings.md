@@ -101,7 +101,7 @@ build 3 sliders with ranges `125..1050`, `1..10` and the dates, and throw nothin
 
 ## Phase 4: the DT report, drafted (2026-11-15)
 
-- Homework in soul `research/upstream-projects.md` (`rstudio/DT`, soul d5de3c0): Yihui Xie main
+- Homework in our notes on upstream projects (`rstudio/DT`): Yihui Xie main
   author; issue template demands reprex, `xfun::session_info('DT')`, dev-version try and three
   boxes; CONTRIBUTING asks a signed contributor agreement for significant changes; no AI policy,
   no Claude co-authored commit; ~207 open items; `#515`/`#516` (2018) fixed the same class.

@@ -61,7 +61,7 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 
 - GitHub `main` (1.4.1.1, 2026-10-25) still stops on no rows, a row with no cells and a second body (`subscript out of bounds`). On a caption of several pieces it no longer errors, but it writes no min-width at all: a silent no-op.
 - Related upstream: `#699` (open, `nodeset_apply` on tables with no `thead`) and `#790` (merged, guards a NULL part).
-- Draft in our fork's issue `NewGraphEnvironment/kableExtra#1` (label `upstream-draft`). Homework in soul's `research/upstream-projects.md` (73b38536). Nothing posted upstream.
+- Draft in our fork's issue `NewGraphEnvironment/kableExtra#1` (label `upstream-draft`). Homework in our notes on upstream projects. Nothing posted upstream.
 - `NewGraphEnvironment` is a user account, so `gh repo fork --org` fails (HTTP 422); a plain `gh repo fork` makes the fork there.
 
 ## Errors Encountered

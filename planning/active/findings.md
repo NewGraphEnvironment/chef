@@ -10,7 +10,7 @@ The owner wants chef public. Before the flip, each of these holds:
 
 - [ ] a tagged release, and a GitHub release for it
 - [ ] a README a stranger can start from: what chef does, how to install it, one runnable example, and links to its pkgdown site
-- [ ] a row in soul's `ecosystem.yml` with its public visibility (the owner's PR in soul)
+- [ ] a row in the org's ecosystem registry with its public visibility (the owner's PR there)
 - [ ] the repo written public-safe: `.claude/visibility` set to `pre-public`, `CLAUDE.md` rebuilt with `/claude-md-init --public-clean`, and no `comms/` directory
 - [ ] a sweep of the repo's issues, PRs, commit messages, NEWS and roxygen for private repo names, hosts, client or project identifiers and links to private repos (the feature-workflow convention's public-repo rule), each hit rewritten; edit history that carries one is listed for the owner to delete in the web UI
 - [ ] pkgdown deployed from `gh-pages`, never the branch root
@@ -26,6 +26,6 @@ The flip of the repo's visibility on GitHub, and deleting leaked revisions, are 
 - `.claude/visibility` reads `public`, tracked since the scaffold commit.
 - No `comms/`. `DESCRIPTION` version 0.0.0.9000; no `CITATION.cff`.
 - Repos chef's tracked text names by URL or `<repo>#N`: chef, fpr, staticimports, flows,
-  pagedown, quarto-cli, orange-book, all public. No `soul#N` outside CLAUDE.md.
+  pagedown, quarto-cli, orange-book, all public. No reference to the private conventions repo outside CLAUDE.md.
 - Local paths in five archived review files; a login label in two archived progress files.
   No tracked binary (168 files under `research/table-engine/out`) carries a local path.

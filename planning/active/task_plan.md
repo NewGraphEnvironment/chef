@@ -80,7 +80,7 @@ None open. The owner answered the three forks on 2026-11-23 (recorded below).
       "private while it is built". **pkgdown** and **Branches** worded for both states,
       "until v0.1.0 ... from v0.1.0 ...", since this text sits on `scaffold` before the
       release (review Ordering 1)
-- [ ] Rewrite to repo-relative paths, or drop: the absolute paths in
+- [x] Rewrite to repo-relative paths, or drop: the absolute paths in
       `planning/archive/2026-11-issue-13-tall-row/review-round2.md`, `.../review-round3.md`,
       `planning/archive/2026-11-issue-34-caption-low/review-34.md` (its installed-pagedown
       path becomes "pagedown's installed `resources/js/hooks.js`"),
@@ -88,19 +88,19 @@ None open. The owner answered the three forks on 2026-11-23 (recorded below).
       `planning/archive/2026-11-issue-55-browser-fit/review-round2.md`; the dashed temp
       paths in `planning/archive/2026-11-issue-33-col-width-min/review-round2.md` and
       `.../review-round3.md` (review Assumption 1)
-- [ ] The review-copy lines of `planning/archive/2026-11-issue-55-browser-fit/progress.md` and
+- [x] The review-copy lines of `planning/archive/2026-11-issue-55-browser-fit/progress.md` and
       `planning/archive/2026-11-issue-63-captions-licence/progress.md`: drop the login label
       and the private artifact link (review Gap 3)
-- [ ] The sixteen lines naming the private conventions repo, with its SHAs and file paths:
+- [x] The sixteen lines naming the private conventions repo, with its SHAs and file paths:
       `dev/dev.R` and the archives of issues 1, 19, 34 and 54 (`private_refs.sh` reports them
       as left to a human); each described in words or dropped (review Assumption 1)
-- [ ] Sweep every tracked text file (NEWS, `R/` roxygen, `man/`, vignettes, `research/`,
+- [x] Sweep every tracked text file (NEWS, `R/` roxygen, `man/`, vignettes, `research/`,
       `planning/` including archived resume blocks, `data-raw/`, `dev/`, tests,
       `DESCRIPTION`) for a private repo's URL, `<private>#N`, a bare private name, host
       labels, local paths in both slash and dashed form, and client or project identifiers;
       rewrite each hit. Every `<repo>#N` and org URL found at planning names chef or a public
       repo
-- [ ] Confirmed: no `comms/`
+- [x] Confirmed: no `comms/`
 
 ## Phase 2: README and site for a stranger
 

@@ -10,11 +10,11 @@
 ### Resume
 
 ```
-Continue chef#68 from its parked PWF baseline. Repo ~/Projects/repo/chef, branch `68-going-public-release-readme-ecosystem-ro`,
+Continue chef#68 from its parked PWF baseline. Repo chef, branch `68-going-public-release-readme-ecosystem-ro`,
 parked 2026-11-23 by `/planning-init chef#68 park review`, branched from origin/scaffold at ce54e04.
 Run these in order, and stop at the first that fails; each failure means what it says:
 
-cd ~/Projects/repo/chef && git fetch -q origin
+cd <chef checkout> && git fetch -q origin
 git worktree list | grep -F '[68-going-public-release-readme-ecosystem-ro]' || echo none   # a path printed: that tree holds the branch; cd to it and skip the checkout
 git branch --show-current; git status --porcelain --untracked-files=no   # another branch with changes, or one another session may be on: do not check out here; git worktree add ../chef-68 68-going-public-release-readme-ecosystem-ro and cd there
 git checkout 68-going-public-release-readme-ecosystem-ro   # fails: the branch is not on origin

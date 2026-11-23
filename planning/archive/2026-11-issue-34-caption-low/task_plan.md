@@ -21,8 +21,8 @@ What exploration found:
   So a CSS-only "avoid" probably lands back on row 1, but that is a guess until probed.
 - Every render test starts its table near the top of a page (`render_chf_kable()`,
   `tests/testthat/helper-render.R:34`), so none can reach this case.
-- There is no NewGraphEnvironment fork of pagedown, and no pagedown entry in soul's
-  `research/upstream-projects.md`. The open upstream issues worth reading are rstudio/pagedown
+- There is no NewGraphEnvironment fork of pagedown, and no pagedown entry in our notes
+  on upstream projects. The open upstream issues worth reading are rstudio/pagedown
   `#321` (last rows hidden) and `#299` (overflowing cell content lands in the wrong column on
   the next page).
 
@@ -100,7 +100,7 @@ What exploration found:
 
 ## Phase 3: Upstream (fork + draft; nothing posted)
 
-- [x] Homework, kept in soul's `research/upstream-projects.md` (its own commit in soul):
+- [x] Homework, kept in our notes on upstream projects (their own commit, in another repo):
       pagedown's contributors, stated policy, AI use, current load and response pace. Read upstream
       `#321` and `#299`.
 - [x] Fork rstudio/pagedown to NewGraphEnvironment. On a branch from upstream's default, fix

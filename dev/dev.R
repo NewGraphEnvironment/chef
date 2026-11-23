@@ -22,7 +22,7 @@ usethis::use_directory("data-raw")
 # 5. Hex sticker (reads package name from DESCRIPTION — zero edits needed)
 source("data-raw/make_hexsticker.R")
 
-# 6. CI: soul's templates/R-CMD-check.yaml, a caller of NewGraphEnvironment/flows,
+# 6. CI: the org's template R-CMD-check.yaml, a caller of NewGraphEnvironment/flows,
 #    copied to .github/workflows/
 
 # 7. Dependencies: the engine is kableExtra for print and DT for the web and Shiny
