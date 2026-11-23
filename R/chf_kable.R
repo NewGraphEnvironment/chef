@@ -70,8 +70,8 @@
 #' of the first, left, right and named pages, not from chef's options. A row prints beside the
 #' other rows on its page, where it can come out taller than laid out alone, so a row within three
 #' lines of the page's height is marked too. It does not see a rule that paged.js sets aside while
-#' it reads the stylesheets (a selector with `+` or `-of-type`), a rule for a page box, or a rule
-#' on an ancestor's id.
+#' it reads the stylesheets (a selector with `+` or `-of-type`), a rule for a page box, a rule on
+#' an ancestor's id, or a rule on the table's place among its siblings (`:first-child`).
 #'
 #' **A cell is read as Markdown.** pandoc reads the text of each cell as Markdown, so a cell
 #' that starts with a list marker (`-`, `+`, `*`, `1.`, `2019.`, `a)`, `(1)`, `#.`, `(@)`) would

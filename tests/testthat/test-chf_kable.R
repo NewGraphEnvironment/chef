@@ -1396,6 +1396,24 @@ test_that("a table in a web font is measured in that font", {
   expect_match(w, "needs at least [0-9]+ px for its header and widest row")
 })
 
+# The text block the browser measures against is the page content paged.js lays out. paged.js 0.1.43
+# narrows it by an `@page` padding and not by an `@page` border, which it writes into a variable it
+# does not lay out by (code-check round 1, measured 2026-11-23). The 13-column table's first 20 rows
+# at 9 px need about 529 px for the header and widest row (results_browser_fit.csv), which fits the
+# 589 px block and not the 509 px one inside a 40 px padding; the estimate, which knows nothing of
+# either, lets no word break.
+test_that("an @page padding narrows the text block the browser measures against, a border does not", {
+  skip_without_print()
+  tab <- read_pscis()[1:20, ]
+  pdf <- render_chf_kable(tab, "paged", css = "@page { padding: 40px; }", js = TRUE)
+  knit_silent(pdf, "width")
+  w <- chef_js(pdf)
+  expect_length(w, 1)
+  expect_match(w, "needs at least [0-9]+ px for its header and widest row, wider than the 509 px")
+  # render_chf_kable() fails on a warning from chf_kable.js: nothing is marked.
+  render_chf_kable(tab, "paged", css = "@page { border: 40px solid #000; }")
+})
+
 # Typography the estimate cannot read (research/table-engine/probe_browser_fit.R, re-run for #55): a
 # report rule on the cells above chef's own sets a 1.6 line height. Row 5 of the 9-column table at
 # 9 px, given the longest comment twice and 600 more characters of it, is estimated at 704 px at

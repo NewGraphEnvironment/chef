@@ -1032,5 +1032,5 @@ a time.
   - rules paged.js sets aside while it reads the stylesheets (selectors with `+` or `-of-type`,
     re-inserted after the hook);
   - rules for a page box;
-  - a rule on an ancestor's id;
+  - a rule on an ancestor's id, or on the table's place among its siblings (`:first-child`);
   - a row that prints taller beside a later row's long word than alone (#66).

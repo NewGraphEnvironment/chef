@@ -94,13 +94,17 @@
   // marks it. A failure leaves the table as R wrote it.
   //
   // Not seen, so not allowed for: rules paged.js has set aside while it reads the stylesheets
-  // (selectors with `+` or `-of-type`, and rules for page boxes), and a rule on an ancestor's id.
+  // (selectors with `+` or `-of-type`, and rules for page boxes), a rule on an ancestor's id, and a
+  // rule on the table's place among its siblings (`:first-child`).
 
-  // The body rows R counts (chf_mark_rows()): those of the first tbody.
+  // The body rows R counts and marks too tall (chf_mark_rows()): those of the first tbody.
   const bodyRows = table => {
     const b = table.querySelector(":scope > tbody");
     return b ? Array.from(b.querySelectorAll(":scope > tr")) : [];
   };
+  // The body rows R measures for the width and floors (chf_kable_cells(), chf_style_cells()): those
+  // of every tbody, as an escape = FALSE cell can make a second one.
+  const everyRow = table => Array.from(table.querySelectorAll(":scope > tbody > tr"));
   const cellsOf = tr => Array.from(tr.children).filter(c => c.tagName === "TH" || c.tagName === "TD");
   const headRows = table => Array.from(table.querySelectorAll(":scope > thead > tr"));
 
@@ -150,14 +154,17 @@
     return Array.from(names);
   };
 
-  // The text block in px: the page box less its margins, padding and border, from the variables
-  // paged.js writes from the document's @page rules, read where its rules for a first, a left and a
+  // The text block in px: the page box less its margins and padding, from the variables paged.js
+  // writes from the document's @page rules, read where its rules for a first, a left and a
   // right page apply, and for each named page; the smallest width and height of them.
   const textBlock = () => {
     const root = getComputedStyle(document.documentElement);
     const sides = ["top", "right", "bottom", "left"];
     const props = ["--pagedjs-pagebox-width", "--pagedjs-pagebox-height"];
-    for (const s of sides) props.push("--pagedjs-margin-" + s, "--pagedjs-padding-" + s, "--pagedjs-border-" + s);
+    // Not the border: paged.js 0.1.43 writes an @page border into --pagedjs-border-*, but the page
+    // content it lays out is as wide with a 20 px border as without one, and 40 px narrower with a
+    // 20 px padding (code-check round 1, measured 2026-11-23).
+    for (const s of sides) props.push("--pagedjs-margin-" + s, "--pagedjs-padding-" + s);
     const kinds = ["pagedjs_right_page", "pagedjs_left_page", "pagedjs_first_page pagedjs_right_page"];
     for (const n of namedPages()) {
       const named = "pagedjs_named_page pagedjs_" + n + "_page ";
@@ -187,8 +194,7 @@
           d.remove();
         }
         const less = (a, b) => v["--pagedjs-margin-" + a] + v["--pagedjs-padding-" + a] +
-          v["--pagedjs-border-" + a] + v["--pagedjs-margin-" + b] + v["--pagedjs-padding-" + b] +
-          v["--pagedjs-border-" + b];
+          v["--pagedjs-margin-" + b] + v["--pagedjs-padding-" + b];
         out.width = Math.min(out.width, v["--pagedjs-pagebox-width"] - less("left", "right"));
         out.height = Math.min(out.height, v["--pagedjs-pagebox-height"] - less("top", "bottom"));
       } finally {
@@ -217,18 +223,15 @@
     return at;
   };
 
-  // Lay out `parts` (elements) one under the other in a box `width` wide, inside copies of the
-  // table's ancestors, all at once, and return `read` of each and the width the innermost copy
-  // leaves for them.
+  // Lay out `parts` (elements) one under the other in a box `width` wide, straight inside copies of
+  // the table's ancestors (so `.section > table` reaches them; a rule on the table's position among
+  // its siblings, such as `:first-child`, may not), all at once, and return `read` of each and the
+  // width the innermost copy leaves for them.
   const layOut = (table, width, parts, read) => {
     const box = offscreen(width);
     try {
       const at = ancestorsIn(table, box);
-      for (const p of parts) {
-        const holder = document.createElement("div");
-        holder.appendChild(p);
-        at.appendChild(holder);
-      }
+      for (const p of parts) at.appendChild(p);
       return {values: parts.map(read), room: at.getBoundingClientRect().width -
         (parseFloat(getComputedStyle(at).paddingLeft) || 0) - (parseFloat(getComputedStyle(at).paddingRight) || 0)};
     } finally {
@@ -236,8 +239,8 @@
     }
   };
 
-  // The cells chf_kable() floors (chf_kable_fit()): every header cell, and each body cell of the
-  // first tbody with no min-width of its own, a col_width_min's. In a table R wrapped, R's floor is
+  // The cells chf_kable() floors (chf_kable_fit()): every header cell, and each body cell with no
+  // min-width of its own, a col_width_min's. In a table R wrapped, R's floor is
   // the min-width of every header cell, and a body cell holding that same min-width holds R's floor,
   // not a col_width_min of its own. `table` is the table or a copy of it.
   const floorCells = table => {
@@ -246,7 +249,7 @@
     head.forEach(tr => out.push(...cellsOf(tr)));
     const first = head.length ? cellsOf(head[0])[0] : null;
     const rFloor = table.classList.contains("chf-kable-wrap") && first ? first.style.minWidth : "";
-    bodyRows(table).forEach(tr => cellsOf(tr).forEach(td => {
+    everyRow(table).forEach(tr => cellsOf(tr).forEach(td => {
       const own = td.style.minWidth;
       if (!own || td.dataset.chefFloor !== undefined || (rFloor && own === rFloor)) out.push(td);
     }));
@@ -257,8 +260,8 @@
     td.dataset.chefFloor = "";
   });
 
-  // A copy of `table` with its header and the body rows `trs` (indexes into bodyRows()), its caption
-  // with `caption`, the wrap class with `wrap`, and the floor `floor` (px) with a number.
+  // A copy of `table` with its header and the body rows `trs` (rows of `table`), its caption with
+  // `caption`, the wrap class with `wrap`, and the floor `floor` (px) with a number.
   const partOf = (table, trs, caption, wrap, floor) => {
     const c = table.cloneNode(false);
     c.removeAttribute("id");
@@ -268,8 +271,7 @@
     const head = table.querySelector(":scope > thead");
     if (head) c.appendChild(head.cloneNode(true));
     const body = document.createElement("tbody");
-    const all = bodyRows(table);
-    for (const i of trs) body.appendChild(all[i].cloneNode(true));
+    for (const tr of trs) body.appendChild(tr.cloneNode(true));
     c.appendChild(body);
     if (typeof floor === "number") setFloor(c, floor);
     return c;
@@ -284,10 +286,11 @@
     return Math.max(r.bottom, c.bottom) - Math.min(r.top, c.top);
   };
 
-  // The widest the header with any one body row (the header alone, with none) can be laid out, and
-  // the width there is to fit it in.
-  const widest = (table, n, block, wrap, floor) => {
-    const groups = n ? Array.from({length: n}, (x, i) => [i]) : [[]];
+  // The widest the header with any one body row of any tbody (the header alone, with none) can be
+  // laid out.
+  const widest = (table, wrap, floor) => {
+    const all = everyRow(table);
+    const groups = all.length ? all.map(tr => [tr]) : [[]];
     const narrow = layOut(table, "1px", groups.map(g => partOf(table, g, false, wrap, floor)),
       t => t.getBoundingClientRect().width).values;
     return Math.max.apply(null, narrow);
@@ -295,18 +298,19 @@
 
   // What the browser finds for one table, measured on copies; nothing is changed.
   const fitOf = (table, block) => {
-    const n = bodyRows(table).length;
+    const rows = bodyRows(table);
+    const n = rows.length;
     if (!n && !table.querySelector(":scope > thead")) return null;
     const room = layOut(table, block.width + "px", [], () => 0).room;
     const wrapped = table.classList.contains("chf-kable-wrap");
     const out = {wrap: false, floor: null, need: 0, tall: [], room: room};
-    out.need = widest(table, n, block, false, null);
+    out.need = widest(table, false, null);
     if (out.need > room + 0.5) {
       // A floor of 2.5 em of the cells' type (#50), narrowed until the header and widest row fit,
       // to 0 at least. A table R wrapped keeps R's floor where it fits.
-      const fits = f => widest(table, n, block, true, f) <= room + 0.5;
+      const fits = f => widest(table, true, f) <= room + 0.5;
       if (!wrapped || !fits(undefined)) {
-        const em = layOut(table, "auto", [partOf(table, n ? [0] : [], false, true, null)],
+        const em = layOut(table, "auto", [partOf(table, everyRow(table).slice(0, 1), false, true, null)],
           t => parseFloat(getComputedStyle(t.querySelector("td, th") || t).fontSize) || 0).values[0];
         let f = Math.floor(2.5 * em * 100) / 100;
         if (!fits(f)) {
@@ -328,17 +332,16 @@
     const wrap = wrapped || out.wrap;
     const floor = out.floor === null ? undefined : out.floor;
     // The line height the cells print at, for the margin; 1.2 em where it reads `normal`.
-    const line = layOut(table, block.width + "px", [partOf(table, [0], false, wrap, floor)], t => {
+    const line = layOut(table, block.width + "px", [partOf(table, rows.slice(0, 1), false, wrap, floor)], t => {
       const cs = getComputedStyle(t.querySelector(":scope > tbody > tr > *") || t);
       const lh = parseFloat(cs.lineHeight);
       return isNaN(lh) ? 1.2 * (parseFloat(cs.fontSize) || 0) : lh;
     }).values[0];
     // The caption pieces lifted out before the table print above row 1 on its page.
     const pieces = piecesBefore(table).map(p => p.cloneNode(true));
-    const parts = Array.from({length: n}, (x, i) => partOf(table, [i], i === 0, wrap, floor));
+    const parts = rows.map((tr, i) => partOf(table, [tr], i === 0, wrap, floor));
     const got = layOut(table, block.width + "px", pieces.concat(parts), tall).values;
     const above = got.slice(0, pieces.length).reduce((a, b) => a + b, 0);
-    const rows = bodyRows(table);
     got.slice(pieces.length).forEach((h, i) => {
       if (h + (i === 0 ? above : 0) > block.height - 3 * line && !rows[i].classList.contains("chf-kable-split")) {
         out.tall.push(i + 1);
