@@ -42,3 +42,4 @@
 - Bug (R's floor found from the first header cell): real. Not inside a round 1 fix; inside the plan review's G1 fix. R now writes its floor on every table tag (`data-chf-floor`) and the handler reads it there; a test prints round 2's case (no header, R wrapped for 350 px, a 308 px page).
 - Fragile (a failed check only in the console): real. A failure now warns in R through the same `setTimeout` throw, saying the table prints as chf_kable() marked it.
 - Not filed (border-box vs content-box min-width): errs toward marking; accepted, noted.
+- Verified by mutation, 2026-11-23: the header-based floor lookup restored turns the new test red (1 failed); a throw in the measure now arrives in R as `chef: chf_kable.js could not measure "Table 1.1: …", which prints as chf_kable() marked it: Error: mutation …`, and every id prints.
