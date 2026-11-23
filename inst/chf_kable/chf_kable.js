@@ -290,13 +290,25 @@
   };
 
   // The widest the header with any one body row of any tbody (the header alone, with none) can be
-  // laid out.
-  const widest = (table, wrap, floor) => {
+  // laid out, plus the table's own side margins (`margins`): it has to fit its parent's content width
+  // (`room`) margins and all (code-check round 4: a report's margin on the table printed past the
+  // margin, or hung the print).
+  const widest = (table, wrap, floor, margins) => {
     const all = everyRow(table);
     const groups = all.length ? all.map(tr => [tr]) : [[]];
     const narrow = layOut(table, "1px", groups.map(g => partOf(table, g, false, wrap, floor)),
       t => t.getBoundingClientRect().width).values;
-    return Math.max.apply(null, narrow);
+    return Math.max.apply(null, narrow) + margins;
+  };
+
+  // The table's own left and right margins together. Read from a copy in a box as wide as its content,
+  // where auto margins are 0 and set ones are kept, so the box's content width is the table's margin
+  // box; in the 1 px box an overflowing table's right margin goes negative, and its computed margins
+  // cancel its width.
+  const sideMargins = table => {
+    const r = layOut(table, "max-content", [partOf(table, everyRow(table).slice(0, 1), false, false, null)],
+      t => t.getBoundingClientRect().width);
+    return Math.max(0, r.room - r.values[0]);
   };
 
   // What the browser finds for one table, measured on copies; nothing is changed.
@@ -307,11 +319,12 @@
     const room = layOut(table, block.width + "px", [], () => 0).room;
     const wrapped = table.classList.contains("chf-kable-wrap");
     const out = {wrap: false, floor: null, need: 0, tall: [], room: room};
-    out.need = widest(table, false, null);
+    const margins = sideMargins(table);
+    out.need = widest(table, false, null, margins);
     if (out.need > room + 0.5) {
       // A floor of 2.5 em of the cells' type (#50), narrowed until the header and widest row fit,
       // to 0 at least. A table R wrapped keeps R's floor where it fits.
-      const fits = f => widest(table, true, f) <= room + 0.5;
+      const fits = f => widest(table, true, f, margins) <= room + 0.5;
       if (!wrapped || !fits(undefined)) {
         const em = layOut(table, "auto", [partOf(table, everyRow(table).slice(0, 1), false, true, null)],
           t => parseFloat(getComputedStyle(t.querySelector("td, th") || t).fontSize) || 0).values[0];
@@ -343,9 +356,12 @@
     // The caption pieces lifted out before the table print above row 1 on its page.
     const pieces = piecesBefore(table).map(p => p.cloneNode(true));
     const parts = rows.map((tr, i) => partOf(table, [tr], i === 0, wrap, floor));
-    const got = layOut(table, block.width + "px", pieces.concat(parts), tall).values;
-    const above = got.slice(0, pieces.length).reduce((a, b) => a + b, 0);
-    got.slice(pieces.length).forEach((h, i) => {
+    // Each copy's height and top margin: the caption pieces and row 1 start the table on its page, top
+    // margin and all; a row on a page of its own continues the table, with none.
+    const got = layOut(table, block.width + "px", pieces.concat(parts),
+      t => [tall(t), parseFloat(getComputedStyle(t).marginTop) || 0]).values;
+    const above = got.slice(0, pieces.length).reduce((a, b) => a + b[0] + b[1], 0);
+    got.slice(pieces.length).map((b, i) => b[0] + (i === 0 ? b[1] : 0)).forEach((h, i) => {
       if (h + (i === 0 ? above : 0) > block.height - 3 * line && !rows[i].classList.contains("chf-kable-split")) {
         out.tall.push(i + 1);
       }

@@ -1438,6 +1438,27 @@ test_that("a table in a bordered parent is measured against the width inside the
   expect_lte(right, 8.5 * 72 - top - 30 + 1)
 })
 
+# A table's own side margins take room too: the browser's measure adds them to the table's width
+# (code-check round 4, where a report's 70 px left margin printed the table past the margin and 120 px
+# hung the print, both without a warning). kableExtra writes `margin-left: auto` inline on the table,
+# so a report's rule needs `!important`. The 13-column table's first 20 rows at 9 px need about 529 px
+# for the header and widest row; with 70 px of margin, 599 of the 589 px block.
+test_that("a table's own side margins count against the width it has", {
+  skip_without_print()
+  tab <- read_pscis()[1:20, ]
+  pdf <- render_chf_kable(tab, "paged", css = ".chf-kable { margin-left: 70px !important; }", js = TRUE)
+  knit_silent(pdf, "width")
+  w <- chef_js(pdf)
+  expect_length(w, 1)
+  expect_match(w, "needs at least [0-9]+ px for its header and widest row, wider than the 589 px")
+  top <- 30 / 25.4 * 72
+  right <- max(unlist(lapply(pdftools::pdf_data(pdf), function(x) {
+    x <- x[x$y > top & x$y < 792 - top, ]
+    x$x + x$width
+  })))
+  expect_lte(right, 8.5 * 72 - top + 1)
+})
+
 # A table R wrapped whose floor does not fit the page the browser reads: chf_kable.js narrows R's
 # floor, which it finds by the value R writes on the table tag (data-chf-floor), not on a header
 # cell. A table with no header (col.names = NULL) has none, and R's floor stayed, printing past the
