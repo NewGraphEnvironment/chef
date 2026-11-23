@@ -1414,6 +1414,30 @@ test_that("an @page padding narrows the text block the browser measures against,
   render_chf_kable(tab, "paged", css = "@page { border: 40px solid #000; }")
 })
 
+# A table inside a bordered parent has the parent's content width to fit in, not the text block's:
+# the browser's measure reads the parent's client width (inside its borders) less its padding. With
+# the border box it counted the borders as room, and a table between the two widths went unmarked
+# (code-check round 3). Here the chapter's section has 40 px borders at each side, leaving 509 px; the
+# 13-column table's first 20 rows at 9 px need about 529 px for the header and widest row.
+test_that("a table in a bordered parent is measured against the width inside the borders", {
+  skip_without_print()
+  tab <- read_pscis()[1:20, ]
+  pdf <- render_chf_kable(tab, "paged", css = ".level1 { border-left: 40px solid #ccc; border-right: 40px solid #ccc; }",
+                          js = TRUE)
+  knit_silent(pdf, "width")
+  w <- chef_js(pdf)
+  expect_length(w, 1)
+  expect_match(w, "needs at least [0-9]+ px for its header and widest row, wider than the 509 px")
+  # Nothing in the text block prints past the inside of the right border (30 mm margin, then 30 pt of
+  # border); the page number and running heads sit in the margins, outside the section.
+  top <- 30 / 25.4 * 72
+  right <- max(unlist(lapply(pdftools::pdf_data(pdf), function(x) {
+    x <- x[x$y > top & x$y < 792 - top, ]
+    x$x + x$width
+  })))
+  expect_lte(right, 8.5 * 72 - top - 30 + 1)
+})
+
 # A table R wrapped whose floor does not fit the page the browser reads: chf_kable.js narrows R's
 # floor, which it finds by the value R writes on the table tag (data-chf-floor), not on a header
 # cell. A table with no header (col.names = NULL) has none, and R's floor stayed, printing past the

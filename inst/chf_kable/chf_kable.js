@@ -232,8 +232,10 @@
     try {
       const at = ancestorsIn(table, box);
       for (const p of parts) at.appendChild(p);
-      return {values: parts.map(read), room: at.getBoundingClientRect().width -
-        (parseFloat(getComputedStyle(at).paddingLeft) || 0) - (parseFloat(getComputedStyle(at).paddingRight) || 0)};
+      // The parent's content width: its client width (inside its borders) less its padding.
+      const cs = getComputedStyle(at);
+      return {values: parts.map(read), room: at.clientWidth - (parseFloat(cs.paddingLeft) || 0) -
+        (parseFloat(cs.paddingRight) || 0)};
     } finally {
       box.remove();
     }
@@ -419,7 +421,9 @@
       try {
         return moved(overflow, rendered);
       } catch (e) {
-        console.warn("chef: chf_kable.js could not move a table: " + e);
+        // Said in R: left where it overflowed, the table's caption can be lost (#34).
+        toR("chef: chf_kable.js could not move a table whose first row does not fit below its " +
+          "caption: " + e);
         return undefined;
       }
     }
