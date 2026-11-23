@@ -142,19 +142,33 @@ page keeps the row's start: a row broken below other rows lost its first
 part. The first row breaks where it is, below the caption and header,
 where it keeps its start, and the caption stays. A row that would just
 fit can be marked too, since the estimate leaves a margin of three
-lines; it then only starts a new page. A first row the estimate misses,
-too tall for a page but unmarked, still loses the caption: the table
-moves to a new page once, and the row does not fit there either. Shorter
-text or smaller type keeps rows whole. The text block is 829 px tall on
-a letter page with 30 mm margins; set it with
-`options(chef.height_paged = )`, in px.
+lines; it then only starts a new page. Shorter text or smaller type
+keeps rows whole. The text block is 829 px tall on a letter page with 30
+mm margins; set it with `options(chef.height_paged = )`, in px.
 
-The estimate uses Helvetica's widths (Arial's are nearly the same), the
-browser's own cell padding and spacing, and no hyphenation, as in a
-document that sets no `lang`. A report that changes any of these can see
-a warning for a table that fits, or none for one that does not. Only an
-HTML table is measured, at a size kableExtra writes in px or pt: a
-number, `"12px"`, `"9pt"`, or `NULL`, which leaves the body's 10 pt.
+The estimate uses Helvetica's widths (Arial's are nearly the same), 1 px
+of padding around each cell (chef's stylesheet sets it in the paged
+PDF), and no hyphenation, as in a document that sets no `lang`. A report
+that changes any of these can see a warning for a table that fits, or
+none for one that does not. Only an HTML table is measured, at a size
+kableExtra writes in px or pt: a number, `"12px"`, `"9pt"`, or `NULL`,
+which leaves the body's 10 pt.
+
+**Checked again in the browser.** When the paged PDF prints, a script
+that joins the document beside the stylesheet lays each table out in the
+browser before the pages are cut, under the report's own fonts,
+stylesheets and `@page` size, and marks what the estimate missed: a
+table too wide has its words let break, with the same minimum width
+under each cell, and a row too tall starts a new page (a first row
+breaks in place, below the caption). It never removes what the estimate
+marked. It reads the text block from the `@page` rules, the narrowest
+and shortest of the first, left, right and named pages, not from chef's
+options. A row prints beside the other rows on its page, where it can
+come out taller than laid out alone, so a row within three lines of the
+page's height is marked too. It does not see a rule that paged.js sets
+aside while it reads the stylesheets (a selector with `+` or
+`-of-type`), a rule for a page box, a rule on an ancestor's id, or a
+rule on the table's place among its siblings (`:first-child`).
 
 **A cell is read as Markdown.** pandoc reads the text of each cell as
 Markdown, so a cell that starts with a list marker (`-`, `+`, `*`, `1.`,
@@ -194,14 +208,20 @@ PDF, the web book or a Shiny app.
 
 The `scroll = TRUE` message goes where knitr sends messages, which is
 the document itself unless the chunk sets `message = FALSE`. The
-warnings for a table too wide and a row too tall go where knitr sends
-warnings, the document unless the chunk sets `warning = FALSE`, in which
-case only the broken words or the new page show them.
+estimate's warnings for a table too wide and a row too tall go where
+knitr sends warnings, the document unless the chunk sets
+`warning = FALSE`, in which case only the broken words or the new page
+show them. What the browser finds instead is raised by
+[`pagedown::chrome_print()`](https://rdrr.io/pkg/pagedown/man/chrome_print.html)
+in the R session that prints, after the knit, so it shows in the build's
+output and not in the document: pagedown's "A runtime exception has
+occured while executing JavaScript", with a message that starts `chef:`
+and names the table.
 
 The stylesheet and the script join the document when the chunk runs, so
 a chunk with `cache = TRUE` that is read back from the cache does not
-bring them: its rows can split again, and a table starting low on a page
-can lose its caption.
+bring them: its rows can split again, a table starting low on a page can
+lose its caption, and nothing is checked in the browser.
 
 Limits:
 
@@ -214,19 +234,26 @@ Limits:
   estimate, and takes the line height and caption to be chef's: 1.3
   times the type size, and 9 pt bold. A report rule that sets a taller
   line height on the table's cells, or a larger caption, can see a row
-  too tall for the page go unmarked and hang the print. So can a taller
-  line height on the body for a table passed `format = "pipe"` or
-  `"markdown"`, which takes it. So can piping the table into
+  too tall for the page go unmarked at knit time, as can a taller line
+  height on the body for a table passed `format = "pipe"` or
+  `"markdown"`, which takes it, or piping the table into
   `kableExtra::kable_styling(font_size = )`, which writes kableExtra's
-  16 px caption back. It does not allow for HTML that adds margins in a
-  cell under `escape = FALSE` (a paragraph, a list) or for a type size
-  in em or a keyword, which is not measured. Nor does it allow for the
-  padding of kableExtra's Bootstrap table stylesheet, which kableExtra
-  adds to the paged PDF when a book's `index.Rmd` lists
+  16 px caption back. The browser's check marks such a row when the PDF
+  prints. Neither allows for a row that comes out taller beside the rows
+  it shares its page with by more than three lines, as when a later
+  row's long word widens another column; kept whole, such a row can
+  still hang the print
+  ([chef#66](https://github.com/NewGraphEnvironment/chef/issues/66)).
+
+- In a book whose `index.Rmd` lists
   [`bookdown::gitbook`](https://pkgs.rstudio.com/bookdown/reference/gitbook.html)
-  first: 5 px around each cell and 8 px above and below the caption, so
-  rows print taller than estimated
-  ([chef#51](https://github.com/NewGraphEnvironment/chef/issues/51)).
+  first, kableExtra adds its Bootstrap table stylesheet to the paged
+  PDF. chef's stylesheet sets the cell and caption padding the estimate
+  assumes above Bootstrap's
+  ([chef#51](https://github.com/NewGraphEnvironment/chef/issues/51)),
+  and with it a report's own rule on a bare `caption` no longer sets a
+  `chf_kable()` caption's padding. Bootstrap's grey, left-aligned
+  caption stays.
 
 ## See also
 

@@ -281,15 +281,18 @@ Each limit is described in full in
   its words break so it fits, so ids and names break mid-word.
 - A row too tall for a page starts a new page and breaks across pages,
   with a warning naming the table and the row.
-- The width and height estimates assume Helvetica, chef’s own line
-  height (1.3 times the type size) and caption (9 pt bold), and a letter
-  page with 30 mm margins; a report on another page sets the text block
-  with `options(chef.width_paged = , chef.height_paged = )`, in px.
-- When a book’s `index.Rmd` lists
-  [`bookdown::gitbook`](https://pkgs.rstudio.com/bookdown/reference/gitbook.html)
-  first, kableExtra’s Bootstrap padding reaches the paged PDF and rows
-  print taller than estimated
-  ([chef#51](https://github.com/NewGraphEnvironment/chef/issues/51)).
+- At knit time the width and height are estimated, assuming Helvetica,
+  chef’s own line height (1.3 times the type size) and caption (9 pt
+  bold), and a letter page with 30 mm margins; a report on another page
+  sets the text block with
+  `options(chef.width_paged = , chef.height_paged = )`, in px. When the
+  PDF prints, each table is laid out again in the browser, under the
+  report’s own fonts, stylesheets and page, and what the estimate missed
+  is marked then. That warning comes from
+  [`pagedown::chrome_print()`](https://rdrr.io/pkg/pagedown/man/chrome_print.html),
+  in the build’s output, not in the document.
+- A row that prints much taller beside the rows it shares its page with
+  than laid out alone can still go unmarked.
 - A chunk with `cache = TRUE` read back from the cache brings no
   stylesheet or script, so its rows can split again.
 
