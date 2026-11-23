@@ -117,9 +117,9 @@ None open. The owner answered the three forks on 2026-11-23 (recorded below).
 
 ## Phase 3: Check, then the PR into `scaffold`
 
-- [ ] `devtools::test()` passes; `devtools::check()` 0 errors, 0 warnings (notes reported)
+- [x] `devtools::test()` passes; `devtools::check()` 0 errors, 0 warnings (notes reported)
 - [ ] `/code-check` over the branch; `/planning-archive`; `/gh-pr-push` into `scaffold`
-- [ ] Before the PR: `private_refs.sh` on this branch adds 0 (this plan's own files included,
+- [x] Before the PR: `private_refs.sh` on this branch adds 0 (this plan's own files included,
       review Blocker 3)
 - [ ] After its merge, #68 stays open; close nothing by keyword
 
@@ -139,21 +139,22 @@ None open. The owner answered the three forks on 2026-11-23 (recorded below).
 
 ## Phase 5: GitHub-side sweep (issues, PRs, comments, edit history, commits)
 
-- [ ] A read-only script in a temp directory outside the checkout reads every issue and PR
+- [x] A read-only script in a temp directory outside the checkout reads every issue and PR
       (43 issues, 25 PRs at planning): title, body, comments, PR review comments, PR review
       bodies (`/pulls/N/reviews`), and GraphQL `userContentEdits` for each body and comment;
       matches the run-time list (decided above). Known hits it must report: the in-flight
       comment on #68, the #68 body naming the conventions repo, private issue numbers in #44
       and #61, a private file path in #36 (review Gap 2, Gap 5)
-- [ ] Each hit in a current body or comment rewritten in place (`gh api -X PATCH`) in the
+- [x] Each hit in a current body or comment rewritten in place (`gh api -X PATCH`) in the
       package's own terms; the R&D tracking cross-reference exempt; the #68 comment deleted
       (owner's decision 2). Each edit leaves a revision: it joins the owner's list (review Scope 1)
-- [ ] Commit messages scanned over `origin/main` after the release; hits are listed, never
+- [ ] Commit messages scanned over `origin/main` after the release (scanned over the branch on
+      2026-11-23: two old commits name the conventions repo, listed for the owner); hits are listed, never
       rewritten (owner's decision 1)
-- [ ] What only the owner can clear (each edit-history revision with its issue and the web-UI
+- [x] What only the owner can clear (each edit-history revision with its issue and the web-UI
       route, a leaked title, a history hit) listed in the final report and in a private notes
       file, never in chef
-- [ ] A second run reports zero current hits outside the exemptions
+- [x] A second run reports zero current hits outside the exemptions
 
 ## Owed at the end (reported, done after merge)
 

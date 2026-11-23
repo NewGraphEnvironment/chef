@@ -29,3 +29,20 @@ The flip of the repo's visibility on GitHub, and deleting leaked revisions, are 
   pagedown, quarto-cli, orange-book, all public. No reference to the private conventions repo outside CLAUDE.md.
 - Local paths in five archived review files; a login label in two archived progress files.
   No tracked binary (168 files under `research/table-engine/out`) carries a local path.
+
+## Measured at the build (2026-11-23)
+
+- The GitHub-side sweep's first run reported 0 hits because a GraphQL node-limit error was
+  swallowed as a missing number; it now exits on any error but a missing number, and reads all
+  68 numbers. Its first host pattern missed a label after `_`; widened.
+- Current hits found: the conventions repo named in #36, #44, #61 and #68, and a host label in
+  the coordinator's in-flight comment on #68. None in titles; no PR reviews exist.
+- Tracked PDFs under `research/table-engine/out/typst/` are not seen as binary by `git grep -I`;
+  every text sweep excludes `*.pdf`.
+
+## Errors Encountered
+
+| Error | Resolution |
+|-------|------------|
+| GraphQL: `requesting up to 1,000,000 possible nodes`, swallowed into "0 hits" | Smaller pages; any error but a missing number is fatal |
+| Python `index('## Open decisions')` hit an inline mention and cut the gate decisions | Restored from HEAD; anchored the match to a heading line |

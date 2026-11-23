@@ -53,3 +53,23 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2026-11-23
+
+- Resumed from the park; scaffold had not moved, so the plan stood. Recorded the owner's three
+  answers (history as is; delete the coordinator's comment; PDF hits are binary noise)
+- Phase 1: marker `pre-public`, CLAUDE.md rebuilt (below the marker clean; above it, chef's own
+  name only), project section worded for before and after v0.1.0; local paths, a login label and
+  the conventions repo's name rewritten across the archives and this plan's files
+- Phase 2: README installs from `main`, shows a pinned install and links the site and Reference;
+  pkgdown deploys from `main` only; `check_pkgdown()` clean, `build_site()` built locally (its
+  favicons removed); Pages serves `gh-pages` at `/`
+- Phase 3: `devtools::check()` 0 errors, 0 warnings, 1 note (future file timestamps: unable to
+  verify current time); its test run passed. `private_refs.sh` on the branch adds 0
+- Phase 5 (issues and PRs): read-only sweep of all 68 issues and PRs, bodies, comments, reviews
+  and edit history, from a temp directory. Four bodies rewritten in place (#36, #44, #61, #68),
+  the coordinator's comment on #68 deleted; a second run reports 0 current hits. Seven old
+  revisions and two commit messages are listed for the owner in a private note
+- Commits: aaf172d, da5815b, a6eccd9, 9963dda, 3483b55
+- Next: `/code-check branch`, `/planning-archive`, `/gh-pr-push` into `scaffold`; then Phase 4
+  after the owner merges
