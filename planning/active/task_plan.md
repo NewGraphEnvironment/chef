@@ -152,7 +152,7 @@ outside paged.js. Plan review (`review-55.md`) folded in: B1, G1–G8, S1.
 - [x] **Warn** once per table changed, from a `setTimeout` set in the hook (never a throw inside
       it). The message names the caption and says what was done (words may break; rows N start a
       new page). Prefix it `chef:` so it is identifiable among pagedown's runtime-exception lines.
-- [ ] **Time:** log the `beforeParsed` time for the 120-row table in `findings.md`. The probe took
+- [x] **Time:** log the `beforeParsed` time for the 120-row table in `findings.md`. The probe took
       43 ms for 8 × 20 rows. Bisection adds layouts, so keep it bounded (about 12 iterations).
 
 ## Phase 4: The stylesheet (#51) and the R side
@@ -171,7 +171,7 @@ outside paged.js. Plan review (`review-55.md`) folded in: B1, G1–G8, S1.
 
 ## Phase 5: Records
 
-- [ ] `research/table-engine.md` (Phase 1's CSV is the record; the probe is not re-run once the
+- [x] `research/table-engine.md` (Phase 1's CSV is the record; the probe is not re-run once the
       handler is in, since it would mix R's marks with the handler's, O1): revise "Fitting from the
       browser's layout (#47)" with what shipped, Phase 1's re-run and the margin, and update the header line and the Limits section.
       Keep it short (#64 flags the file's length).

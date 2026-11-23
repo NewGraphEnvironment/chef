@@ -112,6 +112,12 @@ plain 120-row table at chef's default settings, and row 1 of the headings-open-t
 In the full file, the first variant failed those two and the 13-column table under Bootstrap; the
 second failed the first two. The owner kept the margin (gate decision 5); filed as #66.
 
+## Time of the browser's measure (2026-11-22)
+
+The session scratchpad's `timing.R` patches a rendered page to time `beforeParsed` with
+`performance.now()`; nothing timing-related ships. The 120-row, 13-column table at 9 px (it fits)
+took 54.6 ms. At 11 px with `chef.width_paged = 1e5` (wrap found, floor bisected) it took 96 ms.
+
 ## Errors Encountered
 
 | Error | Resolution |
