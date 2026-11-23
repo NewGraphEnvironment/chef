@@ -137,7 +137,7 @@ Round 2's enumeration missed sites 7, 9, 11 (the tbody form), 14's printed effec
 Checked: the nested-caption test (test-chf_kable.R:751) fails with the `px` switch deleted. In a
 scratch worktree it showed 2 failures, 0 errors. The caption test was confirmed in round 2.
 
-/Users/airvine/Projects/repo/chef-26/planning/active/review-round3.md
+`planning/active/review-round3.md`
 
 ## Triage (session)
 

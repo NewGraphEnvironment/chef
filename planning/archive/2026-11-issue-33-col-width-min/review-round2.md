@@ -9,7 +9,7 @@
 
 ## What I probed
 
-I built HTML kables the way chf_kable() does before the check (kable, then kable_styling, then chf_pandoc_escape). For each one I compared `chf_kable_ncol()` with the set of columns `kableExtra::column_spec(width_min =)` accepts, using kableExtra 1.4.0. The script is `/private/tmp/claude-501/-Users-airvine-Projects-repo-chef/bd06eac0-d161-4a83-a0da-e33b3f2e0631/scratchpad/r2/probe.R`.
+I built HTML kables the way chf_kable() does before the check (kable, then kable_styling, then chf_pandoc_escape). For each one I compared `chf_kable_ncol()` with the set of columns `kableExtra::column_spec(width_min =)` accepts, using kableExtra 1.4.0. The script was a scratch `probe.R`, not kept.
 
 | case | chf_kable_ncol | column_spec accepts |
 |---|---|---|

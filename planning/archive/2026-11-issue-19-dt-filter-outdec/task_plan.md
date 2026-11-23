@@ -26,8 +26,8 @@ DT's `htmlwidgets/datatables.js` reads them with `+$x.data('min')`, which gives 
 DT's `main` (0.34.1.9000, `R/datatables.R` line 767, `columnFilterRow()`) still writes
 `tags$div(data-min = p$min, data-max = p$max, ...)`, so this is not fixed there either. DT took
 a fix of the same kind in 2018 (`rstudio/DT#515`, PR 516: `sprintf("%f", x)` in `jsValues()`),
-which is a good sign for a report. The last DT release was 0.34.0 (2025-09). Soul's
-`research/upstream-projects.md` has no DT entry. No `NewGraphEnvironment/DT` fork exists.
+which is a good sign for a report. The last DT release was 0.34.0 (2025-09). Our notes
+on upstream projects have no DT entry. No `NewGraphEnvironment/DT` fork exists.
 
 #18 met the same cause in `chf_kable()` and fixed it by pinning `OutDec` (with `scipen`, #22)
 only while kableExtra styled (`R/chf_kable.R:100-112`). The branch is cut from `origin/scaffold`
@@ -86,7 +86,7 @@ only while kableExtra styled (`R/chf_kable.R:100-112`). The branch is cut from `
       full suite with `NOT_CRAN=true`
 
 ## Phase 4: The DT report, drafted
-- [x] Homework for a DT entry in soul's `research/upstream-projects.md`: maintainers, stated
+- [x] Homework for a DT entry in our notes on upstream projects: maintainers, stated
       contribution policy and stance on AI-assisted work, whether a Claude co-authored commit
       has been merged, open-issue load, response pace
 - [x] Fork `rstudio/DT` to `NewGraphEnvironment/DT`; a branch from upstream's `main` that writes

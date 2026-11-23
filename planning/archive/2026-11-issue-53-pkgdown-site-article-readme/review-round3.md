@@ -40,4 +40,4 @@ No other issues. The round 1 and round 2 fixes are sound:
 - The workflow comment matches flows' deploy condition and GitHub's rule that a dispatch needs the file on the default branch.
 - The README installs from a branch that exists and carries a DESCRIPTION. CLAUDE.md says when to switch it back, and the branch pin is documented, as "Reproducibility" asks.
 
-/Users/airvine/Projects/repo/chef/planning/active/review-round3.md
+`planning/active/review-round3.md`

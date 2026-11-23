@@ -35,7 +35,7 @@
   - an `@page` padding is subtracted and a border is not, and the test pins that decision.
 - A measured difference, not filed as a finding: paged.js's `.pagedjs_pagebox * { box-sizing: border-box }` reaches every printed cell, but not the offscreen copies, which are content-box. Measured in a print: a floored cell (`min-width: 19.62px`) is `border-box` in the page and `content-box` offscreen, with a minimum of 21.6 px offscreen against 20.4 px in the page. So the browser check over-counts each cell with an explicit min-width by its padding (2 px). For width that errs toward marking: a table within about 2 px per min-width column of fitting can be marked too wide. For height, a min-width column holding the row's tallest cell is slightly narrower in print than measured. The 3-line margin covers that at these sizes.
 
-/Users/airvine/Projects/repo/chef/planning/active/review-round2.md
+`planning/active/review-round2.md`
 
 ## Triage (session)
 

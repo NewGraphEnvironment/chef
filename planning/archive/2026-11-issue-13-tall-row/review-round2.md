@@ -36,7 +36,7 @@
 - Removing the column stretch does not change any row height. When `sum(mx) <= avail`, every cell fits on its own longest line at width `mx`, and it would at any wider width too. When the content exceeds the text width, both versions cap at the text width. Only `table_w` for the caption changes: it narrows, which errs toward splitting, as already accepted. Every measured `table_px` in results_row_height.csv is 589.22, the cap, so the probe neither confirms nor contradicts the claim that the table is as wide as its content. pagedown's default.css sets no table width, and kableExtra 1.4.0 attaches bsTable only under `kableExtra.html.bsTable`.
 - `chf_mark_rows()` counts the same rows `chf_kable_cells()` numbers, those of the first tbody at its own level. A body row whose cells all span columns would shift the index, but kable() writes no `colspan` before `chf_kable_fit()` runs.
 
-/Users/airvine/Projects/repo/chef-26/planning/active/review-round2.md
+`planning/active/review-round2.md`
 
 ## Triage (session)
 

@@ -25,7 +25,7 @@ What exploration turned up:
 - The reports render the PDF with `pagedown::html_paged` through `bookdown::render_book`,
   letter page (8.5 × 11 in), 30 mm margins, 10 pt body, `font_set <- 9` for tables,
   `caption { break-inside: avoid; break-after: avoid }`, `lof: true`.
-- soul's `code-check-r.md`: a ~600-character kable cell hung `chrome_print` indefinitely,
+- our R code-check notes: a ~600-character kable cell hung `chrome_print` indefinitely,
   showing up as a Chrome timeout; a trivial `chrome_print()` separates Chrome from the document.
 - Public data: the PSCIS assessment layer (`WHSE_FISH.PSCIS_ASSESSMENT_SVW`, bcdata) has
   1,916 assessments since 2019, and 55 of them have an `ASSESSMENT_COMMENT` of 600 or more

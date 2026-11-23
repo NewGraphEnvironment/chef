@@ -18,7 +18,7 @@ two of its findings sat inside the previous round's fixes, all in the fork or th
 `NA`. The reviewer's account of the cause held up: each fix had been checked only against the
 inputs its symptom showed. The fork now keeps `as.character()` and changes only the decimal mark.
 The durable facts are in `research/table-engine.md` (the `chf_dt()` block revised 2026-11-15)
-and in soul's `research/upstream-projects.md` (`rstudio/DT`).
+and in our notes on upstream projects (`rstudio/DT`).
 
 ## Measurement
 

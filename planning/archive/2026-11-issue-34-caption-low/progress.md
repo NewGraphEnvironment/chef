@@ -15,7 +15,7 @@
   (Linux only). Restore-the-bug: handler off -> the low-table test fails (2); guards off -> the
   no-loop test errors (print timeout). No lint added.
 - Phase 3: fork NewGraphEnvironment/pagedown, branch move-empty-table-fragment (7fbf08b), draft
-  NewGraphEnvironment/pagedown#1 (upstream-draft); soul upstream-projects entry (58315114); fork
+  NewGraphEnvironment/pagedown#1 (upstream-draft); upstream-notes entry; fork
   probed (F, FB) and the draft's reprex verified. Nothing posted upstream.
 - Phase 4: research/table-engine.md, research/README.md, CLAUDE.md; filed #38 (a table right after
   a heading at a chapter's start prints twice, pre-existing)
@@ -28,10 +28,10 @@
   and section steps ran once each, and the content-before guard was untested though it keeps
   paged.js from dropping the rest of the document (both fixed, tests added; caption-piece step
   removed as measured unnecessary). Probe re-run on the final onOverflow handler 16:33-16:42Z.
-- Fork moved to onOverflow too (eadd634); soul entry revised (0f8b7136); #38 widened.
+- Fork moved to onOverflow too (eadd634); upstream-notes entry revised; #38 widened.
 - Owner asked whether to fold #33 and #32 in (their bodies gained an Order section today naming
   one move); recommended finishing #34 first; answer pending.
 - Mutation table on the final handler (findings.md) ends the code check; probe re-run on it and
-  the fork (17:19-17:27Z): all 133 outcomes as before. Fork e9c3282, soul 9d39ebce.
+  the fork (17:19-17:27Z): all 133 outcomes as before. Fork e9c3282.
 - Final validation: 131 tests 0 failed 1 skip (Linux only); devtools::check 0/0/0; no lint added.
 - Next: archive, PR into scaffold

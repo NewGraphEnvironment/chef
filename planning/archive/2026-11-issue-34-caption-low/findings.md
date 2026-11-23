@@ -85,7 +85,7 @@ moves the table once and leaves a blank page.
 - Fork: `NewGraphEnvironment/pagedown`, branch `move-empty-table-fragment` at `7fbf08b`, from
   upstream `main` at `847c9ea`. Draft: `NewGraphEnvironment/pagedown#1`, label `upstream-draft`.
   Nothing posted upstream.
-- soul `research/upstream-projects.md` gained the pagedown entry (soul `58315114`). Yihui also
+- Our notes on upstream projects gained the pagedown entry. Yihui also
   holds our open DT issue `#1184` (no reply), so the upstream issue waits by the
   one-item-per-maintainer rule unless the owner decides otherwise.
 

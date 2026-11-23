@@ -8,10 +8,10 @@ usethis::use_mit_license("New Graph Environment Ltd.")
 # 2. Testing
 usethis::use_testthat(edition = 3)
 
-# 3. Documentation site. The site deploys while chef is in development, public and
-#    unlisted while the repo is private (#43): the shared templates/pkgdown.yaml, copied to
-#    .github/workflows/ with scaffold added to the push branches until the first release,
-#    and GitHub Pages turned on from the gh-pages branch once the first deploy has made it.
+# 3. Documentation site, public and unlisted while the repo is private (#43): the shared
+#    templates/pkgdown.yaml, copied to .github/workflows/ (scaffold sat in its push branches
+#    until #68 merged into scaffold), and GitHub Pages turned on from the gh-pages branch
+#    once the first deploy had made it.
 usethis::use_pkgdown()
 #    gh api -X POST repos/NewGraphEnvironment/chef/pages -f "source[branch]=gh-pages" -f "source[path]=/"
 
@@ -22,7 +22,7 @@ usethis::use_directory("data-raw")
 # 5. Hex sticker (reads package name from DESCRIPTION — zero edits needed)
 source("data-raw/make_hexsticker.R")
 
-# 6. CI: soul's templates/R-CMD-check.yaml, a caller of NewGraphEnvironment/flows,
+# 6. CI: the org's template R-CMD-check.yaml, a caller of NewGraphEnvironment/flows,
 #    copied to .github/workflows/
 
 # 7. Dependencies: the engine is kableExtra for print and DT for the web and Shiny

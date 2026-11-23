@@ -27,13 +27,14 @@ printed by `chf_kable()` in a paged PDF.*
 ## Installation
 
 ``` r
-pak::pak("NewGraphEnvironment/chef@scaffold")
+pak::pak("NewGraphEnvironment/chef")
 ```
 
-chef is under active development, on the `scaffold` branch until its
-first release, and its functions change as it is built (see
-[NEWS](https://www.newgraphenvironment.com/chef/news/index.html)). The
-paged PDF needs pagedown 0.21 or later, and Chrome to print it.
+chef’s functions change between releases (see
+[NEWS](https://www.newgraphenvironment.com/chef/news/index.html)); to
+pin one, install it by its tag, as in
+`pak::pak("NewGraphEnvironment/chef@v0.1.0")`. The paged PDF needs
+pagedown 0.21 or later, and Chrome to print it.
 
 ## Example
 
@@ -50,7 +51,7 @@ chf_kable(crossings, caption_text = "Stream crossings assessed in 2019.", scroll
 
 <table class="chf-kable table table-condensed table-responsive" style="font-size: 11px; margin-left: auto; margin-right: auto;">
 
-<caption style="font-size: initial !important;">
+<caption style="caption-side: top; font-size: initial !important;">
 
 Stream crossings assessed in 2019.
 </caption>
@@ -194,6 +195,9 @@ if (chf_output() == "paged") {
 
 ## Learn more
 
+- [The chef site](https://www.newgraphenvironment.com/chef/), and its
+  [Reference](https://www.newgraphenvironment.com/chef/reference/index.html):
+  every function, with a runnable example.
 - [Get
   started](https://www.newgraphenvironment.com/chef/articles/chef.html):
   one table in the web book, the paged PDF and Shiny, and what chef does
