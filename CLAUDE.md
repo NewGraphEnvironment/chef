@@ -43,10 +43,11 @@ than a page among them, is in the same file, "Quarto with Typst".
 are (`caption-side: top`, `width: 100%`; #63).
 
 **pkgdown:** the site deploys from pushes to `main` (`.github/workflows/pkgdown.yaml`, a
-caller of flows); until v0.1.0 it also deployed from `scaffold`. GitHub Pages serves the
+caller of flows); until #68 merged into `scaffold` it also deployed from `scaffold`, so
+between that merge and v0.1.0 a merge into `scaffold` publishes nothing. GitHub Pages serves the
 `gh-pages` branch, which the organisation's domain serves at
 https://www.newgraphenvironment.com/chef/. Pages from a private repo serves publicly, so the
-site was public and unlisted while the repo was private (#43); flows removes `CLAUDE.md` before
+site is public and unlisted while the repo is private (#43); flows removes `CLAUDE.md` before
 the build and deploys with `clean: true`. The README installs from `main`. The site prints the Get started article's
 captions unnumbered: pkgdown renders articles through its own format, and `pkgdown: as_is:
 true`, which would number them, drops every htmlwidget's scripts, so `chf_dt()` draws nothing
