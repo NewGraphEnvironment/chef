@@ -21,3 +21,81 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 |---|---|
 | #66 | chf_kable(): a row that prints taller beside a later row's long word than alone can still hang the paged PDF |
 | #38 | chf_kable(): a table right after a heading that opens a page prints its caption or first rows twice |
+
+## What the probe showed (2026-11-24, 17:10 to 17:20 UTC)
+
+`research/table-engine/probe_page_layout.R`, on the handler as it was at 464956b. pagedown 0.24
+(its `inst/resources/js` and `css` are the same in 0.25, by `git diff v0.24 main` on our fork),
+paged.js 0.1.43, headless Chrome on macOS.
+
+### #66 is a loop in paged.js, not a hang in Chrome
+
+`late_400_word` and `late_600_word` laid out 476 to 557 pages in 30 to 40 s and never finished.
+Read from the log of breaks:
+
+1. Page 3 holds rows 1 to 5. Row 5 does not fit below rows 1 to 4, so the break is at row 5.
+2. Page 4 resumes the table with row 5, alone: 691.6 px (656.5 at `n = 400`), and it fits.
+3. Row 6 is appended, with its 50-letter word. Row 5 now reads 829.2 px, the whole page area: it no
+   longer fits below the repeated header. Kept whole, it leaves the page, and the first node past
+   the page's end is the `tbody`.
+4. paged.js makes the break at the source `tbody`, offset 0: the start of the table's body, row 1.
+   This token is not the one the page began at (row 5), so paged.js's own stop does not fire.
+5. Page 5 lays out rows 1 to 5 again, and breaks at row 5. Back to step 2.
+
+Without the word (`late_400`, `late_600`) row 5 grows by 11.7 px beside row 6, one line, and prints.
+paged.js calls its `onOverflow` handlers at step 3 with the range starting at the `tbody`, so the
+remedy can act there. On a table's first row (`late1_400_word`) the break at step 4 equals the one
+the page began at, and paged.js ends the layout: the PDF stops at that table.
+
+### #38 is paged.js's, and has two parts
+
+| case | captions | ids twice | table pages |
+|---|---|---|---|
+| `h2_chef`, `h2_chef_nojs`, `h2_chef_nocap` | 2 (pages 3 and 5) | 3 | a blank page between |
+| `h2_plain_styled` (no chef, inline style on the table) | 2 (pages 3 and 5) | 3 | a blank page between |
+| `h2_plain`, `h2_plain_whole` (no inline style) | 1 | 0 | consecutive |
+| `h2_chef_noavoid` (headings' `break-after: avoid` off) | 1 | 0 | consecutive |
+
+- **paged.js 0.1.43 sets aside every element with an inline style.** `UndisplayedFilter.filter()`
+  marks each `[style]` element `data-undisplayed` unless its inline style names a `display` other
+  than `none` (`removable()`). kableExtra writes a style on the table tag.
+- **The heading's rule then skips the table.** `processBreaks()` gives a `break-after: avoid`
+  element's rule to the next element not set aside (`displayedElementAfter()`). In the chef book
+  the paragraph after the table carries `data-previous-break-after="avoid"`; in the plain book the
+  table does. Read back by the probe's `marks`.
+- **A paragraph kept with "the element before it" restarts the table.** When that paragraph is the
+  first node past a page's end, `findOverflow()` starts the overflow at the node before it, the
+  table. On page 4 that is the table resumed from page 3, and the break token is the source table,
+  offset 0: page 4 is emptied and page 5 starts the table again from its caption.
+- Upstream `main` of paged.js changed `removable()` on 2026-01-12 (commit 40cc1c8) to set aside
+  only an inline `display: none`. No release holds it (the newest tag, v0.4.3, is from 2023-07-06),
+  and pagedown bundles 0.1.43.
+
+The chapter-heading shape (`h1_*`) is both faults at once. Row 1 fits below the heading, caption
+and header alone (679.9 px) and not beside row 2 (703.2 px): #66's fault on a table that starts
+its page. It leaves with its `tbody`, the part left behind holds no row, and pagedown hides it with
+the caption. Then the paragraph after the table restarts the table as above.
+
+`headings_open`, the test fixture where three headings open the page before the table, printed
+**no caption** on the handler as it was: `moved()` declines when nothing prints before the headings
+that would move with the table, the part of the table left on their page holds no row, and
+pagedown hides it. The test asserted only that the text after the table printed.
+
+### What each state gets now
+
+| the overflow paged.js finds | before | now |
+|---|---|---|
+| takes every body row of the table on the page; the first row fits with the others hidden | loop (resumed table) or the PDF ends (table starts its page) | the overflow starts after the first row (`kept()`) |
+| takes every body row; the first row fits no part of this page; something prints before the table and its headings | table and headings move (#34) | the same |
+| the same, but the headings open the page | nothing moves; caption lost | the table moves alone (`moved()`) |
+| the same, but the table opens the page | nothing moves | the same; a row that fits no page is marked before layout (#48) |
+| starts at the paragraph after a table that follows a heading | the table starts again | paged.js breaks at the paragraph: the heading's rule is on the table (`shown()`) |
+
+## Errors Encountered
+
+| Error | Resolution |
+|-------|------------|
+| The plan said paged.js's character budget is the running average of the last four pages. | It is 1,500 on every page: the chunker passes the average as a bare number and `Layout` reads `.maxChars` of it (Plan review F2). |
+| The plan said the fork's draft report for #34 was unposted. | It was posted upstream on 2026-11-19; the fork issue's own comment says so. Read the comments, not only the body's first line. |
+| The first chapter-heading test asserted the heading prints on the page before the table. | At 1,600 characters row 1 fits below the heading alone; the case is #66's fault at the top of a page, and the test now checks row 1 shares the heading's page and row 2 starts the next. |
+| `rows_split()` on the 9-column table: it reads columns that table does not hold. | Dropped from the #66 tests; each id once and the row's end marker on the row's page cover it. |

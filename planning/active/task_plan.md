@@ -73,27 +73,49 @@ Approved by the owner at the plan gate, 2026-11-24, as written, with no change a
    probe and the other fault, and the rest is filed as its own issue naming move 6, left out of
    `planning/backlog.md`.
 
+## Changed after the gate (2026-11-24, by measurement and the Plan review)
+
+Phase 1's probe and the Plan review (`review-70.md`) changed three things the gate approved. Each is
+mechanism; none is a new fork.
+
+- **Decision 1, #66: the row keeps its page whole, and nothing is marked.** The print does not hang
+  in Chrome: paged.js loops. The tall row fits its page alone; beside row 6 it grows, leaves the
+  page with its `tbody`, and paged.js starts the next page at the source tbody's first row, so rows
+  1 to 5 lay out again, for ever. The handler now starts the overflow after the first row when that
+  row does not fit beside the rows after it and fits with them hidden. No split, no class, no
+  warning. #66's done-when ("row 5 marked") is revised in its body to "whole on its page".
+- **"The budget is unknown before layout" was wrong.** It is 1,500 characters on every page (review
+  F2, confirmed in source and by the probe). The fallback is not built.
+- **Decision 3, #38: the fault is paged.js's, with two shapes.** paged.js 0.1.43 sets aside every
+  element with an inline style that names no `display`, so a heading's `break-after: avoid` skips a
+  kableExtra-styled table and lands on the paragraph after it. chef gives its table tags a
+  `display` (one line, in `beforeParsed`). Where headings open the page and row 1 fits no page
+  below them, the table now moves alone, leaving the headings, so its caption prints (four lines
+  in `moved()`). The stub goes on our pagedown fork as planned. The plan said the fork's draft for
+  #34 was unposted: it was posted upstream on 2026-11-19 and has no reply, so the new stub waits
+  behind it.
+
 ## Phase 1: the instrument, and what it shows
 
 One probe that prints a book through chef's handler and reads the layout back, for both faults.
 
-- [ ] `research/table-engine/probe_page_layout.js`, appended to the book's copy of `chf_kable.js` as
+- [x] `research/table-engine/probe_page_layout.js`, appended to the book's copy of `chf_kable.js` as
       `probe_browser_fit.js` is: for every overflow paged.js finds, record the page, the node the
       overflow starts at (its table, its row number, whether it is the first body row on the page),
       and the height of each row on the page at that moment; after layout, each row's page and
       height. Written to `window.chefProbe` as it goes, so a layout that never finishes still
       reports.
-- [ ] `research/table-engine/probe_page_layout.R`: the tests' book (`tests/testthat/helper-render.R`
+- [x] `research/table-engine/probe_page_layout.R`: the tests' book (`tests/testthat/helper-render.R`
       pattern), served from a process of its own and read through chromote with a 120 s cap
       (`measure_one()` in `probe_browser_fit.R`), then a `chrome_print()` of the same book for the
       PDF's captions, ids and blank pages (`probe_caption_low.R`'s read-back). Writes
       `results_page_layout.csv`; a subset needs `out=`; `keep=` copies the PDFs.
-- [ ] Late-word cases (#66): `probe_late_word.R`'s four (row 5 at 7.9 and 3.9 lines under, with and
+- [x] Late-word cases (#66): `probe_late_word.R`'s four (row 5 at 7.9 and 3.9 lines under, with and
       without row 6's 50-letter word), and three controls that must gain no mark: the plain 120-row
       table, the headings-open-the-page fixture, the 13-column table under Bootstrap at 9 px.
       Recorded: the overflow the layout stops at, how often it repeats, row 5's height at each
       check, and whether `onOverflow` is reached.
-- [ ] Heading cases (#38): a `##` heading with no prose before the table (row 1 about 1,050
+- [x] Heading cases (#38): a `##` heading with no prose before the table (row 1 about 1,050
       characters), and the chapter heading straight before the table (row 1 about 690 px), each
       with: chef as shipped; chef's handler blanked; a plain `knitr::kable(format = "html")` table;
       that table with `tr { break-inside: avoid; }`; and chef as shipped with the headings'

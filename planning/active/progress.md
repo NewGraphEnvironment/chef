@@ -6,3 +6,16 @@
 - Created branch `70-backlog-move-6-how-paged-js-lays-a-table` off origin/scaffold
 - Scaffolded PWF baseline from issue #70 with approved phases
 - Next: start Phase 1
+
+## Phase 1, 2026-11-24
+- Completed: `probe_page_layout.js` and `.R` (22 cases, `handler=` for an earlier handler); the full
+  run on the handler as it was at 464956b (`results_page_layout_464956b.csv`, 17:33 to 17:37 UTC).
+  #66 is a loop in paged.js between two breaks, not a hang; on a table's first row the PDF ends.
+  #38 is paged.js's: an inline style sets the table aside, and the heading's rule lands on the
+  paragraph after it. The headings-open-the-page fixture printed no caption.
+- Plan review returned 17:23 UTC with 17 findings (`review-70.md`, each with its verdict): F2 (the
+  budget is 1,500 on every page) and F7 (the first-row form) changed the work; F1 and F8 agree with
+  what the probe had already shown.
+- The plan's decisions 1 and 3 were corrected by measurement: `task_plan.md`, "Changed after the
+  gate".
+- Next: Phase 2 and 3, the handler's three steps and their print tests.
