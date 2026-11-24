@@ -77,3 +77,13 @@
   row to a page.
 - The loop ends on `review-enumeration.md` as revised: this fix narrows `kept()` toward what the
   handler did before the branch, was checked by print and by mutation, and by no fifth reviewer.
+
+## Validation, 2026-11-24
+- Full suite on 3e4b685 (21:05 to 21:10 UTC): 0 failed, 773 passed, 1 skipped (the Linux-only temp
+  directory test), 13 warnings, all at sites that warn on `origin/scaffold` too (a second
+  `chf_kable()` warning escaping `expect_warning()`, and kableExtra's Bootstrap script calling
+  jQuery in three print tests).
+- `lintr::lint_package()`: 0 lints on the branch and on `origin/scaffold`.
+- `/code-check branch`: four rounds, each of which found a defect inside the fix before it; ended
+  on `review-enumeration.md` (`review-verdict.md`). Five reviewer agents in all with the Plan
+  review, the working bound for one task.
