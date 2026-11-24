@@ -3,8 +3,9 @@
 **Verified:** 2026-11-12 (pagedown), 2026-11-13 (Typst; the tall row under "Limits"), 2026-11-14
 (widget captions), 2026-11-15 (kableExtra type size; DT filter sliders), 2026-11-16 (table width),
 2026-11-17 (Markdown in a cell; row height), 2026-11-18 (Typst on Quarto 1.10.19, the book; a
-table starting low on a page), 2026-11-20 (fitting from the browser's layout), 2026-11-21 (type scale; a floor under each column of a wrapped table), 2026-11-22 (the browser's fit shipped; re-run after #46) · **Issues:** #1, #3,
-#4, #6, #7, #9, #10, #13, #18, #19, #22, #26, #34, #36, #40, #41, #46, #47, #48, #50, #51, #54, #55, #66 · **Produced by:**
+table starting low on a page), 2026-11-20 (fitting from the browser's layout), 2026-11-21 (type scale; a floor under each column of a wrapped table), 2026-11-22 (the browser's fit shipped; re-run after #46), 2026-11-24 (a row and its page-mates; a table printed twice after a heading) · **Issues:** #1, #3,
+#4, #6, #7, #9, #10, #13, #18, #19, #22, #26, #34, #36, #40, #41, #38, #46, #47, #48, #50, #51, #54, #55, #66, #70 · **Produced by:**
+`research/table-engine/probe_page_layout.R` (2026-11-24; `results_page_layout.csv`, and `results_page_layout_464956b.csv` for the handler before #70; pagedown 0.24 with paged.js 0.1.43);
 `research/table-engine/probe_browser_fit.R` re-run 2026-11-22 21:39–21:42 UTC with two more typographies (`results_browser_fit.csv`; pagedown 0.24 with paged.js 0.1.43, bookdown 0.47; #47's own run is that file at commit 9d2085a) and `probe_late_word.R` (2026-11-22 22:04 UTC) for what shipped in #48;
 `research/table-engine/probe_row_height.R` re-run 2026-11-21 15:47 UTC for the floor (`results_row_height.csv`) and the print test `in a table marked too wide every column stays readable` in `tests/testthat/test-chf_kable.R`;
 `research/table-engine/probe_type_scale.R` for the type scale (runs 2026-11-21 00:50 UTC,
@@ -458,7 +459,9 @@ across pages, which it lays out in overflow columns (the reason the width read-b
 pages), so the extremes may owe something to that. Others printed shorter, by down to −14.4 px.
 Table 7's row 5, a row near the limit, printed one line taller than measured under default,
 georgia and A4 (574.69 → 586.38 px under default). paged.js 0.1.43 checks a page for overflow only
-after adding a budget of characters (1,500 at first, then the running average per page), so a row
+after adding a budget of 1,500 characters, and from then on after every node until it finds a
+break (the chunker keeps a running average per page, but hands it to the layout in a form the
+layout does not read; `probe_page_layout.R` logs 1,500 on every page), so a row
 is normally laid out beside the rows that follow it on its page. A handler that marks rows from the
 measure alone therefore still needs a margin, or has to measure each row with the rows that share
 its page. No printed rows exist for `all3`, whose layout never finished.
@@ -575,12 +578,27 @@ reads the content.
 chef's stylesheet also sets the 1 px cell padding and the zero caption padding the estimate
 assumes, above Bootstrap's rules, which ends the `bs` hang without the handler.
 
-**The margin's blind spot** (`probe_late_word.R`, #66). Row 5 sits 3.9 or 7.9 lines under the
-threshold alone. A 50-letter word in row 6's narrow stream-name column narrows row 5's column on the
-page they share, and both prints timed out at 120 s; without the word both printed. Measuring each
-row inside the whole table as well catches both. It also marks row 119 of the plain 120-row test
-table at chef's defaults, which prints whole. So chef keeps the margin, and the case is a stated
-limit.
+**A row and its page-mates** (`probe_late_word.R`, `probe_page_layout.R`, #66). Row 5 sits 3.9 or
+7.9 lines under the threshold alone. A 50-letter word in row 6's narrow stream-name column narrows
+row 5's column on the page they share, and both prints timed out at 120 s; without the word row 5
+grew by one line and both printed. The timeout is a loop in paged.js, not a hang in Chrome: the
+layout made hundreds of pages in 30 s. Read from the breaks paged.js made:
+- row 5 starts a page, resumed from the one before, and fits (691.6 px of 829.2);
+- row 6 is appended, row 5 no longer fits below the repeated header, and, kept whole, it leaves the
+  page with its `tbody`;
+- paged.js breaks at the source `tbody`, whose start is the table's first row, not row 5;
+- the next page lays out rows 1 to 5 again and breaks at row 5, and so on.
+
+The two breaks alternate, so paged.js's stop for a break that repeats never fires. On a table's
+first row the break is the one the page began at, and paged.js ends the layout: the PDF stops at
+that table.
+
+paged.js hands the overflow to its `onOverflow` handlers before it breaks. Where the overflow takes
+every body row of the table on the page, the first row does not fit beside the others and fits with
+them hidden, `chf_kable.js` starts the overflow after that row. It keeps the page, whole, and the
+rows after it start the next; nothing is marked and nothing warns. A measure made before layout
+was declined twice: each row inside the whole table also marks row 119 of the plain 120-row table,
+which prints whole. The three-line margin stays, in R and in the browser's measure.
 
 ## Type scale (#46)
 
@@ -985,9 +1003,7 @@ a time.
   and in the 120-row table (no row printed twice). A row 1 too tall for any page that chef's estimate does
   not mark (here the text block set far too tall) lost the caption, and the report printed nothing
   after that row with or without the handler; since #48 the browser's measure marks it, and it
-  breaks in place below the caption (#40). Unrelated to the handler, a level-2 heading right before the table at the
-  start of a chapter printed the caption and the first three rows twice, after a blank page, with
-  or without it (#38). The same fix in `hooks.js` is on a branch of our fork of pagedown
+  breaks in place below the caption (#40). The same fix in `hooks.js` is on a branch of our fork of pagedown
   (`move-empty-table-fragment`), also in `onOverflow`: with it the prints are the same, and chef's
   handler, which runs after pagedown's, makes the same move.
 - The width check (#10) does not allow for inline formatting pandoc renders in a cell (a code
@@ -1034,5 +1050,19 @@ a time.
   - rules paged.js sets aside while it reads the stylesheets (selectors with `+` or `-of-type`,
     re-inserted after the hook);
   - rules for a page box;
-  - a rule on an ancestor's id, or on the table's place among its siblings (`:first-child`);
-  - a row that prints taller beside a later row's long word than alone (#66).
+  - a rule on an ancestor's id, or on the table's place among its siblings (`:first-child`).
+- **A table printed twice after a heading (#38)** was paged.js's, in two steps
+  (`probe_page_layout.R`; `planning/archive/` holds the run). paged.js 0.1.43 sets aside, as not
+  displayed, every element with an inline style that names no `display` (`UndisplayedFilter`), the
+  table kableExtra styles among them, and gives a heading's `break-after: avoid` to the next
+  element it has not set aside: the paragraph after the table. When that paragraph is the first
+  node past a page's end, paged.js starts the overflow at the node before it, the table; resumed
+  from an earlier page, the table starts again from its caption, after a blank page. A plain
+  `knitr::kable()` table with an inline style did the same with no chef in the page, and without
+  the style it did not. `chf_kable.js` gives each table tag a `display` before paged.js reads the
+  content. paged.js changed this on its `main` branch in January 2026, in no release yet; a stub
+  on our pagedown fork queues it for upstream. Where headings open the page and row 1 does not fit
+  below them, nothing moved and pagedown hid the caption with the part of the table that held no
+  row; the table now moves alone and the headings stay. The page-layout probe ran on one machine,
+  one Chrome (headless, macOS) and paged.js 0.1.43; its page numbers count pages as each event
+  fires.

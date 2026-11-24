@@ -121,7 +121,7 @@ One probe that prints a book through chef's handler and reads the layout back, f
       that table with `tr { break-inside: avoid; }`; and chef as shipped with the headings'
       `break-after: avoid` turned off. Recorded: captions printed, ids printed twice, blank pages,
       and the break each page ended on.
-- [ ] Record what the runs show in `planning/active/findings.md`, and in `research/table-engine.md`
+- [x] Record what the runs show in `planning/active/findings.md`, and in `research/table-engine.md`
       revised in place: where the #66 layout stops, and whose fault #38 is and which rule repeats
       the content.
 
@@ -157,12 +157,12 @@ One probe that prints a book through chef's handler and reads the layout back, f
 
 ## Phase 4: say what changed
 
-- [ ] `R/chf_kable.R`: the limit bullet that cites #66 and the sentence on the three-line margin,
+- [x] `R/chf_kable.R`: the limit bullet that cites #66 and the sentence on the three-line margin,
       and #38's limit if one remains; `devtools::document()`.
-- [ ] `vignettes/chef.Rmd`: the limits line on a row that prints taller beside its page-mates.
-- [ ] `CLAUDE.md`: the print paragraph gains what the handler now does at overflow.
-- [ ] `inst/chf_kable/chf_kable.js` and `chf_kable.css`: the header comments list the new step.
-- [ ] `research/table-engine.md`: "The margin's blind spot" and the last bullet of Limits revised
+- [x] `vignettes/chef.Rmd`: the limits line on a row that prints taller beside its page-mates.
+- [x] `CLAUDE.md`: the print paragraph gains what the handler now does at overflow.
+- [x] `inst/chf_kable/chf_kable.js` and `chf_kable.css`: the header comments list the new step.
+- [x] `research/table-engine.md`: "The margin's blind spot" and the last bullet of Limits revised
       in place, the heading-fault sentence under #34's limit revised, the header's issues and
       "Produced by" updated. No new section per issue (move 7, #71, consolidates the file after
       this).

@@ -127,10 +127,15 @@
 #'   tall for the page go unmarked at knit time, as can a taller line height on the body for a
 #'   table passed `format = "pipe"` or `"markdown"`, which takes it, or piping the table into
 #'   `kableExtra::kable_styling(font_size = )`, which writes kableExtra's 16 px caption back. The
-#'   browser's check marks such a row when the PDF prints. Neither allows for a row that comes out
-#'   taller beside the rows it shares its page with by more than three lines, as when a later row's
-#'   long word widens another column; kept whole, such a row can still hang the print
+#'   browser's check marks such a row when the PDF prints. Both measure a row laid out alone with
+#'   the header. Beside the rows on its page a row can come out taller, as when a later row's long
+#'   word widens another column: where it then fits its page only without the rows after it, it
+#'   keeps the page to itself, whole, and they start the next
 #'   ([chef#66](https://github.com/NewGraphEnvironment/chef/issues/66)).
+#' * Headings right before a table are kept with it, except where they open the page and the
+#'   table's first row does not fit below them: the table then starts the next page without them,
+#'   so its caption prints
+#'   ([chef#38](https://github.com/NewGraphEnvironment/chef/issues/38)).
 #' * In a book whose `index.Rmd` lists `bookdown::gitbook` first, kableExtra adds its Bootstrap
 #'   table stylesheet to the paged PDF. chef's stylesheet sets the cell and caption padding the
 #'   estimate assumes above Bootstrap's

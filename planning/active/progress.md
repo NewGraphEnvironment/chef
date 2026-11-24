@@ -31,3 +31,10 @@
 - `results_page_layout.csv`: all 22 cases on the new handler.
 - The stub for paged.js's fault is `NewGraphEnvironment/pagedown#2`, with a reprex that uses no chef.
 - Next: Phase 4, the docs and the research file; then the full suite and `/code-check branch`.
+
+## Phase 4, 2026-11-24
+- Completed: `?chf_kable` (the #66 limit becomes what the handler does; a new line for headings that
+  open a page), the vignette's limits, `CLAUDE.md`'s print paragraph, and `research/table-engine.md`
+  revised in place: the character budget corrected to 1,500 on every page, "The margin's blind spot"
+  rewritten as "A row and its page-mates", #38's sentence under #34's limit replaced by its cause.
+- Next: the full suite, lintr against `origin/scaffold`, `/code-check branch`.
