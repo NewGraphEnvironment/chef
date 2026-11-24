@@ -4,6 +4,8 @@
 
 **Verified:** 2026-11-21 against 16 open issues · **Produced by:** a read of the three open issues the file did not name (#58, #60, #62) and their comments · `research_check.sh`: `research/table-engine.md` flagged at 11,042 words, filed as #64 · open issues and pull requests searched in fpr and staticimports for caption work (none on this subject)
 
+**Verified:** 2026-11-24 against 9 open issues · **Produced by:** a read of the three open issues the file did not place (#64, #66, #68) and their comments, and #38's again · `research_check.sh`: `research/table-engine.md` flagged at 11,830 words · open issues and pull requests searched in the pagedown fork (one open draft, #34's)
+
 How to use this file: `/backlog-sweep` writes it. Take the first move in **Moves** that is not
 ticked and not **waiting**; `/planning-init <umbrella>` plans it, one phase per batch, one PR.
 When the plan finds that a batch, or one of its members, is more than one PR's work, it carries the first piece and files each other piece as its own issue, naming the move it was split from, and leaves it out of this file: the next `/backlog-sweep` reads an issue the file does not name as unplaced, and folds it into a move other than the one it was split from.
@@ -23,8 +25,10 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 1 | #53 | 1: published docs (2 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/61 | B | — | opus |
 | - [x] 2 | #54 | 2: column widths (2 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/59 | A | — | opus |
 | - [x] 3 | #55 | 3: fit from the browser's layout (4 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/67 | A | 2, 5 | fable then opus |
-| - [ ] 4 | #56 | 4: forwarders once public (2 issues) | **waiting** on chef going public, so fpr and staticimports users can install it | C | — | sonnet |
+| - [ ] 4 | #56 | 4: forwarders once public (2 issues) | **waiting** on chef going public (#68), so fpr and staticimports users can install it | C | — | sonnet |
 | - [x] 5 | #63 | 5, 6: captions on any page, test data licence line (3 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/65 | A | 2 | sonnet |
+| - [ ] 6 | #70 | 7: how paged.js lays a table out across a page (2 issues) | open: start here | A | — | fable then opus |
+| - [ ] 7 | #71 | 8: consolidate the table-engine research (1 issue) | open | A | 6 | sonnet |
 
 No tracks.
 
@@ -38,6 +42,8 @@ No tracks.
 | 4 | #56 | Forwarders once public: #15, #17 | 2 | the shared warning text and `Remotes:` pin; fpr's open forwarder and `getOption()` work | one event releases both, one forwarder pattern |
 | 5 | #63 | Captions on any page: #60, #62 | 2 | a stylesheet rule or an inline style for `chf_caption()`'s width; whether chef places DT's own caption outside bookdown | two caption rules in the stylesheet every knit loads, one Bootstrap 5 render test, and the article's interim rule out |
 | 6 | #63 | Test data licence line: #58 | 1 | none: decided 2026-11-21, keep the table with no NOTICE | one sentence, carried by move 5's PR |
+| 7 | #70 | How paged.js lays a table out across a page: #66, #38 | 2 | #66: which bound a row is measured against; #38: chef's or pagedown's (a plain `knitr::kable()` table decides) | one print probe through chef's handler that reads each row's page back, and one set of print tests |
+| 8 | #71 | Consolidate the table-engine research: #64 | 1 | split into topic files or one file rewritten; the paths that cite it | revised once, after move 6 changes what it says about the handler |
 
 ### 1. Published docs
 
@@ -87,10 +93,26 @@ No tracks.
 
 #58: drop the sentence that puts the bundled PSCIS table under the Open Government Licence, since the catalogue lists the layer as Access Only; the owner decided on 2026-11-21 to keep the table with no NOTICE. Carried by move 5's PR, being one sentence.
 
+### 7. How paged.js lays a table out across a page
+
+- [ ] Carried by move 6, #70
+
+**Touches:** `inst/chf_kable/chf_kable.js`, `inst/chf_kable/chf_kable.css`, `tests/testthat/test-chf_kable.R`, `tests/testthat/helper-render.R`, `research/table-engine/`, `research/table-engine.md`
+
+#66 (a row a few lines short of a page prints taller beside a later row's long word than alone, and hangs the print; move 3's 3-line margin cannot cover it) and #38 (a table straight after a heading that opens a page prints its caption and first rows twice, after a blank page) are both faults in how paged.js places a `chf_kable()` table on a page, seen only in a print. Both need one probe that prints a book through chef's handler and reads each row's page and height back, as `probe_browser_fit.R` and `probe_caption_low.R` each half do, and print tests through the render helper. Gate: for #66, the bound a row is measured against (the rows that can share its page, or each column's widest unbroken run among the following rows; measuring inside the whole table was declined at move 3 for marking rows that print whole); for #38, whether a plain `knitr::kable()` table shows it, which makes it pagedown's, fixed on our fork with an upstream draft, as #34's was.
+
+### 8. Consolidate the table-engine research
+
+- [ ] Carried by move 7, #71
+
+**Touches:** `research/table-engine.md`, `research/README.md`
+
+#64: `research/table-engine.md` has grown run by run to 11,830 words and the research check flags it. Rewrite it into the current statement of each finding, keeping the evidence pointers and dropping the run narration the archives hold. Waits on move 6, which edits the same file. Gate: split into topic files, each revised in place, or one file rewritten; a split changes the paths `CLAUDE.md`, `?chf_kable`, the tests and the archives cite.
+
 ## Singles
 
 - #46: in flight, PR #52 into `scaffold`; close by hand after it merges (closing keywords do nothing on `scaffold`).
-- #38: a table right after a heading that opens a page prints its caption or first rows twice. The cause is not yet known (chef's stylesheet or pagedown's own), so it starts as a probe; it may join move 3 if the fix lands in chef's handler.
+- #68: going public (a release, the README, the registry row, the private-reference sweep): in flight in another session, its first PR merged; move 4 waits on it.
 - #12: the List of Tables lists no `chf_kable()` table. A feature of its own (chef writes the list, or a Lua filter); no other issue shares its cost.
 - #36: send three upstream reports drafted in our quarto-cli and orange-book forks. Each post needs the owner's word, and each waits on a re-run of its reprex on the latest Quarto pre-release.
 
