@@ -27,7 +27,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 3 | #55 | 3: fit from the browser's layout (4 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/67 | A | 2, 5 | fable then opus |
 | - [ ] 4 | #56 | 4: forwarders once public (2 issues) | **waiting** on chef going public (#68), so fpr and staticimports users can install it | C | — | sonnet |
 | - [x] 5 | #63 | 5, 6: captions on any page, test data licence line (3 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/65 | A | 2 | sonnet |
-| - [ ] 6 | #70 | 7: how paged.js lays a table out across a page (2 issues) | open: start here | A | — | fable then opus |
+| - [x] 6 | #70 | 7: how paged.js lays a table out across a page (2 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/72 | A | — | fable then opus |
 | - [ ] 7 | #71 | 8: consolidate the table-engine research (1 issue) | open | A | 6 | sonnet |
 
 No tracks.
@@ -95,7 +95,7 @@ No tracks.
 
 ### 7. How paged.js lays a table out across a page
 
-- [ ] Carried by move 6, #70
+- [x] Carried by move 6, #70 (merged in https://github.com/NewGraphEnvironment/chef/pull/72)
 
 **Touches:** `inst/chf_kable/chf_kable.js`, `inst/chf_kable/chf_kable.css`, `tests/testthat/test-chf_kable.R`, `tests/testthat/helper-render.R`, `research/table-engine/`, `research/table-engine.md`
 
