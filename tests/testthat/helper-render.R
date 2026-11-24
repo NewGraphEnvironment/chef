@@ -31,7 +31,8 @@ read_pscis <- function() {
 # on a letter page with 30 mm margins and a 10 pt body, as #1 measured, then
 # chrome_print() to a PDF) or "web" (bookdown::gitbook). With `print = FALSE` a paged knit
 # returns its HTML, unprinted. `before` is lines of the document put between the first
-# cross-reference and the table, to place the table on its page; `toc = TRUE` gives the paged
+# cross-reference and the table, to place the table on its page, and `after` lines put between the
+# table and the closing sentence; `toc = TRUE` gives the paged
 # PDF a table of contents; `intro = FALSE` drops the cross-reference before the table, so the
 # table follows the chapter heading. `css` is lines added to the report's stylesheet, and
 # `kable_args` text added to the chf_kable() call (", escape = FALSE"). A paged print fails the test
@@ -41,7 +42,7 @@ read_pscis <- function() {
 # test ends.
 render_chf_kable <- function(tab, fmt, print = TRUE, before = character(), toc = FALSE,
                              intro = TRUE, css = character(), kable_args = "", js = FALSE,
-                             files = character(), env = parent.frame()) {
+                             files = character(), after = character(), env = parent.frame()) {
   d <- withr::local_tempdir("chef-kable-", .local_envir = env)
   stopifnot(all(file.copy(files, d)))
   saveRDS(tab, file.path(d, "tab.rds"))
@@ -54,6 +55,7 @@ render_chf_kable <- function(tab, fmt, print = TRUE, before = character(), toc =
     paste0("chef::chf_kable(readRDS('tab.rds'), caption_text = 'PSCIS stream crossing assessments.'",
            kable_args, ")"),
     "```", "",
+    after,
     "After the table: Table \\@ref(tab:pscis) again."
   ), file.path(d, "index.Rmd"))
   writeLines(c('book_filename: "probe"', "new_session: no"), file.path(d, "_bookdown.yml"))

@@ -1840,6 +1840,86 @@ test_that("a table after a heading, whose next paragraph starts a page, prints o
   expect_match(output_text(pdf), "Table [0-9]+(\\.[0-9]+)? again")
 })
 
+# The same when the table closes its section and the next section's heading follows: paged.js
+# gives the first heading's rule to the next element it has not set aside wherever that sits, here
+# the next section, an ancestor's sibling of the table. With the rule left there, paged.js
+# restarted the section that holds the table (code-check round 2: no test reached the climb).
+test_that("a table that closes its section, before the next section's heading, prints once", {
+  skip_without_print()
+  tab <- low_tab()
+  pdf <- render_chf_kable(tab, "paged", before = c("## Crossingsheading", ""),
+                          after = c("## Nextheading", ""))
+  words <- pdftools::pdf_data(pdf)
+  # The fixture reached the case: the next section's heading is the first line on its page.
+  top <- 30 / 25.4 * 72
+  at <- which(vapply(words, function(x) any(x$text == "Nextheading" & x$y > top), TRUE))
+  first <- words[[at]][words[[at]]$y > top, ]
+  if (!"Nextheading" %in% first$text[first$y < min(first$y) + 2]) {
+    fail("fixture did not reach the case: the next section's heading does not start its page")
+  }
+  expect_printed_once(pdf, tab)
+  expect_match(output_text(pdf), "Table [0-9]+(\\.[0-9]+)? again")
+})
+
+# A rule the report itself puts on the table is left where paged.js wrote it: here the table asks
+# to be kept with what follows it, a block too tall for what is left of the page, and moves to the
+# next page with it. Taken off, as a heading's rule is, the block would move alone.
+test_that("a break-after: avoid of the table's own still keeps the table with what follows it", {
+  skip_without_print()
+  tab <- read_pscis()[1:6, ]
+  tab[["assessment comment"]] <- substr(tab[["assessment comment"]], 1, 200)
+  pdf <- render_chf_kable(tab, "paged",
+                          css = c(".chf-kable { break-after: avoid; }",
+                                  ".tallblock { height: 450px; break-inside: avoid; }"),
+                          after = c("<div class=\"tallblock\">Blockmarker</div>", ""))
+  words <- pdftools::pdf_data(pdf)
+  top <- 30 / 25.4 * 72
+  page_of <- function(w) which(vapply(words, function(x) any(x$text == w & x$y > top), TRUE))[1]
+  # The fixture reached the case: the block did not fit the chapter's first page.
+  if (!identical(page_of("Blockmarker"), page_of("lists") + 1L)) {
+    fail("fixture did not reach the case: the block is not on the page after the chapter's first")
+  }
+  expect_identical(ids_printed(pdf, tab)$pages, page_of("Blockmarker"))
+})
+
+# A table a report keeps whole (`break-inside: avoid` on the table, or on its tbody) leaves its
+# page as one box when it does not fit what is left of it. Its first row is then off the page, and
+# would fit with the others hidden, for a reason that is not its own height: the step that keeps a
+# crowded row on its page cut such a table after row 1 (code-check round 2). It moves whole, as it
+# did.
+expect_moves_whole <- function(rule) {
+  tab <- read_pscis()[1:6, ]
+  tab[["assessment comment"]] <- substr(tab[["assessment comment"]], 1, 200)
+  h <- chf_kable_height(paged_html(tab, 9, caption_text = "PSCIS stream crossing assessments."),
+                        9, 589)
+  need_row <- h$caption + h$head[1] + h$rows[1]
+  need_all <- h$caption + h$head[1] + sum(h$rows)
+  # 829 px of text block, about 150 px of chapter heading and the sentence before the spacer.
+  spacer <- 829 - 150 - (need_row + 40)
+  pdf <- render_chf_kable(tab, "paged", css = rule, env = parent.frame(),
+                          before = c(sprintf("<div style=\"height: %.0fpx;\"></div>", spacer), "",
+                                     "Spacermarker.", ""))
+  words <- pdftools::pdf_data(pdf)
+  page_of <- function(w) which(vapply(words, function(x) w %in% x$text, TRUE))[1]
+  # The fixture reached the case: below the marker, in px, room for the caption, the header and
+  # row 1, and not for the whole table.
+  mk <- words[[page_of("Spacermarker.")]]
+  mk <- mk[mk$text == "Spacermarker.", ]
+  room <- (792 - 30 / 25.4 * 72 - (mk$y + mk$height)) * 4 / 3
+  if (!(room > need_row + 10 && room < need_all)) {
+    fail(sprintf("fixture did not reach the case: %.0f px below the marker, need %.0f to %.0f",
+                 room, need_row + 10, need_all))
+  }
+  pages <- pdftools::pdf_text(pdf)
+  expect_identical(ids_printed(pdf, tab)$pages, page_of("Spacermarker.") + 1L)
+  expect_identical(which(grepl("Table [0-9]+(\\.[0-9]+)?: PSCIS", pages)), page_of("Spacermarker.") + 1L)
+}
+test_that("a table a report keeps whole moves whole, and is not cut after its first row", {
+  skip_without_print()
+  expect_moves_whole("table { break-inside: avoid; }")
+  expect_moves_whole("tbody { break-inside: avoid; }")
+})
+
 # #40: a first row too tall for any page that chef's estimate says fits (the text block is set far
 # too tall) was moved once by chf_kable.js's onOverflow, did not fit the fresh page either, and
 # paged.js ended the PDF at that table, losing the caption and every later row. The browser's

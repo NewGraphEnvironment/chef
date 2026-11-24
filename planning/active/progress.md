@@ -48,3 +48,12 @@
   fork stub now describe the replaced step; stale numbers in the planning files corrected.
 - Each step disabled in turn again, and the first remedy put back: each turns its test red.
 - Next: the full suite, then round 2.
+
+## Code-check round 2, 2026-11-24
+- `review-round2.md`: 1 bug, 3 fragile. `kept()` cut a table a report keeps whole after its first
+  row; two parts of round 1's fix had no test.
+- Fixed: a third measure in `kept()` (the row's own height beside the others is what puts it off
+  the page); three print tests; the render helper's `after`; stale statements corrected.
+- Not fixed, recorded: a forced break before a table still lands after it (paged.js's, not new).
+- Next: the probe and the full suite on the committed tree, then round 3, which is asked for the
+  mechanism since a round has now found gaps inside the previous round's fix.

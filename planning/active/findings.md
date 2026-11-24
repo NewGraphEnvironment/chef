@@ -86,7 +86,7 @@ pagedown hides it. The test asserted only that the text after the table printed.
 
 | the overflow paged.js finds | before | now |
 |---|---|---|
-| takes every body row of the table on the page; the first row fits with the others hidden | loop (resumed table) or the PDF ends (table starts its page) | the overflow starts after the first row (`kept()`) |
+| takes every body row of the table on the page, starting inside the table; the first row does not fit beside the others, fits with them hidden, and at its height beside them would not fit where it stands alone | loop (resumed table) or the PDF ends (table starts its page) | the overflow starts after the first row (`kept()`) |
 | takes every body row; the first row fits no part of this page; something prints before the table and its headings | table and headings move (#34) | the same |
 | the same, but the headings open the page | nothing moves; caption lost | the table moves alone (`moved()`) |
 | the same, but the table opens the page | nothing moves | the same; a row that fits no page is marked before layout (#48) |
@@ -140,7 +140,7 @@ report for #34, posted 2026-11-19 with no reply, so this one waits behind it.
 
 | finding | verdict | what was done |
 |---|---|---|
-| With the table tag given a `display`, paged.js writes the heading's rule on the table; where the table tag is first past a page's end the overflow starts at the heading, `tableAt()` finds no table, and `kept()` and `moved()` return nothing. A table a report keeps whole, after a heading, ended the PDF. | Real. Read in `findOverflow()`: an element past the end with `data-previous-break-after="avoid"` starts the overflow at the node before it. | `shown()` removed. `unskipped()`, in `afterParsed`, takes the misplaced rule off the element after the table instead, and the table stays set aside, so every overflow starts where it did at 464956b. |
+| With the table tag given a `display`, paged.js writes the heading's rule on the table; where the table tag is first past a page's end the overflow starts at the heading, `tableAt()` finds no table, and `kept()` and `moved()` return nothing. A table a report keeps whole, after a heading, ended the PDF. | Real. Read in `findOverflow()`: an element past the end with `data-previous-break-after="avoid"` starts the overflow at the node before it. | `shown()` removed. `unskipped()`, in `afterParsed`, takes the misplaced rule off the element after the table instead, and the table stays set aside, so an overflow that starts at a table, or at a heading before one, starts where it did at 464956b; the one at the paragraph after the table now starts at the paragraph, which is the point. |
 | The same route at chef's defaults: a heading with less room below it than the caption needs kept the chapter's page number in the table of contents, and a nested outer heading stayed behind. | Real, and reproduced: with the first remedy put back, the new test reads 0 pages between the two contents numbers where 1 is right. | The same change, and a print test at a 635 px spacer (61 px below the marker; the state holds from 45 to 76). |
 | `display: table` inline overrode a report's `display: none` on the table tag. | Real; gone with `shown()`. | Nothing sets a `display` now. |
 | Four statements the code no longer supported (two comments on what paged.js marks, the first-row test's comment, the plan's order of the two steps). | Real. | The two comments are true again with the table set aside; the test comment and the plan line are corrected. |
@@ -159,3 +159,24 @@ Each step disabled in turn, 18:29 to 18:40 UTC, in a copy of the repo, six tests
 
 `results_page_layout.csv` was run again on the handler as it stands (18:40 to 18:47 UTC): all 22
 cases lay out, and every chef case prints one caption, each id once, on consecutive pages.
+
+## Code-check round 2 (2026-11-24, 18:49 to 19:12 UTC)
+
+`review-round2.md`. One bug and three fragile items. Round 1's fix (`unskipped()`) held against the
+paged.js source and in prints; two parts of it were held by no test.
+
+| finding | verdict | what was done |
+|---|---|---|
+| `kept()` cut a table a report keeps whole (`table { break-inside: avoid; }`) after its first row: off the page as one box, its first row "does not fit beside the others and fits with them hidden" for a reason that is not its height. | Real: a proxy for the property. | A third measure: at the height the row has beside the others, it would not fit where it stands with them hidden. A print test under both `table` and `tbody` rules. A check that the overflow does not start at the table tag was also written, and dropped: with the third measure in place no fixture needed it. |
+| The climb in `after()` and the exception loop in `unskipped()` were held by no test. | Real. | Two print tests: a table that closes its section before the next section's heading, and a table with a `break-after: avoid` of its own before a tall block. The render helper gains `after`. |
+| `unskipped()` takes off only `avoid`; a forced break skips the table the same way. | Real, and not new: the table was set aside before this work. | Not corrected. The header comment says `avoid` only; the research file and the fork stub record the forced-break case. |
+| Statements the code no longer supported (the header on when a table moves, "every overflow starts where it did", three ticked plan lines). | Real. | Corrected in place. |
+
+Each guard disabled, 19:16 to 19:22 UTC, in a copy of the repo:
+
+| disabled | test that goes red |
+|---|---|
+| the climb in `after()` (next sibling only) | a table that closes its section, before the next section's heading, prints once: 2 captions, 3 ids twice |
+| the exception loop in `unskipped()` | a break-after: avoid of the table's own still keeps the table with what follows it: the table stays on the page before the block's |
+| the third measure in `kept()` | a table a report keeps whole moves whole, and is not cut after its first row: under each rule, ids on two pages and the caption on the first |
+| the third measure and the table-tag check, with either one left in | none: each alone held the `table` fixture, which is why the tag check was dropped and the `tbody` fixture added |

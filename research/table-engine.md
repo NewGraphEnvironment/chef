@@ -594,8 +594,13 @@ first row the break is the one the page began at, and paged.js ends the layout: 
 that table.
 
 paged.js hands the overflow to its `onOverflow` handlers before it breaks. Where the overflow takes
-every body row of the table on the page, the first row does not fit beside the others and fits with
-them hidden, `chf_kable.js` starts the overflow after that row. It keeps the page, whole, and the
+every body row of the table on the page, and the first of them is off the page because of its own
+height beside the others, `chf_kable.js` starts the overflow after that row. Three measures say
+so: the row does not fit beside the others; it fits with them hidden; and at the height it has
+beside them it would not fit where it stands with them hidden. The first two alone also hold for
+a table a report keeps whole (`break-inside: avoid` on the table or its tbody), which leaves its
+page as one box: such a table was cut after its first row until the third measure was added
+(code-check round 2); it moves whole, as before. It keeps the page, whole, and the
 rows after it start the next; nothing is marked and nothing warns. A measure made before layout
 was declined twice: each row inside the whole table also marks row 119 of the plain 120-row table,
 which prints whole. The three-line margin stays, in R and in the browser's measure.
@@ -982,7 +987,8 @@ a time.
   | pagedown's `hooks.js` moving the table instead of hiding it | as the handler | as the handler |
 
   chef ships the handler. It acts while paged.js finds where a page overflows (its `onOverflow`
-  hook): when the overflow would take every body row of a chef table off the page, it starts the
+  hook): when the overflow would take every body row of a chef table off the page, and the first
+  of them is not a row the #66 step keeps there ("A row and its page-mates"), it starts the
   overflow before the table instead, so paged.js cuts the whole table from the page before any
   other handler reads it. A first version moved the table afterwards, in `afterPageLayout`, after
   paged.js's own handlers had read the page: a heading that moved with the table then kept its old
@@ -1066,7 +1072,10 @@ a time.
   the overflow at the heading whenever the table tag is the first thing past a page's end, and
   chef's `onOverflow` step, finding no table at the overflow's start, does nothing. A heading with
   no room for the caption below it then kept the page before its own in the table of contents,
-  and a table a report keeps whole ended the PDF (code-check round 1). paged.js changed this on its `main` branch in January 2026, in no release yet; a stub
+  and a table a report keeps whole ended the PDF (code-check round 1). Only `avoid` is taken off: a forced break (`break-after: page`)
+  on the element before a table skips the table the same way, so the break falls after the table
+  (code-check round 2, measured on this handler; the table was set aside before this work too, so
+  it is not new); nothing in chef corrects that. paged.js changed this on its `main` branch in January 2026, in no release yet; a stub
   on our pagedown fork queues it for upstream. Where headings open the page and row 1 does not fit
   below them, nothing moved and pagedown hid the caption with the part of the table that held no
   row; the table now moves alone and the headings stay. The page-layout probe ran on one machine,

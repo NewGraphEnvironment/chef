@@ -82,7 +82,9 @@ mechanism; none is a new fork.
   in Chrome: paged.js loops. The tall row fits its page alone; beside row 6 it grows, leaves the
   page with its `tbody`, and paged.js starts the next page at the source tbody's first row, so rows
   1 to 5 lay out again, for ever. The handler now starts the overflow after the first row when that
-  row does not fit beside the rows after it and fits with them hidden. No split, no class, no
+  row is off the page because of its own height beside the rows after it (it does not fit beside
+  them, fits with them hidden, and at its height beside them would not fit where it stands with
+  them hidden; the third measure came from code-check round 2). No split, no class, no
   warning. #66's done-when ("row 5 marked") is revised in its body to "whole on its page".
 - **"The budget is unknown before layout" was wrong.** It is 1,500 characters on every page (review
   F2, confirmed in source and by the probe). The fallback is not built.
@@ -101,8 +103,8 @@ mechanism; none is a new fork.
 
 One probe that prints a book through chef's handler and reads the layout back, for both faults.
 
-- [x] `research/table-engine/probe_page_layout.js`, appended to the book's copy of `chf_kable.js` as
-      `probe_browser_fit.js` is: for every overflow paged.js finds, record the page, the node the
+- [x] `research/table-engine/probe_page_layout.js`, appended to the book's copy of pagedown's
+      `hooks.js` (the plan said `chf_kable.js`, which a book with a plain kable table does not load): for every overflow paged.js finds, record the page, the node the
       overflow starts at (its table, its row number, whether it is the first body row on the page),
       and the height of each row on the page at that moment; after layout, each row's page and
       height. Written to `window.chefProbe` as it goes, so a layout that never finishes still
@@ -127,7 +129,10 @@ One probe that prints a book through chef's handler and reads the layout back, f
       revised in place: where the #66 layout stops, and whose fault #38 is and which rule repeats
       the content.
 
-## Phase 2: #66, a row paged.js cannot place is split where it stands
+## Phase 2: #66, a row its page-mates crowd out keeps its page
+
+(Approved as "a row paged.js cannot place is split where it stands", with one warning naming the
+row; built as below, see "Changed after the gate". The tests fail their fixture on any warning.)
 
 - [x] Tests first, in `tests/testthat/test-chf_kable.R`: #66's two fixtures (row 5 at 7.9 and 3.9
       lines under the threshold alone, row 6's stream name a 50-letter word) print within the
@@ -148,8 +153,9 @@ One probe that prints a book through chef's handler and reads the layout back, f
 
 ## Phase 3: #38, a table after a page-opening heading prints once
 
-- [x] Test first: the two heading fixtures print "Table 1.1:" once, no id twice, and no page
-      holding only the running head. In `test-chf_kable.R` if chef carries the remedy; if the fault
+- [x] Test first: the two heading fixtures print "Table 1.1:" once, no id twice, and the table's
+      pages in a row (the plan said "no page holding only the running head", which the verso before
+      a chapter always is). In `test-chf_kable.R` if chef carries the remedy; if the fault
       is pagedown's and chef carries none, the probe's results file is the record and no failing
       test is committed.
 - [x] The remedy decision 3 names for the measured outcome: chef's stylesheet or handler; or the
