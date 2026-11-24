@@ -67,3 +67,13 @@
 - `review-enumeration.md`: the 19 decisions that remain, each against its property.
 - Next: the full suite, then a fourth reviewer on the enumeration, since three rounds in a row
   found a defect inside the fix before.
+
+## Code-check round 4, 2026-11-24
+- `review-round4.md`: 1 bug, 2 fragile. Row 8 of the enumeration did not hold: `kept()` ran
+  wherever `moved()` declined, and `moved()` declines behind a box that holds no text.
+- Fixed: `kept()` asks for itself whether anything stands before the table on its page, node by
+  node. One print test. Sentences corrected.
+- Not changed, recorded: a `tbody` a report keeps whole on a table longer than a page prints one
+  row to a page.
+- The loop ends on `review-enumeration.md` as revised: this fix narrows `kept()` toward what the
+  handler did before the branch, was checked by print and by mutation, and by no fifth reviewer.

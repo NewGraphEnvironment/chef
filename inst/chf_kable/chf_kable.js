@@ -21,9 +21,9 @@
 //     and paged.js would then end the layout, dropping the rest;
 //   * for a table resumed from an earlier page;
 //   * when a body row, or the start of one, stays on the page, which keeps the caption.
-// Where no table moves, and the table is resumed from an earlier page or opens its page, a first
-// row that fits there only without the rows laid out after it keeps the page to itself (chef#66;
-// "A row and its page-mates" below).
+// Where no table moves, and the table is the first thing on its page (as one resumed from an
+// earlier page is), a first row that fits there only without the rows laid out after it keeps the
+// page to itself (chef#66; "A row and its page-mates" below).
 (function () {
   if (typeof window === "undefined" || !window.Paged || !window.Paged.registerHandlers) return;
 
@@ -58,24 +58,42 @@
   // narrow the row's own column that the row, which fits its page alone, no longer does. Kept
   // whole, it leaves the page with its tbody, and paged.js breaks at that tbody. On a table
   // resumed from an earlier page that break is the source tbody's start, the table's first row
-  // again, so the layout loops between two breaks until the print times out; on a table that opens
-  // its page it is the break the page began at, and paged.js ends the layout there.
+  // again, so the layout loops between two breaks until the print times out. On a table that is
+  // the first thing on its page, the page is left with a caption and header pagedown hides, the
+  // next page meets the same overflow, its break is the one it began at, and paged.js ends the
+  // layout there.
   //
-  // This step runs only after `moved()` has declined, which leaves it those two places, where
-  // paged.js's own break is known to fail: the overflow takes every body row of the table on the
-  // page, and the table is resumed from an earlier page or nothing prints before it on this one
-  // (anywhere else `moved()` has moved the table). It does not
-  // ask why the first row is off the page (a reason read from the row's box was wrong three times:
-  // code-check rounds 2 and 3). It asks what would print: with the rows after the first hidden,
-  // does the first lie in the page's column, by paged.js's own test for an element
-  // (findOverflow())? If so the overflow starts after that row: it keeps the page, whole, and the
-  // rows after it start the next. Nothing is marked and nothing warns, since nothing breaks. A
-  // table lower on its page, crowded row or not, moves whole with `moved()`, as it always did, and
-  // meets this step at the top of the next page if its first row is still crowded there.
+  // This step acts only in those two places, where paged.js's own break is known to fail: the
+  // overflow takes every body row of the table on the page, and nothing at all stands before the
+  // table on that page, as is so of every table resumed from an earlier one. Anywhere else the table moves
+  // whole, by `moved()` or by paged.js's own break, as it did, and meets this step at the top of
+  // the next page if its first row is still crowded there. The step does not ask why the first
+  // row is off the page (a reason read from the row's box was wrong twice: code-check rounds 2
+  // and 3). It asks what would print: with the rows after the first hidden, does the first lie in
+  // the page's column, by paged.js's own test for an element (findOverflow())? If so the overflow
+  // starts after that row: it keeps the page, whole, and the rows after it start the next. Nothing
+  // is marked and nothing warns, since nothing breaks.
+  //
+  // "Nothing at all" is the page's own content read node by node, not `contentBefore()`'s scan
+  // for text: `moved()` declines behind a box that holds no text, where paged.js's own break
+  // still moves a table whole, and this step, run on that decline alone, cut a table a report
+  // keeps whole after its first row (code-check round 4). One case is left as it prints: a report
+  // that keeps a tbody whole (`break-inside: avoid`) on a table longer than a page gets one row
+  // to a page until the rest fits, where the print used to end at the table with rows lost.
+  const opensPage = (rendered, el) => {
+    for (let n = el; n && n !== rendered; n = n.parentNode) {
+      for (let p = n.previousSibling; p; p = p.previousSibling) {
+        if (p.nodeType === Node.ELEMENT_NODE) return false;
+        if (p.nodeType === Node.TEXT_NODE && p.textContent.trim().length > 0) return false;
+      }
+    }
+    return true;
+  };
   const kept = (overflow, rendered, bounds) => {
     if (!overflow || !rendered || !bounds) return undefined;
     const table = tableAt(overflow, rendered);
     if (!table) return undefined;
+    if (!opensPage(rendered, table)) return undefined;
     const trs = rows(table);
     if (trs.length < 2 || trs.some(tr => overflow.comparePoint(tr, 0) < 0)) return undefined;
     const end = Math.round(bounds.right);

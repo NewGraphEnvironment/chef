@@ -1397,8 +1397,9 @@ test_that("a row that fits its page alone, and not beside a later row's long wor
 
 # The same on a table's first row, below the chapter's heading, a sentence, the caption and the
 # header: row 2's word narrows row 1's column and row 1 leaves the page. The table moves whole to
-# the next page (#34), where the same happens with nothing before the table: paged.js made the
-# break the page began at, and ended the PDF there. There row 1 now keeps the page.
+# the next page (#34), where the same happens with nothing before the table: that page was left
+# with a caption and header pagedown hides, and paged.js ended the PDF on the one after. There
+# row 1 now keeps the page.
 test_that("a first row that fits its page only without the row after it keeps the page", {
   skip_without_print()
   expect_row_keeps_page(late_tab(400, at = 1L), 1L)
@@ -1902,6 +1903,37 @@ test_that("a table a report keeps whole moves whole, and is not cut after its fi
   skip_without_print()
   expect_moves_whole("table { break-inside: avoid; }")
   expect_moves_whole("tbody { break-inside: avoid; }")
+})
+
+# The same behind a box that holds no text: the step that moves a table (#34) looks for text before
+# the table, finds none and declines, and paged.js's own break moves the table whole. The step
+# that keeps a crowded row on its page ran on that decline alone and cut the table after row 1
+# (code-check round 4); it now runs only where nothing at all stands before the table.
+test_that("a table a report keeps whole moves whole behind a box that holds no text", {
+  skip_without_print()
+  tab <- read_pscis()[1:6, ]
+  tab[["assessment comment"]] <- substr(tab[["assessment comment"]], 1, 200)
+  pdf <- render_chf_kable(tab, "paged", intro = FALSE,
+                          css = c("table { break-inside: avoid; }",
+                                  ".emptybox { break-before: page; height: 680px; }"),
+                          before = c("<div class=\"emptybox\"></div>", ""))
+  # The fixture reached the case: below the box, 149 px of the 829 px text block, there is room
+  # for the caption, the header and row 1, and not for the whole table.
+  h <- chf_kable_height(paged_html(tab, 9, caption_text = "PSCIS stream crossing assessments."),
+                        9, 589)
+  need_row <- h$caption + h$head[1] + h$rows[1]
+  if (!(need_row + 10 < 829 - 680 && h$caption + h$head[1] + sum(h$rows) > 829 - 680)) {
+    fail(sprintf("fixture did not reach the case: row 1 needs %.0f px of the 149 below the box", need_row))
+  }
+  got <- ids_printed(pdf, tab)
+  pages <- pdftools::pdf_text(pdf)
+  words <- pdftools::pdf_data(pdf)
+  top <- 30 / 25.4 * 72
+  # The chapter's heading, then the box on a page of its own, then the table, whole.
+  heading <- which(vapply(words, function(x) any(x$text == "Results" & x$y > top), TRUE))[1]
+  expect_identical(got$pages, heading + 2L)
+  expect_identical(which(grepl("Table [0-9]+(\\.[0-9]+)?: PSCIS", pages)), got$pages)
+  expect_true(all(got$n == 1L))
 })
 
 # #40: a first row too tall for any page that chef's estimate says fits (the text block is set far

@@ -86,7 +86,7 @@ pagedown hides it. The test asserted only that the text after the table printed.
 
 | the overflow paged.js finds | before | now |
 |---|---|---|
-| takes every body row of the table on the page, the table resumed from an earlier page or opening its page; the first row fits with the others hidden | loop (resumed table) or the PDF ends (table starts its page) | the overflow starts after the first row (`kept()`) |
+| takes every body row of the table on the page, nothing at all standing before the table there (as on every resumed page); the first row fits with the others hidden | loop (resumed table) or the PDF ends (table starts its page) | the overflow starts after the first row (`kept()`) |
 | takes every body row; the first row fits no part of this page; something prints before the table and its headings | table and headings move (#34) | the same |
 | the same, but the headings open the page | nothing moves; caption lost | the table moves alone (`moved()`) |
 | the same, but the table opens the page | nothing moves | the same; a row that fits no page is marked before layout (#48) |
@@ -212,7 +212,7 @@ Round 3's fixtures, printed in a copy of the repo on both handlers (one run with
 | 6 rows, row 1 a 900-character comment, `table` kept whole, spacers 200, 215, 230 px | whole on the next page | the same |
 | the same, `tbody` kept whole | whole on the next page | the same |
 | #66's shape with no header row (`col.names = NULL`) | prints, 6 pages, each id once | the same |
-| 20 rows right after the intro, `tbody` kept whole | 5 pages, no caption, ids missing: the PDF ends at the table | 8 pages, caption and each id once |
+| 20 rows right after the intro, `tbody` kept whole | 5 pages, no caption, ids missing: the PDF ends at the table | 8 pages, caption and each id once; rows 1, 2 and 3 each alone on a page, then rows 4 to 20 (round 4) |
 
 Each step disabled in turn on the handler as it stands, in the same run, nine tests under each:
 
@@ -234,3 +234,25 @@ cases lay out, and every chef case prints one caption and each id once, on conse
 the three `h1_chef` cases with the handler the chapter's heading now stands alone on its page and
 the table starts the next (the probe counts that page as blank: 2 in that column), where rounds 1
 and 2 kept row 1 below the heading: the price of not reading a reason from the row's box.
+
+## Code-check round 4 (2026-11-24, 20:39 to 20:56 UTC)
+
+`review-round4.md`. It re-derived the 19 rows of `review-enumeration.md`: 17 held, row 8 (the one
+that carried round 3's fix) did not, and row 14's verdict was incomplete.
+
+| finding | verdict | what was done |
+|---|---|---|
+| `kept()` was licensed by `moved()` returning nothing, and `moved()`'s last return is `contentBefore()`'s scan for text: behind a box that holds no text, a table a report keeps whole was cut after row 1, where paged.js's own break moves it whole. | Real, reproduced by the new test with the condition removed: ids on pages 4 and 5 where 5 is right. | `kept()` has a condition of its own, read from the page's nodes: nothing at all stands before the table on its page. A print test. |
+| Under `tbody { break-inside: avoid; }` on a table longer than a page, `kept()` acts on every page: 20 rows print rows 1, 2 and 3 each alone, 120 rows print on 123 pages. Before this branch the PDF ended at the table with rows lost. | Real, and better than before, and not good. | Not changed. Recorded as a limit in the handler's comment, the research file and the enumeration. Keeping as many rows as fit, not one, would fill those pages; it is a new behaviour, left for a report that needs it. |
+| Sentences: the enumeration's account of which text says what; "the break the page began at" folds two pages into one; "rounds 1 to 3" for "rounds 2 and 3". | Real. | Corrected in place. |
+
+The condition disabled, at about 21:00 UTC, in a copy of the repo:
+
+| disabled | what happened |
+|---|---|
+| the whole condition | a table a report keeps whole moves whole behind a box that holds no text: **fails**, ids on two pages, the caption on the first |
+| its `data-split-from` half (first written as "resumed, or opens its page") | nothing fails: the #66 tests, the chapter-heading and headings-open tests pass, since a resumed table is always the first thing on its page. That half was dropped. |
+
+`results_page_layout.csv` was run again on the handler as it stands after round 4 (21:02 to 21:04
+UTC): all 22 cases lay out, and every chef case prints one caption and each id once. The three
+`h1_chef` cases with the handler leave the chapter's heading alone on its page, as after round 3.

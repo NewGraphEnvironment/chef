@@ -38,8 +38,8 @@ the table, lands on the paragraph after it, and that paragraph restarts the tabl
 takes the rule off that paragraph once paged.js has written it, and leaves the table set aside,
 since `moved()` depends on the overflow starting at the table (#38). And, while paged.js finds a
 page's overflow, it moves a table alone where the headings that would move with it open the page
-(#38), and, only where no table moves (a table resumed from an earlier page, or one that opens
-its page), gives a first row that fits there only without the rows after it the page to itself,
+(#38), and, only where the table is the first thing on its page (as one resumed from an earlier
+page is), gives a first row that fits there only without the rows after it the page to itself,
 where paged.js would loop until the print timed out or end the PDF (#66). That step asks what
 would print, never why the row is off the page: three readings of the reason were each wrong. chef's stylesheet sets the cell and caption padding the estimate assumes,
 above kableExtra's Bootstrap rules (#51). Names are proposed in that file and settled one issue per function. A second print

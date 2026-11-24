@@ -589,27 +589,35 @@ layout made hundreds of pages in 30 s. Read from the breaks paged.js made:
 - paged.js breaks at the source `tbody`, whose start is the table's first row, not row 5;
 - the next page lays out rows 1 to 5 again and breaks at row 5, and so on.
 
-The two breaks alternate, so paged.js's stop for a break that repeats never fires. On a table's
-first row the break is the one the page began at, and paged.js ends the layout: the PDF stops at
-that table.
+The two breaks alternate, so paged.js's stop for a break that repeats never fires. On a table
+that is the first thing on its page, that page is left with a caption and header pagedown hides,
+the next page meets the same overflow, its break is the one it began at, and paged.js ends the
+layout: the PDF stops at that table.
 
 paged.js hands the overflow to its `onOverflow` handlers before it breaks. `chf_kable.js` acts
-there only where paged.js's own break is known to fail: after its #34 step has declined to move
-the table, which leaves a table resumed from an earlier page (the loop) and a table that opens its
-page (the PDF's end). It does not ask why the first row is off the page. It asks what would print:
-with the rows after the first hidden, does the first lie in the page's column, by paged.js's own
-test? If so the overflow starts after that row. It keeps the page, whole, and the rows after it
-start the next; nothing is marked and nothing warns. A table lower on its page moves whole first,
-crowded row or not, and meets this step at the top of the next page.
+there only where paged.js's own break is known to fail: the overflow takes every body row of the
+table on the page, and nothing at all stands before the table on that page. That is a table
+resumed from an earlier page (the loop) and a table that is the first thing on its page (the
+PDF's end). It does not ask why the first row is off the page. It asks what would print: with the
+rows after the first hidden, does the first lie in the page's column, by paged.js's own test? If
+so the overflow starts after that row. It keeps the page, whole, and the rows after it start the
+next; nothing is marked and nothing warns. A table lower on its page moves whole first, crowded
+row or not, and meets this step at the top of the next page.
 
-Reading the reason from the row's box was tried and was wrong three times (code-check rounds 1 to
+Reading the reason from the row's box was tried and was wrong twice (code-check rounds 2 and
 3). "Does not fit beside the others, fits with them hidden" also holds for a table a report keeps
 whole, which was cut after its first row. A third measure, the row's height beside the others
 against where it stands alone, refused a row that overshot its page by under half a pixel (the
 loop came back, at a foot margin of 27.26 mm), and still cut a kept-whole table whose first row
 grows beside the others. Acting only where the default fails needs none of them. In a table with
 no header row nothing stands above a resumed row, so Chrome breaks it in place and it prints
-across two pages; the step is not reached. A measure made before layout
+across two pages; the step is not reached. "Nothing stands before the table" is read from the
+page's own nodes, not from the #34 step's scan for text: run wherever that step declines, this one
+cut a table a report keeps whole behind a box that holds no text (code-check round 4). And one
+case prints badly rather than not at all: a report that keeps a `tbody` whole on a table longer
+than a page gets one row to a page until the rest fits (120 rows on 123 pages, measured in round
+4), where the handler before this work ended the PDF at the table with 103 rows lost. A measure
+made before layout
 was declined twice: each row inside the whole table also marks row 119 of the plain 120-row table,
 which prints whole. The three-line margin stays, in R and in the browser's measure.
 
