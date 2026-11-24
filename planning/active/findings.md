@@ -172,7 +172,7 @@ paged.js source and in prints; two parts of it were held by no test.
 | `unskipped()` takes off only `avoid`; a forced break skips the table the same way. | Real, and not new: the table was set aside before this work. | Not corrected. The header comment says `avoid` only; the research file and the fork stub record the forced-break case. |
 | Statements the code no longer supported (the header on when a table moves, "every overflow starts where it did", three ticked plan lines). | Real. | Corrected in place. |
 
-Each guard disabled, 19:16 to 19:22 UTC, in a copy of the repo:
+Each guard disabled, 19:16 to 19:20 UTC, in a copy of the repo:
 
 | disabled | test that goes red |
 |---|---|
@@ -180,3 +180,7 @@ Each guard disabled, 19:16 to 19:22 UTC, in a copy of the repo:
 | the exception loop in `unskipped()` | a break-after: avoid of the table's own still keeps the table with what follows it: the table stays on the page before the block's |
 | the third measure in `kept()` | a table a report keeps whole moves whole, and is not cut after its first row: under each rule, ids on two pages and the caption on the first |
 | the third measure and the table-tag check, with either one left in | none: each alone held the `table` fixture, which is why the tag check was dropped and the `tbody` fixture added |
+
+`results_page_layout.csv` was run again on the handler as it stands after round 2 (19:20 to 19:24
+UTC): all 22 cases lay out, and every chef case prints one caption, each id once, on consecutive
+pages.
