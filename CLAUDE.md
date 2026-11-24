@@ -32,7 +32,16 @@ row is what must fit. A header too wide hung `chrome_print()`; a row too wide pr
 margin. Those marks come from an estimate in R at knit time; when the PDF prints, `chf_kable.js`
 lays each table out again in the browser (a paged.js `beforeParsed` handler, after loading the
 fonts) and adds what the estimate missed, never removing an R mark, with a warning through
-`chrome_print()` (#48). chef's stylesheet sets the cell and caption padding the estimate assumes,
+`chrome_print()` (#48). paged.js 0.1.43 sets aside any element with an inline style that names
+no `display`, the table kableExtra styles among them, so a heading's `break-after: avoid` skips
+the table, lands on the paragraph after it, and that paragraph restarts the table; the same script
+takes the rule off that paragraph once paged.js has written it, and leaves the table set aside,
+since `moved()` depends on the overflow starting at the table (#38). And, while paged.js finds a
+page's overflow, it moves a table alone where the headings that would move with it open the page
+(#38), and, only where the table is the first thing on its page (as one resumed from an earlier
+page is), gives a first row that fits there only without the rows after it the page to itself,
+where paged.js would loop until the print timed out or end the PDF (#66). That step asks what
+would print, never why the row is off the page: three readings of the reason were each wrong. chef's stylesheet sets the cell and caption padding the estimate assumes,
 above kableExtra's Bootstrap rules (#51). Names are proposed in that file and settled one issue per function. A second print
 renderer, Quarto with Typst, comes after pagedown (#4); what chef must supply for it, a row taller
 than a page among them, is in the same file, "Quarto with Typst".

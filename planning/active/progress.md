@@ -1,3 +1,0 @@
-# progress
-
-No active work.

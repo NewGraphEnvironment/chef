@@ -1,3 +1,0 @@
-# findings
-
-No active work.
