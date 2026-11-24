@@ -1352,6 +1352,58 @@ test_that("a row too tall that the estimate misses starts a new page, with a war
   expect_match(w, "Table [0-9]+(\\.[0-9]+)?: PSCIS stream crossing assessments.*too tall.*\\(row 5\\)")
 })
 
+# #66: a row shares its columns with the rows on its page. The 9-column table's first 20 rows at
+# 9 px, row `at` the longest comment twice and `n` more characters of it: alone with the header it
+# sits 7.9 (n = 400) or 3.9 (n = 600) lines under the height at which chef splits a row, so neither
+# the estimate nor the browser's measure marks it. The next row's stream name is a word of 50
+# letters, which widens that column and narrows the comment's, and beside it the tall row no longer
+# fits its page. paged.js then cut the page at the tbody and began the next at the table's first
+# row, again and again, until chrome_print() timed out (research/table-engine/probe_page_layout.R).
+# chf_kable.js starts the overflow after the tall row instead, so it keeps its page, whole.
+late_tab <- function(n, at = 5L) {
+  tab <- read_pscis()[1:20, c(1:8, 13)]
+  long <- tab0_longest()
+  tab[["assessment comment"]][at] <- paste(paste(rep(long, 2), collapse = " "), substr(long, 1, n),
+                                           "tallrowend")
+  tab[["stream name"]][at + 1L] <- strrep("Abcdefghij", 5)
+  tab
+}
+# The print of `tab`, read: row `at` whole on a page it shares with no later row.
+expect_row_keeps_page <- function(tab, at) {
+  # js = TRUE: the browser's marks are read below, not failed on by the helper.
+  pdf <- render_chf_kable(tab, "paged", kable_args = ", font = 9", js = TRUE, env = parent.frame())
+  txt <- knit_silent(pdf)
+  ids <- as.character(tab[["stream crossing id"]])
+  words <- pdftools::pdf_data(pdf)
+  page_of <- function(w) which(vapply(words, function(x) w %in% x$text, TRUE))[1]
+  # The fixture reached the case: nothing marked the tall row, in R or in the browser, and the row
+  # after it starts the next page though it is short enough to have shared the tall row's.
+  if (length(chef_js(pdf)) || !identical(page_of(ids[at + 1L]), page_of(ids[at]) + 1L)) {
+    fail(paste("fixture did not reach the case: the tall row was marked, or the row after it",
+               "shares its page.", paste(chef_js(pdf), collapse = " | ")))
+  }
+  expect_identical(page_of("tallrowend"), page_of(ids[at]))
+  got <- ids_printed(pdf, tab)
+  expect_true(all(got$n == 1L), info = paste(names(got$n)[got$n != 1L], collapse = " "))
+  expect_identical(diff(got$pages), rep(1L, length(got$pages) - 1L))
+  expect_match(txt, "Table [0-9]+(\\.[0-9]+)? again")
+}
+
+test_that("a row that fits its page alone, and not beside a later row's long word, keeps the page", {
+  skip_without_print()
+  expect_row_keeps_page(late_tab(400), 5L)
+  expect_row_keeps_page(late_tab(600), 5L)
+})
+
+# The same on a table's first row: it does not fit below the chapter's heading and sentence, so
+# the table moves whole to the next page (#34), where row 1 starts the page below the caption and
+# header and row 2's word narrows its column. paged.js then made the break the page began at, and
+# ended the PDF there.
+test_that("a first row that fits its page only without the row after it keeps the page", {
+  skip_without_print()
+  expect_row_keeps_page(late_tab(400, at = 1L), 1L)
+})
+
 # A first row too tall for its page breaks where it is, below the caption and header. Given a new
 # page as the other tall rows are, it left the caption on a page paged.js hides, and the PDF
 # printed no caption (code-check round 3, by hand).
@@ -1652,12 +1704,36 @@ test_that("nested headings right before a table starting low on a page move with
   expect_match(txt[mk + 1L], "Table [0-9]+(\\.[0-9]+)?: PSCIS")
 })
 
+# What a table printed once looks like: one numbered caption, on row 1's page; each id once; and the
+# table's pages in a row, with no page between them. With `heading`, a word of the heading right
+# before the table, the heading prints on the page before row 1's: the fixture reached the case
+# where the headings open the page and the table moves without them.
+expect_printed_once <- function(pdf, tab, heading = NULL) {
+  pages <- pdftools::pdf_text(pdf)
+  cap <- vapply(gregexpr("Table [0-9]+(\\.[0-9]+)?: PSCIS", pages), function(m) sum(m > 0), 1L)
+  got <- ids_printed(pdf, tab)
+  if (!is.null(heading)) {
+    # In the text block: the running head repeats a chapter's title on its later pages.
+    top <- 30 / 25.4 * 72
+    at <- which(vapply(pdftools::pdf_data(pdf), function(x) any(x$text == heading & x$y > top), TRUE))
+    if (!identical(at, got$pages[1] - 1L)) {
+      fail("fixture did not reach the case: the heading is not on the page before the table's")
+    }
+  }
+  expect_identical(sum(cap), 1L)
+  expect_identical(which(cap > 0), got$pages[1])
+  expect_true(all(got$n == 1L), info = paste(names(got$n)[got$n != 1L], collapse = " "))
+  expect_identical(diff(got$pages), rep(1L, length(got$pages) - 1L))
+}
+
 # chf_kable.js moves only when something prints before what moves: otherwise the next page would
 # start where this one did, and paged.js would end the whole layout there, dropping everything
 # after the table without an error (code-check round 4). Here the chapter heading and three
 # headings below it open the page right before the table: with them, the caption, the header and
-# row 1 do not fit the page, though without them they would, and nothing prints before them.
-test_that("a table whose headings open the page moves nothing, and the rest still prints", {
+# row 1 do not fit the page, though without them they would, and nothing prints before them. The
+# headings stay and the table moves alone to the next page. Left below them, the part of the table
+# on their page held no row, pagedown hid it, and the caption printed nowhere (#38).
+test_that("a table whose headings open the page moves alone, and keeps its caption", {
   skip_without_print()
   tab <- read_pscis()[1:20, ]
   tab[["assessment comment"]][1] <- substr(paste(tab0_longest(), tab0_longest()), 1, 1470)
@@ -1667,6 +1743,63 @@ test_that("a table whose headings open the page moves nothing, and the rest stil
   # Row 1 is not marked too tall, so the case is reached only by the headings.
   expect_no_match(txt, "too tall to keep on one page", fixed = TRUE)
   expect_match(txt, "Table [0-9]+(\\.[0-9]+)? again")
+  expect_printed_once(pdf, tab, heading = "Cheading")
+})
+
+# #38: the chapter's heading right before the table, row 1 about 690 px tall. Alone it fits below
+# the heading, caption and header; beside row 2 it came out taller and did not, and it left the page
+# with its tbody (#66's fault on a table that starts its page). The part left behind held no row,
+# so pagedown hid the caption; and the paragraph after the table, kept with the table by the
+# heading's rule (the test below), started the table again: rows 1 to 3 printed twice, after a blank
+# page. Now row 1 keeps the page, below the heading and the caption.
+test_that("a table right after its chapter's heading prints once, with its caption", {
+  skip_without_print()
+  tab <- read_pscis()[1:20, ]
+  tab[["assessment comment"]][1] <- substr(paste(rep(tab0_longest(), 2), collapse = " "), 1, 1630)
+  pdf <- render_chf_kable(tab, "paged", intro = FALSE)
+  expect_no_match(gsub(" ## ", " ", output_text(pdf), fixed = TRUE), "too tall to keep on one page",
+                  fixed = TRUE)
+  # The fixture reached the case: row 1 shares the heading's page, row 2 starts the next, and the
+  # room left below row 1 is under the 23 px (two lines) row 1 gains beside row 2, so beside it
+  # row 1 did not fit. With more room row 2 is only crowded out, and no fault shows. The page's
+  # text block ends 30 mm above its foot (792 pt tall).
+  ids <- as.character(tab[["stream crossing id"]])
+  words <- pdftools::pdf_data(pdf)
+  top <- 30 / 25.4 * 72
+  page_of <- function(w) which(vapply(words, function(x) any(x$text == w & x$y > top), TRUE))[1]
+  w1 <- words[[page_of(ids[1])]]
+  w1 <- w1[w1$y > top & w1$y < 792 - top, ]
+  room <- (792 - top - max(w1$y + w1$height)) * 4 / 3
+  # Row 1 keeps the heading's page; moved to the next with its table, it would not be below it.
+  expect_identical(page_of(ids[1]), page_of("Results"))
+  if (identical(page_of(ids[1]), page_of("Results")) &&
+        (!identical(page_of(ids[2]), page_of(ids[1]) + 1L) || room >= 20)) {
+    fail(sprintf("fixture did not reach the case: row 1 would fit beside row 2 (%.0f px left)", room))
+  }
+  expect_printed_once(pdf, tab)
+})
+
+# #38: a level-2 heading right before the table at the start of a chapter. paged.js 0.1.43 sets
+# aside every element with a style attribute that names no display, the table kableExtra styles
+# among them, so the heading's `break-after: avoid` skipped the table and landed on the paragraph
+# after it. Here that paragraph is the first thing past the end of the table's second page:
+# paged.js kept it with the table, by starting the next page at the table's start, which left that
+# page blank and printed the caption and rows 1 to 3 again (probe_page_layout.R, h2_plain_styled:
+# no chef in the page). chf_kable.js gives the table tag a display, so the heading is kept with it.
+test_that("a table after a heading, whose next paragraph starts a page, prints once", {
+  skip_without_print()
+  tab <- low_tab()
+  pdf <- render_chf_kable(tab, "paged", before = c("## Crossingsheading", ""))
+  words <- pdftools::pdf_data(pdf)
+  # The fixture reached the case: the paragraph after the table is the first text on its page.
+  top <- 30 / 25.4 * 72
+  after <- max(which(vapply(words, function(x) any(x$text == "After"), TRUE)))
+  first <- words[[after]][words[[after]]$y > top, ]
+  if (!identical(first$text[which.min(first$y)], "After")) {
+    fail("fixture did not reach the case: the paragraph after the table does not start its page")
+  }
+  expect_printed_once(pdf, tab)
+  expect_match(output_text(pdf), "Table [0-9]+(\\.[0-9]+)? again")
 })
 
 # #40: a first row too tall for any page that chef's estimate says fits (the text block is set far

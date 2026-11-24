@@ -99,3 +99,36 @@ pagedown hides it. The test asserted only that the text after the table printed.
 | The plan said the fork's draft report for #34 was unposted. | It was posted upstream on 2026-11-19; the fork issue's own comment says so. Read the comments, not only the body's first line. |
 | The first chapter-heading test asserted the heading prints on the page before the table. | At 1,600 characters row 1 fits below the heading alone; the case is #66's fault at the top of a page, and the test now checks row 1 shares the heading's page and row 2 starts the next. |
 | `rows_split()` on the 9-column table: it reads columns that table does not hold. | Dropped from the #66 tests; each id once and the row's end marker on the row's page cover it. |
+
+## Each new step, disabled in turn (2026-11-24, 17:27 to 17:33 UTC)
+
+Run in a copy of the repo (`git worktree`), one step of `chf_kable.js` disabled at a time, the five
+new print tests under each. A cell says what the test did.
+
+| test | no `kept()` | no `shown()` | no table-alone in `moved()` | as committed |
+|---|---|---|---|---|
+| a row that fits its page alone, and not beside a later row's long word, keeps the page | **error**: the print timed out at 120 s | pass | pass | pass |
+| a first row that fits its page only without the row after it keeps the page | **fail**: the PDF ends at the table, 19 ids and the closing sentence missing | pass | pass | pass |
+| a table whose headings open the page moves alone, and keeps its caption | pass | pass | **fail**: no caption | pass |
+| a table right after its chapter's heading prints once, with its caption | **fail**: row 1 on the page after the heading's | pass | pass | pass |
+| a table after a heading, whose next paragraph starts a page, prints once | pass | **fail**: 2 captions, 3 ids twice, a page between | pass | pass |
+
+The chapter-heading test first passed under every column: at 1,600 characters row 1 has 24 px left
+below it, more than the 23 px it gains beside row 2, so nothing was at stake. At 1,630 (13 px left)
+it needs `kept()`, and the test now fails "fixture did not reach the case" at 20 px or more.
+
+## After the change (2026-11-24, 17:37 to 17:40 UTC)
+
+`results_page_layout.csv`, the same 22 cases on the handler as committed. Every chef case lays out
+and prints once: one caption on the table's first page, no id missing or twice, one blank page (the
+verso before the chapter). The two that looped finish in 5 pages with 3 breaks. `h2_chef_nojs`,
+`h1_chef_nojs` and `h2_plain_styled` still print the fault, as they should: it is paged.js's.
+Every page logs a character budget of 1,500.
+
+## The chef-free reprex (2026-11-24, 17:41 to 17:45 UTC)
+
+A single `pagedown::html_paged` document: a heading, a 60-row `knitr::kable()` table with
+`style="width: 100%;"` on its tag, then a 7 in figure. `chrome_print()` did not finish in 40 s or in
+90 s; with the style removed it prints in 6 pages; with a 3 in figure or 45 rows it prints. Filed as
+the `upstream-draft` stub `NewGraphEnvironment/pagedown#2`. Upstream's own tracker already holds our
+report for #34, posted 2026-11-19 with no reply, so this one waits behind it.

@@ -1,6 +1,10 @@
 // chef: in the paged PDF, two paged.js handlers for chf_kable() tables. First, before paged.js lays
 // out any page, each table is measured in the browser and marked too wide or its rows too tall where
-// chf_kable()'s estimate in R missed it (chef#48; "The browser's fit" below). Second, a table
+// chf_kable()'s estimate in R missed it (chef#48; "The browser's fit" below), and each table tag is
+// given a `display` of its own, so paged.js counts it among the elements a heading is kept with
+// (chef#38; "Seen by paged.js" below). Second, while paged.js finds where a page overflows: a row
+// that fits its page alone, and not beside the rows laid out after it, keeps the page to itself
+// (chef#66; "A row and its page-mates" below); and a table
 // whose first row does not fit below its caption and
 // header moves whole to the next page, caption included (chef#34, research/table-engine.md in the
 // source repository). Rows are kept whole (chf_kable.css), so such a row would move to the next
@@ -10,10 +14,11 @@
 // table instead, so paged.js cuts the whole table from the page before any other handler reads
 // the page (the table of contents, running heads and page references then name the page the table
 // prints on). It moves, with the table, a heading kept with it by `break-after: avoid` and the
-// section that heading opens. It does nothing:
+// section that heading opens; where those headings open the page, they stay and the table moves
+// alone (chef#38). It does nothing:
 //   * outside paged.js (the web book, Shiny), where `Paged` is undefined;
-//   * when the table, or what moves with it, is the first thing on its page: the next page would
-//     start where this one did, and paged.js would then end the layout, dropping the rest;
+//   * when the table is the first thing on its page: the next page would start where this one did,
+//     and paged.js would then end the layout, dropping the rest;
 //   * for a table resumed from an earlier page;
 //   * when a body row, or the start of one, stays on the page, which keeps the caption.
 (function () {
@@ -34,15 +39,64 @@
     return false;
   };
 
-  // The overflow, started before the table (and what moves with it) when it would take every
-  // body row of a chf_kable() table off the page; otherwise undefined, which leaves it as it is.
-  const moved = (overflow, rendered) => {
-    if (!overflow || !rendered) return undefined;
+  // The chf_kable() table on the page that the overflow starts in, or at.
+  const tableAt = (overflow, rendered) => {
     const c = overflow.startContainer;
     const at = c.nodeType === Node.ELEMENT_NODE ? (c.childNodes[overflow.startOffset] || c) : c;
     const el = at.nodeType === Node.ELEMENT_NODE ? at : at.parentElement;
     const table = el && el.closest("table.chf-kable");
-    if (!table || !rendered.contains(table) || table.hasAttribute("data-split-from")) return undefined;
+    return table && rendered.contains(table) ? table : null;
+  };
+
+  // ---------------------------------------------------------------------------------------------
+  // A row and its page-mates (chef#66). A row shares its columns with the rows on its page, and
+  // paged.js 0.1.43 lays rows out after it before it looks for overflow (it checks only after a
+  // budget of characters, then at every node). A later row's long word in another column can so
+  // narrow the row's own column that the row, which fits its page alone, no longer does. Kept
+  // whole, it leaves the page with its tbody, and paged.js starts the next page at that tbody's
+  // first row: on a table resumed from an earlier page that is the table's first row again, so the
+  // layout loops between the two breaks until the print times out. Where the overflow takes every
+  // body row of the table on the page, the first of them does not fit beside the others, and it
+  // fits with them hidden, the overflow starts after that row instead: it keeps the page, whole,
+  // and the rows after it start the next. Nothing is marked and nothing warns, since nothing breaks.
+  // The test of fit is paged.js's own for an element (findOverflow()): it lies in the page's column.
+  const kept = (overflow, rendered, bounds) => {
+    if (!overflow || !rendered || !bounds) return undefined;
+    const table = tableAt(overflow, rendered);
+    if (!table) return undefined;
+    const trs = rows(table);
+    if (trs.length < 2 || trs.some(tr => overflow.comparePoint(tr, 0) < 0)) return undefined;
+    const end = Math.round(bounds.right);
+    const fits = () => {
+      const r = trs[0].getBoundingClientRect();
+      return r.height > 0 && Math.round(r.left) < end && Math.floor(r.right) <= end;
+    };
+    if (fits()) return undefined;
+    const rest = trs.slice(1);
+    const was = rest.map(tr => tr.style.display);
+    let alone = false;
+    try {
+      rest.forEach(tr => {
+        tr.style.display = "none";
+      });
+      alone = fits();
+    } finally {
+      rest.forEach((tr, i) => {
+        tr.style.display = was[i];
+      });
+    }
+    if (!alone) return undefined;
+    const range = overflow.cloneRange();
+    range.setStartBefore(trs[1]);
+    return range;
+  };
+
+  // The overflow, started before the table (and what moves with it) when it would take every
+  // body row of a chf_kable() table off the page; otherwise undefined, which leaves it as it is.
+  const moved = (overflow, rendered) => {
+    if (!overflow || !rendered) return undefined;
+    const table = tableAt(overflow, rendered);
+    if (!table || table.hasAttribute("data-split-from")) return undefined;
     // A row before the overflow's start, whole or begun, stays on the page with the caption.
     if (rows(table).some(tr => overflow.comparePoint(tr, 0) < 0)) return undefined;
     // The first element to move: a heading or other element right before the table with
@@ -69,8 +123,13 @@
       break;
     }
     // Something must print before what moves: otherwise the next page would start where this one
-    // did, and paged.js then ends the whole layout, dropping everything after it.
-    if (!contentBefore(rendered, start)) return undefined;
+    // did, and paged.js then ends the whole layout, dropping everything after it. Where the
+    // headings that would move with the table open the page, they stay and the table moves alone:
+    // left there, its caption would be hidden with the part that holds no row (chef#38).
+    if (!contentBefore(rendered, start)) {
+      if (start === table || !contentBefore(rendered, table)) return undefined;
+      start = table;
+    }
     const range = overflow.cloneRange();
     range.setStartBefore(start);
     return range;
@@ -403,6 +462,21 @@
     toR(msg);
   };
 
+  // ---------------------------------------------------------------------------------------------
+  // Seen by paged.js (chef#38). paged.js 0.1.43 sets aside, as not displayed, every element with a
+  // `style` attribute that names no `display` (UndisplayedFilter), and gives a heading's
+  // `break-after: avoid` to the next element it has not set aside. kableExtra writes a style on the
+  // table tag, so the heading's rule skipped the table and landed on the paragraph after it. When
+  // that paragraph was the first thing past the end of a page, paged.js kept it with "the element
+  // before it", the table, and started the next page at the table's start: on a table resumed from
+  // an earlier page that left a blank page and printed the caption and first rows again. Each
+  // chf_kable() table tag is given the `display` a table has anyway, before paged.js reads the
+  // content, so the heading is kept with its table. A report rule giving such a table another
+  // `display` is overridden.
+  const shown = content => content.querySelectorAll("table.chf-kable[style]").forEach(t => {
+    if (!t.style.display) t.style.display = "table";
+  });
+
   // Fonts first: paged.js loads the document's fonts only after beforeParsed, so a web font would be
   // measured in its fallback. Then each table, alone, so one that fails is left as R wrote it.
   const fitAll = async content => {
@@ -427,13 +501,27 @@
     // paged.js awaits the promise returned here before it reads the content. It must never reject:
     // a rejection stops paged.js, and the print waits until its timeout.
     beforeParsed(content) {
+      try {
+        shown(content);
+      } catch (e) {
+        toR("chef: chf_kable.js could not set the tables' display, so a table right after a heading " +
+          "may print its caption twice: " + e);
+      }
       return fitAll(content).catch(e => {
         toR("chef: chf_kable.js could not measure the tables, which print as chf_kable() marked " +
           "them: " + e);
       });
     }
 
-    onOverflow(overflow, rendered) {
+    onOverflow(overflow, rendered, bounds) {
+      try {
+        const range = kept(overflow, rendered, bounds);
+        if (range) return range;
+      } catch (e) {
+        // Said in R: left as it overflowed, the print can run until its timeout (#66).
+        toR("chef: chf_kable.js could not keep a row on its page that fits there only without the " +
+          "rows after it: " + e);
+      }
       try {
         return moved(overflow, rendered);
       } catch (e) {

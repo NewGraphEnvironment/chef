@@ -19,3 +19,15 @@
 - The plan's decisions 1 and 3 were corrected by measurement: `task_plan.md`, "Changed after the
   gate".
 - Next: Phase 2 and 3, the handler's three steps and their print tests.
+
+## Phases 2 and 3, 2026-11-24
+- Completed: `chf_kable.js` gains three steps. `kept()`: a row that fits its page only without the
+  rows after it keeps the page (#66). `shown()`: a `display` on each table tag, so paged.js keeps a
+  heading with its table (#38). `moved()` moves the table alone where its headings open the page
+  (#38). No stylesheet rule was needed; its comment names the new step.
+- Five print tests, one rewritten (the headings-open-the-page test now asserts the caption);
+  `ids_printed()` in the render helper counts each id.
+- Each step disabled in turn turns its tests red (`findings.md`, the mutation table).
+- `results_page_layout.csv`: all 22 cases on the new handler.
+- The stub for paged.js's fault is `NewGraphEnvironment/pagedown#2`, with a reprex that uses no chef.
+- Next: Phase 4, the docs and the research file; then the full suite and `/code-check branch`.

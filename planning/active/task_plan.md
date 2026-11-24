@@ -127,33 +127,33 @@ One probe that prints a book through chef's handler and reads the layout back, f
 
 ## Phase 2: #66, a row paged.js cannot place is split where it stands
 
-- [ ] Tests first, in `tests/testthat/test-chf_kable.R`: #66's two fixtures (row 5 at 7.9 and 3.9
+- [x] Tests first, in `tests/testthat/test-chf_kable.R`: #66's two fixtures (row 5 at 7.9 and 3.9
       lines under the threshold alone, row 6's stream name a 50-letter word) print within the
       timeout; every id is present; row 5's end marker prints; the knit is silent
       (`knit_silent()`); `chef_js()` holds one warning naming the table and row 5. Each test fails
       with "fixture did not reach the case" when R's estimate marks row 5 or the table is marked
       too wide.
-- [ ] `inst/chf_kable/chf_kable.js`: the remedy decision 1 names, as Phase 1's measurement allows,
+- [x] `inst/chf_kable/chf_kable.js`: the remedy decision 1 names, as Phase 1's measurement allows,
       with its failure said in R as the handler's other failures are. The `moved()` step for #34
       keeps running first.
-- [ ] Restore the defect (the new step blanked) and watch both tests go red.
-- [ ] The three controls keep their marks as they are: the plain 120-row table and the
+- [x] Restore the defect (the new step blanked) and watch both tests go red.
+- [x] The three controls keep their marks as they are: the plain 120-row table and the
       headings-open-the-page fixture print with no warning from the browser (the render helper
       fails a test on one unless `js = TRUE`), and the 13-column Bootstrap table prints whole.
-- [ ] `inst/chf_kable/chf_kable.css`: only if the remedy needs a rule (a row split at the top of a
+- [x] `inst/chf_kable/chf_kable.css`: only if the remedy needs a rule (a row split at the top of a
       continued page).
 
 ## Phase 3: #38, a table after a page-opening heading prints once
 
-- [ ] Test first: the two heading fixtures print "Table 1.1:" once, no id twice, and no page
+- [x] Test first: the two heading fixtures print "Table 1.1:" once, no id twice, and no page
       holding only the running head. In `test-chf_kable.R` if chef carries the remedy; if the fault
       is pagedown's and chef carries none, the probe's results file is the record and no failing
       test is committed.
-- [ ] The remedy decision 3 names for the measured outcome: chef's stylesheet or handler; or the
+- [x] The remedy decision 3 names for the measured outcome: chef's stylesheet or handler; or the
       `upstream-draft` stub on our pagedown fork (reprex with no chef, pagedown 0.24 and 0.25,
       paged.js 0.1.43, the lines, not blocking, a sentence that Claude Code helped), with chef's
       small `onOverflow` step if one settles it.
-- [ ] Restore the defect and watch the test go red (where a test was committed).
+- [x] Restore the defect and watch the test go red (where a test was committed).
 
 ## Phase 4: say what changed
 

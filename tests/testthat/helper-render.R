@@ -253,6 +253,17 @@ rows_split <- function(pdf, tab) {
   n
 }
 
+# How many times each crossing id of `tab` prints in the id column of the PDF (a comment can quote
+# an id, far right of that column), and the pages that hold one. A row printed twice shows here;
+# ids_missing() cannot see it.
+ids_printed <- function(pdf, tab) {
+  ids <- as.character(tab[["stream crossing id"]])
+  words <- pdftools::pdf_data(pdf)
+  left <- min(unlist(lapply(words, function(w) w$x[w$text %in% ids]))) + 80
+  in_col <- lapply(words, function(w) w$text[w$text %in% ids & w$x <= left])
+  list(n = table(factor(unlist(in_col), levels = ids)), pages = which(lengths(in_col) > 0))
+}
+
 # The crossing ids of `tab` that are not words of the PDF.
 ids_missing <- function(pdf, tab) {
   words <- unlist(lapply(pdftools::pdf_data(pdf), `[[`, "text"))
