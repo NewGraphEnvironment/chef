@@ -81,10 +81,11 @@ mechanism; none is a new fork.
 - **Decision 1, #66: the row keeps its page whole, and nothing is marked.** The print does not hang
   in Chrome: paged.js loops. The tall row fits its page alone; beside row 6 it grows, leaves the
   page with its `tbody`, and paged.js starts the next page at the source tbody's first row, so rows
-  1 to 5 lay out again, for ever. The handler now starts the overflow after the first row when that
-  row is off the page because of its own height beside the rows after it (it does not fit beside
-  them, fits with them hidden, and at its height beside them would not fit where it stands with
-  them hidden; the third measure came from code-check round 2). No split, no class, no
+  1 to 5 lay out again, for ever. The handler now starts the overflow after the first row where
+  paged.js's own break would restart the table or end the PDF (after `moved()` has declined: a
+  resumed table, or one that opens its page) and that row fits with the rows after it hidden. An
+  earlier form ran before `moved()` and read the reason from the row's box; code-check rounds 2
+  and 3 found that wrong twice. No split, no class, no
   warning. #66's done-when ("row 5 marked") is revised in its body to "whole on its page".
 - **"The budget is unknown before layout" was wrong.** It is 1,500 characters on every page (review
   F2, confirmed in source and by the probe). The fallback is not built.
@@ -141,9 +142,9 @@ row; built as below, see "Changed after the gate". The tests fail their fixture 
       with "fixture did not reach the case" when R's estimate marks row 5 or the table is marked
       too wide.
 - [x] `inst/chf_kable/chf_kable.js`: the remedy decision 1 names, as Phase 1's measurement allows,
-      with its failure said in R as the handler's other failures are. The new step runs first, and
-      the `moved()` step for #34 after it (the plan said the other order: a row that fits where it
-      is should stay there, not move with its table).
+      with its failure said in R as the handler's other failures are. The `moved()` step for #34
+      keeps running first, as planned; the new step ran first through code-check rounds 1 and 2,
+      and round 3 put it back behind `moved()`.
 - [x] Restore the defect (the new step blanked) and watch both tests go red.
 - [x] The three controls keep their marks as they are: the plain 120-row table and the
       headings-open-the-page fixture print with no warning from the browser (the render helper

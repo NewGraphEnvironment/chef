@@ -129,8 +129,9 @@
 #'   `kableExtra::kable_styling(font_size = )`, which writes kableExtra's 16 px caption back. The
 #'   browser's check marks such a row when the PDF prints. Both measure a row laid out alone with
 #'   the header. Beside the rows on its page a row can come out taller, as when a later row's long
-#'   word widens another column: where it then fits its page only without the rows after it, it
-#'   keeps the page to itself, whole, and they start the next
+#'   word widens another column. Where that leaves the row fitting a page only without the rows
+#'   after it, it gets the page to itself, whole, and they start the next; in a table with no
+#'   header row it breaks across two pages instead
 #'   ([chef#66](https://github.com/NewGraphEnvironment/chef/issues/66)).
 #' * Headings right before a table are kept with it, except where they open the page and the
 #'   table's first row does not fit below them: the table then starts the next page without them,

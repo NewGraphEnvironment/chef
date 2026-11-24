@@ -3,7 +3,8 @@
    row kept whole that misses its page would leave the caption behind, where pagedown hides it;
    chf_kable.js, in the same dependency, moves such a table whole to the next page. A row kept
    whole that fits its page only without the rows after it would leave with its tbody, and
-   paged.js would start the table again; chf_kable.js gives it the page to itself (#66). */
+   paged.js would start the table again or end the PDF; chf_kable.js gives it the page to itself
+   where the table is resumed from an earlier page or opens its page (#66). */
 .chf-kable tr {
   break-inside: avoid;
 }

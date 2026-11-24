@@ -593,15 +593,23 @@ The two breaks alternate, so paged.js's stop for a break that repeats never fire
 first row the break is the one the page began at, and paged.js ends the layout: the PDF stops at
 that table.
 
-paged.js hands the overflow to its `onOverflow` handlers before it breaks. Where the overflow takes
-every body row of the table on the page, and the first of them is off the page because of its own
-height beside the others, `chf_kable.js` starts the overflow after that row. Three measures say
-so: the row does not fit beside the others; it fits with them hidden; and at the height it has
-beside them it would not fit where it stands with them hidden. The first two alone also hold for
-a table a report keeps whole (`break-inside: avoid` on the table or its tbody), which leaves its
-page as one box: such a table was cut after its first row until the third measure was added
-(code-check round 2); it moves whole, as before. It keeps the page, whole, and the
-rows after it start the next; nothing is marked and nothing warns. A measure made before layout
+paged.js hands the overflow to its `onOverflow` handlers before it breaks. `chf_kable.js` acts
+there only where paged.js's own break is known to fail: after its #34 step has declined to move
+the table, which leaves a table resumed from an earlier page (the loop) and a table that opens its
+page (the PDF's end). It does not ask why the first row is off the page. It asks what would print:
+with the rows after the first hidden, does the first lie in the page's column, by paged.js's own
+test? If so the overflow starts after that row. It keeps the page, whole, and the rows after it
+start the next; nothing is marked and nothing warns. A table lower on its page moves whole first,
+crowded row or not, and meets this step at the top of the next page.
+
+Reading the reason from the row's box was tried and was wrong three times (code-check rounds 1 to
+3). "Does not fit beside the others, fits with them hidden" also holds for a table a report keeps
+whole, which was cut after its first row. A third measure, the row's height beside the others
+against where it stands alone, refused a row that overshot its page by under half a pixel (the
+loop came back, at a foot margin of 27.26 mm), and still cut a kept-whole table whose first row
+grows beside the others. Acting only where the default fails needs none of them. In a table with
+no header row nothing stands above a resumed row, so Chrome breaks it in place and it prints
+across two pages; the step is not reached. A measure made before layout
 was declined twice: each row inside the whole table also marks row 119 of the plain 120-row table,
 which prints whole. The three-line margin stays, in R and in the browser's measure.
 
@@ -987,8 +995,7 @@ a time.
   | pagedown's `hooks.js` moving the table instead of hiding it | as the handler | as the handler |
 
   chef ships the handler. It acts while paged.js finds where a page overflows (its `onOverflow`
-  hook): when the overflow would take every body row of a chef table off the page, and the first
-  of them is not a row the #66 step keeps there ("A row and its page-mates"), it starts the
+  hook): when the overflow would take every body row of a chef table off the page, it starts the
   overflow before the table instead, so paged.js cuts the whole table from the page before any
   other handler reads it. A first version moved the table afterwards, in `afterPageLayout`, after
   paged.js's own handlers had read the page: a heading that moved with the table then kept its old

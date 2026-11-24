@@ -4,16 +4,13 @@
 // the stylesheets' break rules onto the content, a `break-after: avoid` it put on the element after
 // a table, by skipping the table, is taken off (chef#38; "Skipped by paged.js" below; a forced
 // break put there the same way is left). Second, while paged.js
-// finds where a page overflows: a row
-// that fits its page alone, and not beside the rows laid out after it, keeps the page to itself
-// (chef#66; "A row and its page-mates" below); and a table
+// finds where a page overflows: a table
 // whose first row does not fit below its caption and
 // header moves whole to the next page, caption included (chef#34, research/table-engine.md in the
 // source repository). Rows are kept whole (chf_kable.css), so such a row would move to the next
 // page alone, and pagedown's RepeatingTableHeadersHandler hides the part left behind, which holds
 // only the caption and header. This handler runs when paged.js finds where the page overflows: if
-// the overflow takes every body row of the table on the page, and the first of them is not one
-// the step above keeps there, it starts the overflow before the
+// the overflow takes every body row of the table on the page, it starts the overflow before the
 // table instead, so paged.js cuts the whole table from the page before any other handler reads
 // the page (the table of contents, running heads and page references then name the page the table
 // prints on). It moves, with the table, a heading kept with it by `break-after: avoid` and the
@@ -24,6 +21,9 @@
 //     and paged.js would then end the layout, dropping the rest;
 //   * for a table resumed from an earlier page;
 //   * when a body row, or the start of one, stays on the page, which keeps the caption.
+// Where no table moves, and the table is resumed from an earlier page or opens its page, a first
+// row that fits there only without the rows laid out after it keeps the page to itself (chef#66;
+// "A row and its page-mates" below).
 (function () {
   if (typeof window === "undefined" || !window.Paged || !window.Paged.registerHandlers) return;
 
@@ -56,19 +56,22 @@
   // paged.js 0.1.43 lays rows out after it before it looks for overflow (it checks only after a
   // budget of characters, then at every node). A later row's long word in another column can so
   // narrow the row's own column that the row, which fits its page alone, no longer does. Kept
-  // whole, it leaves the page with its tbody, and paged.js starts the next page at that tbody's
-  // first row: on a table resumed from an earlier page that is the table's first row again, so the
-  // layout loops between the two breaks until the print times out. Where the overflow takes every
-  // body row of the table on the page, and the first of them is off the page because of its own
-  // height beside the others, the overflow starts after that row instead: it keeps the page, whole,
-  // and the rows after it start the next. Nothing is marked and nothing warns, since nothing breaks.
-  // "Because of its own height" is three measures, since a row also leaves its page when something
-  // around it is kept whole: the row does not fit beside the others; it fits with them hidden; and
-  // at the height it has beside them it would not fit where it stands with them hidden. A table
-  // or tbody a report keeps whole (`break-inside: avoid`) leaves the page as one box and fails
-  // the third: it moves whole, below, as it did (code-check round 2: with the first two measures
-  // alone such a table was cut after its first row).
-  // The test of fit is paged.js's own for an element (findOverflow()): it lies in the page's column.
+  // whole, it leaves the page with its tbody, and paged.js breaks at that tbody. On a table
+  // resumed from an earlier page that break is the source tbody's start, the table's first row
+  // again, so the layout loops between two breaks until the print times out; on a table that opens
+  // its page it is the break the page began at, and paged.js ends the layout there.
+  //
+  // This step runs only after `moved()` has declined, which leaves it those two places, where
+  // paged.js's own break is known to fail: the overflow takes every body row of the table on the
+  // page, and the table is resumed from an earlier page or nothing prints before it on this one
+  // (anywhere else `moved()` has moved the table). It does not
+  // ask why the first row is off the page (a reason read from the row's box was wrong three times:
+  // code-check rounds 2 and 3). It asks what would print: with the rows after the first hidden,
+  // does the first lie in the page's column, by paged.js's own test for an element
+  // (findOverflow())? If so the overflow starts after that row: it keeps the page, whole, and the
+  // rows after it start the next. Nothing is marked and nothing warns, since nothing breaks. A
+  // table lower on its page, crowded row or not, moves whole with `moved()`, as it always did, and
+  // meets this step at the top of the next page if its first row is still crowded there.
   const kept = (overflow, rendered, bounds) => {
     if (!overflow || !rendered || !bounds) return undefined;
     const table = tableAt(overflow, rendered);
@@ -76,23 +79,25 @@
     const trs = rows(table);
     if (trs.length < 2 || trs.some(tr => overflow.comparePoint(tr, 0) < 0)) return undefined;
     const end = Math.round(bounds.right);
-    const fits = r => r.height > 0 && Math.round(r.left) < end && Math.floor(r.right) <= end;
-    const beside = trs[0].getBoundingClientRect();
-    if (fits(beside)) return undefined;
+    const fits = () => {
+      const r = trs[0].getBoundingClientRect();
+      return r.height > 0 && Math.round(r.left) < end && Math.floor(r.right) <= end;
+    };
+    if (fits()) return undefined;
     const rest = trs.slice(1);
     const was = rest.map(tr => tr.style.display);
-    let alone;
+    let alone = false;
     try {
       rest.forEach(tr => {
         tr.style.display = "none";
       });
-      alone = trs[0].getBoundingClientRect();
+      alone = fits();
     } finally {
       rest.forEach((tr, i) => {
         tr.style.display = was[i];
       });
     }
-    if (!fits(alone) || alone.top + beside.height <= bounds.bottom + 0.5) return undefined;
+    if (!alone) return undefined;
     const range = overflow.cloneRange();
     range.setStartBefore(trs[1]);
     return range;
@@ -547,19 +552,20 @@
 
     onOverflow(overflow, rendered, bounds) {
       try {
-        const range = kept(overflow, rendered, bounds);
+        const range = moved(overflow, rendered);
         if (range) return range;
-      } catch (e) {
-        // Said in R: left as it overflowed, the print can run until its timeout (#66).
-        toR("chef: chf_kable.js could not keep a row on its page that fits there only without the " +
-          "rows after it: " + e);
-      }
-      try {
-        return moved(overflow, rendered);
       } catch (e) {
         // Said in R: left where it overflowed, the table's caption can be lost (#34).
         toR("chef: chf_kable.js could not move a table whose first row does not fit below its " +
           "caption: " + e);
+        return undefined;
+      }
+      try {
+        return kept(overflow, rendered, bounds);
+      } catch (e) {
+        // Said in R: left as it overflowed, the print can run until its timeout (#66).
+        toR("chef: chf_kable.js could not keep a row on its page that fits there only without the " +
+          "rows after it: " + e);
         return undefined;
       }
     }

@@ -57,3 +57,13 @@
 - Not fixed, recorded: a forced break before a table still lands after it (paged.js's, not new).
 - Next: the probe and the full suite on the committed tree, then round 3, which is asked for the
   mechanism since a round has now found gaps inside the previous round's fix.
+
+## Code-check round 3, 2026-11-24
+- `review-round3.md`: 2 bugs, 1 fragile, both bugs inside round 2's third measure, with the
+  mechanism named and an enumeration of 21 decisions.
+- Fixed at the mechanism: `kept()` reads no reason from the row's box. It runs after `moved()`
+  declines, so only on a resumed table or one that opens its page, and asks what would print.
+- Round 3's fixtures print on the handler as it stands; the sub-pixel one times out at 464956b.
+- `review-enumeration.md`: the 19 decisions that remain, each against its property.
+- Next: the full suite, then a fourth reviewer on the enumeration, since three rounds in a row
+  found a defect inside the fix before.

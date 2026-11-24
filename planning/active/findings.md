@@ -86,7 +86,7 @@ pagedown hides it. The test asserted only that the text after the table printed.
 
 | the overflow paged.js finds | before | now |
 |---|---|---|
-| takes every body row of the table on the page, starting inside the table; the first row does not fit beside the others, fits with them hidden, and at its height beside them would not fit where it stands alone | loop (resumed table) or the PDF ends (table starts its page) | the overflow starts after the first row (`kept()`) |
+| takes every body row of the table on the page, the table resumed from an earlier page or opening its page; the first row fits with the others hidden | loop (resumed table) or the PDF ends (table starts its page) | the overflow starts after the first row (`kept()`) |
 | takes every body row; the first row fits no part of this page; something prints before the table and its headings | table and headings move (#34) | the same |
 | the same, but the headings open the page | nothing moves; caption lost | the table moves alone (`moved()`) |
 | the same, but the table opens the page | nothing moves | the same; a row that fits no page is marked before layout (#48) |
@@ -184,3 +184,53 @@ Each guard disabled, 19:16 to 19:20 UTC, in a copy of the repo:
 `results_page_layout.csv` was run again on the handler as it stands after round 2 (19:20 to 19:24
 UTC): all 22 cases lay out, and every chef case prints one caption, each id once, on consecutive
 pages.
+
+## Code-check round 3 (2026-11-24, 19:25 to 20:04 UTC)
+
+`review-round3.md`, with its enumeration of 21 decisions and 31 sentences. Two bugs, both inside
+round 2's fix, the third measure in `kept()`:
+
+| finding | verdict | what was done |
+|---|---|---|
+| The `+ 0.5` in the third measure refused a row that overshoots its page by half a pixel or less, and #66's loop came back (a foot margin of 27.26 mm, row 6's word 14 letters). | Real, reproduced on the handler at 464956b: 27.26 and 27.5 mm time out at 120 s, 27.0 prints. | The third measure is gone. |
+| A table a report keeps whole was still cut after row 1 where the room left falls between row 1's height alone and beside the others (399.38 and 422.75 px; a 215 px spacer). | Real: round 2's bug narrowed, not closed. | `kept()` no longer runs where `moved()` can move the table. |
+| "Keeps the page to itself, whole" was wider than the code: a table with no header row breaks the row in place. | Real. | The texts say so. |
+
+The mechanism round 3 named: each step read **why** a node is where it is from **where** it is.
+`kept()` now reads no reason. It runs only after `moved()` has declined, which leaves a table
+resumed from an earlier page and a table that opens its page, the two places where paged.js's own
+break restarts the table or ends the PDF; there it asks what would print (does the first row fit
+with the rows after it hidden?). A table lower on its page moves whole first.
+
+Round 3's fixtures, printed in a copy of the repo on both handlers (one run with the table below it, 20:09 to 20:26 UTC):
+
+| fixture | handler at 464956b | handler as it stands |
+|---|---|---|
+| #66's shape, foot margin 27.0 mm | prints, 5 pages | prints, 5 pages |
+| the same, 27.26 mm | timeout at 120 s | prints, 5 pages, each id once |
+| the same, 27.5 mm | timeout at 120 s | prints, 5 pages, each id once |
+| 6 rows, row 1 a 900-character comment, `table` kept whole, spacers 200, 215, 230 px | whole on the next page | the same |
+| the same, `tbody` kept whole | whole on the next page | the same |
+| #66's shape with no header row (`col.names = NULL`) | prints, 6 pages, each id once | the same |
+| 20 rows right after the intro, `tbody` kept whole | 5 pages, no caption, ids missing: the PDF ends at the table | 8 pages, caption and each id once |
+
+Each step disabled in turn on the handler as it stands, in the same run, nine tests under each:
+
+| disabled | tests that go red |
+|---|---|
+| `kept()` put before `moved()` | a table a report keeps whole moves whole (ids on two pages, under both rules); a table right after its chapter's heading (the table does not move) |
+| `kept()` | a row that fits its page alone keeps the page (timeout at 120 s); a first row that fits its page only without the row after it (the PDF ends at the table) |
+| `unskipped()` | a table after a heading, whose next paragraph starts a page; a table that closes its section (2 captions, 3 ids twice in each) |
+| the table-alone branch of `moved()` | a table whose headings open the page (no caption); a table right after its chapter's heading |
+| the climb in `after()` | a table that closes its section |
+| the exception loop in `unskipped()` | a break-after: avoid of the table's own |
+| nothing | none: 41 expectations pass |
+
+The first remedy for #38 put back (round 1's run, on that handler) is what turns "a heading with no
+room for the caption below it" red; nothing in the handler as it stands can be disabled to do so.
+
+`results_page_layout.csv` was run again on the handler as it stands (20:27 to 20:29 UTC): all 22
+cases lay out, and every chef case prints one caption and each id once, on consecutive pages. In
+the three `h1_chef` cases with the handler the chapter's heading now stands alone on its page and
+the table starts the next (the probe counts that page as blank: 2 in that column), where rounds 1
+and 2 kept row 1 below the heading: the price of not reading a reason from the row's box.
