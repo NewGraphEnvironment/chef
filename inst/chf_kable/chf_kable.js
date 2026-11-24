@@ -1,8 +1,9 @@
 // chef: in the paged PDF, two paged.js handlers for chf_kable() tables. First, before paged.js lays
 // out any page, each table is measured in the browser and marked too wide or its rows too tall where
-// chf_kable()'s estimate in R missed it (chef#48; "The browser's fit" below), and each table tag is
-// given a `display` of its own, so paged.js counts it among the elements a heading is kept with
-// (chef#38; "Seen by paged.js" below). Second, while paged.js finds where a page overflows: a row
+// chf_kable()'s estimate in R missed it (chef#48; "The browser's fit" below). Once paged.js has read
+// the stylesheets' break rules onto the content, a rule it put on the element after a table, by
+// skipping the table, is taken off (chef#38; "Skipped by paged.js" below). Second, while paged.js
+// finds where a page overflows: a row
 // that fits its page alone, and not beside the rows laid out after it, keeps the page to itself
 // (chef#66; "A row and its page-mates" below); and a table
 // whose first row does not fit below its caption and
@@ -463,18 +464,39 @@
   };
 
   // ---------------------------------------------------------------------------------------------
-  // Seen by paged.js (chef#38). paged.js 0.1.43 sets aside, as not displayed, every element with a
-  // `style` attribute that names no `display` (UndisplayedFilter), and gives a heading's
-  // `break-after: avoid` to the next element it has not set aside. kableExtra writes a style on the
-  // table tag, so the heading's rule skipped the table and landed on the paragraph after it. When
-  // that paragraph was the first thing past the end of a page, paged.js kept it with "the element
-  // before it", the table, and started the next page at the table's start: on a table resumed from
-  // an earlier page that left a blank page and printed the caption and first rows again. Each
-  // chf_kable() table tag is given the `display` a table has anyway, before paged.js reads the
-  // content, so the heading is kept with its table. A report rule giving such a table another
-  // `display` is overridden.
-  const shown = content => content.querySelectorAll("table.chf-kable[style]").forEach(t => {
-    if (!t.style.display) t.style.display = "table";
+  // Skipped by paged.js (chef#38). paged.js 0.1.43 sets aside, as not displayed, every element with
+  // a `style` attribute that names no `display` (UndisplayedFilter), and gives an element's
+  // `break-after: avoid` to the next element it has not set aside, as data-previous-break-after.
+  // kableExtra writes a style on the table tag, so a heading's rule skips the table and lands on
+  // the element after it, a paragraph as a rule. When that paragraph is the first thing past the
+  // end of a page, paged.js keeps it with "the element before it", the table, by starting the next
+  // page at the table's start: on a table resumed from an earlier page that leaves a blank page
+  // and prints the caption and first rows again. After paged.js has written those rules, the one
+  // on the first element not set aside after each chf_kable() table is taken off, unless an
+  // element right before that element asks for it itself. The table stays set aside, so the
+  // overflow still starts at the table where the table is first past a page's end, and `moved()`
+  // keeps the heading with it; given a `display` instead, the table took the heading's rule,
+  // paged.js started that overflow at the heading, and `moved()` never saw it (code-check round 1).
+
+  // The element after `node` as paged.js finds it (elementAfter()): its next sibling, or the next
+  // sibling of the nearest ancestor that has one.
+  const after = node => {
+    for (let n = node; n; n = n.parentElement) {
+      if (n.nextElementSibling) return n.nextElementSibling;
+    }
+    return null;
+  };
+  const unskipped = parsed => parsed.querySelectorAll("table.chf-kable").forEach(table => {
+    if (!table.dataset.undisplayed) return;
+    let next = after(table);
+    while (next && next.dataset.undisplayed) next = after(next);
+    if (!next || next.dataset.previousBreakAfter !== "avoid") return;
+    // The elements straight before `next`: its previous sibling, and the last element inside
+    // that, at every depth. One of them with the rule gave it to `next` itself.
+    for (let x = next.previousElementSibling; x; x = x.lastElementChild) {
+      if (x.dataset.breakAfter === "avoid") return;
+    }
+    next.removeAttribute("data-previous-break-after");
   });
 
   // Fonts first: paged.js loads the document's fonts only after beforeParsed, so a web font would be
@@ -501,16 +523,20 @@
     // paged.js awaits the promise returned here before it reads the content. It must never reject:
     // a rejection stops paged.js, and the print waits until its timeout.
     beforeParsed(content) {
-      try {
-        shown(content);
-      } catch (e) {
-        toR("chef: chf_kable.js could not set the tables' display, so a table right after a heading " +
-          "may print its caption twice: " + e);
-      }
       return fitAll(content).catch(e => {
         toR("chef: chf_kable.js could not measure the tables, which print as chf_kable() marked " +
           "them: " + e);
       });
+    }
+
+    // After paged.js's own handlers, registered before this one, have written the break rules.
+    afterParsed(parsed) {
+      try {
+        unskipped(parsed);
+      } catch (e) {
+        toR("chef: chf_kable.js could not take a heading's rule off the element after a table, so " +
+          "a table right after a heading may print its caption twice: " + e);
+      }
     }
 
     onOverflow(overflow, rendered, bounds) {

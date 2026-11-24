@@ -38,3 +38,13 @@
   revised in place: the character budget corrected to 1,500 on every page, "The margin's blind spot"
   rewritten as "A row and its page-mates", #38's sentence under #34's limit replaced by its cause.
 - Next: the full suite, lintr against `origin/scaffold`, `/code-check branch`.
+
+## Code-check round 1, 2026-11-24
+- `review-round1.md`: 2 bugs, 3 fragile. Both bugs came from giving the table tag a `display`
+  (`shown()`): the heading's rule moved onto the table and two states left `moved()`'s hands.
+- Fixed: `shown()` replaced by `unskipped()` in `afterParsed`, which takes the misplaced rule off
+  the element after the table and leaves the table set aside. One more print test (a heading with
+  no room for the caption below it). Comments, `CLAUDE.md`, the research file, #38's body and the
+  fork stub now describe the replaced step; stale numbers in the planning files corrected.
+- Each step disabled in turn again, and the first remedy put back: each turns its test red.
+- Next: the full suite, then round 2.

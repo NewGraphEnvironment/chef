@@ -88,8 +88,10 @@ mechanism; none is a new fork.
   F2, confirmed in source and by the probe). The fallback is not built.
 - **Decision 3, #38: the fault is paged.js's, with two shapes.** paged.js 0.1.43 sets aside every
   element with an inline style that names no `display`, so a heading's `break-after: avoid` skips a
-  kableExtra-styled table and lands on the paragraph after it. chef gives its table tags a
-  `display` (one line, in `beforeParsed`). Where headings open the page and row 1 fits no page
+  kableExtra-styled table and lands on the paragraph after it. chef takes that rule off the
+  paragraph once paged.js has written it (`unskipped()`, in `afterParsed`). The first remedy gave
+  the table tag a `display` instead; code-check round 1 found it moved the heading's rule onto the
+  table and took two states out of `moved()`'s hands, so it was replaced. Where headings open the page and row 1 fits no page
   below them, the table now moves alone, leaving the headings, so its caption prints (four lines
   in `moved()`). The stub goes on our pagedown fork as planned. The plan said the fork's draft for
   #34 was unposted: it was posted upstream on 2026-11-19 and has no reply, so the new stub waits
@@ -134,8 +136,9 @@ One probe that prints a book through chef's handler and reads the layout back, f
       with "fixture did not reach the case" when R's estimate marks row 5 or the table is marked
       too wide.
 - [x] `inst/chf_kable/chf_kable.js`: the remedy decision 1 names, as Phase 1's measurement allows,
-      with its failure said in R as the handler's other failures are. The `moved()` step for #34
-      keeps running first.
+      with its failure said in R as the handler's other failures are. The new step runs first, and
+      the `moved()` step for #34 after it (the plan said the other order: a row that fits where it
+      is should stay there, not move with its table).
 - [x] Restore the defect (the new step blanked) and watch both tests go red.
 - [x] The three controls keep their marks as they are: the plain 120-row table and the
       headings-open-the-page fixture print with no warning from the browser (the render helper
@@ -184,7 +187,8 @@ One probe that prints a book through chef's handler and reads the layout back, f
 
 How each change is proved:
 
-- #66's done-when: both fixtures print with row 5 marked and every id present; the plain 120-row
+- #66's done-when: both fixtures print with row 5 whole on a page of its own and every id present,
+  once (the plan said "marked"; see "Changed after the gate"); the plain 120-row
   table at chef's defaults gets no mark. Each new guard is checked by restoring its defect.
 - #38: the heading fixtures print the caption once with no id twice and no blank page (in chef), or
   the stub's reprex shows the fault with no chef in the page (in pagedown).

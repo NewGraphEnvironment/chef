@@ -1059,8 +1059,14 @@ a time.
   node past a page's end, paged.js starts the overflow at the node before it, the table; resumed
   from an earlier page, the table starts again from its caption, after a blank page. A plain
   `knitr::kable()` table with an inline style did the same with no chef in the page, and without
-  the style it did not. `chf_kable.js` gives each table tag a `display` before paged.js reads the
-  content. paged.js changed this on its `main` branch in January 2026, in no release yet; a stub
+  the style it did not. `chf_kable.js` takes the rule off the first element not set aside after
+  each table, once paged.js has written it (`afterParsed`), unless an element straight before that
+  element asks for it itself. Giving the table tag a `display` instead, so paged.js stops setting
+  it aside, was tried first and dropped: the table then takes the heading's rule, paged.js starts
+  the overflow at the heading whenever the table tag is the first thing past a page's end, and
+  chef's `onOverflow` step, finding no table at the overflow's start, does nothing. A heading with
+  no room for the caption below it then kept the page before its own in the table of contents,
+  and a table a report keeps whole ended the PDF (code-check round 1). paged.js changed this on its `main` branch in January 2026, in no release yet; a stub
   on our pagedown fork queues it for upstream. Where headings open the page and row 1 does not fit
   below them, nothing moved and pagedown hid the caption with the part of the table that held no
   row; the table now moves alone and the headings stay. The page-layout probe ran on one machine,

@@ -30,7 +30,8 @@ paged.js 0.1.43, headless Chrome on macOS.
 
 ### #66 is a loop in paged.js, not a hang in Chrome
 
-`late_400_word` and `late_600_word` laid out 476 to 557 pages in 30 to 40 s and never finished.
+`late_400_word` and `late_600_word` laid out 465 and 447 pages in 32 s and never finished (the
+committed run; an earlier one, with a longer cap, made 476 to 557).
 Read from the log of breaks:
 
 1. Page 3 holds rows 1 to 5. Row 5 does not fit below rows 1 to 4, so the break is at row 5.
@@ -89,7 +90,7 @@ pagedown hides it. The test asserted only that the text after the table printed.
 | takes every body row; the first row fits no part of this page; something prints before the table and its headings | table and headings move (#34) | the same |
 | the same, but the headings open the page | nothing moves; caption lost | the table moves alone (`moved()`) |
 | the same, but the table opens the page | nothing moves | the same; a row that fits no page is marked before layout (#48) |
-| starts at the paragraph after a table that follows a heading | the table starts again | paged.js breaks at the paragraph: the heading's rule is on the table (`shown()`) |
+| starts at the paragraph after a table that follows a heading | the table starts again | paged.js breaks at the paragraph: the heading's rule is taken off it (`unskipped()`; first `shown()`, replaced in round 1) |
 
 ## Errors Encountered
 
@@ -132,3 +133,29 @@ A single `pagedown::html_paged` document: a heading, a 60-row `knitr::kable()` t
 90 s; with the style removed it prints in 6 pages; with a 3 in figure or 45 rows it prints. Filed as
 the `upstream-draft` stub `NewGraphEnvironment/pagedown#2`. Upstream's own tracker already holds our
 report for #34, posted 2026-11-19 with no reply, so this one waits behind it.
+
+## Code-check round 1 (2026-11-24, 17:51 to 18:21 UTC), and what replaced `shown()`
+
+`review-round1.md`. Two bugs and three fragile items, all but one from the first remedy for #38.
+
+| finding | verdict | what was done |
+|---|---|---|
+| With the table tag given a `display`, paged.js writes the heading's rule on the table; where the table tag is first past a page's end the overflow starts at the heading, `tableAt()` finds no table, and `kept()` and `moved()` return nothing. A table a report keeps whole, after a heading, ended the PDF. | Real. Read in `findOverflow()`: an element past the end with `data-previous-break-after="avoid"` starts the overflow at the node before it. | `shown()` removed. `unskipped()`, in `afterParsed`, takes the misplaced rule off the element after the table instead, and the table stays set aside, so every overflow starts where it did at 464956b. |
+| The same route at chef's defaults: a heading with less room below it than the caption needs kept the chapter's page number in the table of contents, and a nested outer heading stayed behind. | Real, and reproduced: with the first remedy put back, the new test reads 0 pages between the two contents numbers where 1 is right. | The same change, and a print test at a 635 px spacer (61 px below the marker; the state holds from 45 to 76). |
+| `display: table` inline overrode a report's `display: none` on the table tag. | Real; gone with `shown()`. | Nothing sets a `display` now. |
+| Four statements the code no longer supported (two comments on what paged.js marks, the first-row test's comment, the plan's order of the two steps). | Real. | The two comments are true again with the table set aside; the test comment and the plan line are corrected. |
+| "476 to 557 pages in 30 to 40 s" is an earlier run than the committed CSV; the plan still proved #66 by "row 5 marked". | Real. | Both files now quote the committed run (465 and 447 pages in 32 s); the plan's proof line is corrected. |
+
+Each step disabled in turn, 18:29 to 18:40 UTC, in a copy of the repo, six tests under each:
+
+| test | first remedy put back | no `unskipped()` | no table-alone in `moved()` | no `kept()` | as it stands |
+|---|---|---|---|---|---|
+| a row that fits its page alone, and not beside a later row's long word, keeps the page | pass | pass | pass | **error**: timeout at 120 s | pass |
+| a first row that fits its page only without the row after it keeps the page | pass | pass | pass | **fail**: the PDF ends at the table | pass |
+| a table whose headings open the page moves alone, and keeps its caption | pass | pass | **fail**: no caption | pass | pass |
+| a table right after its chapter's heading prints once, with its caption | pass | pass | pass | **fail**: row 1 on the page after the heading's | pass |
+| a table after a heading, whose next paragraph starts a page, prints once | pass | **fail**: 2 captions, 3 ids twice | pass | pass | pass |
+| a heading with no room for the caption below it moves with the table, and the contents name its page | **fail**: the contents give the heading the chapter's page | pass | pass | pass | pass |
+
+`results_page_layout.csv` was run again on the handler as it stands (18:40 to 18:47 UTC): all 22
+cases lay out, and every chef case prints one caption, each id once, on consecutive pages.

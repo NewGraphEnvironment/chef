@@ -1395,10 +1395,10 @@ test_that("a row that fits its page alone, and not beside a later row's long wor
   expect_row_keeps_page(late_tab(600), 5L)
 })
 
-# The same on a table's first row: it does not fit below the chapter's heading and sentence, so
-# the table moves whole to the next page (#34), where row 1 starts the page below the caption and
-# header and row 2's word narrows its column. paged.js then made the break the page began at, and
-# ended the PDF there.
+# The same on a table's first row, below the chapter's heading, a sentence, the caption and the
+# header: row 1 fits there alone, and row 2's word narrows its column. Without this step the table
+# moved whole to the next page (#34), where the same happened with nothing before the table:
+# paged.js made the break the page began at, and ended the PDF there.
 test_that("a first row that fits its page only without the row after it keeps the page", {
   skip_without_print()
   expect_row_keeps_page(late_tab(400, at = 1L), 1L)
@@ -1686,6 +1686,43 @@ test_that("a heading that moves with the table keeps its page in the contents an
   expect_match(txt[heading], "Table [0-9]+(\\.[0-9]+)?: PSCIS")
 })
 
+# The same with less room below the heading than the caption needs, so the table tag itself is the
+# first thing past the page's end, and no part of the table is on the page. The first remedy for
+# #38 gave the table tag a `display`; paged.js then wrote the heading's rule on the table, started
+# this overflow at the heading, and chf_kable.js, finding no table at the overflow's start, did
+# nothing: the heading's section stayed behind, and the contents gave the heading the page before
+# its own (code-check round 1). The fixtures above leave room for the caption and cannot reach it.
+test_that("a heading with no room for the caption below it moves with the table, and the contents name its page", {
+  skip_without_print()
+  tab <- low_tab()
+  pdf <- render_chf_kable(tab, "paged", toc = TRUE,
+                          before = c("<div style=\"height: 635px;\"></div>", "", "Spacermarker.", "",
+                                     "## Crossingsheading", ""))
+  words <- pdftools::pdf_data(pdf)
+  top <- 30 / 25.4 * 72
+  bottom <- 792 - top
+  body_pages <- function(w) which(vapply(words, function(x) any(x$text == w & x$y > top & x$y < bottom), TRUE))
+  toc_page <- body_pages("Results")[1]
+  toc_number <- function(w) {
+    x <- words[[toc_page]]
+    line <- x[abs(x$y - x$y[x$text == w][1]) < 2, ]
+    as.integer(utils::tail(line$text[grepl("^[0-9]+$", line$text)], 1))
+  }
+  # The fixture reached the case: below the marker, in px, room for the heading (about 45 px) and
+  # not for the caption below it as well (about 76 px); measured at 61 px.
+  mk_page <- body_pages("Spacermarker.")
+  mk <- words[[mk_page]]
+  mk <- mk[mk$text == "Spacermarker.", ]
+  room <- (bottom - (mk$y + mk$height)) * 4 / 3
+  if (!(room > 48 && room < 73)) {
+    fail(sprintf("fixture did not reach the case: %.0f px below the marker, need 48 to 73", room))
+  }
+  heading <- setdiff(body_pages("Crossingsheading"), toc_page)
+  expect_identical(heading, mk_page + 1L)
+  expect_identical(ids_printed(pdf, tab)$pages[1], mk_page + 1L)
+  expect_identical(toc_number("Crossingsheading") - toc_number("Results"), heading - body_pages("lists"))
+})
+
 # A section's heading moves with a subsection that opens straight below it, and both with the
 # table: the heading steps and the section steps alternate (code-check round 4, where the outer
 # heading was left alone at the foot of the page).
@@ -1785,7 +1822,8 @@ test_that("a table right after its chapter's heading prints once, with its capti
 # after it. Here that paragraph is the first thing past the end of the table's second page:
 # paged.js kept it with the table, by starting the next page at the table's start, which left that
 # page blank and printed the caption and rows 1 to 3 again (probe_page_layout.R, h2_plain_styled:
-# no chef in the page). chf_kable.js gives the table tag a display, so the heading is kept with it.
+# no chef in the page). chf_kable.js takes the heading's rule off the paragraph once paged.js has
+# written it.
 test_that("a table after a heading, whose next paragraph starts a page, prints once", {
   skip_without_print()
   tab <- low_tab()
