@@ -16,7 +16,7 @@ Measured at planning (2026-11-25):
 - Issues and PRs #70 to #73: the only private-repo match is the R&D tracking cross-reference, which is exempt. Commit messages since PR #69 contain no host names or local paths.
 - Pages serves `gh-pages` at `/`. The repo is private.
 - `/gh-pr-merge` now takes `first-release=<X.Y.Z>`. On a never-tagged R package it turns the development heading into the release heading, writes the version, tags it and makes the GitHub release. So the old plan's release cut by hand, needed because `/gh-pr-merge` would have cut nothing, is superseded.
-- The `in-flight` claim on #68 pointed at PR #69's branch, which has been deleted. `/planning-init` released that stranded label. The claim comment is still there.
+- The `in-flight` claim on #68 pointed at PR #69's branch, which has been deleted. `/planning-init` released that stranded label, and Phase 1 deleted the claim comment.
 
 ## Decided at the gate
 
@@ -31,33 +31,33 @@ The owner approved this plan at the plan gate on 2026-11-25. At the branch, the 
 ## Phase 1: Release branch
 
 - [x] Delete the stranded in-flight comment on #68 (comment 7093808457; owner's decision 2)
-- [x] `NEWS.md`: under the development heading, replace the 11 bullets with one line saying what chef does for the reader (one definition of a table, served to the paged PDF, the web book and Shiny)
+- [x] `NEWS.md`: under the development heading, replace the 11 bullets with one line saying what chef does for the reader (one definition of a table, served to the paged PDF, the web book and Shiny). Plan review G1: shortened to one sentence, which is also the PR's first Summary bullet word for word, since `/gh-pr-merge` step 7 adds the PR's line under the promoted heading
 - [x] `devtools::build_readme()`: the example runs, and the install line and the links to the site's home, Reference and Get started pages hold. Commit `README.md` only if it changes
 - [x] Re-run `private_refs.sh . origin/main HEAD` on the branch: adds 0 (this plan's own files included)
 
 ## Phase 2: Check, then the PR into `main`
 
-- [ ] `devtools::test()` passes; `devtools::check()` gives 0 errors and 0 warnings (any notes are reported); `pkgdown::check_pkgdown()` is clean
+- [x] `devtools::test()` passes; `devtools::check()` gives 0 errors and 0 warnings (any notes are reported); `pkgdown::check_pkgdown()` is clean
 - [ ] `/code-check branch` (NEWS and the plan's files)
-- [ ] `/planning-archive`; then `/gh-pr-push` with base `main`, whose body carries the R&D tracking cross-reference and asks to close nothing by keyword
+- [ ] `/planning-archive`; then `/gh-pr-push` steps 1 to 6b as written (their `scaffold` base is right for the delta scan and the owed list); `bash <soul>/skills/_shared/push_refs_check.sh main` over the whole release; then write the body and open the PR by hand with `gh pr create --base main`, never step 7's block, which opens it into `scaffold`. The body carries the R&D tracking cross-reference, closes nothing by keyword, and its first Summary bullet is the NEWS line. Skip step 9's review copy: against `main` every vignette reads as new (plan review O1, O2, O3)
 - [ ] R CMD check is green on the PR
 
 ## Owed at the end (reported, done after merge)
 
-- [ ] The owner runs `/gh-pr-merge <PR> first-release=0.1.0`: a merge commit, `# chef 0.1.0`, `Version: 0.1.0`, the tag `v0.1.0`, and a GitHub release. At step 3b, any PDF hits are accepted as noise (owner's decision 3)
-- [ ] After the merge: R CMD check and the pkgdown deploy from `main` are green, the `gh-pages` deploy commit names the merge sha, and the site's home page serves the new install line
+- [ ] The owner runs `/gh-pr-merge <PR> first-release=0.1.0`: a merge commit, `# chef 0.1.0`, `Version: 0.1.0` and a `Date:` line, the tag `v0.1.0`, and a GitHub release. At step 7 the one NEWS line already stands: promote the heading and add no second bullet; leave the old version string where step 7's search finds it in `CLAUDE.md`, `research/`, `planning/archive/` and `vignettes/figures/paged-provenance.dcf` (historical). The branch holds 362 commits, past the REST API's 250, so steps 2, 3b and 9c stop to read `git log origin/main..<head>` instead: at planning its only closing keyword named issue 1, already closed, and no subject was breaking. PDF hits at step 3b, if any, are noise (owner's decision 3; `private_refs.sh` now skips PDFs) (plan review G1 to G3, A3, AC2)
+- [ ] After the merge: R CMD check and the pkgdown deploy from `main` are green, the `gh-pages` deploy commit names the `v0.1.0` sha (`git rev-list -n1 v0.1.0`; the merge sha's own run may be cancelled as superseded), and the site's home page reads 0.1.0 (plan review AC1)
 - [ ] Delete `scaffold` once `gh pr list --base scaffold` is empty and no worktree holds a branch cut from it
 - [ ] Scan commit messages over `origin/main` for private references (two old commits are known to name the conventions repo). List the hits for the owner; rewrite none (owner's decision 1)
-- [ ] The flip, in order: on `main`, run `/claude-md-init --public-clean` and reword the project section for after the release (Status, pkgdown, Branches), push, and check; then the owner runs `gh repo edit --visibility public`; then the owner deletes the old revisions listed in private memory; then close #68 by hand
+- [ ] The flip, in order: on `main`, run `/claude-md-init --public-clean` and reword the project section for after the release (Status, pkgdown, Branches), one housekeeping commit touching `CLAUDE.md` and `.claude/` only, pushed straight to `main` with `[skip ci]` and checked; then the owner runs `gh repo edit --visibility public`; then the owner deletes the old revisions listed in private memory; then tick #68's checklist and mark #68 done by hand (plan review B1, G5, A4)
 - [ ] Open backlog move 4 (#56, forwarders in fpr and staticimports) in `planning/backlog.md` once chef is public
-- [ ] Ecosystem registry: chef's row already exists. `showcase`, `paragraph` and `readme` are the owner's PR, if wanted
+- [ ] Ecosystem registry: chef's row already exists, and the registry reads visibility at render time, so its README is re-rendered after the flip to show chef public; `showcase`, `paragraph` and `readme` ride in the same owner's PR, if wanted (plan review G4)
 
 ## Validation
 
-- [ ] Tests pass
+- [x] Tests pass
 - [ ] `/code-check` clean (once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
-How each change is proved: the comment deletion by listing #68's comments (empty); NEWS by reading `NEWS.md` and the built site's news page; the README by `build_readme()` running the example; the public scan by `private_refs.sh` adding 0; the package by `devtools::check()` and R CMD check on the PR; the release, after the merge, by `gh release view v0.1.0`, `git ls-remote --tags origin` and `DESCRIPTION` on `main`.
+How each change is proved: the comment deletion by listing #68's comments (empty); NEWS by reading `NEWS.md` and the built site's news page; the README by `build_readme()` running the example; the public scan by `private_refs.sh` adding 0; the package by `devtools::check()` and R CMD check on the PR; the release, after the merge, by `gh release view v0.1.0`, `git ls-remote --tags origin` and `DESCRIPTION` on `main` (`Version: 0.1.0` and a `Date:` line).
 
