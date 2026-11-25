@@ -1,7 +1,10 @@
 /* chef: keep each row of a chf_kable() table on one page in the paged PDF. A row split
-   across a page break loses cells (research/table-engine.md in the source repository). A first
+   across a page break loses cells (research/table-pdf-page-breaks.md in the source repository). A first
    row kept whole that misses its page would leave the caption behind, where pagedown hides it;
-   chf_kable.js, in the same dependency, moves such a table whole to the next page. */
+   chf_kable.js, in the same dependency, moves such a table whole to the next page. A row kept
+   whole that fits its page only without the rows after it would leave with its tbody, and
+   paged.js would start the table again or end the PDF; chf_kable.js gives it the page to itself
+   where the table is resumed from an earlier page or opens its page (#66). */
 .chf-kable tr {
   break-inside: avoid;
 }
@@ -9,7 +12,7 @@
 /* chef: a table chf_kable() found too wide for the paged PDF's text block, where it can hang
    the print. Any word may break, so the table fits the page, and chf_kable() gives each cell a
    min-width of its own (2.5 em, or the col_width_min asked for), so no column narrows to a letter
-   on a page of a few long rows (#50, research/table-engine.md). */
+   on a page of a few long rows (#50, research/table-pdf-sizing.md). */
 .chf-kable-wrap th,
 .chf-kable-wrap td {
   overflow-wrap: anywhere;
@@ -17,7 +20,7 @@
 
 /* chef: a row chf_kable() found too tall for one page of the paged PDF, where keeping it whole
    hangs the print. It starts a new page and may break across pages: a row that breaks below other
-   rows loses its first part, one that starts a page does not (research/table-engine.md). */
+   rows loses its first part, one that starts a page does not (research/table-pdf-page-breaks.md). */
 .chf-kable tr.chf-kable-split {
   break-before: page;
   break-inside: auto;

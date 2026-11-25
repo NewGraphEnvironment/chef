@@ -291,8 +291,10 @@ Each limit is described in full in
   is marked then. That warning comes from
   [`pagedown::chrome_print()`](https://rdrr.io/pkg/pagedown/man/chrome_print.html),
   in the build’s output, not in the document.
-- A row that prints much taller beside the rows it shares its page with
-  than laid out alone can still go unmarked.
+- A row that fits a page only without the rows after it, because one of
+  them narrows its column, gets the page to itself.
+- Headings that open a page above a table whose first row does not fit
+  below them stay there, and the table starts the next page.
 - A chunk with `cache = TRUE` read back from the cache brings no
   stylesheet or script, so its rows can split again.
 

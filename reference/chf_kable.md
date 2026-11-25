@@ -126,10 +126,11 @@ the table fits. Ids, names and roads still break mid-word, so fewer
 columns or smaller type are the fix. In chef's tests a header too wide
 for the page hung
 [`pagedown::chrome_print()`](https://rdrr.io/pkg/pagedown/man/chrome_print.html),
-and a row too wide printed past the margin (`research/table-engine.md`
-in the source repository). The text block is 589 px wide, a letter page
-with 30 mm margins; a report on another page sets its width once, in px,
-with `options(chef.width_paged = )`.
+and a row too wide printed past the margin
+(`research/table-pdf-sizing.md` in the source repository). The text
+block is 589 px wide, a letter page with 30 mm margins; a report on
+another page sets its width once, in px, with
+`options(chef.width_paged = )`.
 
 **A row too tall for the page.** A row that cannot fit on one page
 cannot be kept whole: in chef's tests such a row hung
@@ -239,11 +240,18 @@ Limits:
   `"markdown"`, which takes it, or piping the table into
   `kableExtra::kable_styling(font_size = )`, which writes kableExtra's
   16 px caption back. The browser's check marks such a row when the PDF
-  prints. Neither allows for a row that comes out taller beside the rows
-  it shares its page with by more than three lines, as when a later
-  row's long word widens another column; kept whole, such a row can
-  still hang the print
+  prints. Both measure a row laid out alone with the header. Beside the
+  rows on its page a row can come out taller, as when a later row's long
+  word widens another column. Where that leaves the row fitting a page
+  only without the rows after it, it gets the page to itself, whole, and
+  they start the next; in a table with no header row it breaks across
+  two pages instead
   ([chef#66](https://github.com/NewGraphEnvironment/chef/issues/66)).
+
+- Headings right before a table are kept with it, except where they open
+  the page and the table's first row does not fit below them: the table
+  then starts the next page without them, so its caption prints
+  ([chef#38](https://github.com/NewGraphEnvironment/chef/issues/38)).
 
 - In a book whose `index.Rmd` lists
   [`bookdown::gitbook`](https://pkgs.rstudio.com/bookdown/reference/gitbook.html)

@@ -64,7 +64,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Get started with chef</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/NewGraphEnvironment/chef/blob/scaffold/vignettes/chef.Rmd" class="external-link"><code>vignettes/chef.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/NewGraphEnvironment/chef/blob/main/vignettes/chef.Rmd" class="external-link"><code>vignettes/chef.Rmd</code></a></small>
       <div class="d-none name"><code>chef.Rmd</code></div>
     </div>
 
@@ -5270,8 +5270,10 @@ the report’s own fonts, stylesheets and page, and what the estimate
 missed is marked then. That warning comes from
 <code><a href="https://rdrr.io/pkg/pagedown/man/chrome_print.html" class="external-link">pagedown::chrome_print()</a></code>, in the build’s output, not in the
 document.</li>
-<li>A row that prints much taller beside the rows it shares its page
-with than laid out alone can still go unmarked.</li>
+<li>A row that fits a page only without the rows after it, because one
+of them narrows its column, gets the page to itself.</li>
+<li>Headings that open a page above a table whose first row does not fit
+below them stay there, and the table starts the next page.</li>
 <li>A chunk with <code>cache = TRUE</code> read back from the cache
 brings no stylesheet or script, so its rows can split again.</li>
 </ul>

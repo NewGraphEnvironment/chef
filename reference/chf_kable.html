@@ -33,7 +33,7 @@ does now. Three choices those calls make by hand are defaults here:"><meta prope
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>A table for the paged PDF and the web book</h1>
-      <small class="dont-index">Source: <a href="https://github.com/NewGraphEnvironment/chef/blob/scaffold/R/chf_kable.R" class="external-link"><code>R/chf_kable.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/NewGraphEnvironment/chef/blob/main/R/chf_kable.R" class="external-link"><code>R/chf_kable.R</code></a></small>
       <div class="d-none name"><code>chf_kable.Rd</code></div>
     </div>
 
@@ -145,7 +145,7 @@ keeps that minimum instead, and with too many columns for 2.5 em the minimum nar
 table fits. Ids, names and roads still break mid-word, so fewer columns or smaller type
 are the fix. In chef's tests a header too wide for the page hung
 <code><a href="https://rdrr.io/pkg/pagedown/man/chrome_print.html" class="external-link">pagedown::chrome_print()</a></code>, and a row too wide printed past the margin
-(<code>research/table-engine.md</code> in the source repository).
+(<code>research/table-pdf-sizing.md</code> in the source repository).
 The text block is 589 px wide, a letter page with 30 mm margins; a report on another page
 sets its width once, in px, with <code>options(chef.width_paged = )</code>.</p>
 <p><strong>A row too tall for the page.</strong> A row that cannot fit on one page cannot be kept whole: in
@@ -220,10 +220,16 @@ that sets a taller line height on the table's cells, or a larger caption, can se
 tall for the page go unmarked at knit time, as can a taller line height on the body for a
 table passed <code>format = "pipe"</code> or <code>"markdown"</code>, which takes it, or piping the table into
 <code>kableExtra::kable_styling(font_size = )</code>, which writes kableExtra's 16 px caption back. The
-browser's check marks such a row when the PDF prints. Neither allows for a row that comes out
-taller beside the rows it shares its page with by more than three lines, as when a later row's
-long word widens another column; kept whole, such a row can still hang the print
+browser's check marks such a row when the PDF prints. Both measure a row laid out alone with
+the header. Beside the rows on its page a row can come out taller, as when a later row's long
+word widens another column. Where that leaves the row fitting a page only without the rows
+after it, it gets the page to itself, whole, and they start the next; in a table with no
+header row it breaks across two pages instead
 (<a href="https://github.com/NewGraphEnvironment/chef/issues/66" class="external-link">chef#66</a>).</p></li>
+<li><p>Headings right before a table are kept with it, except where they open the page and the
+table's first row does not fit below them: the table then starts the next page without them,
+so its caption prints
+(<a href="https://github.com/NewGraphEnvironment/chef/issues/38" class="external-link">chef#38</a>).</p></li>
 <li><p>In a book whose <code>index.Rmd</code> lists <code><a href="https://pkgs.rstudio.com/bookdown/reference/gitbook.html" class="external-link">bookdown::gitbook</a></code> first, kableExtra adds its Bootstrap
 table stylesheet to the paged PDF. chef's stylesheet sets the cell and caption padding the
 estimate assumes above Bootstrap's
