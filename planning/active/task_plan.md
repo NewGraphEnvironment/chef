@@ -38,7 +38,7 @@ The owner approved this plan at the plan gate on 2026-11-25. At the branch, the 
 ## Phase 2: Check, then the PR into `main`
 
 - [x] `devtools::test()` passes; `devtools::check()` gives 0 errors and 0 warnings (any notes are reported); `pkgdown::check_pkgdown()` is clean
-- [ ] `/code-check branch` (NEWS and the plan's files)
+- [x] `/code-check branch` (NEWS and the plan's files)
 - [ ] `/planning-archive` into `planning/archive/2026-11-issue-68-release-v0-1-0/`, never the first plan's `2026-11-issue-68-going-public/`, where `git mv` would nest this one and its README would overwrite that outcome record (code-check round 1); then `/gh-pr-push` steps 1 to 6b as written (their `scaffold` base is right for the delta scan and the owed list); the shared `push_refs_check.sh` with base `main` over the whole release, reading any word it leaves to a human; then write the body and open the PR by hand with `gh pr create --base main`, never step 7's block, which opens it into `scaffold`. The body carries the R&D tracking cross-reference, closes nothing by keyword, and its first Summary bullet is the NEWS line. Skip step 9's review copy: against `main` every vignette reads as new (plan review O1, O2, O3)
 - [ ] R CMD check is green on the PR
 
@@ -55,7 +55,7 @@ The owner approved this plan at the plan gate on 2026-11-25. At the branch, the 
 ## Validation
 
 - [x] Tests pass
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
