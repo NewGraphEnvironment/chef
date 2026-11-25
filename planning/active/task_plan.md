@@ -18,9 +18,9 @@ reading a log of runs. One phase per batch, one PR into `scaffold`. Move 6 (#70)
 - Keep every evidence pointer; drop run narration, "Revised" notes and per-run tables the archives hold.
 
 ## Phase 1: Inventory
-- [ ] List every finding in the current file (heading, claim, number, quantifier, producer) in `findings.md`, each with a destination file or "dropped: held in <archive README>"
-- [ ] Check each surviving number and each `every`/`all`/`only`/`never` against its `results_*.csv` or archive README
-- [ ] Re-read `R/chf_kable.R` and `inst/chf_kable/chf_kable.js` for the shipped behaviour the files must state
+- [x] List every finding in the current file (heading, claim, number, quantifier, producer) in `findings.md`, each with a destination file or "dropped: held in <archive README>"
+- [x] Check each surviving number and each `every`/`all`/`only`/`never` against its `results_*.csv` or archive README
+- [x] Re-read `R/chf_kable.R` and `inst/chf_kable/chf_kable.js` for the shipped behaviour the files must state
 
 ## Phase 2: Write the topic files (one commit each)
 - [ ] `research/table-paged-print.md`
