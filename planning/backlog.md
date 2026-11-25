@@ -28,7 +28,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [ ] 4 | #56 | 4: forwarders once public (2 issues) | **waiting** on chef going public (#68), so fpr and staticimports users can install it | C | — | sonnet |
 | - [x] 5 | #63 | 5, 6: captions on any page, test data licence line (3 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/65 | A | 2 | sonnet |
 | - [x] 6 | #70 | 7: how paged.js lays a table out across a page (2 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/72 | A | — | fable then opus |
-| - [ ] 7 | #71 | 8: consolidate the table-engine research (1 issue) | open | A | 6 | sonnet |
+| - [x] 7 | #71 | 8: consolidate the table-engine research (1 issue) | done: https://github.com/NewGraphEnvironment/chef/pull/73 | A | 6 | sonnet |
 
 No tracks.
 
@@ -103,7 +103,7 @@ No tracks.
 
 ### 8. Consolidate the table-engine research
 
-- [ ] Carried by move 7, #71
+- [x] Carried by move 7, #71 (merged in https://github.com/NewGraphEnvironment/chef/pull/73)
 
 **Touches:** `research/table-engine.md`, `research/README.md`
 
