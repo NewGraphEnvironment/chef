@@ -1,6 +1,6 @@
 # Does the rule that keeps rows whole survive a row taller than a page (chef#7)?
 #
-# research/table-engine.md "Limits" named this as a risk for the rule chf_kable() ships.
+# research/table-pdf-page-breaks.md, "A row taller than a page", records this risk for the rule chf_kable() ships.
 # Twenty rows of the test table, the way chf_kable() prints them (HTML kable with the
 # chf-kable class, kableExtra at 9 px, full width, column names lower-cased with spaces
 # as a report prints them), with row 5's comment replaced by the table's longest comment

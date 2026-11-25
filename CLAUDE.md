@@ -19,7 +19,7 @@ a tool package is a subject of cross-repo conversation, not a participant.
 in its old home that warns once and calls the new function.
 
 **The engine is kableExtra for print, DT for the web and Shiny** (#1,
-[`research/table-engine.md`](research/table-engine.md)). kableExtra was the only engine that
+[`research/table-engine.md`](research/table-engine.md); the rest of the table research is indexed in [`research/README.md`](research/README.md)). kableExtra was the only engine that
 printed a long, wide table in the pagedown PDF with every row, readable cells and a numbered
 caption. gt stopped after one or two pages of rows, and flextable hung or lost its caption
 number. In print chef never adds a scroll box (it clips the table to its first rows), keeps
