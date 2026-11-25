@@ -25,7 +25,7 @@ reading a log of runs. One phase per batch, one PR into `scaffold`. Move 6 (#70)
 ## Phase 2: Write the topic files (one commit each)
 - [ ] `research/table-paged-print.md`
 - [x] `research/table-browser-fit.md`
-- [ ] `research/table-quarto-typst.md`
+- [x] `research/table-quarto-typst.md`
 - [ ] `research/table-engine.md` rewritten in place
 - [ ] Each opens with `**Verified:** · **Issues:** · **Produced by:**`
 
