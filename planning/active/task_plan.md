@@ -39,11 +39,11 @@ reading a log of runs. One phase per batch, one PR into `scaffold`. Move 6 (#70)
 - [x] `planning/archive/**` untouched
 
 ## Phase 4: Verify, review, archive
-- [ ] `research_check.sh`: every `research/*.md` is `OK`
-- [ ] Every link, anchor and cited path resolves
-- [ ] Inventory has no unassigned finding; 10 numbers spot-checked against their CSV
-- [ ] `devtools::document()` clean, tests unchanged, lintr on changed R files, `pkgdown::check_pkgdown()`
-- [ ] Public-repo scrub of the new files
+- [x] `research_check.sh`: every `research/*.md` is `OK`
+- [x] Every link, anchor and cited path resolves
+- [x] Inventory has no unassigned finding; 10 numbers spot-checked against their CSV
+- [x] `devtools::document()` clean (only the two `.Rd` files moved), the R and test edits are comments and parse, `pkgdown::check_pkgdown()` clean; the test suite was not run: no code line changed
+- [x] Public-repo scrub of the new files
 - [ ] `/code-check branch`, `/planning-archive`, `/gh-pr-push` into `scaffold`
 
 ## Owed at the end (reported, done after merge)
