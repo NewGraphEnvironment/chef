@@ -56,8 +56,8 @@ The owner approved this plan at the plan gate on 2026-11-25. At the branch, the 
 
 - [x] Tests pass
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved: the comment deletion by listing #68's comments (empty); NEWS by reading `NEWS.md` and the built site's news page; the README by `build_readme()` running the example; the public scan by `private_refs.sh` adding 0, with its left-to-human line read; the package by `devtools::check()` and R CMD check on the PR; the release, after the merge, by `gh release view v0.1.0`, `git ls-remote --tags origin` and `DESCRIPTION` on `main` (`Version: 0.1.0` and a `Date:` line).
 
