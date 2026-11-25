@@ -1136,7 +1136,7 @@ test_that("each lifted piece of a caption wraps at its longest word", {
 })
 
 # The guard #7 asks for: count every row in the printed PDF. The CSS is not the proof,
-# since paged.js dropped a row under the same rule in flextable (research/table-engine.md).
+# since paged.js dropped a row under the same rule in flextable (research/table-paged-breaks.md).
 test_that("the 120-row table prints to the paged PDF with every row and a numbered caption", {
   skip_without_print()
   tab <- read_pscis()
