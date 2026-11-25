@@ -30,10 +30,10 @@ The owner approved this plan at the plan gate on 2026-11-25. At the branch, the 
 
 ## Phase 1: Release branch
 
-- [ ] Delete the stranded in-flight comment on #68 (comment 7093808457; owner's decision 2)
-- [ ] `NEWS.md`: under the development heading, replace the 11 bullets with one line saying what chef does for the reader (one definition of a table, served to the paged PDF, the web book and Shiny)
-- [ ] `devtools::build_readme()`: the example runs, and the install line and the links to the site's home, Reference and Get started pages hold. Commit `README.md` only if it changes
-- [ ] Re-run `private_refs.sh . origin/main HEAD` on the branch: adds 0 (this plan's own files included)
+- [x] Delete the stranded in-flight comment on #68 (comment 7093808457; owner's decision 2)
+- [x] `NEWS.md`: under the development heading, replace the 11 bullets with one line saying what chef does for the reader (one definition of a table, served to the paged PDF, the web book and Shiny)
+- [x] `devtools::build_readme()`: the example runs, and the install line and the links to the site's home, Reference and Get started pages hold. Commit `README.md` only if it changes
+- [x] Re-run `private_refs.sh . origin/main HEAD` on the branch: adds 0 (this plan's own files included)
 
 ## Phase 2: Check, then the PR into `main`
 
