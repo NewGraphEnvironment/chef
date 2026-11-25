@@ -17,3 +17,4 @@
 - `pkgdown::check_pkgdown()` clean; `devtools::check()` 0 errors, 0 warnings, 1 note (future file timestamps: unable to verify current time); tests ran inside it
 - Plan review folded (`review-plan.md`): NEWS shortened to one sentence to match the PR's Summary line; the PR opens by hand into `main`; owed items reworded (no closing keyword), deploy acceptance moved to the `v0.1.0` sha
 - Next: `/code-check branch`, `/planning-archive`, the PR
+- `/code-check branch` round 1: two findings, both fixed: a command path named the private conventions repo (the scan lists such a name only as left to a human), and the archive slug is now named, so it cannot nest in the first plan's archive
