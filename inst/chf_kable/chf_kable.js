@@ -6,7 +6,7 @@
 // break put there the same way is left). Second, while paged.js
 // finds where a page overflows: a table
 // whose first row does not fit below its caption and
-// header moves whole to the next page, caption included (chef#34, research/table-engine.md in the
+// header moves whole to the next page, caption included (chef#34, research/table-paged-breaks.md in the
 // source repository). Rows are kept whole (chf_kable.css), so such a row would move to the next
 // page alone, and pagedown's RepeatingTableHeadersHandler hides the part left behind, which holds
 // only the caption and header. This handler runs when paged.js finds where the page overflows: if
@@ -175,7 +175,7 @@
   // each chf_kable() table out in the browser, under the document's own stylesheets and fonts,
   // against the `@page` text block, and adds what the estimate left out, with a warning naming the
   // table. It never removes a class R set; where R's floors still do not fit, it narrows them.
-  // What it measures is what chf_kable() estimates (research/table-engine.md in the source
+  // What it measures is what chf_kable() estimates (research/table-paged-size.md in the source
   // repository): the header with each body row at its narrowest, since paged.js lays a long table
   // out a page at a time; then, after any wrap, the header with each row at the text block's width,
   // the first row with its caption. A row prints beside the other rows on its page, where it can
