@@ -1,0 +1,29 @@
+# Code check, round 2: branch diff against origin/scaffold (#54), HEAD 34afd62
+
+## Checklist read
+
+- **code-check.md**: read the prose of all 14 H3s under `## Mechanisms`, skipping table rows and evidence blocks: "A guard that fails toward pass", "A fixture that cannot reach the failure mode", "A proxy is not the property", "Verification that reads its own output", "A guard's scope, escape hatches, and remedies", "A fix lands in one of two callers that share a harness", "Restore the bug and prove the guard fires", "A shared working tree, and what generators leave in it", "A wrapper's exit is not the work", "Zero-length, empty, and unset are three different things", "The probe is broken before the world is", "Written data outlives the fix", "Serialization loses meaning silently", "One fact derived twice". Not read: the other 29 headings (Rules that stand alone, Security, Spreadsheets and PDFs). Their index lines name nothing this diff uses.
+- **code-check-r.md**: read in full: "`\<` and `\>` are word boundaries in R's default regex, not escaped `<` and `>`" (including its `perl = TRUE` `.` paragraph), "`sub()` takes one replacement, not one per element", "`paste()` with a zero-length argument returns length ONE, not zero", "`strsplit()` drops a trailing empty field, so a trailing separator vanishes", "One very long table cell hangs paged.js, and it presents as a Chrome timeout", "`$` on a list partial-matches, so a longer sibling key answers for a missing one", "A library call that dispatches on a global option is not a pure function", "`vapply(..., USE.NAMES = FALSE)` strips ALL dimnames, row names included", "A `for` loop that builds `aes()` captures the loop variable lazily", "testthat 3e `expect_message()` returns the condition, not the expression's value", "A `pkg::` call in a test passes `devtools::test()` and fails `R CMD check` if `pkg` is undeclared". About 117 others not read. For the last of these I ran `tools:::.check_packages_used_in_tests(".", testdir = "tests/testthat")` on HEAD, and it printed nothing.
+- **code-check-shell.md**: no sections read (0 of about 110). The diff has no shell.
+- **code-check-spatial.md**: no sections read (0 of about 140). The diff has no spatial code.
+
+## Clean
+
+No issues found.
+
+## The round-1 fix (34afd62)
+
+- The pattern `(?is)(\sstyle\s*=\s*)(["'])(.*?)\2` now matches a style attribute that is written in capitals or runs over several lines. It is spliced in by `regexec()` positions and `paste0()`, not by a replacement string, so a backslash or `&` in `width_min` is never read as a backreference. The unit test (`odd`) and the end-to-end `multi` case, compared against `column_spec()` through `xml2::read_html()`, both cover the change.
+- `width_min = NULL` now writes no min-width, as `column_spec()` does, and a test pins it.
+- The unused `cls` argument is gone. No caller passed it (grep across R/, tests/ and research/).
+
+## Probed (in a detached worktree, since removed) and not raised
+
+- **Unquoted style (`<td style=color:red>`)**: given raw HTML, `chf_style_cells()` adds a second style attribute. Through `chf_kable()` this cannot happen: `kable_styling()` re-serialises the HTML through xml2 first, so attribute values arrive double-quoted and attribute names lower case. The result is byte-identical to `column_spec()`'s output, `style="color:redmin-width: 1.0in; "`. kableExtra also concatenates with no separator, so chef matching it is not a regression. The same re-serialisation makes the round-1 capitals case reachable only through a direct call. The multi-line case was the one that reached production.
+- **`>` inside an attribute value under `escape = FALSE`**: xml2 writes it as `&gt;`, so the walker's `[^>]*` tag match is not cut short. Probed, and the min-width landed correctly.
+- **A `<td>` inside an HTML comment in a cell under `escape = FALSE`** (`y<!-- <td> -->`): the walker counts the commented tag as a column. The comment takes the min-width and the real cell in that row goes without it. `column_spec()` (xml2) would style the real cell. This needs a caller to write an HTML comment that contains a cell tag inside a cell. I judged it too contrived to count as a real failure.
+- **`col_width_min` with `width_min = NULL` in a table marked too wide**: those columns' body cells get neither the caller's minimum (there is none) nor chef's floor, so they can still narrow to a letter. The width model agrees (`cwm_px` is NA). This is the same shape as the accepted percent `width_min` case, for an input that asks for a minimum and gives none.
+- **Floor arithmetic**: `chf_width_need()` is monotone in `floor_px`, so the bisection in `chf_kable_floor()` is sound. The value is rounded down before writing, so the written floor still fits. Where even 0 does not fit, the floor is 0 and the table behaves as it did before #50. `sprintf("%.2f")` ignores OutDec.
+- **Model against HTML**: the walker, `chf_kable_cells()`, `chf_kable_ncol()` and `chf_kable_min_widths()` all count a column by its element position. Header cells of `col_width_min` columns get the floor and their body cells do not, and the model (`nb <- setdiff(b, m$cwm)`) does the same. `chf_kable_height()` reads each cell's last `min-width` from its style, so the estimate is of the HTML as marked.
+- **Wrap detection by `grepl("chf-kable-wrap", ...)` in `chf_kable_height()`**: this would also fire on cell text that contains that string. The only effect is on the height estimate, and only for a table that documents chef's own class names. Not raised.
+- **Tests**: no `info =` reaches `expect_gt`/`expect_lt`/`expect_lte`. The `local_mocked_bindings(chf_output = function() out)` inside the loop is called within the same iteration, so the lazy capture is correct. Every package the tests reach with `::` is declared.

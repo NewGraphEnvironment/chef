@@ -1,0 +1,88 @@
+---
+title: "Table engine test"
+params:
+  path: "kable_md"
+  truncate: 0
+  font_pt: 9
+  ncol: 0
+  breakable: false
+  rowkeep: false
+format:
+  typst:
+    papersize: us-letter
+    margin:
+      x: 30mm
+      y: 30mm
+    fontsize: 10pt
+    section-numbering: "1.1"
+  html:
+    embed-resources: true
+    number-sections: true
+crossref:
+  chapters: true
+execute:
+  echo: false
+  message: false
+  warning: false
+---
+
+```{=typst}
+// Quarto before 1.11 has no list of tables for Typst (`lot:` is ignored), so this one
+// outline stands in for it: Quarto wraps a captioned table in a figure of kind
+// "quarto-float-tbl".
+#outline(title: [List of Tables], target: figure.where(kind: "quarto-float-tbl"))
+```
+
+```{r setup}
+tab <- utils::read.csv("table.csv", na.strings = "", check.names = FALSE, encoding = "UTF-8")
+if (params$truncate > 0) {
+  tab$ASSESSMENT_COMMENT <- substr(tab$ASSESSMENT_COMMENT, 1, params$truncate)
+}
+# ncol > 0 keeps the first ncol columns and the comment, to test whether width alone decides.
+if (params$ncol > 0) tab <- tab[, unique(c(seq_len(params$ncol - 1), ncol(tab)))]
+names(tab) <- gsub("_", " ", tolower(names(tab)))
+font_pt <- params$font_pt
+font_px <- font_pt / 0.75
+```
+
+```{r typst-rules, results = "asis"}
+# One type size for every table path, in the Typst PDF: 9 pt unless font_pt says
+# otherwise. Set on the table's figure, so the 10 pt body is untouched.
+cat("```{=typst}\n",
+    sprintf('#show figure.where(kind: "quarto-float-tbl"): set text(size: %gpt)\n', font_pt),
+    # breakable = true: a figure is one unbreakable block in Typst by default.
+    if (isTRUE(params$breakable)) '#show figure.where(kind: "quarto-float-tbl"): set block(breakable: true)\n',
+    # rowkeep = true: no row splits across pages, the counterpart of #1's
+    # tr { break-inside: avoid; }
+    if (isTRUE(params$rowkeep)) '#set table.cell(breakable: false)\n',
+    "```\n", sep = "")
+```
+
+# Results
+
+@tbl-engine lists `r nrow(tab)` crossing assessments, rendered with
+**`r params$path`**. The prose before and after it checks that the cross-reference
+resolves to a number.
+
+```{r}
+#| label: tbl-engine
+#| tbl-cap: "PSCIS stream crossing assessments since 2019, rendered through the engine under test."
+switch(params$path,
+  # kableExtra as #1 ran it. Quarto refuses it in a Typst document (kable_styling()
+  # declares an HTML dependency), so it is recorded once, at the base size.
+  kableExtra = knitr::kable(tab, format = "html", booktabs = TRUE) |>
+    kableExtra::kable_styling(c("condensed", "responsive"), full_width = TRUE, font_size = font_px),
+  # the same HTML table without kableExtra, which Quarto parses into a table of its own
+  kable_html = knitr::kable(tab, format = "html"),
+  kable_md = knitr::kable(tab, format = "pipe"),
+  gt = gt::gt(tab) |>
+    gt::tab_options(
+      table.font.size = gt::px(font_px), table.width = gt::pct(100),
+      container.overflow.x = FALSE, container.overflow.y = FALSE
+    ),
+  stop("unknown path: ", params$path)
+)
+```
+
+After the table: @tbl-engine again, so a cross-reference that only
+resolves backwards shows up.

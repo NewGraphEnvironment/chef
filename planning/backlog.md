@@ -1,0 +1,121 @@
+# chef backlog: move order
+
+**Verified:** 2026-11-21 against 14 open issues · **Produced by:** a read of every open issue body (`gh issue list --state open`) and its comments · `col_width_min` re-run on `scaffold` for #41 (both errors still reproduce) · `pkgdown::check_pkgdown()` still stops on a missing `url` (#43) · open issues and pull requests searched in the pagedown fork, fpr, staticimports and the quarto-cli fork
+
+**Verified:** 2026-11-21 against 16 open issues · **Produced by:** a read of the three open issues the file did not name (#58, #60, #62) and their comments · `research_check.sh`: `research/table-engine.md` flagged at 11,042 words, filed as #64 · open issues and pull requests searched in fpr and staticimports for caption work (none on this subject)
+
+**Verified:** 2026-11-24 against 9 open issues · **Produced by:** a read of the three open issues the file did not place (#64, #66, #68) and their comments, and #38's again · `research_check.sh`: `research/table-engine.md` flagged at 11,830 words · open issues and pull requests searched in the pagedown fork (one open draft, #34's)
+
+How to use this file: `/backlog-sweep` writes it. Take the first move in **Moves** that is not
+ticked and not **waiting**; `/planning-init <umbrella>` plans it, one phase per batch, one PR.
+When the plan finds that a batch, or one of its members, is more than one PR's work, it carries the first piece and files each other piece as its own issue, naming the move it was split from, and leaves it out of this file: the next `/backlog-sweep` reads an issue the file does not name as unplaced, and folds it into a move other than the one it was split from.
+`/gh-pr-merge` step 9c ticks the move on merge, and opens a move `**waiting** on PR #N` (this
+repo's PR, and no other condition) when that PR merges; `/compact-prep` names the next, skipping a
+move whose `waits on` names a move not yet ticked. A plan that defers one of its batches sets that
+section's first line to `- [ ] Not yet in a move`: the tick leaves it open and says so, and `next`
+names it once the move is done, for the next pass to place. A `NONE` from
+`backlog_moves.sh next` that names batch sections means those batches have no move yet, and a
+plain `NONE` is not the end either while an open issue is named nowhere here (`/compact-prep`
+counts them): run `/backlog-sweep` again, the backlog is not finished.
+
+## Moves
+
+| move | umbrella | batches | state | lane | waits on | model |
+|---|---|---|---|---|---|---|
+| - [x] 1 | #53 | 1: published docs (2 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/61 | B | — | opus |
+| - [x] 2 | #54 | 2: column widths (2 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/59 | A | — | opus |
+| - [x] 3 | #55 | 3: fit from the browser's layout (4 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/67 | A | 2, 5 | fable then opus |
+| - [ ] 4 | #56 | 4: forwarders once public (2 issues) | **waiting** on chef going public (#68), so fpr and staticimports users can install it | C | — | sonnet |
+| - [x] 5 | #63 | 5, 6: captions on any page, test data licence line (3 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/65 | A | 2 | sonnet |
+| - [x] 6 | #70 | 7: how paged.js lays a table out across a page (2 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/72 | A | — | fable then opus |
+| - [x] 7 | #71 | 8: consolidate the table-engine research (1 issue) | done: https://github.com/NewGraphEnvironment/chef/pull/73 | A | 6 | sonnet |
+
+No tracks.
+
+## Order
+
+| # | tracking | batch | issues | gate | why here |
+|---|---|---|---:|---|---|
+| 1 | #53 | Published docs: #43, #44 | 2 | the site serves publicly while the repo is private; build the PDF figures after PR #52 | the article is reviewed on the site; one `_pkgdown.yml` and `DESCRIPTION` edit and one deploy chain |
+| 2 | #54 | Column widths: #41, #50 | 2 | how a wrapped table's columns get a floor; skip or stop for `col_width_min` on edge tables | one floor-under-each-column remedy and one wrapped-table print test |
+| 3 | #55 | Fit from the browser's layout: #48, #40, #45, #51 | 4 | #48's two decisions; close #45 as superseded once PR #52 merges; whether the handler settles #51 | one paged.js measurement is the remedy all four name |
+| 4 | #56 | Forwarders once public: #15, #17 | 2 | the shared warning text and `Remotes:` pin; fpr's open forwarder and `getOption()` work | one event releases both, one forwarder pattern |
+| 5 | #63 | Captions on any page: #60, #62 | 2 | a stylesheet rule or an inline style for `chf_caption()`'s width; whether chef places DT's own caption outside bookdown | two caption rules in the stylesheet every knit loads, one Bootstrap 5 render test, and the article's interim rule out |
+| 6 | #63 | Test data licence line: #58 | 1 | none: decided 2026-11-21, keep the table with no NOTICE | one sentence, carried by move 5's PR |
+| 7 | #70 | How paged.js lays a table out across a page: #66, #38 | 2 | #66: which bound a row is measured against; #38: chef's or pagedown's (a plain `knitr::kable()` table decides) | one print probe through chef's handler that reads each row's page back, and one set of print tests |
+| 8 | #71 | Consolidate the table-engine research: #64 | 1 | split into topic files or one file rewritten; the paths that cite it | revised once, after move 6 changes what it says about the handler |
+
+### 1. Published docs
+
+- [x] Carried by move 1, #53 (merged in https://github.com/NewGraphEnvironment/chef/pull/61)
+
+**Touches:** `_pkgdown.yml`, `DESCRIPTION`, `.github/workflows/`, `README.md`, `data-raw/`, `man/figures/`, `dev/dev.R`, `CLAUDE.md`, and two new files, the Get started article under vignettes and an R Markdown source for the README
+
+#43 builds and deploys the pkgdown site from `scaffold`; #44 writes the Get started article and the README, reviewed on that site. Gate: the site is public and unlisted from its first deploy while the repo is private, with `CLAUDE.md` kept out of the build; #44's paged-PDF figures show #46's type scale, so they are built after PR #52 merges.
+
+### 2. Column widths
+
+- [x] Carried by move 2, #54 (merged in https://github.com/NewGraphEnvironment/chef/pull/59)
+
+**Touches:** `R/chf_kable.R`, `inst/chf_kable/chf_kable.css`, `tests/testthat/test-chf_kable.R`, `tests/testthat/helper-render.R`
+
+#41 (`col_width_min` fails inside `kableExtra::column_spec()` on a table with no rows or a multi-piece caption) and #50 (a wrapped table's columns collapse to one letter on a page of a few long rows) share one remedy, a floor under each column, and one print test. Waits on PR #52, which edits the same two files.
+
+### 3. Fit from the browser's layout
+
+- [x] Carried by move 3, #55 (merged in https://github.com/NewGraphEnvironment/chef/pull/67)
+
+**Touches:** `inst/chf_kable/chf_kable.js`, `R/chf_kable.R`, `inst/chf_kable/chf_kable.css`, `tests/testthat/test-chf_kable.R`, `tests/testthat/helper-render.R`, `research/table-engine.md`
+
+#48's `beforeParsed` handler measures each table in the browser; that measurement reads the line height the document sets (#45), Bootstrap's padding (#51) and a first row the estimate misses (#40). Gate: what stays in R and the margin (#48); #45 closes as superseded by #46 and #48 once PR #52 merges, unless the R warnings stay and must follow a report rule on the cells; whether the handler alone settles #51. The pagedown fork's draft report about a first row that misses its page belongs to #34 but concerns the same handler.
+
+### 4. Forwarders once public
+
+- [ ] Carried by move 4, #56
+
+**Touches:** nothing in this repo's paths; forwarders and issues in the fpr and staticimports repos
+
+#15 (`fpr_kable()` forwards to `chf_kable()`) and #17 (`my_dt_table()` and `my_tab_caption()` forward to `chf_dt()` and `chf_caption()`) wait on chef going public and share one forwarder pattern. fpr has open issues on deprecating forwarders for helpers moved to another package and on `getOption()` defaults; read both before filing.
+
+### 5. Captions on any page
+
+- [x] Carried by move 5, #63 (merged in https://github.com/NewGraphEnvironment/chef/pull/65)
+
+**Touches:** `inst/chf_kable/chf_kable.css`, `R/chf_caption.R`, `tests/testthat/test-chf_caption.R`, `tests/testthat/test-chf_kable.R`, `vignettes/chef.Rmd`
+
+#60 (under Bootstrap 5 a `chf_kable()` caption prints below its table, out of sight in the scroll box; `chf_dt()`'s own DT caption sits under its rows) and #62 (`chf_caption()`'s empty one-cell table is a word wide, so its caption wraps one word to a line on a page that sets no table width) are both caption rules in the stylesheet that joins every knit, checked by one render test on a Bootstrap 5 page. The Get started article's interim `caption-side: top` rule comes out once both land. Waits on move 2, which edits the same stylesheet and test file; move 3 waits on this move for the same reason. Gate: a stylesheet rule or an inline style for the width; whether chef places DT's own caption.
+
+### 6. Test data licence line
+
+- [x] Carried by move 5, #63 (merged in https://github.com/NewGraphEnvironment/chef/pull/65)
+
+**Touches:** `inst/testdata/README.md`
+
+#58: drop the sentence that puts the bundled PSCIS table under the Open Government Licence, since the catalogue lists the layer as Access Only; the owner decided on 2026-11-21 to keep the table with no NOTICE. Carried by move 5's PR, being one sentence.
+
+### 7. How paged.js lays a table out across a page
+
+- [x] Carried by move 6, #70 (merged in https://github.com/NewGraphEnvironment/chef/pull/72)
+
+**Touches:** `inst/chf_kable/chf_kable.js`, `inst/chf_kable/chf_kable.css`, `tests/testthat/test-chf_kable.R`, `tests/testthat/helper-render.R`, `research/table-engine/`, `research/table-engine.md`
+
+#66 (a row a few lines short of a page prints taller beside a later row's long word than alone, and hangs the print; move 3's 3-line margin cannot cover it) and #38 (a table straight after a heading that opens a page prints its caption and first rows twice, after a blank page) are both faults in how paged.js places a `chf_kable()` table on a page, seen only in a print. Both need one probe that prints a book through chef's handler and reads each row's page and height back, as `probe_browser_fit.R` and `probe_caption_low.R` each half do, and print tests through the render helper. Gate: for #66, the bound a row is measured against (the rows that can share its page, or each column's widest unbroken run among the following rows; measuring inside the whole table was declined at move 3 for marking rows that print whole); for #38, whether a plain `knitr::kable()` table shows it, which makes it pagedown's, fixed on our fork with an upstream draft, as #34's was.
+
+### 8. Consolidate the table-engine research
+
+- [x] Carried by move 7, #71 (merged in https://github.com/NewGraphEnvironment/chef/pull/73)
+
+**Touches:** `research/table-engine.md`, `research/README.md`
+
+#64: `research/table-engine.md` has grown run by run to 11,830 words and the research check flags it. Rewrite it into the current statement of each finding, keeping the evidence pointers and dropping the run narration the archives hold. Waits on move 6, which edits the same file. Gate: split into topic files, each revised in place, or one file rewritten; a split changes the paths `CLAUDE.md`, `?chf_kable`, the tests and the archives cite.
+
+## Singles
+
+- #46: in flight, PR #52 into `scaffold`; close by hand after it merges (closing keywords do nothing on `scaffold`).
+- #68: going public (a release, the README, the registry row, the private-reference sweep): in flight in another session, its first PR merged; move 4 waits on it.
+- #12: the List of Tables lists no `chf_kable()` table. A feature of its own (chef writes the list, or a Lua filter); no other issue shares its cost.
+- #36: send three upstream reports drafted in our quarto-cli and orange-book forks. Each post needs the owner's word, and each waits on a re-run of its reprex on the latest Quarto pre-release.
+
+## Closed and transferred
+
+- #45: closed 2026-11-21, superseded by #46 (merged in PR #52: chef sets the table's line height, so a report's body line height no longer reaches it) and #48 (the browser measures the line height the document sets). Move 3 carries the rest of its batch.

@@ -1,0 +1,72 @@
+/* chef: keep each row of a chf_kable() table on one page in the paged PDF. A row split
+   across a page break loses cells (research/table-pdf-page-breaks.md in the source repository). A first
+   row kept whole that misses its page would leave the caption behind, where pagedown hides it;
+   chf_kable.js, in the same dependency, moves such a table whole to the next page. A row kept
+   whole that fits its page only without the rows after it would leave with its tbody, and
+   paged.js would start the table again or end the PDF; chf_kable.js gives it the page to itself
+   where the table is resumed from an earlier page or opens its page (#66). */
+.chf-kable tr {
+  break-inside: avoid;
+}
+
+/* chef: a table chf_kable() found too wide for the paged PDF's text block, where it can hang
+   the print. Any word may break, so the table fits the page, and chf_kable() gives each cell a
+   min-width of its own (2.5 em, or the col_width_min asked for), so no column narrows to a letter
+   on a page of a few long rows (#50, research/table-pdf-sizing.md). */
+.chf-kable-wrap th,
+.chf-kable-wrap td {
+  overflow-wrap: anywhere;
+}
+
+/* chef: a row chf_kable() found too tall for one page of the paged PDF, where keeping it whole
+   hangs the print. It starts a new page and may break across pages: a row that breaks below other
+   rows loses its first part, one that starts a page does not (research/table-pdf-page-breaks.md). */
+.chf-kable tr.chf-kable-split {
+  break-before: page;
+  break-inside: auto;
+}
+
+/* chef: the first row breaks where it is, below the caption and header, and keeps its first part
+   there; a new page before it would leave the caption on a page paged.js hides. */
+.chf-kable tbody > tr.chf-kable-split:first-child {
+  break-before: auto;
+}
+
+/* chef: the type of a chf_kable() table in the paged PDF (#46), where chf_kable() adds the
+   chf-kable-paged class to every table tag and removes kableExtra's inline caption size. The
+   caption sits below the report's headings: 9 pt bold. Its whole selector sits inside :where(), so
+   the rule has no specificity at all and a report's own rule on `caption` sets it instead, loaded
+   before chef's stylesheet or after it. The cells' line height is chef's own, on the
+   class, so a report's line height on the body, or a rule on `td`, does not reach the table; chf_kable() estimates
+   row heights at it (chf_kable_type() in R/chf_kable.R holds the same numbers). No `+` or
+   `-of-type` in these selectors: paged.js rewrites such rules with a specificity of its own. */
+:where(.chf-kable-paged > caption) {
+  font-size: 9pt;
+  font-weight: bold;
+  line-height: 1.3;
+}
+
+/* The class twice and the table's parts named, (0,2,3): above kableExtra's Bootstrap table rules,
+   `.table>tbody>tr>td { line-height: 1.42857143 }` and `.table-condensed>tbody>tr>td { padding: 5px }`
+   at (0,1,3), which kableExtra adds after this stylesheet when a book's index.Rmd lists
+   bookdown::gitbook first (kableExtra.html.bsTable). The padding is the browser's own 1 px, which
+   chf_kable() estimates with: Bootstrap's 5 px printed rows taller than estimated, and made the
+   13-column test table too wide for the page, which hung the print (#51). */
+.chf-kable-paged.chf-kable-paged > thead > tr > th,
+.chf-kable-paged.chf-kable-paged > tbody > tr > th,
+.chf-kable-paged.chf-kable-paged > tfoot > tr > th,
+.chf-kable-paged.chf-kable-paged > thead > tr > td,
+.chf-kable-paged.chf-kable-paged > tbody > tr > td,
+.chf-kable-paged.chf-kable-paged > tfoot > tr > td {
+  line-height: 1.3;
+  padding: 1px;
+}
+
+/* chef: no padding above or below the caption in the paged PDF, as chf_kable() estimates it, at
+   (0,1,1): above Bootstrap's `caption { padding-top: 8px; padding-bottom: 8px }` (#51). A report's
+   own rule on a bare `caption` does not reach this padding either; its size and weight it still
+   sets (the rule above). */
+.chf-kable-paged > caption {
+  padding-top: 0;
+  padding-bottom: 0;
+}

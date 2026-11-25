@@ -1,0 +1,36 @@
+Package: chef
+Title: Define a Table Once and Serve It to PDF, Web and Shiny
+Version: 0.0.0.9000
+Authors@R: c(
+    person("Allan", "Irvine", , "al@newgraphenvironment.com", role = c("aut", "cre"),
+           comment = c(ORCID = "0000-0002-3495-2128", affiliation = "New Graph Environment Ltd.")),
+    person("New Graph Environment Ltd.", role = c("cph", "fnd"))
+  )
+Description: One table definition rendered to each place a report is read:
+    the paged PDF, the web book and Shiny apps, with captions, column
+    formats and interactive filtering and export where the output supports
+    them. Under active development.
+License: MIT + file LICENSE
+URL: https://github.com/NewGraphEnvironment/chef, https://www.newgraphenvironment.com/chef/
+BugReports: https://github.com/NewGraphEnvironment/chef/issues
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.3
+Suggests: 
+    bookdown,
+    pagedown (>= 0.21),
+    pdftools,
+    rmarkdown,
+    shiny,
+    testthat (>= 3.2.0),
+    withr
+Config/testthat/edition: 3
+VignetteBuilder: knitr
+Imports: 
+    DT,
+    htmltools,
+    htmlwidgets,
+    kableExtra,
+    knitr,
+    stringi,
+    xml2

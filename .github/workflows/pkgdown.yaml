@@ -1,0 +1,29 @@
+# Build the pkgdown site, and deploy it from main.
+#
+# The job is New Graph Environment's shared workflow, so a runner, a timeout or a step
+# changes in one place: https://github.com/NewGraphEnvironment/flows
+#
+# Inputs go under `with:` (allowed-pages, deploy, extra-packages, runs-on, timeout-minutes).
+# An entry in allowed-pages is a decision that the page is public.
+#
+# flows deploys on every event but a pull request: a push to main, a published release, and a
+# dispatch from any branch once this file is on main, so each of them publishes its own build
+# over the last. Pushes to scaffold deployed too until #68 merged there; from then until the
+# v0.1.0 release merges scaffold into main, a merge into scaffold publishes nothing.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+name: pkgdown.yaml
+
+permissions: read-all
+
+jobs:
+  pkgdown:
+    permissions:
+      contents: write
+    uses: NewGraphEnvironment/flows/.github/workflows/r-pkgdown.yaml@v1

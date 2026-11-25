@@ -1,0 +1,8 @@
+.Rproj.user
+docs
+research/table-engine/out/web
+inst/doc
+/doc/
+/Meta/
+tests/testthat/_problems
+tests/testthat/testthat-problems.rds
