@@ -14,6 +14,7 @@ reading a log of runs. One phase per batch, one PR into `scaffold`. Move 6 (#70)
      bound, column floor, row height, tall row, caption low, page layout and lone-row rule, pandoc cell text, type scale).
   3. `table-browser-fit.md`: fitting from the browser's layout (the handler, where it and the estimate part, warnings to R).
   4. `table-quarto-typst.md`: Quarto with Typst, page and book, HTML tables and juice.
+  Refinement at Phase 1: the paged-PDF material is about 5,000 words, so item 2 is two files, `table-paged-size.md` (width, cell text, row height, type scale) and `table-paged-breaks.md` (whole rows, tall row, caption low, page layout). Five files.
 - Why: one file cannot reach 3,000 words without dropping findings. Cost: six path citations move; archives keep the old path.
 - Keep every evidence pointer; drop run narration, "Revised" notes and per-run tables the archives hold.
 
@@ -26,8 +27,8 @@ reading a log of runs. One phase per batch, one PR into `scaffold`. Move 6 (#70)
 - [ ] `research/table-paged-print.md`
 - [x] `research/table-browser-fit.md`
 - [x] `research/table-quarto-typst.md`
-- [ ] `research/table-engine.md` rewritten in place
-- [ ] Each opens with `**Verified:** · **Issues:** · **Produced by:**`
+- [x] `research/table-engine.md` rewritten in place
+- [x] Each opens with `**Verified:** · **Issues:** · **Produced by:**`
 
 ## Phase 3: Repoint citations and the index
 - [ ] `research/README.md`: one row per file
