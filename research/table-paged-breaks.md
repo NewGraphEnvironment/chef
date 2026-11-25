@@ -28,7 +28,7 @@ The control, a short comment, printed both ways. `probe_tall_row_threshold.R` pl
 
 ## A table that starts low on a page
 
-**Under the whole-row rule, a table starting low on a page lost its caption** (#34). In the tests' book, rows 1–20 of the test table with row 1's comment cut to about 1,050 characters (too tall to fit low on a page, too short for chef to mark) and 0 to 13 paragraphs of prose before it, the PDF printed no "Table 1.1:" at 3 to 7 and 13 paragraphs, and printed it at 0 to 2 and 8 to 12 (the windows depend on the prose and the fonts). Row 1 moved to the next page whole, and the part left behind held the caption and header with no row: pagedown 0.24's `hideEmptyTables()` (`hooks.js`, the same on its `main` on 2026-11-18) hides such a part, caption included, and `repeatTHead()` repeats only the header. Candidates, each printed at 0, 3, 5, 7, 10 and 13 paragraphs:
+**Under the whole-row rule, a table starting low on a page lost its caption** (#34). In the tests' book, rows 1–20 of the test table with row 1's comment cut to about 1,050 characters (too tall to fit low on a page, too short for chef to mark) and 0 to 13 paragraphs of prose before it, the PDF printed no "Table 1.1:" at 3, 5, 7 and 13 paragraphs and printed it at 0 and 10 (only those six counts were sampled, and the windows depend on the prose and the fonts). Row 1 moved to the next page whole, and the part left behind held the caption and header with no row: pagedown 0.24's `hideEmptyTables()` (`hooks.js`, the same on its `main` on 2026-11-18) hides such a part, caption included, and `repeatTHead()` repeats only the header. Candidates, each printed at 0, 3, 5, 7, 10 and 13 paragraphs:
 
 | candidate | caption | other effect |
 |---|---|---|
