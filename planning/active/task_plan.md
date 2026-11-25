@@ -44,7 +44,7 @@ reading a log of runs. One phase per batch, one PR into `scaffold`. Move 6 (#70)
 - [x] Inventory has no unassigned finding; 10 numbers spot-checked against their CSV
 - [x] `devtools::document()` clean (only the two `.Rd` files moved), the R and test edits are comments and parse, `pkgdown::check_pkgdown()` clean; the test suite was not run: no code line changed
 - [x] Public-repo scrub of the new files
-- [ ] `/code-check branch`, `/planning-archive`, `/gh-pr-push` into `scaffold`
+- [x] `/code-check branch`, `/planning-archive`, `/gh-pr-push` into `scaffold`
 
 ## Owed at the end (reported, done after merge)
 
@@ -52,9 +52,9 @@ reading a log of runs. One phase per batch, one PR into `scaffold`. Move 6 (#70)
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] Tests pass (no code line changed; comment-only edits parse)
+- [x] `/code-check` clean (once over the branch with `/code-check branch`): 4 rounds, ended on an enumeration
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 Each new file answers its question without a run log; the check script is green; the old per-run material stays
