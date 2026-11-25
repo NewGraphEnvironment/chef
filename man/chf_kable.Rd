@@ -87,7 +87,7 @@ keeps that minimum instead, and with too many columns for 2.5 em the minimum nar
 table fits. Ids, names and roads still break mid-word, so fewer columns or smaller type
 are the fix. In chef's tests a header too wide for the page hung
 \code{pagedown::chrome_print()}, and a row too wide printed past the margin
-(\code{research/table-paged-size.md} in the source repository).
+(\code{research/table-pdf-sizing.md} in the source repository).
 The text block is 589 px wide, a letter page with 30 mm margins; a report on another page
 sets its width once, in px, with \code{options(chef.width_paged = )}.
 

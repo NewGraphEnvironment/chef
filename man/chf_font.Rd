@@ -31,7 +31,7 @@ table text stays small so a wide table fits the page: the 13 columns of a PSCIS 
 table fit a letter page with 30 mm margins up to about 9.75 px, and a larger size lets words
 break mid-word to fit. The caption is set by chef's stylesheet, below the headings, where
 kableExtra would print it at 16 px, as large as a chapter heading
-(\code{research/table-paged-size.md}, "Type scale", in the source repository). A report with narrower
+(\code{research/table-pdf-sizing.md}, "Type scale", in the source repository). A report with narrower
 tables can set a larger size.
 }
 \examples{

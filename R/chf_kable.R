@@ -40,7 +40,7 @@
 #' table fits. Ids, names and roads still break mid-word, so fewer columns or smaller type
 #' are the fix. In chef's tests a header too wide for the page hung
 #' `pagedown::chrome_print()`, and a row too wide printed past the margin
-#' (`research/table-paged-size.md` in the source repository).
+#' (`research/table-pdf-sizing.md` in the source repository).
 #' The text block is 589 px wide, a letter page with 30 mm margins; a report on another page
 #' sets its width once, in px, with `options(chef.width_paged = )`.
 #'
@@ -334,7 +334,7 @@ chf_caption_name <- function(caption_text) {
 # (chf_kable_width()). In a column given col_width_min the floor goes on its header cell only, so
 # the caller's min-width stays its body cells' only one. Breaking only the columns that must narrow
 # was tried first and dropped: with the rest kept whole they took nearly the whole width, and the
-# 13-column test table at 11 px printed 44 pages, not 14 (research/table-paged-size.md). Then a row
+# 13-column test table at 11 px printed 44 pages, not 14 (research/table-pdf-sizing.md). Then a row
 # too tall for the text block, which would hang chrome_print() under the rule that keeps rows
 # whole (#13), gets a warning and the chf-kable-split class, whose rule starts it on a fresh page and lets it break
 # there, or for the first row lets it break in place below the caption (chf_kable_height()). A
@@ -381,7 +381,7 @@ chf_kable_fit <- function(out, font, col_width_min, width_min, caption_text) {
   }
   # The row and the header beside it, with the table's 2 px border spacing above, between and
   # below them and its 1 px rules, must fit the text block; the first row, the caption too. The estimate reads up to a line or
-  # two short of Chrome's on rows near a page tall (research/table-paged-size.md), and a row split
+  # two short of Chrome's on rows near a page tall (research/table-pdf-sizing.md), and a row split
   # that would have fit costs only a page break, so three lines of margin go to splitting.
   # The first row shares its page with the caption: too tall there, it printed cut off.
   above <- h$head + c(h$caption, rep(0, length(h$rows) - 1))
@@ -628,7 +628,7 @@ chf_font_px <- function(font) {
 }
 
 # The narrowest widths, in CSS px, at which a table written by knitr::kable() as HTML can be
-# laid out in the paged PDF (#10, research/table-paged-size.md). A column is as narrow as its
+# laid out in the paged PDF (#10, research/table-pdf-sizing.md). A column is as narrow as its
 # widest run of text Chrome cannot break, plus the cell's padding, and the columns are spaced.
 # `table` is the whole table's, which Chrome's own min-content width matches to within a few
 # px. `page` is the widest the table can be on any one page: paged.js lays the table out a
