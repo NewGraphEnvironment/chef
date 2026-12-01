@@ -1,0 +1,16 @@
+---
+title: smoke
+params:
+  baked: false
+---
+
+```{r, include = FALSE}
+if (params$baked) options(lt.lt_static = list(fragment = TRUE))
+```
+
+See Table \@ref(tab:tt).
+
+```{r tt, echo = FALSE}
+d <- data.frame(id = 101:140, name = paste("row", 1:40), x = round(seq(1.25, 50, length.out = 40), 2))
+lt::lt(d) |> lt::lt_header(title = "(#tab:tt) A smoke table.")
+```

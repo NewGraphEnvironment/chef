@@ -1,0 +1,22 @@
+---
+title: smoke
+params:
+  baked: false
+---
+
+```{r, include = FALSE}
+if (params$baked) options(lt.lt_static = list(fragment = TRUE))
+```
+
+See Table \@ref(tab:tt).
+
+```{r tt, echo = FALSE}
+d <- data.frame(id = 101:300, name = paste("row", 1:200), x = round(seq(1.25, 50, length.out = 200), 2))
+lt::lt(d) |> lt::lt_header(title = "(#tab:tt) A smoke table.")
+```
+
+```{css, echo = FALSE}
+.lt-wrap { overflow: visible !important; }
+.lt-table { width: 100%; }
+.lt-table thead { position: static !important; }
+```

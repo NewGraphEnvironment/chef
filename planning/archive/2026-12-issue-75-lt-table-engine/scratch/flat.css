@@ -1,0 +1,12 @@
+.lt-wrap { overflow-x: auto; }
+.lt-table { --bg: 4px solid transparent; --bd: 1.5px solid #888; border-collapse: separate; caption-side: top; margin: 1em auto; border-spacing: 0; border-top: var(--bd); border-bottom: var(--bd); }
+.lt-table th, .lt-table td { padding: 5px; }
+.lt-table caption { padding: .5em; text-align: center; border-top: var(--bd); }
+.lt-table caption .lt-title { font-size: 1.2em; }
+.lt-table th { font-weight: normal; }
+.lt-table tbody :not(:last-child) :is(td, th) { border-bottom: 1px solid #ddd; }
+.lt-table thead th { border-bottom: 1px solid #888; }
+.lt-table thead th:not(:first-child) { border-left: var(--bg); }
+.lt-table thead th:not(:last-child) { border-right: var(--bg); }
+.lt-table thead { position: sticky; top: 0; z-index: 2; background: Canvas; }
+.lt-table .al-r { text-align: right; }

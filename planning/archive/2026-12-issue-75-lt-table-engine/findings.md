@@ -35,7 +35,7 @@ DT features chef carries that a switch may drop: the Excel button (CSV covers it
 
 Versions: lt 0.5.32 and xfun 0.63.2 from yihui's r-universe; knitr 1.52, rmarkdown 2.32,
 pagedown 0.25, bookdown 0.48, chromote 0.5.1 (#1 ran pagedown 0.24, bookdown 0.47).
-Scratch harness only (session scratchpad, not committed); Phase 2 re-measures in the #1 harness.
+Scratch harness (`scratch/` in this archive); Phase 2 re-measures in the #1 harness.
 
 - **Both forms reach the PDF.** A 40-row lt table, dynamic (inline `<script>` spec) and baked
   (`options(lt.lt_static = list(fragment = TRUE))`), renders in `bookdown::html_document2` and
@@ -60,7 +60,7 @@ On `out/web/lt_static_f9_rowavoid_pad1_paged.html` as rendered by the first `pad
 already overriding lt's 5 px). The harness has since overwritten that page with `pad=1`'s header-border
 rule too (commit eb75887), so to reproduce, re-render without the `thead th` line of the Rmd's
 `chef-pad` chunk,
-with lt's stylesheet replaced by a flattened copy of chosen rules (scratchpad `hang5.R`,
+with lt's stylesheet replaced by a flattened copy of chosen rules (`scratch/hang5.R`,
 `chrome_print(timeout = 45)`). Numbers refer to the flattened rules:
 - rule 1: the wrapper's overflow
 - rule 2: `.lt-table` itself (separate border model, `margin: 1em auto`, top and bottom borders)
@@ -100,7 +100,7 @@ After the review's fixes (`auto_format = FALSE`, `method = "browser"`):
   read tidy's indented HTML as a code block (`<pre><code>&lt;/caption&gt; ...`), which the
   review warned of (G1a). The engine was dropped, along with its rows and PDFs.
 - **Bisected on the saved page** `out/web/lt_static_f9_rowavoid_paged.html`, with
-  `chrome_print(timeout = 45)` and scripts in the session scratchpad:
+  `chrome_print(timeout = 45)` and the scripts in `scratch/`:
 
   | variant | result |
   |---|---|
