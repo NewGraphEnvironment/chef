@@ -130,6 +130,15 @@ scrolled 300 px:
 - A row-group row is one cell across the table, so it scrolls with the table (shift -299 px): its
   label leaves view unless it is made sticky too.
 
+## Caption in the web book (2026-12-01)
+
+`results_lt_caption.csv` (`probe_lt_caption.R`, the drawn pages of the default runs): with the
+label inside `lt_header(title = )` (`lt`, `lt_visible`, `lt_static`), the caption shows
+"(#tab:engine-table) PSCIS ...", and the prose reference reads "1.1" but links to an id no element
+carries. With the caption written beside the table (`lt_chunkcap`, as `chf_caption()` and the DT
+run do), it reads "Table 1.1: PSCIS ...", and the link's target exists. So a numbered lt caption
+goes the way chef already numbers DT's: written by chef beside the table, not through lt.
+
 ## Errors Encountered
 
 | Error | Resolution |

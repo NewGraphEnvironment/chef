@@ -81,7 +81,7 @@ Approved by the owner at the plan gate, 2026-11-30.
   - the CSV download after a filter: rows and ids in the file (G9)
   - the page-length menu with All (`pager` with `Inf`) and an HTML cell through `lt_html()` (G12)
   - the cells' computed font-size from `lt_css()` at `chf_font()`'s 11 px
-- [ ] Numbered caption in the web book, read from the drawn DOM (G1): the caption text, and whether an element with id `tab:engine-table` exists. Both forms and both caption routes
+- [x] Numbered caption in the web book, read from the drawn DOM (G1): the caption text, and whether an element with id `tab:engine-table` exists. Both forms and both caption routes
 - [x] Shiny (G11), under `.` and `,`:
   - a minimal `lt_output()`/`render_lt()` app in a background R process, on a fixed port, waited on until it answers, then killed
   - in chromote: the table draws; set a filter by script and count visible rows before and after; note what happens to a caption
