@@ -106,3 +106,10 @@ Print stays on kableExtra. lt prints the long table only under the same paged.js
 - Filed #80 (drop `Remotes: yihui/lt` once lt 0.6 is on CRAN), #81 (`chf_caption()`'s default tip is DT-only), #82 (try pkgdown `as_is: true` now that `chf_lt()` is not an htmlwidget). #17 and #56 bodies now name `chf_lt()` and the forwarder's translations (`escape = FALSE` → `lt::lt_html()`, `"dt-center"` → `"center"`, arguments by name).
 - Full suite (`devtools::test()`, 17:45–17:48 UTC): 177 tests, 0 failed, 0 errors, 1 skipped ("a paged print leaves nothing in the temp directory", Linux only). The chromote and web-book tests ran.
 - Lint against `origin/main` (worktree): main 0 lints, branch 1 (`outputId` in `chf_lt_output()`), renamed to `output_id`; now 0.
+- `devtools::check()` at b38c840 (17:50–17:54 UTC): 0 errors, 0 warnings, 1 note ("unable to verify current time", the check's clock probe, not the package).
+- pkgdown article built from a worktree of b38c840 with the branch installed: one lt table, drawn with its pager (10 of 120 rows), chef's script linked and its offsets set, the caption as lt's title (unnumbered on the site, #44), nothing thrown.
+
+## Code check, round 1 (2026-12-01)
+
+- Finding 1, confirmed and fixed: in lt's rowspan mode (a grouped data frame, or `lt_group()` with labels of 20 characters or fewer) the label row opens with the group heading and only a group's first rows open with a group `<th>`, so `td:nth-child(j)` froze a different column from row to row. Rules now count data cells (`td:nth-of-type()`, `:nth-child(j of :not(.lt-row-group))`); the script measures data headings and, with exactly one group heading, marks the wrapper `chf-frozen-group`, freezes that column at the left edge and starts the offsets after it. The browser test gained a rowspan and a separator case; with the old selector restored it fails 4 times on the rowspan case.
+- Finding 2, confirmed: a `task_plan.md` checkbox carried a private repository's script path, copied from the planning skill. Scrubbed from every commit on the branch (unpushed), so the history the repo publishes never held it; the commits after the baseline have new SHAs.

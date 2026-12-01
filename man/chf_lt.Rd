@@ -81,7 +81,10 @@ Limits:
 \item Columns are frozen by chef's script, which a knit and \code{\link[=chf_lt_output]{chf_lt_output()}} bring to the
 page. Printed at the console, the table opens in the viewer with nothing frozen.
 \item Frozen columns hold the column-label row and the body. A spanner row added with
-\code{lt::lt_spanner()} is not frozen with them.
+\code{lt::lt_spanner()} is not frozen with them. Rows grouped into a column at the left (a
+grouped data frame, or \code{lt::lt_group()} with short labels) keep that column frozen with
+the first \code{cols_freeze_left} data columns; with two or more such group columns, the group
+columns scroll away.
 \item An argument in \code{...} that \code{lt::lt()} does not take stops with an error, since lt would
 drop it without a word.
 }

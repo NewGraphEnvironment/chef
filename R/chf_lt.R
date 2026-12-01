@@ -39,7 +39,10 @@
 #' * Columns are frozen by chef's script, which a knit and [chf_lt_output()] bring to the
 #'   page. Printed at the console, the table opens in the viewer with nothing frozen.
 #' * Frozen columns hold the column-label row and the body. A spanner row added with
-#'   `lt::lt_spanner()` is not frozen with them.
+#'   `lt::lt_spanner()` is not frozen with them. Rows grouped into a column at the left (a
+#'   grouped data frame, or `lt::lt_group()` with short labels) keep that column frozen with
+#'   the first `cols_freeze_left` data columns; with two or more such group columns, the group
+#'   columns scroll away.
 #' * An argument in `...` that `lt::lt()` does not take stops with an error, since lt would
 #'   drop it without a word.
 #'
@@ -188,13 +191,23 @@ knit_print.chf_lt <- function(x, ...) {
 # `--chf-left-1` to `--chf-left-k` on it from the measured header widths, and each column's
 # cells are made sticky at that offset. The rules go through lt_css(), which scopes them to this
 # table and which lt::render_lt() carries to Shiny. Only the column-label row (the last header
-# row) is frozen with the body: in a spanner row `:nth-child()` counts cells, not columns.
+# row) is frozen with the body: in a spanner row a cell covers several columns.
+# The rules count data cells only. A row group's cells are <th>: in lt's rowspan mode (a grouped
+# data frame, or lt_group() with short labels) the label row starts with the group's heading and
+# only a group's first rows start with its cell, so counting every cell would land on a different
+# column from row to row. In the body `td:nth-of-type()` counts the <td>s; in the header
+# `:nth-child(j of :not(.lt-row-group))` skips the group heading. The frozen columns are the
+# first k data columns, after a single rowspan group column, which is frozen with them: chef's
+# script marks the wrapper `chf-frozen-group` when the label row holds exactly one group heading,
+# and starts the offsets after it. With two or more group columns they scroll away.
 # `!important`, because lt's stylesheet sets `position: relative` on a header cell with a resize
 # handle.
 chf_lt_freeze <- function(x, k) {
   x <- lt::lt_wrap(x, `data-chf-freeze` = k)
   for (j in seq_len(k)) {
-    sel <- sprintf("thead tr:last-child th:nth-child(%d), tbody td:nth-child(%d)", j, j)
+    sel <- sprintf(
+      "thead tr:last-child th:nth-child(%d of :not(.lt-row-group)), tbody td:nth-of-type(%d)", j, j
+    )
     x <- do.call(lt::lt_css, c(list(x), stats::setNames(list(list(
       position = "sticky !important",
       left = sprintf("var(--chf-left-%d, 0px)", j),
@@ -202,9 +215,15 @@ chf_lt_freeze <- function(x, k) {
       background = "Canvas"
     )), sel)))
   }
+  # A single rowspan group column, at the left edge (`&` is the table's wrapper, lt's @scope root).
+  x <- lt::lt_css(x, "&.chf-frozen-group thead tr:last-child th.lt-row-group, &.chf-frozen-group tbody th.lt-row-group" = list(
+    position = "sticky !important", left = 0, zIndex = 1, background = "Canvas"
+  ))
   # The frozen header cells above the other header cells and the body scrolling under them.
   do.call(lt::lt_css, c(list(x), stats::setNames(
-    list(list(zIndex = 3)), sprintf("thead tr:last-child th:nth-child(-n+%d)", k)
+    list(list(zIndex = 3)),
+    sprintf(paste0("thead tr:last-child th:nth-child(-n+%d of :not(.lt-row-group)), ",
+                   "&.chf-frozen-group thead tr:last-child th.lt-row-group"), k)
   )))
 }
 

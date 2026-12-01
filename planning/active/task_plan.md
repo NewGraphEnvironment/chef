@@ -91,8 +91,8 @@ DT, the engine behind `chf_dt()`, is maintenance-only. #75 measured lt (yihui/lt
 - [x] `devtools::test()` passes (error grep in the same call)
 - [x] `lintr::lint_package()` compared per file against `origin/main`, with no new lints
 - [x] `devtools::document()` and `pkgdown::check_pkgdown()`
-- [ ] `devtools::check()`: 0 errors and 0 warnings
-- [ ] Vignette: install the branch, then build the article with pkgdown and confirm the lt table draws and filters on the site page (lt is not an htmlwidget, so check whether it survives pkgdown's article format)
+- [x] `devtools::check()`: 0 errors and 0 warnings
+- [x] Vignette: install the branch, then build the article with pkgdown and confirm the lt table draws and filters on the site page (lt is not an htmlwidget, so check whether it survives pkgdown's article format)
 - [ ] `/code-check branch`, three-round floor
 - [ ] PWF checkboxes match landed work; `/planning-archive`, then `/gh-pr-push` with `Bump: minor`, `Closes #79`, `Closes #76`
 

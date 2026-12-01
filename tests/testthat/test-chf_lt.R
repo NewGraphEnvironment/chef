@@ -112,12 +112,16 @@ test_that("the table's spec is written the same whatever OutDec says, and with n
 
 test_that("each frozen column is sticky at the offset chef's script sets, and nothing else is", {
   r <- part(chf_lt(crossings(), cols_freeze_left = 2), "rules")
-  sticky <- grep("position: sticky !important", r, value = TRUE, fixed = TRUE)
+  sticky <- grep("nth-of-type", grep("position: sticky !important", r, value = TRUE, fixed = TRUE),
+                 value = TRUE, fixed = TRUE)
   expect_length(sticky, 2)
-  expect_match(sticky[1], "thead tr:last-child th:nth-child(1), tbody td:nth-child(1) {", fixed = TRUE)
+  expect_match(sticky[1], "thead tr:last-child th:nth-child(1 of :not(.lt-row-group)), tbody td:nth-of-type(1) {",
+               fixed = TRUE)
   expect_match(sticky[1], "left: var(--chf-left-1, 0px);", fixed = TRUE)
   expect_match(sticky[2], "left: var(--chf-left-2, 0px);", fixed = TRUE)
-  expect_true(any(grepl("th:nth-child(-n+2) { z-index: 3; }", r, fixed = TRUE)))
+  expect_true(any(grepl("th:nth-child(-n+2 of :not(.lt-row-group)), ", r, fixed = TRUE)))
+  # A single rowspan group column is frozen with them, once chef's script marks the wrapper.
+  expect_true(any(grepl("&.chf-frozen-group tbody th.lt-row-group", r, fixed = TRUE)))
   expect_false(any(grepl("sticky", part(chf_lt(crossings(), cols_freeze_left = 0), "rules"))))
 })
 
@@ -252,11 +256,16 @@ test_that("in a web book a chf_lt() caption is numbered, both cross-references r
 edges_js <- function(k) {
   sprintf(paste0(
     "(function() { var k = %d, w = document.querySelector('.lt-wrap[data-chf-freeze]');",
-    "  var t = w.querySelector('.lt-table'), hr = t.tHead.rows, h = hr[hr.length - 1];",
-    "  var r = Array.from(t.tBodies[0].rows).find(function(x) { return x.cells.length > k; });",
+    "  var t = w.querySelector('.lt-table'), hr = t.tHead.rows;",
+    # Data cells only: a row group's cells are <th>, and in rowspan mode open some rows.
+    "  var h = {cells: Array.from(hr[hr.length - 1].cells).filter(function(c) { return !c.classList.contains('lt-row-group'); })};",
+    "  var td = function(x) { return Array.from(x.cells).filter(function(c) { return c.tagName === 'TD'; }); };",
+    "  var r = {cells: td(Array.from(t.tBodies[0].rows).find(function(x) { return td(x).length > k; }))};",
     "  var x0 = w.getBoundingClientRect().left, L = function(e) { return e.getBoundingClientRect().left - x0; };",
     "  var R = function(e) { return e.getBoundingClientRect().right - x0; };",
-    "  var o = {head: [], body: [], gaps: [], free: L(r.cells[k]), first: r.cells[0].textContent,",
+    # lead: where the first frozen data column sticks, after a frozen group column or at 0.
+    "  var g = w.classList.contains('chf-frozen-group') ? w.querySelector('thead tr:last-child th.lt-row-group') : null;",
+    "  var o = {head: [], body: [], gaps: [], free: L(r.cells[k]), first: r.cells[0].textContent, lead: g ? R(g) : 0,",
     "    scrolls: w.scrollWidth > w.clientWidth, width0: h.cells[0].getBoundingClientRect().width};",
     "  for (var j = 0; j < k; j++) { o.head.push(L(h.cells[j])); o.body.push(L(r.cells[j])); }",
     "  for (var j = 1; j < k; j++) o.gaps.push(L(r.cells[j]) - R(r.cells[j - 1]));",
@@ -271,45 +280,66 @@ settled_js <- function(k) {
   sprintf(paste0(
     "(function() { var k = %d, w = document.querySelector('.lt-wrap[data-chf-freeze]');",
     "  if (!w || w.scrollLeft !== 0) return false; var t = w.querySelector('.lt-table');",
-    "  var hr = t.tHead.rows, h = hr[hr.length - 1], x0 = h.cells[0].getBoundingClientRect().left;",
+    # From the label row's first cell when a group column is frozen too, else the first data column.
+    "  var hr = t.tHead.rows, all = hr[hr.length - 1].cells, h = Array.from(all).filter(function(c) {",
+    "    return !c.classList.contains('lt-row-group'); });",
+    "  var x0 = (w.classList.contains('chf-frozen-group') ? all[0] : h[0]).getBoundingClientRect().left;",
     "  for (var j = 0; j < k; j++) { var v = parseFloat(w.style.getPropertyValue('--chf-left-' + (j + 1)));",
-    "    if (!(Math.abs(v - (h.cells[j].getBoundingClientRect().left - x0)) < 1)) return false; }",
+    "    if (!(Math.abs(v - (h[j].getBoundingClientRect().left - x0)) < 1)) return false; }",
     "  return true; })()"
   ), k)
 }
 
 # Whether, with the box scrolled, the frozen body cells sit under their header cells, the first
-# at the box's left edge and each flush against the one before.
+# at the box's left edge (or against a frozen group column) and each flush against the one before.
 stuck_js <- function(k) {
   sprintf(paste0(
-    "(function() { var o = %s; if (!(o.body[0] > -1 && o.body[0] < 1)) return false;",
+    "(function() { var o = %s; if (!(Math.abs(o.body[0] - o.lead) < 1)) return false;",
     "  for (var j = 0; j < o.body.length; j++) if (Math.abs(o.body[j] - o.head[j]) >= 1) return false;",
     "  return o.gaps.every(function(g) { return Math.abs(g) < 1; }); })()"
   ), edges_js(k))
 }
 
-frozen_page <- function(k, env = parent.frame()) {
-  render_page(read_pscis()[1:40, ], c(
-    "```{r crossings, echo = FALSE}",
-    sprintf("chef::chf_lt(readRDS('tab.rds'), cols_freeze_left = %d)", k),
-    "```"
-  ), env = env)
+# `group`: "rowspan" groups the rows by a column of short labels, which lt draws as a column of
+# rowspan cells at the left; "separator" by a column of labels over 20 characters, which it draws
+# as a row across the table above each group.
+frozen_page <- function(k, group = "none", env = parent.frame()) {
+  tab <- read_pscis()[1:40, ]
+  tab$grp <- if (group == "rowspan") {
+    substr(tab[["crossing type desc"]], 1, 4)
+  } else {
+    paste(tab[["crossing type desc"]], "crossings")
+  }
+  call <- sprintf("chef::chf_lt(readRDS('tab.rds'), cols_freeze_left = %d)", k)
+  if (group != "none") call <- paste(call, "|> lt::lt_group(~ grp)")
+  render_page(tab, c("```{r crossings, echo = FALSE}", call, "```"), env = env)
 }
 
 test_that("frozen columns stay put when the box scrolls, after paging, and after a column is dragged wider", {
   skip_without_chromote()
-  for (k in c(1, 3)) {
-    b <- local_browser(frozen_page(k))
-    expect_true(b$wait(settled_js(k)), info = paste("k =", k))
+  cases <- list(list(k = 1, group = "none"), list(k = 3, group = "none"),
+                list(k = 2, group = "rowspan"), list(k = 2, group = "separator"))
+  for (cs in cases) {
+    k <- cs$k
+    b <- local_browser(frozen_page(k, cs$group))
+    expect_true(b$wait(settled_js(k)), info = paste("k =", k, cs$group))
     e0 <- b$js(edges_js(k))
-    expect_true(e0$scrolls, info = paste("k =", k))
+    expect_true(e0$scrolls, info = paste("k =", k, cs$group))
     b$js("document.querySelector('.lt-wrap[data-chf-freeze]').scrollLeft = 300")
     b$wait("document.querySelector('.lt-wrap[data-chf-freeze]').scrollLeft > 0")
     e1 <- b$js(edges_js(k))
     # The free column moved with the scroll; the frozen ones, header and body, did not.
     expect_lt(e1$free - e0$free, -100)
-    expect_equal(unlist(e1$head), unlist(e0$head), tolerance = 0, info = paste("k =", k))
-    expect_true(all(abs(unlist(e1$body) - unlist(e0$body)) < 1), info = paste("k =", k))
+    if (cs$group == "rowspan") {
+      expect_true(b$js(paste0(
+        "(function() { var w = document.querySelector('.lt-wrap[data-chf-freeze]');",
+        "  var g = w.querySelector('thead tr:last-child th.lt-row-group');",
+        "  return w.classList.contains('chf-frozen-group') &&",
+        "    Math.abs(g.getBoundingClientRect().left - w.getBoundingClientRect().left) < 1; })()"
+      )), info = "the group column stays at the left edge")
+    }
+    expect_equal(unlist(e1$head), unlist(e0$head), tolerance = 0, info = paste("k =", k, cs$group))
+    expect_true(all(abs(unlist(e1$body) - unlist(e0$body)) < 1), info = paste("k =", k, cs$group))
     if (k > 1) expect_true(all(abs(unlist(e1$gaps)) < 1), info = paste(unlist(e1$gaps), collapse = " "))
 
     # Page 2: lt draws a new body, which takes the rules as the first did.
@@ -319,14 +349,15 @@ test_that("frozen columns stay put when the box scrolls, after paging, and after
     )))
     # Its rows can change the column widths, so the frozen cells are checked against their own
     # header cells and each other, still scrolled 300 px: stuck flush from the box's left edge.
-    expect_true(b$wait(stuck_js(k)), info = paste("page 2, k =", k))
+    expect_true(b$wait(stuck_js(k)), info = paste("page 2, k =", k, cs$group))
 
     if (k > 1) {
       # A reader drags the first column's resize handle 80 px wider.
       b$js("document.querySelector('.lt-wrap[data-chf-freeze]').scrollLeft = 0")
       h <- b$js(paste0(
         "(function() { var hr = document.querySelector('.lt-wrap[data-chf-freeze] .lt-table').tHead.rows;",
-        "  var g = hr[hr.length - 1].cells[0].querySelector('.lti-resizer').getBoundingClientRect();",
+        "  var c = Array.from(hr[hr.length - 1].cells).find(function(x) { return !x.classList.contains('lt-row-group'); });",
+        "  var g = c.querySelector('.lti-resizer').getBoundingClientRect();",
         "  return {x: g.left + g.width / 2, y: g.top + g.height / 2}; })()"
       ))
       mouse <- function(type, x) {
@@ -343,7 +374,7 @@ test_that("frozen columns stay put when the box scrolls, after paging, and after
       expect_gt(e3$width0 - e0$width0, 40)
       expect_true(all(abs(unlist(e3$gaps)) < 1), info = paste(unlist(e3$gaps), collapse = " "))
     }
-    expect_identical(b$thrown(), character(), info = paste("k =", k))
+    expect_identical(b$thrown(), character(), info = paste("k =", k, cs$group))
   }
 })
 

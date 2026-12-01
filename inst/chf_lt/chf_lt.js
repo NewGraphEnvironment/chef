@@ -27,7 +27,19 @@
     function measure() {
       var rows = tbl.tHead ? tbl.tHead.rows : [];
       if (!rows.length) return;
-      var cells = rows[rows.length - 1].cells, x = 0;
+      // In lt's rowspan mode the label row opens with a heading per group column. One group
+      // column is frozen too, at the left edge (chf_lt()'s rules for `.chf-frozen-group`), and
+      // the data columns' offsets start after it; with more, the group columns scroll away.
+      var all = rows[rows.length - 1].cells, groups = [], cells = [];
+      for (var i = 0; i < all.length; i++) {
+        (all[i].classList.contains("lt-row-group") ? groups : cells).push(all[i]);
+      }
+      wrap.classList.toggle("chf-frozen-group", groups.length === 1);
+      var x = groups.length === 1 ? groups[0].getBoundingClientRect().width : 0;
+      if (groups.length === 1 && watched.indexOf(groups[0]) < 0) {
+        watched.push(groups[0]);
+        ro.observe(groups[0]);
+      }
       for (var j = 0; j < k && j < cells.length; j++) {
         wrap.style.setProperty("--chf-left-" + (j + 1), x + "px");
         x += cells[j].getBoundingClientRect().width;
