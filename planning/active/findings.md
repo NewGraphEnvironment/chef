@@ -45,13 +45,56 @@ Scratch harness only (session scratchpad, not committed); Phase 2 re-measures in
   not split an element with overflow set (the gt failure in `research/table-engine.md`).
 - **With `.lt-wrap { overflow: visible }`, `thead { position: static }` and `width: 100%`**, a
   200-row table printed every row on 12 pages, the header on 11, in 2.9-3.0 s, **both forms**.
-  So the dynamic form's table is in the DOM before paged.js parses it: lt's inline scripts build
-  it during page load.
+  `overflow: visible` alone gave the same result (smoke3). That the dynamic form's table is in
+  the DOM before paged.js parses it is an **inference** from those PDFs (lt.js mounts each spec
+  synchronously as its inline script runs; paged.js starts at `readyState` interactive), until
+  `probe_lt_paged.R` counts rows from inside `PagedConfig.before`.
 - **The caption is not numbered** in either form: `lt_header(title = "(#tab:tt) ...")` prints the
   label literally ("(#tab:tt) A smoke table."), yet the prose reference printed "Table 1". The
   caption also wraps narrow ("A / smoke table") while the table is not full width.
+
+## First harness run (2026-12-01, before the review's fixes)
+
+- `lt` (as shipped): 7 pages, the table clipped to its first page of rows, as the smoke test found.
+- `lt_visible` and `lt_static`, 13 columns at 12 px: **timeout**, both comment lengths. That's the
+  setting where kableExtra also hung (a header wider than the text block).
+- lt's default number format printed crossing id 197380 as `197 380` (a no-break space):
+  check_outputs.R can't read those PDFs (review B1). Re-run with `auto_format = FALSE`.
+
+## Why lt hangs the print: its cell padding (2026-12-01)
+
+After the review's fixes (`auto_format = FALSE`, `method = "browser"`):
+- **Every visible lt run timed out** (`lt_visible`, `lt_static`, `lt_chunkcap`), at 13 columns and
+  12 px and at `font=9 avoid=1`, where kableExtra printed every row. `lt` as shipped printed
+  7 pages because its wrapper clips the table to its first page.
+- **`lt_static_tidy` "printed" 14-20 pages, but they were the table's markup as text.** Pandoc
+  read tidy's indented HTML as a code block (`<pre><code>&lt;/caption&gt; ...`), which the
+  review warned of (G1a). The engine was dropped, along with its rows and PDFs.
+- **Bisected on the saved page** `out/web/lt_static_f9_rowavoid_paged.html`, with
+  `chrome_print(timeout = 45)` and scripts in the session scratchpad:
+
+  | variant | result |
+  |---|---|
+  | as saved | timeout |
+  | `thead { position: static }` | timeout |
+  | caption `<div>` removed | timeout |
+  | **lt.css block removed** | **18 pages, 3 s** (kableExtra's best row is also 18 pages) |
+  | lt.css flattened (no nesting), all rules | timeout |
+  | flattened, any one rule dropped | timeout |
+  | the wrapper rule alone | 18 pages |
+  | wrapper + one rule, for each rule | prints, except `th, td { padding: 5px }`, which times out |
+
+  So lt's 5 px cell padding is enough on its own to hang the print. Some combinations of the
+  other rules also hang, since dropping the padding alone wasn't enough. This is the width hang
+  `research/table-pdf-sizing.md` records for kableExtra under Bootstrap's 5 px padding ("Left alone,
+  5 px of padding made two tables too wide and hung the print"), not a new paged.js fault.
+  chef's stylesheet sets 1 px cell padding and no caption padding (#51), so the harness gained
+  `pad=1` to test lt with chef's padding.
 
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
+| lt PDFs unreadable by check_outputs.R: ids printed `197 380` | `lt::lt(tab, auto_format = FALSE)` |
+| `lt_static_tidy` printed the table's HTML as a code block | dropped the engine; pandoc reads indented raw HTML as code |
+| every visible lt print timed out | lt.css's cell padding makes the table too wide; `pad=1` tests chef's 1 px padding |

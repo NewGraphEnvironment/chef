@@ -42,31 +42,67 @@ Approved by the owner at the plan gate, 2026-11-30.
 - [x] `research/table-functions.md`: change "The pin goes when DT writes the bounds itself" to say DT is maintenance-only and the upstream fix may never land; the pin stays
 
 ## Phase 2: Print test (decides the scope)
-- [ ] Add engines `lt` (dynamic) and `lt_static` (baked through `lt.lt_static`) to `run_engines.R`'s `engines_all` and to `table-engine.Rmd`'s `switch()`: same data, same 12 px type and full width (through `lt_css()`), caption through `lt_header(title = )` with the `(#tab:engine-table)` label, plain (non-interactive) table for print
-- [ ] Teach `check_outputs.R` the new stems if it keys on engine names
-- [ ] Run both engines at the #1 settings: 13 columns at 9 pt, `avoid=1`, `font=9`, `ncol=9`, and both comment lengths; record each print's time or timeout
-- [ ] Re-run `check_outputs.R`; add the lt rows to the results table in `research/table-engine.md`. For each form, answer:
-  - is the table in the DOM before paged.js parses?
-  - every row printed? header on every page?
-  - rows split? words past the margin?
-  - caption numbered and cross-reference resolved?
-- [ ] Probe the two cases chef already handles for kableExtra: a row taller than a page (`probe_tall_row.R`'s table) and a header wider than the text block (`probe_wide_row.R`'s). Record whether lt prints, hangs or clips each one. Measure only; don't port chef's handlers
+
+*Revised after the Plan review (`review-plan.md`): B1, B2, G1-G7, A1, A2, O1, O2, S1 and AC1.*
+
+**Bar for "lt can carry print"** (AC1): match kableExtra's best row in `research/table-engine.md`, meaning 0 rows missing, the header on every table page, 0 rows split, 0 words past the margin, a caption numbered with a resolved reference, and no timeout. A caption route counts if chef could ship it. `in_lot` is FALSE for every raw-HTML engine (#12), so it isn't counted against lt.
+
+- [ ] Three engines in `run_engines.R` and `table-engine.Rmd`:
+  - `lt`: dynamic, as shipped
+  - `lt_visible`: dynamic, with `.lt-wrap { overflow: visible }`, the gt_visible analogue (the smoke test showed that rule alone suffices)
+  - `lt_static`: baked through `lt.lt_static`, `method = "browser"` pinned (G5), and visible
+
+  All three get `lt::lt(tab, auto_format = FALSE)` (B1: the default splits ids with a no-break-space thousands mark), plain (not interactive). The 12 px type and full width are set with a document `<style>`, not `lt_css()`, because paged.js moves styles to `<head>` (G3). With no names, the runner runs only #1's engines (B2)
+- [ ] `probe_lt_paged.R` (G2, G3): load the runner's saved `_paged.html` files in chromote with a `PagedConfig.before` hook. Count `.lt-table tbody tr` before pagination. Read computed font-size, td padding and thead position before and after pagination
+- [ ] Caption routes (G1):
+  - (a) baked with `tidy = TRUE`
+  - (b) dynamic with no `lt_header()` and a separate caption chunk, as `chf_caption()` writes it
+
+  Check that the caption prints on the same page as the first row
+- [ ] Settings matrix (A1), lt engines named on every invocation:
+  - default (13 columns at 12 px, which is also the "header wider than the text block" case, G7)
+  - `font=9 avoid=1`
+  - `ncol=9`
+  - `font=9 ncol=9`
+
+  Both comment lengths each time. Record the print time or timeout
+- [ ] Re-run `check_outputs.R` and add the lt rows to the results table in `research/table-engine.md`
+- [ ] A row taller than a page: `probe_lt_tall_row.R`, an lt copy of `probe_tall_row.R` (`.lt-table tr`, `auto_format = FALSE`). Measure only; don't port chef's handlers. Skipped if lt fails the bar at every setting (S1)
 - [ ] Commit the PDFs under `out/` as #1 did, and the result CSVs
 
 ## Phase 3: Web and Shiny test
-- [ ] `research/table-engine/probe_lt_web.R`, on `probe_dt_outdec.R`'s chromote pattern. With `lt_interactive(filter = "auto")` under `OutDec` `.`, `,` and `,` with `scipen = -5`, it counts range sliders and thrown errors. It also checks whether a CSV download control is present, and whether the type size can be set to `chf_font()`'s value through `lt_css()` (computed `font-size` read back)
-- [ ] Numbered caption in the web book: read from the harness's `web` runs (`checks.csv` `caption_num`, `xref_ok`) for both forms
-- [ ] Shiny: a minimal app with `lt_output()` and `render_lt()`, run in a background R process and loaded in chromote. Record whether the table draws, whether filtering works, and what happens to a caption
-- [ ] Write results to `research/table-engine/results_lt_web.csv`
+
+*Revised after the Plan review: G1, G8, G9, G11 and G12.*
+
+- [ ] `research/table-engine/probe_lt_web.R` (chromote, `probe_dt_outdec.R`'s pattern). Under `OutDec` `.`, `,` and `,` with `scipen = -5`, it reads:
+  - range sliders and their bounds, plus cell text (G8: a comma could corrupt the JSON silently; state the xfun floor chef needs)
+  - thrown and logged errors
+  - whether a slider filters
+  - the CSV download after a filter: rows and ids in the file (G9)
+  - the page-length menu with All (`pager` with `Inf`) and an HTML cell through `lt_html()` (G12)
+  - the cells' computed font-size from `lt_css()` at `chf_font()`'s 11 px
+- [ ] Numbered caption in the web book, read from the drawn DOM (G1): the caption text, and whether an element with id `tab:engine-table` exists. Both forms and both caption routes
+- [ ] Shiny (G11), under `.` and `,`:
+  - a minimal `lt_output()`/`render_lt()` app in a background R process, on a fixed port, waited on until it answers, then killed
+  - in chromote: the table draws; set a filter by script and count visible rows before and after; note what happens to a caption
+- [ ] Results in `research/table-engine/results_lt_web.csv`
 
 ## Phase 4: Frozen left columns, proof of concept
-- [ ] `research/table-engine/probe_lt_frozen.R`: an interactive lt table wider than its box, the first *k* columns given `position: sticky`, a cumulative `left` and an opaque background through `lt_css()`. Use *k* = 1 and *k* = 2, the latter with widths fixed by `lt_width()`
-- [ ] Measure, don't eyeball: in chromote, scroll the box horizontally and read each frozen cell's `getBoundingClientRect().left` before and after. Check which cell draws on top at the header/column corner (`elementFromPoint`), and repeat with a spanner row and a row group
-- [ ] Note the number of lines of CSS/JS it took
+
+*Revised after the Plan review: G10.*
+
+- [ ] `research/table-engine/probe_lt_frozen.R`: an interactive lt table wider than its box. The first *k* columns get `position: sticky`, a cumulative `left` and an opaque background through a document `<style>`. Run *k* = 1, 2 and 3 (`chf_dt()`'s default is 3), with widths fixed by `lt_width()` for *k* > 1
+- [ ] Measure in chromote, not by eye:
+  - each frozen cell's `getBoundingClientRect().left` before and after a horizontal scroll
+  - the gap between frozen columns
+  - which cell draws on top at a frozen body cell and at the header/column corner (`elementFromPoint`)
+  - the same with a spanner row and with an `lt_group()` row group
+  - record what a column-resize drag does to the offsets, as a limit
+- [ ] Note the number of lines of CSS it took
 
 ## Phase 5: Verdict
 - [ ] Write "The web engine after DT" section and the lt print paragraph in `research/table-engine.md`, with a `**Verified:**` line naming the producers; update `research/README.md`'s row
-- [ ] Verdict, one of:
+- [ ] Verdict (AC2: a positive result still means two lt specs per table, plain for print and interactive for web, chosen by `chf_output()`), one of:
   - lt can carry print and web
   - lt can carry web only
   - not yet, and why
