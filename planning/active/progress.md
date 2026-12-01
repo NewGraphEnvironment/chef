@@ -31,3 +31,13 @@
 - Wrote "lt as the engine" in research/table-engine.md, the README row and the DT line in CLAUDE.md;
   filed #76 (move chf_dt() to lt).
 - Next: /code-check branch, archive, PR.
+
+## Code-check, 2026-12-01
+
+- `/code-check branch`: 5 rounds, ended on an enumeration (review-verdict.md). Every round found
+  research claims wider than their evidence; rounds 2-5 each found one inside the previous round's
+  fix. The mechanism: a sentence names a population from the evidence in hand, or from a reviewer's
+  list, and is not re-derived from the population's own source. Three twice-flagged sentences were
+  cut back to what was measured. The print verdict is now scoped: lt needed four rules to print
+  cleanly, and chef's handlers were not run on lt's markup.
+- Next: archive, PR.
