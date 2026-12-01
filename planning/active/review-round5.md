@@ -175,4 +175,4 @@ Each sentence round 5 flagged was either cut back to what was measured (the thre
 | verdict | "on what was measured", naming text-column filters, the Shiny CSV and column alignment as unmeasured | probe_lt_web.R has no text column; probe_lt_shiny.R sets no download; no probe sets alignment | holds |
 | task_plan.md upstream decision | nothing blocks; dropped, met or cosmetic per gap; lt's xfun floor left to the owner | lt DESCRIPTION `xfun (>= 0.62)`; xfun NEWS 0.63 "`tojson()` is now immune to `options(OutDec)`" | holds |
 
-With these, every row of round 5's table (88 table lines, every sentence the branch wrote or changed in research/*.md, CLAUDE.md and the comments of the harness and probes) holds against its source.
+With these, every row of round 5's two tables (86 rows: round 4's fixes, and every sentence the branch wrote or changed in research/*.md, CLAUDE.md and the comments of the harness and probes) holds against its source.
