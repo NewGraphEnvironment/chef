@@ -1,8 +1,9 @@
 // chef: frozen columns for chf_lt() tables.
 //
 // chf_lt() marks a table's wrapper `data-chf-freeze="k"` and writes, through lt_css(), sticky
-// rules for its first k columns whose `left` reads `--chf-left-1` to `--chf-left-k`. This script
-// sets those variables on the wrapper from the widths of the column-label row (the last header
+// rules for its first k columns whose `left` reads `--chf-left-1` to `--chf-left-k`, and which
+// apply once the wrapper has the class `chf-frozen`. This script sets those variables on the
+// wrapper, then the class, from the widths of the column-label row (the last header
 // row), and again whenever one of those cells changes size: a reader dragging a column wider, a
 // font arriving. A fixed `left` left gaps or overlaps (chef#75, probe_lt_frozen.R). The variables
 // sit on the wrapper because lt replaces the whole body on every redraw (paging, filtering,
@@ -48,6 +49,8 @@
           ro.observe(cells[j]);
         }
       }
+      // The sticky rules wait for this, so a page without this script freezes nothing.
+      wrap.classList.add("chf-frozen");
     }
     measure();
   }

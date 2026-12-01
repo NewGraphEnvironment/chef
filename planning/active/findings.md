@@ -113,3 +113,8 @@ Print stays on kableExtra. lt prints the long table only under the same paged.js
 
 - Finding 1, confirmed and fixed: in lt's rowspan mode (a grouped data frame, or `lt_group()` with labels of 20 characters or fewer) the label row opens with the group heading and only a group's first rows open with a group `<th>`, so `td:nth-child(j)` froze a different column from row to row. Rules now count data cells (`td:nth-of-type()`, `:nth-child(j of :not(.lt-row-group))`); the script measures data headings and, with exactly one group heading, marks the wrapper `chf-frozen-group`, freezes that column at the left edge and starts the offsets after it. The browser test gained a rowspan and a separator case; with the old selector restored it fails 4 times on the rowspan case.
 - Finding 2, confirmed: a `task_plan.md` checkbox carried a private repository's script path, copied from the planning skill. Scrubbed from every commit on the branch (unpushed), so the history the repo publishes never held it; the commits after the baseline have new SHAs.
+
+## Code check, round 2 (2026-12-01)
+
+- Round 1's rowspan fix held (reviewer probed sorting by group and data column, Shiny re-renders).
+- Finding, confirmed and fixed: the sticky rules travel with the table's spec to any page, but only chef's script sets `--chf-left-j`; without the script every frozen column fell back to 0 px and stacked. Every freeze rule now starts `&.chf-frozen`, a class the script adds after setting the offsets. New browser test on lt's own page (no chef script): every column scrolls, none covers another; with the gate removed it fails twice. Not inside round 1's fix: the rules date from Phase 3.

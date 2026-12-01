@@ -201,12 +201,16 @@ knit_print.chf_lt <- function(x, ...) {
 # script marks the wrapper `chf-frozen-group` when the label row holds exactly one group heading,
 # and starts the offsets after it. With two or more group columns they scroll away.
 # `!important`, because lt's stylesheet sets `position: relative` on a header cell with a resize
-# handle.
+# handle. Every rule waits for `chf-frozen`, which the script adds to the wrapper once it has set
+# the offsets: the rules travel with the table to any page, and where the script does not run (the
+# console viewer, a Shiny app on lt_output() alone) every column would stick at 0 px, one on top
+# of the other. `&` is the table's wrapper, lt's @scope root.
 chf_lt_freeze <- function(x, k) {
   x <- lt::lt_wrap(x, `data-chf-freeze` = k)
   for (j in seq_len(k)) {
     sel <- sprintf(
-      "thead tr:last-child th:nth-child(%d of :not(.lt-row-group)), tbody td:nth-of-type(%d)", j, j
+      paste0("&.chf-frozen thead tr:last-child th:nth-child(%d of :not(.lt-row-group)), ",
+             "&.chf-frozen tbody td:nth-of-type(%d)"), j, j
     )
     x <- do.call(lt::lt_css, c(list(x), stats::setNames(list(list(
       position = "sticky !important",
@@ -215,15 +219,15 @@ chf_lt_freeze <- function(x, k) {
       background = "Canvas"
     )), sel)))
   }
-  # A single rowspan group column, at the left edge (`&` is the table's wrapper, lt's @scope root).
-  x <- lt::lt_css(x, "&.chf-frozen-group thead tr:last-child th.lt-row-group, &.chf-frozen-group tbody th.lt-row-group" = list(
+  # A single rowspan group column, at the left edge.
+  x <- lt::lt_css(x, "&.chf-frozen.chf-frozen-group thead tr:last-child th.lt-row-group, &.chf-frozen.chf-frozen-group tbody th.lt-row-group" = list(
     position = "sticky !important", left = 0, zIndex = 1, background = "Canvas"
   ))
   # The frozen header cells above the other header cells and the body scrolling under them.
   do.call(lt::lt_css, c(list(x), stats::setNames(
     list(list(zIndex = 3)),
-    sprintf(paste0("thead tr:last-child th:nth-child(-n+%d of :not(.lt-row-group)), ",
-                   "&.chf-frozen-group thead tr:last-child th.lt-row-group"), k)
+    sprintf(paste0("&.chf-frozen thead tr:last-child th:nth-child(-n+%d of :not(.lt-row-group)), ",
+                   "&.chf-frozen.chf-frozen-group thead tr:last-child th.lt-row-group"), k)
   )))
 }
 

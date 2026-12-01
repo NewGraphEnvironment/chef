@@ -115,13 +115,18 @@ test_that("each frozen column is sticky at the offset chef's script sets, and no
   sticky <- grep("nth-of-type", grep("position: sticky !important", r, value = TRUE, fixed = TRUE),
                  value = TRUE, fixed = TRUE)
   expect_length(sticky, 2)
-  expect_match(sticky[1], "thead tr:last-child th:nth-child(1 of :not(.lt-row-group)), tbody td:nth-of-type(1) {",
-               fixed = TRUE)
+  expect_match(sticky[1], paste0("&.chf-frozen thead tr:last-child th:nth-child(1 of :not(.lt-row-group)), ",
+                                 "&.chf-frozen tbody td:nth-of-type(1) {"), fixed = TRUE)
   expect_match(sticky[1], "left: var(--chf-left-1, 0px);", fixed = TRUE)
   expect_match(sticky[2], "left: var(--chf-left-2, 0px);", fixed = TRUE)
   expect_true(any(grepl("th:nth-child(-n+2 of :not(.lt-row-group)), ", r, fixed = TRUE)))
   # A single rowspan group column is frozen with them, once chef's script marks the wrapper.
-  expect_true(any(grepl("&.chf-frozen-group tbody th.lt-row-group", r, fixed = TRUE)))
+  expect_true(any(grepl("&.chf-frozen.chf-frozen-group tbody th.lt-row-group", r, fixed = TRUE)))
+  # Every freeze rule waits for the class chef's script adds, so a page without the script, where
+  # every offset would read 0, freezes nothing.
+  freeze <- grep("sticky|z-index: 3", r, value = TRUE)
+  sels <- trimws(unlist(strsplit(sub("\\{.*$", "", freeze), ",")))
+  expect_true(all(startsWith(sels, "&.chf-frozen")), info = paste(sels, collapse = " | "))
   expect_false(any(grepl("sticky", part(chf_lt(crossings(), cols_freeze_left = 0), "rules"))))
 })
 
@@ -376,6 +381,27 @@ test_that("frozen columns stay put when the box scrolls, after paging, and after
     }
     expect_identical(b$thrown(), character(), info = paste("k =", k, cs$group))
   }
+})
+
+# lt's own page, as the console viewer shows it: lt's assets, not chef's script. The rules travel
+# with the table, so without the class the script adds they must freeze nothing, and above all not
+# stack every frozen column at 0 px.
+test_that("without chef's script the table freezes nothing, and no column covers another", {
+  skip_without_chromote()
+  d <- withr::local_tempdir("chef-noscript-")
+  page <- file.path(d, "page.html")
+  writeLines(format(chf_lt(read_pscis()[1:40, ], cols_freeze_left = 3), fragment = FALSE), page)
+  b <- local_browser(page)
+  expect_true(b$wait("!!document.querySelector('.lt-wrap[data-chf-freeze] tbody tr')"))
+  expect_false(b$js("document.querySelector('.lt-wrap[data-chf-freeze]').classList.contains('chf-frozen')"))
+  e0 <- b$js(edges_js(3))
+  expect_true(e0$scrolls)
+  b$js("document.querySelector('.lt-wrap[data-chf-freeze]').scrollLeft = 300")
+  b$wait("document.querySelector('.lt-wrap[data-chf-freeze]').scrollLeft > 0")
+  e1 <- b$js(edges_js(3))
+  # Every column scrolled, the first three with the rest, still side by side.
+  expect_true(all(unlist(e1$body) - unlist(e0$body) < -100), info = paste(unlist(e1$body), collapse = " "))
+  expect_true(all(abs(unlist(e1$gaps)) < 1), info = paste(unlist(e1$gaps), collapse = " "))
 })
 
 test_that("in a comma-OutDec knit every slider builds and filters", {
