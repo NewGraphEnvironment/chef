@@ -80,6 +80,8 @@ Limits:
 \code{\link[=chf_kable]{chf_kable()}} table instead, choosing between the two with \code{\link[=chf_output]{chf_output()}}.
 \item Columns are frozen by chef's script, which a knit and \code{\link[=chf_lt_output]{chf_lt_output()}} bring to the
 page. Printed at the console, the table opens in the viewer with nothing frozen.
+\item Of the first \code{cols_freeze_left} columns, only as many as fit in half the table's box are
+frozen, so on a narrow screen the rest of the table can still scroll into view.
 \item Frozen columns hold the column-label row and the body. A spanner row added with
 \code{lt::lt_spanner()} is not frozen with them. Rows grouped into a column at the left (a
 grouped data frame, or \code{lt::lt_group()} with short labels) keep that column frozen with

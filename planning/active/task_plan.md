@@ -93,7 +93,7 @@ DT, the engine behind `chf_dt()`, is maintenance-only. #75 measured lt (yihui/lt
 - [x] `devtools::document()` and `pkgdown::check_pkgdown()`
 - [x] `devtools::check()`: 0 errors and 0 warnings
 - [x] Vignette: install the branch, then build the article with pkgdown and confirm the lt table draws and filters on the site page (lt is not an htmlwidget, so check whether it survives pkgdown's article format)
-- [ ] `/code-check branch`, three-round floor
+- [x] `/code-check branch`, three-round floor: seven rounds; ended by the owner's decision after round 7, not by the stopping rule (findings.md, "how the loop ended")
 - [ ] PWF checkboxes match landed work; `/planning-archive`, then `/gh-pr-push` with `Bump: minor`, `Closes #79`, `Closes #76`
 
 How each change is proved: the gaps by `results_lt_gaps.csv` and the Shiny probe's CSV; `chf_lt()`'s spec by unit tests; the caption by the web-book render test; frozen columns and comma `OutDec` by chromote tests on real pages; the package by `R CMD check`; the docs by the built pkgdown article.

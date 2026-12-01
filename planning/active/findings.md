@@ -138,7 +138,7 @@ Five findings, all inside round 3's fix (25541b7), all confirmed:
 
 Fixed by taking the painting out of the script: frozen cells `background-color: inherit` (lt's inline cell colours win), rows take `--chf-bg` through a zero-specificity rule (page and lt stripes and row colours win), the script measures one value (`--chf-bg`, the colour behind the table) on any attribute or node change outside a frozen wrapper, sets up only a table whose own parent is the frozen wrapper (scan: `wrapper > .lt-table`), writes only what changed, and disconnects once its table is detached. New browser tests: an `lt_color()` column keeps its colour after a redraw; a `data-bs-theme` switch updates `--chf-bg` and the frozen cells follow; a row's detail table leaves the offsets settled before and after opening; a removed table makes no `getComputedStyle` call on later page changes. Round 3's script fails the new tests (1 and 3 failures); the new script passes all 27.
 
-## Enumeration: every assumption the frozen columns make about the page as drawn (revised after rounds 5 and 6)
+## Enumeration: every assumption the frozen columns make about the page as drawn (revised after rounds 5, 6 and 7)
 
 The mechanism rounds 1–4 named: a fact about the page as the browser draws it, fixed in advance (by R at knit time, or by a list in the script) where it has to be read from the live page. The candidate set is every place `chf_lt_freeze()` (R/chf_lt.R), `inst/chf_lt/chf_lt.js` or `inst/chf_lt/chf_lt.css` reads or assumes something about the page, taken from the code line by line. Round 5 found rows 9-11 false as first written (dc75af3) and two assumptions missing (now 21, 22); the rows below are as revised. Each row: what is assumed, and where it comes from now.
 
@@ -149,18 +149,20 @@ The mechanism rounds 1–4 named: a fact about the page as the browser draws it,
 | 3 | the column-label row | last `thead` row: lt inserts its control row at position 0 and spanner rows above the labels (lt.js:625-646, lt-interactive.js) | DOM |
 | 4 | group cells in a row | `th.lt-row-group` (lt.js:644, 680, 682) | DOM, per row |
 | 22 | cells on show | a cell with no client rects (a column hidden through lt's column menu) is skipped: k counts columns on show | DOM, per row |
+| 25 | the frozen columns fit | of the k, only as many as fit in half the box are frozen; ResizeObserver on the box | measured |
+| 26 | the page reads left to right, and lt's wrapper is the box that scrolls | not handled: a `dir="rtl"` page freezes the wrong side; open, unlikely in these reports | open |
 | 23 | the table is on show | a table drawn hidden (a tab) sets nothing and is measured when shown: ResizeObserver on the table | measured |
 | 24 | a mark stays right | every cell of every column row is marked, re-marked or unmarked on each run, so showing a hidden column again moves the marks back | DOM, per run |
 | 5 | rows that are no column | any cell `colSpan > 1`: separators, detail, no-match, notes, pager (lt.js:709, 774) | DOM, per row |
 | 6 | footer plot row's group fillers | first nGrp `<td>`s of `tr.lt-plot-foot` (lt.js:779-780) | DOM, from lt's markup |
 | 7 | where each column starts | label cells' measured widths, single group heading first, divided by the table's drawn-to-layout ratio (a `transform: scale()`; a ratio within 1% of 1, from the rounded `offsetWidth`, is none) | measured; ResizeObserver on those cells and on the table |
 | 8 | the body after a redraw | MutationObserver on the table (childList, subtree): lt replaces the body | DOM |
-| 9 | the colour behind the table's rows | `--chf-bg` measured from the table's first body upward (a colour on the body, table or wrapper counts), composited; any notation read through a one-pixel canvas; with no opaque layer, the browser's `Canvas` at that spot (follows `color-scheme`) | measured; any attribute or node change outside a frozen wrapper, `prefers-color-scheme`, a `background-color` transition ending |
+| 9 | the colour behind the table's rows | `--chf-bg` measured from the table's first body upward (a colour on the body, table or wrapper counts), composited, and for the footer's rows `--chf-bg-foot` from the footer up; any notation read through a one-pixel canvas; with no opaque layer, the browser's `Canvas` at that spot (follows `color-scheme`) | measured; any attribute or node change outside a frozen wrapper, `prefers-color-scheme`, a `background-color` transition ending |
 | 10 | a cell's own colour | `chf_lt.css`, outside lt's `@scope`: frozen cell `background-color: inherit` inside `:where()` (no specificity), so a colour by class, element or inline style wins | CSS cascade |
 | 11 | a row's colour | `chf_lt.css`: `:where(.lt-wrap.chf-frozen > table > tbody > tr, … tfoot > tr)` at no specificity, outside lt's `@scope` (where `&` counts as a pseudo-class and wins by proximity), so any stripe or row colour wins | CSS cascade |
 | 12 | the header's colour | `thead tr` inherits lt's `thead { background: Canvas }` | CSS cascade |
 | 13 | sticky beats lt's `position: relative` | `!important` | CSS |
-| 14 | stacking | lt `thead` z-index 2; frozen cells 1; frozen header cells 3 | CSS |
+| 14 | stacking | lt `thead` z-index 2; frozen cells 1; frozen header cells 3; lt's column menu and filter popovers 4 (`chf_lt.css`), over the frozen header cells | CSS |
 | 15 | the script ran | every rule under `&.chf-frozen`, added last | DOM |
 | 16 | the table is still on the page | `isConnected`; observers disconnected once not | DOM |
 | 17 | other frozen tables | page changes inside any frozen wrapper ignored; each table its own observers | DOM |
@@ -193,3 +195,16 @@ The revised enumeration did not stand: rows 7, 9 and 22 incomplete, five rows mi
 5. Under `transform: scale()`, offsets came from drawn widths while `left` is laid out unscaled.
 
 Fixed: ResizeObserver on the table and nothing set while no column is on show; every cell of every column row marked or unmarked on each run; `--chf-bg` from the first body up; `transitionend` for `background-color` re-reads it; widths divided by the table's drawn-to-layout ratio (within 1% of 1 counts as 1, after the rounded `offsetWidth` nudged offsets on an unscaled page in the first try). New tests for each; round 5's code (0cd5ac2, worktree) fails them 2, 1, 2 and 3 times; the new code passes all 30. Documented with row 21: a page colour that changes with no change to the page (a media query other than the scheme, `:hover`).
+
+## Code check, round 7, and how the loop ended (2026-12-01)
+
+Round 7 judged round 6's fix sound (it re-ran the transition test's steps with the listener removed and saw it fail). Three findings, none inside round 6's fix, all confirmed:
+1. Frozen columns can take the whole box: the bundled table's raw names at the default k = 3 in a 420 px web book left columns 4-13 out of reach (as DT's FixedColumns did; not a regression).
+2. lt's column menu (z-index 1) opens inside the sticky header under the frozen header cells (z-index 3): the boxes for the frozen columns could not be clicked.
+3. Footer rows took the colour read from the body.
+
+Fixed: only as many of the k columns as fit in half the box are frozen (ResizeObserver on the box), documented in the roxygen; lt's menus and popovers at z-index 4 in `chf_lt.css`; footer rows from `--chf-bg-foot`, read from the footer up. New tests for each (the narrow one with the table's raw names at 375 px, the menu one with the reviewer's call); round 6's code fails them 3 and 1 times; the new code passes all 31.
+
+Open, not fixed: a right-to-left page freezes the wrong side, and the code assumes lt's wrapper is the box that scrolls (enumeration row 26).
+
+**The loop did not reach its stopping rule.** Rounds 4, 5 and 6 each found defects inside the previous fix, so only an enumeration that holds ends it, and round 7 found the enumeration incomplete again (rows 9, 14, a missing 25). After round 6 the owner chose one more round, then the PR, with what remained listed as open (answer recorded 2026-12-01). Spend: one plan review and seven code-check rounds, eight reviewer agents, against a bound of about five. Every round found real defects; all after round 1 were in the frozen-column script, narrowing from a wrong column frozen to scaled slides and eased theme switches.

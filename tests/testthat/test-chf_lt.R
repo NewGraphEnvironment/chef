@@ -287,7 +287,9 @@ settled_js <- function(k) {
     "    return c.getClientRects().length; }), h = all.filter(function(c) {",
     "    return !c.classList.contains('lt-row-group'); });",
     "  var x0 = (w.querySelector('thead tr:last-child th.chf-frz-g') ? all[0] : h[0]).getBoundingClientRect().left;",
-    "  for (var j = 0; j < k; j++) { var v = parseFloat(w.style.getPropertyValue('--chf-left-' + (j + 1)));",
+    # The columns actually frozen: of the k, as many as fit in half the box, and at least one.
+    "  var n = Math.min(k, w.querySelectorAll('thead tr:last-child .chf-frz').length); if (!n) return false;",
+    "  for (var j = 0; j < n; j++) { var v = parseFloat(w.style.getPropertyValue('--chf-left-' + (j + 1)));",
     "    if (!(Math.abs(v - (h[j].getBoundingClientRect().left - x0)) < 1)) return false; }",
     "  return true; })()"
   ), k)
@@ -528,6 +530,25 @@ test_that("a page's stripes and cell colours show in the frozen columns, and a d
   expect_true(b$wait(settled_js(3)))
   expect_true(b$wait(same_bg_js()), info = "a colour on the table")
 
+  # A colour on the body alone: the footer's rows keep what lies behind the footer.
+  html <- render_page(read_pscis()[1:40, ], c(
+    "```{css, echo = FALSE}",
+    ".lt-table tbody { background: rgb(230, 240, 255); }",
+    "```", "",
+    twin_chunk()
+  ))
+  b <- local_browser(html)
+  expect_true(b$wait(settled_js(3)))
+  expect_true(b$wait(same_bg_js()), info = "a colour on the body")
+  foot_js <- paste0(
+    "(function(sel) { var t = document.querySelector(sel + ' .lt-table');",
+    "  for (var e = t.tFoot.rows[t.tFoot.rows.length - 1]; e; e = e.parentElement) {",
+    "    var c = getComputedStyle(e).backgroundColor; if (c !== 'transparent' && !/^rgba\\(.*, 0\\)$/.test(c)) return c; }",
+    "  return 'none'; })"
+  )
+  expect_identical(b$js(paste0(foot_js, "('.lt-wrap[data-chf-freeze]')")),
+                   b$js(paste0(foot_js, "('.lt-wrap:not([data-chf-freeze])')")))
+
   # A page that asks for a dark scheme and sets no colour: the browser's page colour is dark.
   html <- render_page(read_pscis()[1:40, ], c(
     # The page's own stylesheet paints the body white; with that gone the browser's page colour,
@@ -630,6 +651,55 @@ test_that("a table drawn out of view freezes once shown, and under a scaled page
   b$js("document.querySelector('.lt-wrap[data-chf-freeze]').scrollLeft = 300")
   b$wait("document.querySelector('.lt-wrap[data-chf-freeze]').scrollLeft > 0")
   expect_true(b$wait(stuck_js(3)), info = "scaled, scrolled")
+})
+
+test_that("on a narrow screen the frozen columns leave room, and lt's column menu stays on top", {
+  skip_without_chromote()
+  # The bundled table's own names, which cannot wrap, so its first three columns are wide.
+  f <- system.file("testdata", "pscis_assessments.csv", package = "chef", mustWork = TRUE)
+  raw <- utils::read.csv(f, check.names = FALSE)[1:40, ]
+  html <- render_page(raw, c(
+    "```{r crossings, echo = FALSE}",
+    "chef::chf_lt(readRDS('tab.rds')) |>",
+    "  lt::lt_interactive(search = FALSE, pager = 10, hide = NA, download = 'csv')",
+    "```"
+  ))
+  b <- local_browser(html, width = 375)
+  # Wider than half the box, so the rule has something to do.
+  expect_gt(b$js(paste0(
+    "(function() { var w = document.querySelector('.lt-wrap[data-chf-freeze]'), c = w.querySelector('.lt-table').tHead.rows;",
+    "  c = c[c.length - 1].cells; return (c[0].offsetWidth + c[1].offsetWidth + c[2].offsetWidth) / w.clientWidth; })()"
+  )), 0.5)
+  expect_true(b$wait("document.querySelector('.lt-wrap[data-chf-freeze]').classList.contains('chf-frozen')"))
+  Sys.sleep(0.5)
+  # Frozen cells take no more than half the box, and the last column comes into view.
+  expect_true(b$js(paste0(
+    "(function() { var w = document.querySelector('.lt-wrap[data-chf-freeze]'), x = 0;",
+    "  w.querySelectorAll('thead tr:last-child .chf-frz').forEach(function(c) { x += c.getBoundingClientRect().width; });",
+    "  return x <= w.clientWidth / 2 + 1; })()"
+  )))
+  b$js("(function() { var w = document.querySelector('.lt-wrap[data-chf-freeze]'); w.scrollLeft = w.scrollWidth; })()")
+  Sys.sleep(0.3)
+  expect_true(b$js(paste0(
+    "(function() { var w = document.querySelector('.lt-wrap[data-chf-freeze]');",
+    "  var hs = w.querySelector('.lt-table').tHead.rows, h = hs[hs.length - 1].cells, c = h[h.length - 1];",
+    "  var r = c.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);",
+    "  return !!e && e.closest('th') === c; })()"
+  )), info = "the last column in view, uncovered")
+
+  # The column menu opens over the frozen header cells: the boxes of the first columns can be
+  # clicked.
+  b <- local_browser(html)
+  expect_true(b$wait(settled_js(3)))
+  b$js("document.querySelector('.lti-cols > button').click()")
+  Sys.sleep(0.3)
+  expect_true(b$js(paste0(
+    "(function() { var is = document.querySelectorAll('.lti-menu input[type=checkbox]'); if (is.length < 3) return false;",
+    "  for (var j = 0; j < 3; j++) { var r = is[j].getBoundingClientRect();",
+    "    var e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);",
+    "    if (!e || !e.closest('.lti-menu')) return false; }",
+    "  return true; })()"
+  )))
 })
 
 test_that("a row's detail table leaves the frozen offsets alone, and a removed table lets go", {

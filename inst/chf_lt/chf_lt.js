@@ -139,11 +139,13 @@
       return true;
     }
 
-    // From the table's first body up: a colour on the body or the table counts, as it shows
-    // behind the rows of a table chef does not freeze.
+    // From the table's first body up, and for the footer's rows from the footer up: a colour on
+    // the body, the footer or the table counts, as it shows behind the rows of a table chef does
+    // not freeze.
     function updateBg() {
       if (gone()) return;
       set("--chf-bg", behind(tbl.tBodies[0] || tbl));
+      set("--chf-bg-foot", behind(tbl.tFoot || tbl));
     }
 
     function markAll() {
@@ -163,12 +165,19 @@
       if (!(scale > 0) || Math.abs(scale - 1) < 0.01) scale = 1;
       var width = function (c) { return c.getBoundingClientRect().width / scale; };
       // One group column is frozen at the left edge, the data columns after it; with more, the
-      // group columns scroll away.
+      // group columns scroll away. Only as many of the k columns as fit in half the box are
+      // frozen: on a narrow screen frozen columns as wide as the box would leave the rest of the
+      // table no room to scroll into view.
       if (nGrp === 1) x = width(label.grp[0]);
+      var room = wrap.clientWidth / 2, n = 0;
       for (var j = 0; j < k && j < label.data.length; j++) {
+        var cw = width(label.data[j]);
+        if (x + cw > room) break;
         set("--chf-left-" + (j + 1), x + "px");
-        x += width(label.data[j]);
+        x += cw;
+        n = j + 1;
       }
+      if (nGrp === 1 && !n && width(label.grp[0]) > room) nGrp = -1;
       var watch = label.data.slice(0, k).concat(nGrp === 1 ? label.grp : []);
       for (var w = 0; w < watch.length; w++) {
         if (watched.indexOf(watch[w]) < 0) {
@@ -186,7 +195,7 @@
         }
       }
       for (var a = 0; a < all.length; a++) {
-        for (var d = 0; d < all[a].data.length; d++) mark(all[a].data[d], d < k ? d + 1 : null);
+        for (var d = 0; d < all[a].data.length; d++) mark(all[a].data[d], d < n ? d + 1 : null);
         for (var g = 0; g < all[a].grp.length; g++) mark(all[a].grp[g], nGrp === 1 ? 0 : null);
         for (var h = 0; h < all[a].off.length; h++) mark(all[a].off[h], null);
       }
@@ -205,8 +214,10 @@
     }
 
     var ro = new ResizeObserver(scheduleMark);
-    // The table itself too: shown after being drawn hidden, or hidden again.
+    // The table itself too (shown after being drawn hidden, or hidden again), and the box, whose
+    // width sets how many columns fit.
     ro.observe(tbl);
+    ro.observe(wrap);
     // lt's redraws replace rows or the whole body: watch the table, which stays.
     var own = new MutationObserver(scheduleMark);
     own.observe(tbl, { childList: true, subtree: true });

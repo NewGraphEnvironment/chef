@@ -2,17 +2,27 @@
  *
  * A frozen cell must hide what scrolls under it, with the colour the reader sees there anyway. It
  * takes its row's colour, and a row with no colour of its own takes --chf-bg, the colour behind
- * the table, which chf_lt.js measures. Every rule here has no specificity (:where) and sits outside
+ * the table, which chf_lt.js measures. Every colour rule here has no specificity (:where) and sits outside
  * lt's scoped rules, so any colour the page or lt gives a row or a cell, by class, element or
  * inline style, wins over it. Only a table chf_lt.js has set up (.chf-frozen) is touched, and only
  * its own rows, not those of a detail table nested in one of them.
  */
-:where(.lt-wrap.chf-frozen > table > tbody > tr, .lt-wrap.chf-frozen > table > tfoot > tr) {
+:where(.lt-wrap.chf-frozen > table > tbody > tr) {
   background-color: var(--chf-bg, Canvas);
+}
+:where(.lt-wrap.chf-frozen > table > tfoot > tr) {
+  background-color: var(--chf-bg-foot, var(--chf-bg, Canvas));
 }
 :where(.lt-wrap.chf-frozen > table > thead > tr) {
   background-color: inherit;
 }
 :where(.lt-wrap.chf-frozen .chf-frz, .lt-wrap.chf-frozen .chf-frz-g) {
   background-color: inherit;
+}
+
+/* lt's column menu and filter popovers open inside the sticky header, where the frozen header
+ * cells (z-index 3) would cover them and the boxes for the frozen columns could not be clicked. */
+.lt-wrap.chf-frozen .lti-menu,
+.lt-wrap.chf-frozen .lti-pop-panel {
+  z-index: 4 !important;
 }
