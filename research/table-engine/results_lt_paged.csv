@@ -1,0 +1,6 @@
+"stem","done","rows_before","rows_after","font_before","font_after","pad_before","pad_after","thead_before","thead_after","caption","caption_page","first_row_page","lt","chrome","run_utc"
+"lt",TRUE,120,120,"12px","12px","5px","5px","sticky","sticky","(#tab:engine-table) PSCIS stream crossing assessments since ",6,6,"0.5.32","Chrome/158.0.8127.88","2026-12-01T02:51:31Z"
+"lt_visible_f9_rowavoid_pad1",TRUE,120,120,"9px","9px","1px","1px","sticky","sticky","(#tab:engine-table) PSCIS stream crossing assessments since ",5,5,"0.5.32","Chrome/158.0.8127.88","2026-12-01T02:51:32Z"
+"lt_static_f9_rowavoid_pad1",TRUE,120,120,"9px","9px","1px","1px","sticky","sticky","(#tab:engine-table) PSCIS stream crossing assessments since ",5,5,"0.5.32","Chrome/158.0.8127.88","2026-12-01T02:51:33Z"
+"lt_chunkcap_f9_rowavoid_pad1",TRUE,120,120,"9px","9px","1px","1px","sticky","sticky","Table 1.1: PSCIS stream crossing assessments since 2019, ren",5,5,"0.5.32","Chrome/158.0.8127.88","2026-12-01T02:51:34Z"
+"lt_visible_f9_rowavoid",FALSE,120,NA,"9px",NA,"5px",NA,"sticky",NA,"(#tab:engine-table) PSCIS stream crossing assessments since ",5,NA,"0.5.32","Chrome/158.0.8127.88","2026-12-01T02:53:35Z"

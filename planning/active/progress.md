@@ -15,3 +15,15 @@
 - Recorded DT's maintenance-only status in `research/table-engine.md` and `research/table-functions.md`.
 - Plan review spawned 2026-12-01T01:24:42Z (background).
 - Next: Phase 2, lt in the #1 harness.
+
+## Phases 2-5, 2026-12-01
+
+- Plan review returned (review-plan.md): 2 blockers (ids split by lt's number format; a bare harness
+  run would overwrite #1's evidence), both confirmed and fixed; the gaps folded into the phases.
+- Print: lt's wrapper clips; visible, it hangs where kableExtra does and also at 6.75 pt, from its
+  5 px cell padding and 4 px header borders (bisected); with chef's print spacing it meets the bar.
+  A tall row kept whole hangs as with kableExtra. Caption numbered only when written beside the table.
+- Web and Shiny pass under a comma OutDec; frozen columns hold with 4 CSS rules and a 16-line script.
+- Wrote "lt as the engine" in research/table-engine.md, the README row and the DT line in CLAUDE.md;
+  filed #76 (move chf_dt() to lt).
+- Next: /code-check branch, archive, PR.

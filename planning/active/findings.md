@@ -139,6 +139,14 @@ carries. With the caption written beside the table (`lt_chunkcap`, as `chf_capti
 run do), it reads "Table 1.1: PSCIS ...", and the link's target exists. So a numbered lt caption
 goes the way chef already numbers DT's: written by chef beside the table, not through lt.
 
+## Print matrix and the verdict (2026-12-01)
+
+All lt rows are in `results.csv` and `checks.csv`, and are summarised in `research/table-engine.md`'s results table and its "lt as the engine" section.
+- With chef's print spacing (`pad=1`), the caption beside the table, 6.75 pt, 13 columns and rows kept whole: 14 pages, 0 rows missing, the header on 10/10 table pages, 0 rows split, 0 words past the margin, a numbered caption and a resolved cross-reference. That meets the bar.
+- `probe_lt_paged.R`: 120 rows before paged.js in every form. The padding (5 px, or 1 px under `pad=1`) and the sticky thead are still computed after pagination. Caption and first row print on the same page.
+- `probe_lt_tall_row.R`: hangs at 2 and 6 repeats with rows kept whole, as kableExtra does.
+- Verdict: lt for the web and Shiny (#76); print stays on kableExtra.
+
 ## Errors Encountered
 
 | Error | Resolution |
@@ -146,4 +154,5 @@ goes the way chef already numbers DT's: written by chef beside the table, not th
 | lt PDFs unreadable by check_outputs.R: ids printed `197 380` | `lt::lt(tab, auto_format = FALSE)` |
 | `lt_static_tidy` printed the table's HTML as a code block | dropped the engine; pandoc reads indented raw HTML as code |
 | frozen header cells moved with the scroll | lt-interactive.css's `th:has(.lti-resizer) { position: relative }` wins; `position: sticky !important` |
+| check_outputs.R rewrote checks.csv and checks_quarto.csv without the rows whose files are not on this disk (#1's gitignored web pages, the Quarto PDFs' checks) | restored checks_quarto.csv from HEAD; checks.csv rebuilt as HEAD's rows plus the lt rows |
 | every visible lt print timed out | lt.css's cell padding makes the table too wide; `pad=1` tests chef's 1 px padding |

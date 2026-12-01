@@ -47,28 +47,28 @@ Approved by the owner at the plan gate, 2026-11-30.
 
 **Bar for "lt can carry print"** (AC1): match kableExtra's best row in `research/table-engine.md`, meaning 0 rows missing, the header on every table page, 0 rows split, 0 words past the margin, a caption numbered with a resolved reference, and no timeout. A caption route counts if chef could ship it. `in_lot` is FALSE for every raw-HTML engine (#12), so it isn't counted against lt.
 
-- [ ] Three engines in `run_engines.R` and `table-engine.Rmd`:
+- [x] Three engines in `run_engines.R` (four, with `lt_chunkcap` for the caption route; plus `pad=1`, chef's print spacing, after the hang bisection) and `table-engine.Rmd`:
   - `lt`: dynamic, as shipped
   - `lt_visible`: dynamic, with `.lt-wrap { overflow: visible }`, the gt_visible analogue (the smoke test showed that rule alone suffices)
   - `lt_static`: baked through `lt.lt_static`, `method = "browser"` pinned (G5), and visible
 
   All three get `lt::lt(tab, auto_format = FALSE)` (B1: the default splits ids with a no-break-space thousands mark), plain (not interactive). The 12 px type and full width are set with a document `<style>`, not `lt_css()`, because paged.js moves styles to `<head>` (G3). With no names, the runner runs only #1's engines (B2)
-- [ ] `probe_lt_paged.R` (G2, G3): load the runner's saved `_paged.html` files in chromote with a `PagedConfig.before` hook. Count `.lt-table tbody tr` before pagination. Read computed font-size, td padding and thead position before and after pagination
-- [ ] Caption routes (G1):
-  - (a) baked with `tidy = TRUE`
+- [x] `probe_lt_paged.R` (G2, G3): load the runner's saved `_paged.html` files in chromote with a `PagedConfig.before` hook. Count `.lt-table tbody tr` before pagination. Read computed font-size, td padding and thead position before and after pagination
+- [x] Caption routes (G1):
+  - (a) baked with `tidy = TRUE`: dropped, because pandoc printed the indented markup as a code block
   - (b) dynamic with no `lt_header()` and a separate caption chunk, as `chf_caption()` writes it
 
   Check that the caption prints on the same page as the first row
-- [ ] Settings matrix (A1), lt engines named on every invocation:
+- [x] Settings matrix (A1), lt engines named on every invocation:
   - default (13 columns at 12 px, which is also the "header wider than the text block" case, G7)
   - `font=9 avoid=1`
   - `ncol=9`
   - `font=9 ncol=9`
 
   Both comment lengths each time. Record the print time or timeout
-- [ ] Re-run `check_outputs.R` and add the lt rows to the results table in `research/table-engine.md`
-- [ ] A row taller than a page: `probe_lt_tall_row.R`, an lt copy of `probe_tall_row.R` (`.lt-table tr`, `auto_format = FALSE`). Measure only; don't port chef's handlers. Skipped if lt fails the bar at every setting (S1)
-- [ ] Commit the PDFs under `out/` as #1 did, and the result CSVs
+- [x] Re-run `check_outputs.R` and add the lt rows to the results table in `research/table-engine.md`
+- [x] A row taller than a page: `probe_lt_tall_row.R`, an lt copy of `probe_tall_row.R` (`.lt-table tr`, `auto_format = FALSE`). Measure only; don't port chef's handlers. Skipped if lt fails the bar at every setting (S1)
+- [x] Commit the PDFs under `out/` as #1 did, and the result CSVs
 
 ## Phase 3: Web and Shiny test
 
@@ -101,15 +101,15 @@ Approved by the owner at the plan gate, 2026-11-30.
 - [x] Note the number of lines of CSS it took
 
 ## Phase 5: Verdict
-- [ ] Write "The web engine after DT" section and the lt print paragraph in `research/table-engine.md`, with a `**Verified:**` line naming the producers; update `research/README.md`'s row
-- [ ] Verdict (AC2: a positive result still means two lt specs per table, plain for print and interactive for web, chosen by `chf_output()`), one of:
+- [x] Write "The web engine after DT" section and the lt print paragraph in `research/table-engine.md`, with a `**Verified:**` line naming the producers; update `research/README.md`'s row
+- [x] Verdict (AC2: a positive result still means two lt specs per table, plain for print and interactive for web, chosen by `chf_output()`), one of:
   - lt can carry print and web
   - lt can carry web only
   - not yet, and why
 
   Plus the list of gaps
-- [ ] File each gap as an `upstream-draft` stub (unsent). If the verdict is positive, file a chef issue for the switch, carrying the measured requirements
-- [ ] If the verdict changes the engine choice, update the engine paragraph in `CLAUDE.md` above the marker; otherwise only the DT status line
+- [x] File each gap as an `upstream-draft` stub (unsent). If the verdict is positive, file a chef issue for the switch, carrying the measured requirements. *Done:* #76 (the web switch). No upstream stub: each gap (the wrapper's overflow under paged.js, the padding and header borders, the resize rule outranking a sticky header, the `∞` label) is met by chef's own CSS and blocks nothing, so none would help lt's other users enough to report
+- [x] If the verdict changes the engine choice, update the engine paragraph in `CLAUDE.md` above the marker; otherwise only the DT status line
 
 ## Validation
 - [ ] Probe scripts run from the repo root with the commands written in their headers; result CSVs regenerate
