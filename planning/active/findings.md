@@ -138,7 +138,7 @@ Five findings, all inside round 3's fix (25541b7), all confirmed:
 
 Fixed by taking the painting out of the script: frozen cells `background-color: inherit` (lt's inline cell colours win), rows take `--chf-bg` through a zero-specificity rule (page and lt stripes and row colours win), the script measures one value (`--chf-bg`, the colour behind the table) on any attribute or node change outside a frozen wrapper, sets up only a table whose own parent is the frozen wrapper (scan: `wrapper > .lt-table`), writes only what changed, and disconnects once its table is detached. New browser tests: an `lt_color()` column keeps its colour after a redraw; a `data-bs-theme` switch updates `--chf-bg` and the frozen cells follow; a row's detail table leaves the offsets settled before and after opening; a removed table makes no `getComputedStyle` call on later page changes. Round 3's script fails the new tests (1 and 3 failures); the new script passes all 27.
 
-## Enumeration: every assumption the frozen columns make about the page as drawn (revised after round 5)
+## Enumeration: every assumption the frozen columns make about the page as drawn (revised after rounds 5 and 6)
 
 The mechanism rounds 1–4 named: a fact about the page as the browser draws it, fixed in advance (by R at knit time, or by a list in the script) where it has to be read from the live page. The candidate set is every place `chf_lt_freeze()` (R/chf_lt.R), `inst/chf_lt/chf_lt.js` or `inst/chf_lt/chf_lt.css` reads or assumes something about the page, taken from the code line by line. Round 5 found rows 9-11 false as first written (dc75af3) and two assumptions missing (now 21, 22); the rows below are as revised. Each row: what is assumed, and where it comes from now.
 
@@ -149,11 +149,13 @@ The mechanism rounds 1–4 named: a fact about the page as the browser draws it,
 | 3 | the column-label row | last `thead` row: lt inserts its control row at position 0 and spanner rows above the labels (lt.js:625-646, lt-interactive.js) | DOM |
 | 4 | group cells in a row | `th.lt-row-group` (lt.js:644, 680, 682) | DOM, per row |
 | 22 | cells on show | a cell with no client rects (a column hidden through lt's column menu) is skipped: k counts columns on show | DOM, per row |
+| 23 | the table is on show | a table drawn hidden (a tab) sets nothing and is measured when shown: ResizeObserver on the table | measured |
+| 24 | a mark stays right | every cell of every column row is marked, re-marked or unmarked on each run, so showing a hidden column again moves the marks back | DOM, per run |
 | 5 | rows that are no column | any cell `colSpan > 1`: separators, detail, no-match, notes, pager (lt.js:709, 774) | DOM, per row |
 | 6 | footer plot row's group fillers | first nGrp `<td>`s of `tr.lt-plot-foot` (lt.js:779-780) | DOM, from lt's markup |
-| 7 | where each column starts | label cells' measured widths, single group heading first | measured; ResizeObserver on those cells |
+| 7 | where each column starts | label cells' measured widths, single group heading first, divided by the table's drawn-to-layout ratio (a `transform: scale()`; a ratio within 1% of 1, from the rounded `offsetWidth`, is none) | measured; ResizeObserver on those cells and on the table |
 | 8 | the body after a redraw | MutationObserver on the table (childList, subtree): lt replaces the body | DOM |
-| 9 | the colour behind the table | `--chf-bg` measured from the wrapper itself upward, composited; any notation read through a one-pixel canvas; with no opaque layer, the browser's `Canvas` at that spot (follows `color-scheme`) | measured; any attribute or node change outside a frozen wrapper, `prefers-color-scheme` |
+| 9 | the colour behind the table's rows | `--chf-bg` measured from the table's first body upward (a colour on the body, table or wrapper counts), composited; any notation read through a one-pixel canvas; with no opaque layer, the browser's `Canvas` at that spot (follows `color-scheme`) | measured; any attribute or node change outside a frozen wrapper, `prefers-color-scheme`, a `background-color` transition ending |
 | 10 | a cell's own colour | `chf_lt.css`, outside lt's `@scope`: frozen cell `background-color: inherit` inside `:where()` (no specificity), so a colour by class, element or inline style wins | CSS cascade |
 | 11 | a row's colour | `chf_lt.css`: `:where(.lt-wrap.chf-frozen > table > tbody > tr, … tfoot > tr)` at no specificity, outside lt's `@scope` (where `&` counts as a pseudo-class and wins by proximity), so any stripe or row colour wins | CSS cascade |
 | 12 | the header's colour | `thead tr` inherits lt's `thead { background: Canvas }` | CSS cascade |
@@ -165,7 +167,7 @@ The mechanism rounds 1–4 named: a fact about the page as the browser draws it,
 | 18 | load order of chef's script and lt | `LT.onMount` list kept by lt either way, plus a scan | DOM |
 | 19 | Shiny | `chf_lt_output()` brings the script; `render_lt()` carries rules and `wrap` | measured (`results_lt_shiny_frozen.csv`) |
 | 20 | pages without the script | nothing frozen (row 15); documented | tested (lt's own page) |
-| 21 | a row's colour is opaque | not assumed: a partly transparent row colour lets what scrolls under a frozen cell show through, and a gradient or image behind the table shows in the rows as one colour; documented limits | documented |
+| 21 | a row's colour is opaque, and the page colour changes only with the page | not assumed: a partly transparent row colour lets what scrolls under a frozen cell show through, a gradient or image behind the table shows in the rows as one colour, and a page colour that changes with no change to the page (a media query other than the colour scheme, `:hover`) is read at the next change; documented limits | documented |
 
 Rows still fixed rather than read: 2 (by design), 21 (documented limits) and 6 (lt's markup for a footer plot row; a change in lt would show as a misaligned plot footer, not a hidden column). Rows 3–5 rest on lt's markup too, read live per row. Known limits, documented: spanner rows are not frozen; two or more rowspan group columns scroll away.
 
@@ -180,3 +182,14 @@ The enumeration did not stand: rows 9, 10, 11 false, two rows missing, each the 
 6. `same_bg_js()` compared against chef's own rule (verification reading its own output).
 
 Fixed: colour rules moved to `inst/chf_lt/chf_lt.css` (in the dependency, with the script), inside `:where()`, outside lt's scope; `--chf-bg` from the wrapper, any notation via canvas, `Canvas` probe as the floor; hidden cells skipped; 4 documented as a limit with gradients. Tests compare each frozen cell with the same cell of an unfrozen copy of the table on the page; new cases: page stripes and a cell coloured by a page rule (columns 1-3), a dark scheme with no colour set, a hidden column. Round 4's code (dc75af3, in a worktree) fails the new tests 6 and 2 times; the new code passes all 29.
+
+## Code check, round 6 (2026-12-01)
+
+The revised enumeration did not stand: rows 7, 9 and 22 incomplete, five rows missing. Five findings, confirmed; 1 and 2 inside round 5's fix (skipping hidden cells):
+1. A table drawn hidden (a tab) set no offsets and marked nothing, but took `chf-frozen`; shown, nothing re-ran. Regression from 0cd5ac2.
+2. Marks were only added: hiding a column and showing it again left the fourth column marked as the third.
+3. A colour on the table or body was painted over: `--chf-bg` was read from the wrapper up.
+4. A theme switch that eases `background-color` was read at the switch and kept.
+5. Under `transform: scale()`, offsets came from drawn widths while `left` is laid out unscaled.
+
+Fixed: ResizeObserver on the table and nothing set while no column is on show; every cell of every column row marked or unmarked on each run; `--chf-bg` from the first body up; `transitionend` for `background-color` re-reads it; widths divided by the table's drawn-to-layout ratio (within 1% of 1 counts as 1, after the rounded `offsetWidth` nudged offsets on an unscaled page in the first try). New tests for each; round 5's code (0cd5ac2, worktree) fails them 2, 1, 2 and 3 times; the new code passes all 30. Documented with row 21: a page colour that changes with no change to the page (a media query other than the scheme, `:hover`).

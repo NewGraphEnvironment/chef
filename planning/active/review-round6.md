@@ -1,0 +1,60 @@
+# Code check, round 6 (#79): the revised enumeration, and 0cd5ac2 as a fix
+
+## Checklist read
+
+- code-check.md: every H3 under `## Mechanisms` (14), prose only, no table rows or evidence blocks. Under `## Rules that stand alone`, `## Security` and `## Spreadsheets and PDFs`: none read (none names a tool or shape this diff uses).
+- code-check-r.md: "Shiny serves a dependency's whole `src`", "chromote waits on a private event loop, and a throw inside a paged.js hook hangs `chrome_print()`", "`pagedown::chrome_print()` in a test leaves Chrome's scratch directories in `$TMPDIR`". The rest not read (none applies to the three frozen-column files).
+- code-check-shell.md, code-check-spatial.md: none read (no shell or spatial code in the reviewed files).
+- Index, diff and changed files read from file.
+
+Scope: `R/chf_lt.R` (`chf_lt_freeze()`, `knit_print.chf_lt()`, `chf_lt_dependency()`), `R/chf_lt_output.R`, `inst/chf_lt/chf_lt.js`, `inst/chf_lt/chf_lt.css`, the browser tests in `tests/testthat/test-chf_lt.R`, and `planning/active/findings.md`, section "Enumeration ... (revised after round 5)". lt 0.5.32's `lt.js`, `lt.css`, `lt-interactive.js` and `lt-interactive.css` were read for markup and CSS.
+
+How each finding was settled: knitted `rmarkdown::html_document` pages built from a detached worktree at 0cd5ac2 (`pkgload::load_all()` in the page's setup chunk), opened in headless Chrome through the repo's own `local_browser()` helper (chromote 0.5.1), 700 px wide, the 40-row PSCIS table, default `cols_freeze_left = 3`. Finding 1 was also run at 9b851d9, the parent. Both worktrees were removed afterwards, and the checkout was not touched.
+
+## Findings
+
+- **[severity: bug]** inst/chf_lt/chf_lt.js:107 (with :153-164) — **a table drawn while it is not on show is never frozen, even after it is shown.** 0cd5ac2 skips every cell with no client rects so that a column hidden through lt's column menu does not count. When the whole table is not on show at mount, though (inside a `display: none` container, for example a tab pane that starts hidden, which is how pkgdown's server-side tabsets and Quarto's `panel-tabset` draw a tab that is not open), *every* cell has no client rects. So `label.data` is empty: no `--chf-left-j` is set, no cell is marked, **and no label cell goes into the ResizeObserver**. `chf-frozen` is still added. When the container is shown, nothing calls `markAll()`. The page observer schedules only `updateBg()`, `own` sees no childList change, and `ro` watches nothing. The columns stay unfrozen until something replaces the body (paging, sorting, filtering).
+  Measured, table inside `<div style="display: none">` and shown 2 s after load: before showing `{frz: 0, cls: "lt-wrap chf-frozen", l2: ""}`, and after showing the same. With the box scrolled 300 px, the first five body cells sit at `[-138, -80, -22, 38, 118]` px from the box, so the three "frozen" columns scrolled away. The same page at 9b851d9 (before the hidden-cell skip) reads `{frz: 33, l2: "0px"}` hidden and `l2: "58.19px"` once shown, with cells at `[0, 58, 116, 38, 118]` after the scroll, which is correct. So this is a regression inside round 5's fix. Neither a closed `<details>` nor an rmarkdown `{.tabset}` reproduces it: Chrome lays out a closed `<details>`, and rmarkdown builds its tabsets after lt has mounted the tables. "No client rects" stands in for "a column hidden by lt's menu", and the whole table being off screen satisfies it too.
+  - **Rule:** code-check.md "A proxy is not the property"
+
+- **[severity: bug]** inst/chf_lt/chf_lt.js:117-124, 174-177 — **marks are only ever added, so after a frozen column is hidden and shown again, one extra column stays frozen on top of column k.** `mark()` adds `chf-frz` and sets `data-chf-col`, and nothing ever removes either. Hiding column 1 through lt's column menu shifts the mapping: the 4th column on show becomes column 3 and is marked `data-chf-col="3"`. Showing column 1 again shifts the mapping back, but the 4th column keeps its mark. lt toggles `hidden` on the existing `<th>`/`<td>` (lt-interactive.js:1084), so no new cells replace the old ones. The 4th column then sticks at `--chf-left-3`, on top of column 3. After a page change the body is rebuilt and correct again, but the header and footer cells, which lt keeps, still carry the stale mark.
+  Measured, first body row, `[on show, chf-frz, data-chf-col, position]` for cells 1-6: at the start `[1,1,"1",sticky] [1,1,"2",sticky] [1,1,"3",sticky] [1,0,null,static] ...`; with column 1 hidden `[0,1,"1",sticky] [1,1,"1",sticky] [1,1,"2",sticky] [1,1,"3",sticky] [1,0,null,static] ...`; with it shown again `[1,1,"1",sticky] [1,1,"2",sticky] [1,1,"3",sticky] [1,1,"3",sticky] [1,0,null,static] ...`. Scrolled 400 px, the body cells sit at `[0, 58, 116, 116, 118]`, so cells 3 and 4 share one left edge. Like finding 1, this comes from 0cd5ac2's hidden-cell skip: before it, cells were counted by position and the mapping never moved. The test "a column hidden through lt's column menu does not count as frozen" hides the column but never shows it again, so it passes with this defect present.
+  - **Rule:** code-check.md "Written data outlives the fix"
+
+- **[severity: bug]** inst/chf_lt/chf_lt.css:10-12, inst/chf_lt/chf_lt.js:141 — **a background on the table, `<tbody>` or `<tfoot>` is painted over in every row of a frozen table, not only in its frozen columns.** `--chf-bg` is measured from the wrapper upward (`behind(wrap)`), but the rows it paints sit inside `<table>` and `<tbody>`/`<tfoot>`, whose backgrounds are not read. The CSS gives *every* body and footer row of a frozen table `background-color: var(--chf-bg)`, opaque, so a colour the page or a theme gives `table` or `tbody` disappears across the whole table. A theme that gives tables a dark background with light text on a light page would come out as light text on white.
+  Measured with `table { background: rgb(200, 200, 200); }` on the page: in the frozen table, row `rgb(255, 255, 255)`, frozen cell `rgb(255, 255, 255)`, unfrozen cell 6 transparent over the white row; in the unfrozen copy on the same page, row `rgba(0, 0, 0, 0)`, showing the table's grey. Enumeration row 9 says "measured from the wrapper itself upward", which is true but leaves out this assumption. No colour test gives the table or body a colour, so `same_bg_js()` cannot see the difference. Its own walk up from the copy's cell would find the table's grey and fail.
+  - **Rule:** code-check.md "A proxy is not the property"
+
+- **[severity: bug]** inst/chf_lt/chf_lt.js:186-190, 199-209 — **after a theme switch that animates the background, the measurement is taken at the transition's start and kept: the frozen table's rows stay the old colour.** `scheduleBg()` measures in the next animation frame after the mutation. If the page transitions `background-color` (a common touch on theme switches), the computed colour in that frame is still the old one. No further mutation follows, and nothing listens for `transitionend`, so `--chf-bg` keeps the old colour.
+  Measured with `body { transition: background-color 0.4s }` and `html[data-bs-theme=dark] body { background: rgb(20, 20, 20); color: rgb(222, 226, 230) }`. Two seconds after `data-bs-theme="dark"` is set: `--chf-bg` `rgb(255, 255, 255)`, body `rgb(20, 20, 20)`, frozen cell `rgb(255, 255, 255)`. The result is light text on white rows in a dark page, the night-theme case the round-2 test was written for. The same holds for any background change that comes with no DOM mutation: a viewport-width media query, or `:hover`/`:focus-within` on an ancestor. Row 9 lists the triggers but not the assumption that the computed colour is already final when they fire.
+  - **Rule:** none
+
+- **[severity: fragile]** inst/chf_lt/chf_lt.js:153, 156 — **under a scaled ancestor (`transform: scale()`) the offsets come out scaled and the frozen columns overlap.** `getBoundingClientRect().width` returns the width after transforms, while `left: var(--chf-left-j)` is laid out before them. Measured in `<div style="transform: scale(0.75); transform-origin: 0 0">`: `--chf-left-2` `43.64px` against column 1's `offsetWidth` of 58. Scrolled 300 px, the body cells sit at visual `[0, 33, 65, ...]`, but column 1 is 43.5 visual px wide, so column 2 covers its last 10 px. `zoom: 0.75` comes out correct in Chrome 158. This matters for HTML slide formats that scale their slides with a transform. Row 7 ("label cells' measured widths") does not say in which coordinate space the widths are read.
+  - **Rule:** code-check.md "A proxy is not the property"
+
+## Truth of the rows, checked
+
+- Rows 1-6, 8, 13-18 and 20: true against the code and lt 0.5.32's markup and CSS. lt builds the label row last and puts its control row in at position 0 (lt.js:625-648, lt-interactive.js:446). Group cells are `th.lt-row-group`. Wide rows are `colspan`. `thead { position: sticky; z-index: 2; background: Canvas }` is in lt.css. lt's popup menus (`.lti-menu`, `.lti-pop-panel`, `z-index: 1` inside the thead stacking context) were checked against the frozen header cells' `z-index: 3`: the column menu opens at the table's right end and was not covered more in the frozen table than in its unfrozen copy (54 of 702 sampled points each, all outside the box).
+- Rows 10-12: true for the cascade as measured. Inside the `:where()` rules a cell or row colour set by class, element or inline style wins, and the round-5 tests show it would fail if the specificity were raised. They are incomplete as stated in finding 3: `table`/`tbody`/`tfoot` backgrounds.
+- Row 9: incomplete (findings 3 and 4). The parse of `rgb()`/`rgba()` and the read through the canvas for other notations are correct. The `Canvas` probe is appended inside the wrapper, which the page observer leaves out, so it causes no feedback loop.
+- Row 22: false as a complete statement (findings 1 and 2). It holds only for a table on show whose hidden columns are never shown again.
+- Row 7: incomplete (finding 5).
+- Row 19 and the order question: the knit puts chef's stylesheet and script in `<head>`, ahead of the table (checked in the knitted page). No read in `chf_lt.js` depends on `chf_lt.css`, which sets only `background-color`, and the sticky rules travel in the table's own `<style>`. So in pkgdown, or in Shiny UI built dynamically, a stylesheet that arrives after `chf-frozen` is added leaves the frozen cells transparent only until it loads. That is not a defect. This was settled by reading the code, not in pkgdown or Shiny.
+- `chf_lt_dependency()`'s `src` holds only `chf_lt.js` and `chf_lt.css` (code-check-r.md, "Shiny serves a dependency's whole `src`").
+
+## 0cd5ac2 as a fix
+
+- Moving the colour rules out of lt's `@scope` into `:where()` does what it says. The twin-table tests would catch the specificity regressions they were written for: removing the row rule, raising the row rule's specificity over a stripe, or raising the cell rule's specificity over a page's cell colour each gives a mismatch in `same_bg_js()`.
+- The hidden-cell skip brought in findings 1 and 2. The test added for it covers only "hide, then scroll", which passes with both defects present.
+- The colour tests compare against an unfrozen copy whose own walk would expose finding 3, but no page in them gives the table or body a colour. No test animates a theme switch (finding 4).
+
+## Does the enumeration stand?
+
+No. Rows 9 and 22 are false or incomplete as written, and four assumptions have no row:
+
+1. The table is on show when it is set up, and nothing calls `markAll()` again when it comes on show (finding 1).
+2. A cell's mark stays right until lt replaces the cell (finding 2).
+3. Nothing between the wrapper and the rows (`table`, `tbody`, `tfoot`) has a background (finding 3).
+4. The computed colour is final in the frame after the mutation (finding 4). Widths are read in the same coordinate space as `left` (finding 5).
+
+All five are the same mechanism the earlier rounds found: a fact about the page as drawn read once, or from a stand-in, where the live page differs. Findings 1 and 2 sit inside round 5's fix.

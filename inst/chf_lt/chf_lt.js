@@ -13,8 +13,8 @@
 //   <td>s for the group columns, and a row made of one wide cell (a separator, a detail row, a
 //   note, the pager) is no column at all;
 // * where each column starts: `--chf-left-j` on the wrapper, from the label row's widths;
-// * the colour behind the table: `--chf-bg` on the wrapper, measured from the wrapper up, once
-//   per table, so a colour lt or the page gives a cell or a row is left to CSS (chf_lt.css, rules
+// * the colour behind the table's rows: `--chf-bg` on the wrapper, measured from the table's body
+//   up, once per table, so a colour lt or the page gives a cell or a row is left to CSS (chf_lt.css, rules
 //   with no specificity) and shows as it is.
 //
 // The cells are marked again when lt redraws the table (paging, filtering, sorting replace the
@@ -100,27 +100,29 @@
     // The row group cells and the data cells of a row; null for a row of one wide cell. A cell
     // not on show (a column hidden through lt's column menu) is no column.
     function split(row, nGrp) {
-      var grp = [], data = [];
+      var grp = [], data = [], off = [];
       for (var i = 0; i < row.cells.length; i++) {
         var c = row.cells[i];
         if (c.colSpan > 1) return null;
-        if (!c.getClientRects().length) continue;
+        if (!c.getClientRects().length) { off.push(c); continue; }
         (c.tagName === "TH" && c.classList.contains("lt-row-group") ? grp : data).push(c);
       }
       if (row.classList.contains("lt-plot-foot")) {
         grp = data.slice(0, nGrp);
         data = data.slice(nGrp);
       }
-      return { grp: grp, data: data };
+      return { grp: grp, data: data, off: off };
     }
 
+    // Mark a cell as frozen column `col`, as the frozen group cell (`col` 0), or as neither
+    // (`col` null): a cell's mark changes when a column is hidden or shown again.
     function mark(cell, col) {
-      if (col) {
-        if (!cell.classList.contains("chf-frz")) cell.classList.add("chf-frz");
-        if (cell.getAttribute("data-chf-col") !== String(col)) cell.setAttribute("data-chf-col", col);
-      } else if (!cell.classList.contains("chf-frz-g")) {
-        cell.classList.add("chf-frz-g");
+      var c = col ? String(col) : null;
+      if (cell.getAttribute("data-chf-col") !== c) {
+        if (c) cell.setAttribute("data-chf-col", c); else cell.removeAttribute("data-chf-col");
       }
+      cell.classList.toggle("chf-frz", !!c);
+      cell.classList.toggle("chf-frz-g", col === 0);
     }
 
     function set(prop, value) {
@@ -133,12 +135,15 @@
       own.disconnect();
       page.disconnect();
       if (mq && mq.removeEventListener) mq.removeEventListener("change", scheduleBg);
+      document.removeEventListener("transitionend", onEase);
       return true;
     }
 
+    // From the table's first body up: a colour on the body or the table counts, as it shows
+    // behind the rows of a table chef does not freeze.
     function updateBg() {
       if (gone()) return;
-      set("--chf-bg", behind(wrap));
+      set("--chf-bg", behind(tbl.tBodies[0] || tbl));
     }
 
     function markAll() {
@@ -147,13 +152,22 @@
       if (!head.length) return;
       var label = split(head[head.length - 1], 0);
       if (!label) return;
+      // Not on show (a hidden tab): nothing to measure yet. The ResizeObserver on the table runs
+      // this again when it is shown.
+      if (!label.data.length) return;
       var nGrp = label.grp.length, x = 0;
+      // Widths in layout pixels, which `left` is laid out in: under a `transform: scale()` the
+      // drawn width differs, by the same factor across the table.
+      // `offsetWidth` is rounded to a whole pixel, so a ratio within 1% of 1 is no transform.
+      var scale = tbl.offsetWidth ? tbl.getBoundingClientRect().width / tbl.offsetWidth : 1;
+      if (!(scale > 0) || Math.abs(scale - 1) < 0.01) scale = 1;
+      var width = function (c) { return c.getBoundingClientRect().width / scale; };
       // One group column is frozen at the left edge, the data columns after it; with more, the
       // group columns scroll away.
-      if (nGrp === 1) x = label.grp[0].getBoundingClientRect().width;
+      if (nGrp === 1) x = width(label.grp[0]);
       for (var j = 0; j < k && j < label.data.length; j++) {
         set("--chf-left-" + (j + 1), x + "px");
-        x += label.data[j].getBoundingClientRect().width;
+        x += width(label.data[j]);
       }
       var watch = label.data.slice(0, k).concat(nGrp === 1 ? label.grp : []);
       for (var w = 0; w < watch.length; w++) {
@@ -172,8 +186,9 @@
         }
       }
       for (var a = 0; a < all.length; a++) {
-        for (var d = 0; d < k && d < all[a].data.length; d++) mark(all[a].data[d], d + 1);
-        if (nGrp === 1 && all[a].grp.length === 1) mark(all[a].grp[0]);
+        for (var d = 0; d < all[a].data.length; d++) mark(all[a].data[d], d < k ? d + 1 : null);
+        for (var g = 0; g < all[a].grp.length; g++) mark(all[a].grp[g], nGrp === 1 ? 0 : null);
+        for (var h = 0; h < all[a].off.length; h++) mark(all[a].off[h], null);
       }
       if (!wrap.classList.contains("chf-frozen")) wrap.classList.add("chf-frozen");
     }
@@ -190,6 +205,8 @@
     }
 
     var ro = new ResizeObserver(scheduleMark);
+    // The table itself too: shown after being drawn hidden, or hidden again.
+    ro.observe(tbl);
     // lt's redraws replace rows or the whole body: watch the table, which stays.
     var own = new MutationObserver(scheduleMark);
     own.observe(tbl, { childList: true, subtree: true });
@@ -206,6 +223,12 @@
     if (root.matchMedia) {
       mq = root.matchMedia("(prefers-color-scheme: dark)");
       if (mq.addEventListener) mq.addEventListener("change", scheduleBg);
+    }
+    // A theme switch that eases its colours is read again when the easing ends.
+    document.addEventListener("transitionend", onEase);
+    function onEase(e) {
+      if (gone()) return;
+      if (e.propertyName === "background-color" && !(e.target.closest && e.target.closest(FROZEN))) scheduleBg();
     }
     updateBg();
     markAll();

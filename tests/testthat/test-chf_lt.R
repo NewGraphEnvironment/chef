@@ -473,6 +473,8 @@ test_that("a colour lt gives a frozen cell stays, and a theme switched by any at
   html <- render_page(read_pscis()[1:40, ], c(
     "```{css, echo = FALSE}",
     "html[data-bs-theme=dark] body { background: rgb(20, 20, 20); color: rgb(222, 226, 230); }",
+    # The switch eases the colour, so the colour read at the switch is not the colour that stays.
+    "body { transition: background-color 0.4s; }",
     "```", "",
     twin_chunk(" |> lt::lt_color(columns = 'stream crossing id', palette = c('#2166ac', '#b2182b'))")
   ))
@@ -514,6 +516,17 @@ test_that("a page's stripes and cell colours show in the frozen columns, and a d
   expect_identical(b$js(paste0(
     "getComputedStyle(document.querySelector('.lt-wrap[data-chf-freeze] tbody').rows[2].cells[1]).backgroundColor"
   )), "rgb(0, 128, 0)")
+
+  # A colour on the table itself shows in its rows, frozen or not.
+  html <- render_page(read_pscis()[1:40, ], c(
+    "```{css, echo = FALSE}",
+    ".lt-table { background: rgb(200, 200, 200); }",
+    "```", "",
+    twin_chunk()
+  ))
+  b <- local_browser(html)
+  expect_true(b$wait(settled_js(3)))
+  expect_true(b$wait(same_bg_js()), info = "a colour on the table")
 
   # A page that asks for a dark scheme and sets no colour: the browser's page colour is dark.
   html <- render_page(read_pscis()[1:40, ], c(
@@ -566,6 +579,57 @@ test_that("a column hidden through lt's column menu does not count as frozen", {
   expect_true(all(abs(e1[1:3] - e0[1:3]) < 1), info = paste(round(c(e0, e1), 1), collapse = " "))
   # The fourth column on show scrolled (the table is narrower with a column hidden).
   expect_lt(e1[4] - e0[4], -40)
+
+  # Shown again: the column that was third on show is fourth again, and scrolls.
+  b$js("document.querySelector('.lt-wrap[data-chf-freeze]').scrollLeft = 0")
+  b$js(paste0(
+    "(function() { var c = document.querySelector('.lti-cols input[type=checkbox]');",
+    "  c.checked = true; c.dispatchEvent(new Event('change', {bubbles: true})); })()"
+  ))
+  expect_true(b$wait(settled_js(3)), info = "after showing the column again")
+  e2 <- unlist(b$js(vis_js))
+  b$js("document.querySelector('.lt-wrap[data-chf-freeze]').scrollLeft = 300")
+  b$wait("document.querySelector('.lt-wrap[data-chf-freeze]').scrollLeft > 0")
+  Sys.sleep(0.3)
+  e3 <- unlist(b$js(vis_js))
+  expect_true(all(abs(e3[1:3] - e2[1:3]) < 1), info = paste(round(c(e2, e3), 1), collapse = " "))
+  expect_lt(e3[4] - e2[4], -100)
+  expect_true(b$js("!document.querySelector('.lt-wrap[data-chf-freeze] tbody tr').cells[3].classList.contains('chf-frz')"))
+})
+
+test_that("a table drawn out of view freezes once shown, and under a scaled page", {
+  skip_without_chromote()
+  html <- render_page(read_pscis()[1:40, ], c(
+    "<div id='tab' style='display: none'>", "",
+    "```{r crossings, echo = FALSE}",
+    "chef::chf_lt(readRDS('tab.rds'))",
+    "```", "",
+    "</div>"
+  ))
+  b <- local_browser(html)
+  expect_true(b$wait("!!document.querySelector('.lt-wrap[data-chf-freeze] tbody tr')"))
+  Sys.sleep(0.3)
+  b$js("document.getElementById('tab').style.display = 'block'")
+  expect_true(b$wait(settled_js(3)), info = "shown")
+  b$js("document.querySelector('.lt-wrap[data-chf-freeze]').scrollLeft = 300")
+  b$wait("document.querySelector('.lt-wrap[data-chf-freeze]').scrollLeft > 0")
+  expect_true(b$wait(stuck_js(3)), info = "shown, scrolled")
+
+  # Scaled, as an HTML slide format scales its slides: the offsets are in layout pixels.
+  html <- render_page(read_pscis()[1:40, ], c(
+    "```{css, echo = FALSE}",
+    ".main-container { transform: scale(0.75); transform-origin: 0 0; }",
+    "```", "",
+    "```{r crossings, echo = FALSE}",
+    "chef::chf_lt(readRDS('tab.rds'))",
+    "```"
+  ))
+  b <- local_browser(html)
+  expect_true(b$wait("document.querySelector('.lt-wrap[data-chf-freeze]').classList.contains('chf-frozen')"))
+  Sys.sleep(0.5)
+  b$js("document.querySelector('.lt-wrap[data-chf-freeze]').scrollLeft = 300")
+  b$wait("document.querySelector('.lt-wrap[data-chf-freeze]').scrollLeft > 0")
+  expect_true(b$wait(stuck_js(3)), info = "scaled, scrolled")
 })
 
 test_that("a row's detail table leaves the frozen offsets alone, and a removed table lets go", {

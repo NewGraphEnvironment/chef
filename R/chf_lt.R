@@ -46,7 +46,9 @@
 #'   lt's column menu.
 #' * A frozen cell takes its row's colour, and a row with none takes the colour behind the
 #'   table, so what scrolls under it stays hidden. A row colour that is partly transparent lets
-#'   it show through, and a gradient or image behind the table shows in the rows as one colour.
+#'   it show through, a gradient or image behind the table shows in the rows as one colour, and
+#'   a page colour that changes with nothing on the page changing (a media query other than the
+#'   colour scheme) is taken up at the next change.
 #' * An argument in `...` that `lt::lt()` does not take stops with an error, since lt would
 #'   drop it without a word.
 #'
