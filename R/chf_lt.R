@@ -8,8 +8,9 @@
 #' * a CSV download of the rows the filters leave;
 #' * the first `cols_freeze_left` columns frozen while the rest scroll sideways;
 #' * a choice of 5, 10, 25 or 50 rows a page, or all of them (drawn `∞`);
-#' * the numbers as the data holds them: lt's `auto_format`, which would write 197380 as
-#'   `197 380`, is off.
+#' * the numbers and column names as the data holds them: lt's `auto_format`, which would
+#'   write 197380 as `197 380`, and its `auto_label`, which would show `stream_name` as
+#'   `stream name`, are off.
 #'
 #' It replaces `my_dt_table()` from staticimports, which built the table with DT. The type
 #' size comes from [chf_font()], so a report sets it once for `chf_lt()` and [chf_kable()]
@@ -26,8 +27,7 @@
 #'
 #' The table is an lt table, so lt's functions can be piped onto it: `lt::lt_html()` to show
 #' HTML in a column's cells, `lt::lt_label()` to name columns, `lt::lt_format()` to format
-#' numbers. lt labels columns from their names (`stream_name` shows as `stream name`); pass
-#' `auto_label = FALSE` to show the names as they are.
+#' numbers. Pass `auto_label = TRUE` to have lt label the columns from their names.
 #'
 #' In a Shiny app, put [chf_lt_output()] in the UI and return the table from
 #' `lt::render_lt(chf_lt(dat))` in the server.
@@ -55,7 +55,7 @@
 #' @param font_size The type size. A number reads as pixels, and a string is used as a CSS
 #'   length, such as `"11px"` or `"0.8em"`. Defaults to [chf_font()], the report's size for
 #'   the output being rendered.
-#' @param ... Passed to [lt::lt()], such as `auto_label = FALSE` or `show_types = TRUE`.
+#' @param ... Passed to [lt::lt()], such as `auto_label = TRUE` or `show_types = TRUE`.
 #'
 #' @return An lt table (class `chf_lt`, then `lt_tbl`), which prints in a knit as the table.
 #' @seealso [chf_lt_output()] for Shiny, [chf_kable()], the table for the paged PDF, and
@@ -136,20 +136,22 @@ chf_lt <- function(dat,
   # Built before the table, so a caption Quarto refuses stops before anything else.
   cap <- if (!is.null(label)) chf_caption(caption_text, tip_flag = FALSE, label = label)
 
-  args <- utils::modifyList(list(auto_format = FALSE), dots)
+  args <- utils::modifyList(list(auto_format = FALSE, auto_label = FALSE), dots)
   x <- do.call(lt::lt, c(list(dat), args))
   x <- lt::lt_align(x, names(dat), col_align)
   # lt starts on the first page size it is given and draws its menu in that order.
   sizes <- c(5, 10, 25, 50)
+  # No table-wide search box: chf_dt() had none, and each column has its filter.
   x <- lt::lt_interactive(
     x,
+    search = FALSE,
     filter = "auto",
     pager = c(page_length, setdiff(sizes, page_length), Inf),
     download = list(formats = "csv")
   )
   x <- lt::lt_css(x, "td, th" = list(fontSize = size))
   if (cols_freeze_left > 0) {
-    x <- lt::lt_wrap(x, `data-chf-freeze` = cols_freeze_left)
+    x <- chf_lt_freeze(x, cols_freeze_left)
   }
   if (!is.null(caption_text) && is.null(label)) {
     # As HTML, as the numbered caption reads it: lt writes a value given as I() unescaped.
@@ -164,25 +166,55 @@ chf_lt <- function(dat,
 knit_print.chf_lt <- function(x, ...) {
   cap <- attr(x, "chf_caption")
   attr(x, "chf_caption") <- NULL
-  if (!is.null(unclass(x)$wrap[["data-chf-freeze"]])) {
-    knitr::knit_meta_add(list(chf_lt_dependency()))
-  }
   out <- NextMethod()
-  if (is.null(cap)) {
-    return(out)
+  meta <- attr(out, "knit_meta")
+  if (!is.null(cap)) {
+    # bookdown numbers a caption only on a line of HTML that starts `<caption`, which lt's own
+    # caption, built in the browser, never is: the caption goes in front, on lines of its own,
+    # kept from pandoc as a chf_caption() chunk's is, so its text is not read as Markdown.
+    out <- structure(paste0(htmltools::htmlPreserve(as.character(cap)), "\n\n", out),
+                     class = class(out))
   }
-  # bookdown numbers a caption only on a line of HTML that starts `<caption`, which lt's own
-  # caption, built in the browser, never is: the caption goes in front, on a line of its own.
-  structure(paste0(as.character(cap), "\n\n", out), class = class(out))
+  # On the output, not through knit_meta_add(), so knitr files the dependency under this chunk
+  # and a cached chunk keeps it.
+  if (!is.null(unclass(x)$wrap[["data-chf-freeze"]])) {
+    meta <- c(meta, list(chf_lt_dependency()))
+  }
+  attr(out, "knit_meta") <- meta
+  out
 }
 
-# chef's script and stylesheet for frozen columns, from a directory holding only those two
-# files: Shiny serves a dependency's whole `src`.
+# Freeze the first `k` columns: the wrapper is marked for chef's script, which sets
+# `--chf-left-1` to `--chf-left-k` on it from the measured header widths, and each column's
+# cells are made sticky at that offset. The rules go through lt_css(), which scopes them to this
+# table and which lt::render_lt() carries to Shiny. Only the column-label row (the last header
+# row) is frozen with the body: in a spanner row `:nth-child()` counts cells, not columns.
+# `!important`, because lt's stylesheet sets `position: relative` on a header cell with a resize
+# handle.
+chf_lt_freeze <- function(x, k) {
+  x <- lt::lt_wrap(x, `data-chf-freeze` = k)
+  for (j in seq_len(k)) {
+    sel <- sprintf("thead tr:last-child th:nth-child(%d), tbody td:nth-child(%d)", j, j)
+    x <- do.call(lt::lt_css, c(list(x), stats::setNames(list(list(
+      position = "sticky !important",
+      left = sprintf("var(--chf-left-%d, 0px)", j),
+      zIndex = 1,
+      background = "Canvas"
+    )), sel)))
+  }
+  # The frozen header cells above the other header cells and the body scrolling under them.
+  do.call(lt::lt_css, c(list(x), stats::setNames(
+    list(list(zIndex = 3)), sprintf("thead tr:last-child th:nth-child(-n+%d)", k)
+  )))
+}
+
+# chef's script for frozen columns, from a directory holding only it: Shiny serves a
+# dependency's whole `src`.
 chf_lt_dependency <- function() {
   htmltools::htmlDependency(
     "chf_lt", as.character(utils::packageVersion("chef")),
     src = system.file("chf_lt", package = "chef", mustWork = TRUE),
-    script = "chf_lt.js", stylesheet = "chf_lt.css"
+    script = "chf_lt.js"
   )
 }
 

@@ -11,6 +11,7 @@ reference:
   desc: A table to filter, sort and export, in the web book and Shiny.
   contents:
   - chf_lt
+  - chf_lt_output
 - title: Captions
   contents:
   - chf_caption

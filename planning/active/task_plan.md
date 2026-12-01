@@ -47,22 +47,24 @@ DT, the engine behind `chf_dt()`, is maintenance-only. #75 measured lt (yihui/lt
   - `Imports`: drop DT and htmlwidgets (nothing else in `R/` uses them); add `lt (>= 0.5.32)` and `xfun (>= 0.63)`
   - `Remotes: yihui/lt`
   - `Suggests`: add `chromote` for Phase 3's browser tests
-- [ ] `devtools::document()`; in `_pkgdown.yml`, `chf_dt` becomes `chf_lt` and `chf_lt_output`.
+- [x] `devtools::document()`; in `_pkgdown.yml`, `chf_dt` becomes `chf_lt` and `chf_lt_output`.
 
 ## Phase 3: Frozen columns, in a knit and in Shiny
 
-- [ ] `inst/chf_lt/chf_lt.js` and `chf_lt.css`, from `probe_lt_frozen.R`:
+*Revised by the Plan review (`review-plan.md`, Blocker 1 and Gaps 8–10): lt replaces the whole `tbody` on every redraw, so the script sets `--chf-left-1..k` on the wrapper (ResizeObserver on the label row, hooked through `LT.onMount`) and the sticky rules go per table through `lt::lt_css()`, which `render_lt()` carries to Shiny. The dependency is the script alone, attached as the knit output's `knit_meta`. No `chf_lt.css`, no MutationObserver. A Shiny frozen-column probe was added.*
+
+- [x] `inst/chf_lt/chf_lt.js` and `chf_lt.css`, from `probe_lt_frozen.R`:
   - CSS: `position: sticky !important`, `left`, an opaque background and `z-index` on the first *k* columns
   - JS: each `left` taken from the measured header widths, re-measured by a `ResizeObserver`, applied to every `.lt-table` inside a wrapper that carries `data-chf-freeze="k"` (set with `lt_wrap()`)
   - re-applied when lt redraws the body (paging, filtering, sorting), through a `MutationObserver` on `tbody`
   - a spanner row is a documented limit (`:nth-child()` counts cells, not columns)
-- [ ] The dependency, in a knit through `knitr::knit_meta_add()` from `knit_print.chf_lt`, and in Shiny through `chf_lt_output()` (`R/chf_lt_output.R`, with its own test file and runnable example).
-- [ ] Browser tests through chromote (skipped without Chrome or on CRAN), on a saved page:
+- [x] The dependency, in a knit through `knitr::knit_meta_add()` from `knit_print.chf_lt`, and in Shiny through `chf_lt_output()` (`R/chf_lt_output.R`, with its own test file and runnable example).
+- [x] Browser tests through chromote (skipped without Chrome or on CRAN), on a saved page:
   - frozen cells move 0 px when the box scrolls 300 px, for k = 1 and 3
   - no gap after a resize drag
   - the cells stay frozen after paging to page 2
   - sliders build and filter under `OutDec = ","`
-- [ ] `chf_lt_output()` test: the dependency is present, and the output div is lt's.
+- [x] `chf_lt_output()` test: the dependency is present, and the output div is lt's.
 
 ## Phase 4: Docs and research
 
@@ -81,7 +83,7 @@ DT, the engine behind `chf_dt()`, is maintenance-only. #75 measured lt (yihui/lt
 
 ## Phase 5: Issue bodies
 
-- [ ] #79 and #76 bodies: `## Decisions` with the gate's answers (done right after approval).
+- [x] #79 and #76 bodies: `## Decisions` with the gate's answers (done right after approval).
 - [ ] #17's and #56's bodies: the `my_dt_table()` forwarder targets `chf_lt()`, translates `escape = FALSE` into `lt::lt_html()` on the text columns, and chef needs `Remotes: yihui/lt` until lt 0.6 is on CRAN. This stays in both bodies, as work owed between two open issues.
 
 ## Validation

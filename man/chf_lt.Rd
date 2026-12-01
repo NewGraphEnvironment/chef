@@ -33,7 +33,7 @@ scroll sideways. \code{0} freezes none.}
 length, such as \code{"11px"} or \code{"0.8em"}. Defaults to \code{\link[=chf_font]{chf_font()}}, the report's size for
 the output being rendered.}
 
-\item{...}{Passed to \code{\link[lt:lt]{lt::lt()}}, such as \code{auto_label = FALSE} or \code{show_types = TRUE}.}
+\item{...}{Passed to \code{\link[lt:lt]{lt::lt()}}, such as \code{auto_label = TRUE} or \code{show_types = TRUE}.}
 }
 \value{
 An lt table (class \code{chf_lt}, then \code{lt_tbl}), which prints in a knit as the table.
@@ -49,8 +49,9 @@ checklist for text with at most 10 values, and an expression box for other text;
 \item a CSV download of the rows the filters leave;
 \item the first \code{cols_freeze_left} columns frozen while the rest scroll sideways;
 \item a choice of 5, 10, 25 or 50 rows a page, or all of them (drawn \verb{∞});
-\item the numbers as the data holds them: lt's \code{auto_format}, which would write 197380 as
-\verb{197 380}, is off.
+\item the numbers and column names as the data holds them: lt's \code{auto_format}, which would
+write 197380 as \verb{197 380}, and its \code{auto_label}, which would show \code{stream_name} as
+\verb{stream name}, are off.
 }
 
 It replaces \code{my_dt_table()} from staticimports, which built the table with DT. The type
@@ -68,8 +69,7 @@ read as the same number.
 
 The table is an lt table, so lt's functions can be piped onto it: \code{lt::lt_html()} to show
 HTML in a column's cells, \code{lt::lt_label()} to name columns, \code{lt::lt_format()} to format
-numbers. lt labels columns from their names (\code{stream_name} shows as \verb{stream name}); pass
-\code{auto_label = FALSE} to show the names as they are.
+numbers. Pass \code{auto_label = TRUE} to have lt label the columns from their names.
 
 In a Shiny app, put \code{\link[=chf_lt_output]{chf_lt_output()}} in the UI and return the table from
 \code{lt::render_lt(chf_lt(dat))} in the server.

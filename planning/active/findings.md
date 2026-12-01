@@ -85,3 +85,18 @@ Print stays on kableExtra. lt prints the long table only under the same paged.js
 - lt marks its assets written in `knitr::opts_knit` (`knit_once`). Calling `knitr::knit_print()` outside a knit sets that flag for the rest of the session, so the next document got no lt CSS/JS. A test that prints outside a knit must restore `opts_knit`.
 - lt builds `.lt-wrap` and the table in the browser; the saved page holds lt's CSS, its JS and the spec (with `"data-chf-freeze"`), not the table markup.
 - `xfun` is in `Imports` for its floor only; `@importFrom xfun tojson` keeps R CMD check's "Imports not used" note away.
+
+## Phase 3: frozen columns (2026-12-01)
+
+- lt replaces the whole `tbody` on every redraw (`show()`, lt-interactive.js:399), so offsets live on the wrapper as `--chf-left-j` and the sticky rules are per-table `lt_css()` rules (lt scopes them with `@scope` to the wrapper and ships them to Shiny).
+- lt keeps a `window.LT.onMount` list it finds before loading (lt.js:834), and pushes plugins onto it after; chef's script registers there and scans tables already drawn.
+- Measured offsets equal the column starts once lt's layout settles (58.19, 116.09 px on the test table); the first read can come before the ResizeObserver catches up, so the browser test waits on the property with a deadline rather than reading the first frame.
+- Page 2 changes the column widths; the offsets follow (ResizeObserver), and the check is against the cells' own header cells, not page 1's positions.
+- Mutation: with the script's `setProperty` removed, the frozen-column test fails 8 times; restored, it passes.
+- `options(scipen = -5)` set in a knit chunk outlives `rmarkdown::render()` in the same process, and chromote then writes its own numbers in e-notation: `Target.createTarget` times out. The test page restores the options in a later chunk.
+- Shiny (`probe_lt_shiny.R`, `results_lt_shiny_frozen.csv`): with `chf_lt_output()`, the box scrolls, the free cell moves -300 px, the frozen cells 0 px, gaps 0 0.
+- Plan review decisions (all in `review-plan.md`): `auto_label = FALSE` and `search = FALSE` by default (`chf_dt()` parity); caption kept from pandoc with `htmlPreserve()`; `caption_text` before `...` kept (a DT-era `caption =` becomes the numbered caption); `Remotes: yihui/lt` left unpinned.
+
+| Error | Resolution |
+|-------|------------|
+| chromote `Target.createTarget` timed out on the second browser test | the first page's `options(scipen = -5)` outlived the render; restore it in a later chunk |

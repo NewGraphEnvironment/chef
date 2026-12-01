@@ -105,12 +105,9 @@ knit_silent <- function(pdf, what = c("width", "height")) {
   invisible(txt)
 }
 
-# Print the HTML page `html` to the PDF `pdf` with Chrome, and return `pdf`, carrying the
-# warnings chf_kable.js raised (chef_js()), which are taken out of the warnings raised.
-print_pdf <- function(html, pdf) {
-  # kableExtra's kePrint.js calls jQuery to set up tooltips, and a pagedown page loads no
-  # jQuery, so Chrome reports "$ is not defined". It changes nothing in the PDF, and
-  # fpr_kable() pages raise it too. Only that warning is muffled.
+# The environment variables a headless Chrome is started under, so it leaves no scratch behind;
+# what it makes is removed when `env` (the caller, by default) exits.
+local_chrome_env <- function(env = parent.frame()) {
   # Chrome on Linux writes scratch directories (com.google.Chrome.*) into $TMPDIR and is
   # killed before it removes them, so R CMD check reported them as detritus (#16). For the
   # print, $TMPDIR is R's own tempdir(), which the check skips and R deletes at exit. It is
@@ -120,8 +117,8 @@ print_pdf <- function(html, pdf) {
   # macOS Chrome ignores $TMPDIR and writes the same scratch, and hidden component .crx files,
   # into its per-user temp directory (getconf DARWIN_USER_TEMP_DIR), which R CMD check does not
   # inspect and nothing empties (#32). Chromium reads MAC_CHROMIUM_TMPDIR before that directory,
-  # so it points at one made for this print and removed when the helper returns, after
-  # chrome_print() has killed Chrome. It is under /tmp, not tempdir(): the socket path is capped
+  # so it points at one made for this Chrome and removed when the caller returns, after
+  # Chrome has been closed (chrome_print() kills it). It is under /tmp, not tempdir(): the socket path is capped
   # at 104 bytes on macOS, the socket adds 41, and under R CMD check tempdir() sits inside the
   # check's own working_dir, which is past that. Chrome leaves its singleton socket there, and
   # R's unlink() (so withr::local_tempdir()) cannot remove a socket, so the files go first, with
@@ -133,9 +130,19 @@ print_pdf <- function(html, pdf) {
     withr::defer({
       file.remove(list.files(mac_tmp, recursive = TRUE, all.files = TRUE, full.names = TRUE))
       unlink(mac_tmp, recursive = TRUE)
-    })
+    }, envir = env)
     chrome_env[["MAC_CHROMIUM_TMPDIR"]] <- mac_tmp
   }
+  chrome_env
+}
+
+# Print the HTML page `html` to the PDF `pdf` with Chrome, and return `pdf`, carrying the
+# warnings chf_kable.js raised (chef_js()), which are taken out of the warnings raised.
+print_pdf <- function(html, pdf) {
+  # kableExtra's kePrint.js calls jQuery to set up tooltips, and a pagedown page loads no
+  # jQuery, so Chrome reports "$ is not defined". It changes nothing in the PDF, and
+  # fpr_kable() pages raise it too. Only that warning is muffled.
+  chrome_env <- local_chrome_env()
   # pagedown waits 10 s (20 attempts, 0.5 s apart) for Chrome to answer. Two CI attempts of
   # one commit stopped there ("Cannot find headless Chrome after 20 attempts") and one run of
   # the same helper passed, cause not found, so the wait is 30 s.
@@ -270,4 +277,53 @@ ids_printed <- function(pdf, tab) {
 ids_missing <- function(pdf, tab) {
   words <- unlist(lapply(pdftools::pdf_data(pdf), `[[`, "text"))
   setdiff(as.character(tab[["stream crossing id"]]), words)
+}
+
+# A test that drives a page in headless Chrome through chromote.
+skip_without_chromote <- function() {
+  skip_without_render()
+  skip_if_not_installed("chromote")
+  chrome <- tryCatch(chromote::find_chrome(), error = function(e) NULL)
+  skip_if(is.null(chrome) || !nzchar(chrome), "Chrome is not available")
+}
+
+# Knit `chunk_lines` into one R Markdown page (rmarkdown::html_document, self-contained), with
+# `tab` saved beside it as tab.rds, and return the HTML file. The files live until the calling test
+# ends.
+render_page <- function(tab, chunk_lines, env = parent.frame()) {
+  d <- withr::local_tempdir("chef-page-", .local_envir = env)
+  saveRDS(tab, file.path(d, "tab.rds"))
+  writeLines(c("---", "title: probe", "---", "", chunk_lines), file.path(d, "page.Rmd"))
+  withr::with_dir(d, rmarkdown::render(
+    "page.Rmd", output_format = rmarkdown::html_document(), quiet = TRUE, envir = new.env()
+  ))
+}
+
+# Open `html` in headless Chrome, `width` px wide, until the calling test ends. Returns `js()`,
+# which evaluates a JavaScript expression in the page and returns its value; `wait()`, which
+# polls an expression until it is true or `timeout` seconds pass and returns whether it became
+# true; `session`, the chromote session; and `thrown()`, the exceptions the page raised.
+local_browser <- function(html, width = 700, env = parent.frame()) {
+  vars <- local_chrome_env(env)
+  ch <- withr::with_envvar(vars, chromote::Chromote$new(browser = chromote::Chrome$new()))
+  withr::defer(ch$close(), envir = env)
+  b <- ch$new_session(width = width, height = 900)
+  thrown <- character()
+  b$Runtime$exceptionThrown(callback_ = function(m) {
+    thrown <<- c(thrown, paste(m$exceptionDetails$text, m$exceptionDetails$exception$description))
+  })
+  b$Runtime$enable()
+  loaded <- b$Page$loadEventFired(wait_ = FALSE)
+  b$Page$navigate(paste0("file://", normalizePath(html)), wait_ = FALSE)
+  b$wait_for(loaded)
+  js <- function(expr) b$Runtime$evaluate(expr, returnByValue = TRUE)$result$value
+  wait <- function(expr, timeout = 10) {
+    t0 <- Sys.time()
+    repeat {
+      if (isTRUE(js(expr))) return(TRUE)
+      if (difftime(Sys.time(), t0, units = "secs") > timeout) return(FALSE)
+      Sys.sleep(0.1)
+    }
+  }
+  list(js = js, wait = wait, session = b, thrown = function() thrown)
 }

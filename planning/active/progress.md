@@ -11,3 +11,12 @@
 
 - Completed: member re-check (FREE #76); `probe_lt_gaps.R`; CSV download in `probe_lt_shiny.R`; results in `research/table-engine.md`. All three gaps hold.
 - Next: Phase 2, chf_lt() tests first
+
+## Phase 2, 2026-12-01
+
+- Completed: `chf_lt()` and its tests (ce871d7); `chf_dt()` removed; DESCRIPTION on lt with `Remotes: yihui/lt`.
+
+## Phase 3, 2026-12-01
+
+- Completed: `chf_lt.js` (offsets on the wrapper, through `LT.onMount`), per-table sticky rules, `chf_lt_output()`, chromote tests on a real knit (frozen through scroll, paging and a resize; comma `OutDec` sliders), Shiny frozen-column probe; the Plan review's findings folded (`review-plan.md`). Vignette and README calls swapped to `chf_lt()`.
+- Next: Phase 4 prose and research; full test suite

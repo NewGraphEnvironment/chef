@@ -16,7 +16,7 @@ library(chef)
 
 chef lets a report define each table once and serve it to every place the report is read.
 One `chf_kable()` call prints a numbered table in the paged PDF, keeping its rows whole across
-pages and its caption with it, and shows the same table in the web book. `chf_dt()` gives the web book
+pages and its caption with it, and shows the same table in the web book. `chf_lt()` gives the web book
 and Shiny an interactive table, to filter, sort and export, from the same data. A report
 stops keeping a second copy of each table, and a switch rewritten before each build, for
 each output.
@@ -83,17 +83,17 @@ stopifnot(length(list.files("figures", "^paged-[0-9]+[.]png$")) == 2)
 
 ## How do I give the web book an interactive table?
 
-`chf_dt()` builds an interactive table with [DT](https://rstudio.github.io/DT/): a filter box
+`chf_lt()` builds an interactive table with [DT](https://rstudio.github.io/DT/): a filter box
 above each column, Excel and CSV buttons that export the rows the filters leave, and the first
 three columns frozen while the rest scroll sideways. Given `caption_text` in a bookdown knit, it
 writes a caption bookdown numbers.
 
 ```{r dt-check, include = FALSE}
-stopifnot(formals(chf_dt)$cols_freeze_left == 3)
+stopifnot(formals(chf_lt)$cols_freeze_left == 3)
 ```
 
 ```{r dt}
-chf_dt(crossings, caption_text = "PSCIS stream crossing assessments, to filter and export.")
+chf_lt(crossings, caption_text = "PSCIS stream crossing assessments, to filter and export.")
 ```
 
 For a caption with a tip on how to see every column, write it with `chf_caption()` in a chunk
@@ -111,7 +111,7 @@ refers to whichever table the output shows:
 if (chef::chf_output() == "paged") {
   chef::chf_kable(crossings, caption_text = "PSCIS stream crossing assessments.")
 } else {
-  chef::chf_dt(crossings, caption_text = "PSCIS stream crossing assessments.")
+  chef::chf_lt(crossings, caption_text = "PSCIS stream crossing assessments.")
 }
 ```
 ````
@@ -144,9 +144,9 @@ the export buttons take every row the filters leave and not only the page on scr
 ```{r shiny, eval = FALSE}
 library(shiny)
 
-ui <- fluidPage(DT::DTOutput("crossings"))
+ui <- fluidPage(chef::chf_lt_output("crossings"))
 server <- function(input, output) {
-  output$crossings <- DT::renderDT(chef::chf_dt(crossings), server = FALSE)
+  output$crossings <- lt::render_lt(chef::chf_lt(crossings))
 }
 shinyApp(ui, server)
 ```

@@ -1,1 +1,55 @@
-/* placeholder until Phase 3 */
+// chef: frozen columns for chf_lt() tables.
+//
+// chf_lt() marks a table's wrapper `data-chf-freeze="k"` and writes, through lt_css(), sticky
+// rules for its first k columns whose `left` reads `--chf-left-1` to `--chf-left-k`. This script
+// sets those variables on the wrapper from the widths of the column-label row (the last header
+// row), and again whenever one of those cells changes size: a reader dragging a column wider, a
+// font arriving. A fixed `left` left gaps or overlaps (chef#75, probe_lt_frozen.R). The variables
+// sit on the wrapper because lt replaces the whole body on every redraw (paging, filtering,
+// sorting), so anything written on body cells is lost.
+//
+// Each table is reached through lt's plugin seam, `LT.onMount`, which lt calls for every table it
+// draws, a Shiny render included. lt keeps the list it finds, so this works whether it loads before
+// lt (a knit puts it in the page head) or after; tables drawn before it loaded are found by a scan.
+(function (root) {
+  "use strict";
+  if (typeof document === "undefined" || typeof ResizeObserver === "undefined") return;
+
+  function setup(tbl) {
+    if (!tbl || tbl._chfFreeze || !tbl.closest) return;
+    var wrap = tbl.closest(".lt-wrap[data-chf-freeze]");
+    if (!wrap) return;
+    var k = parseInt(wrap.getAttribute("data-chf-freeze"), 10);
+    if (!(k > 0)) return;
+    tbl._chfFreeze = true;
+    var watched = [];
+    var ro = new ResizeObserver(function () { measure(); });
+    function measure() {
+      var rows = tbl.tHead ? tbl.tHead.rows : [];
+      if (!rows.length) return;
+      var cells = rows[rows.length - 1].cells, x = 0;
+      for (var j = 0; j < k && j < cells.length; j++) {
+        wrap.style.setProperty("--chf-left-" + (j + 1), x + "px");
+        x += cells[j].getBoundingClientRect().width;
+        if (watched.indexOf(cells[j]) < 0) {
+          watched.push(cells[j]);
+          ro.observe(cells[j]);
+        }
+      }
+    }
+    measure();
+  }
+
+  var LT = root.LT = root.LT || {};
+  (LT.onMount = LT.onMount || []).push(function (tbl) { setup(tbl); });
+
+  function scan() {
+    var ts = document.querySelectorAll(".lt-wrap[data-chf-freeze] .lt-table");
+    for (var i = 0; i < ts.length; i++) setup(ts[i]);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", scan);
+  } else {
+    scan();
+  }
+})(typeof window !== "undefined" ? window : this);

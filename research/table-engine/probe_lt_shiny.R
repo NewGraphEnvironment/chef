@@ -116,3 +116,79 @@ for (k in setdiff(names(res), names(prev))) prev[[k]] <- rep(NA, nrow(prev))
 prev <- prev[names(res)]
 utils::write.csv(rbind(prev, res), out, row.names = FALSE)
 cat("wrote", nrow(prev) + nrow(res), "rows to", out, "\n")
+
+# Frozen columns in Shiny (chef#79): chf_lt_output() in the UI and lt::render_lt(chf_lt()) in the
+# server, chef loaded from this checkout. Chrome 700 px wide, so the 13-column test table scrolls
+# sideways in its box; the box is scrolled 300 px and the frozen cells are read, as in
+# probe_lt_frozen.R:
+#   wrap_scrolls     the box scrolls sideways
+#   free_shift_px    the move of the first free body cell (about -300 when it scrolled)
+#   body_shift_px    the largest move of the k frozen body cells (0 means frozen)
+#   frozen_gap_px    left edge of each frozen body cell minus the right edge of the one before
+# Writes research/table-engine/results_lt_shiny_frozen.csv, replacing rows of the same lt version.
+frozen_app <- function(port, chef) {
+  pkgload::load_all(chef, quiet = TRUE)
+  tab <- utils::read.csv(file.path(chef, "inst", "testdata", "pscis_assessments.csv"),
+                         na.strings = "", check.names = FALSE)[1:40, ]
+  ui <- shiny::fluidPage(chf_lt_output("tbl"))
+  server <- function(input, output, session) {
+    output$tbl <- lt::render_lt(chf_lt(tab, cols_freeze_left = 3))
+  }
+  shiny::runApp(shiny::shinyApp(ui, server), port = port, launch.browser = FALSE)
+}
+
+probe_frozen <- function() {
+  p <- callr::r_bg(frozen_app, args = list(port = port, chef = normalizePath(".")), supervise = TRUE)
+  on.exit(p$kill(), add = TRUE)
+  url <- sprintf("http://127.0.0.1:%d/", port)
+  up <- FALSE
+  t0 <- Sys.time()
+  while (!up && difftime(Sys.time(), t0, units = "secs") < 60) {
+    up <- tryCatch(curl::curl_fetch_memory(url)$status_code == 200, error = function(e) FALSE)
+    if (!up) Sys.sleep(0.5)
+  }
+  stopifnot(up)
+  b <- chromote::ChromoteSession$new(width = 700, height = 900)
+  on.exit(b$close(), add = TRUE)
+  loaded <- b$Page$loadEventFired(wait_ = FALSE)
+  b$Page$navigate(url, wait_ = FALSE)
+  b$wait_for(loaded)
+  js <- function(expr) b$Runtime$evaluate(expr, returnByValue = TRUE)$result$value
+  t0 <- Sys.time()
+  while (!isTRUE(js("!!document.querySelector('.lt-wrap[data-chf-freeze] tbody tr')")) &&
+           difftime(Sys.time(), t0, units = "secs") < 20) Sys.sleep(0.5)
+  Sys.sleep(1.5)
+  edges <- paste0(
+    "(function() { var k = 3, w = document.querySelector('.lt-wrap[data-chf-freeze]');",
+    "  var r = Array.from(w.querySelector('.lt-table').tBodies[0].rows).find(function(x) { return x.cells.length > k; });",
+    "  var x0 = w.getBoundingClientRect().left, o = {cells: [], gaps: [], scrolls: w.scrollWidth > w.clientWidth};",
+    "  for (var j = 0; j <= k; j++) o.cells.push(r.cells[j].getBoundingClientRect().left - x0);",
+    "  for (var j = 1; j < k; j++) o.gaps.push(r.cells[j].getBoundingClientRect().left - r.cells[j - 1].getBoundingClientRect().right);",
+    "  return o; })()"
+  )
+  e0 <- js(edges)
+  js("document.querySelector('.lt-wrap[data-chf-freeze]').scrollLeft = 300")
+  Sys.sleep(0.5)
+  e1 <- js(edges)
+  c0 <- unlist(e0$cells)
+  c1 <- unlist(e1$cells)
+  data.frame(
+    wrap_scrolls = e0$scrolls,
+    free_shift_px = round(c1[4] - c0[4], 1),
+    body_shift_px = round(max(abs(c1[1:3] - c0[1:3])), 1),
+    frozen_gap_px = paste(round(unlist(e1$gaps), 1), collapse = " "),
+    chef_script = js("!!document.querySelector('script[src*=\"chf_lt.js\"]')"),
+    lt = as.character(utils::packageVersion("lt")),
+    shiny = as.character(utils::packageVersion("shiny")),
+    chrome = b$Browser$getVersion()$product,
+    run_utc = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+  )
+}
+
+fz <- probe_frozen()
+print(fz, row.names = FALSE)
+out <- file.path("research", "table-engine", "results_lt_shiny_frozen.csv")
+prev <- if (file.exists(out)) utils::read.csv(out, colClasses = "character") else fz[0, ]
+prev <- prev[!prev$lt %in% fz$lt, , drop = FALSE]
+utils::write.csv(rbind(prev, fz), out, row.names = FALSE)
+cat("wrote", nrow(prev) + nrow(fz), "rows to", out, "\n")

@@ -31,6 +31,9 @@ test_that("by default the table filters every column, pages, downloads CSV and k
   expect_equal(as.numeric(i$pager), c(10, 5, 25, 50, 0))
   expect_identical(unclass(i$download$formats), "csv")
   expect_false(part(x, "auto_format"))
+  expect_false(part(x, "auto_label"))
+  # No table-wide search box, as chf_dt() had none.
+  expect_false(i$search)
   # Every column centred.
   a <- align_op(x)
   expect_length(a, 1)
@@ -68,7 +71,7 @@ test_that("settings that are not a count, a page length or an alignment are refu
 })
 
 test_that("the type size is chf_font()'s unless font_size is given", {
-  rule <- function(...) part(chf_lt(crossings(), ...), "rules")
+  rule <- function(...) grep("td, th", part(chf_lt(crossings(), ...), "rules"), value = TRUE, fixed = TRUE)
   withr::local_options(chef.font_web = NULL)
   expect_identical(rule(), "  td, th { font-size: 11px; }")
   withr::local_options(chef.font_web = 12)
@@ -79,8 +82,8 @@ test_that("the type size is chf_font()'s unless font_size is given", {
 
 test_that("a fractional size is written the same whatever OutDec and digits say", {
   withr::local_options(OutDec = ",", digits = 1)
-  expect_identical(part(chf_lt(crossings(), font_size = 12.75), "rules"),
-                   "  td, th { font-size: 12.75px; }")
+  expect_identical(grep("td, th", part(chf_lt(crossings(), font_size = 12.75), "rules"), value = TRUE,
+                        fixed = TRUE), "  td, th { font-size: 12.75px; }")
 })
 
 test_that("a type size that is not one number or one CSS length is refused", {
@@ -107,10 +110,22 @@ test_that("the table's spec is written the same whatever OutDec says, and with n
   expect_identical(as.numeric(vals), c(1.25, 10.5))
 })
 
+test_that("each frozen column is sticky at the offset chef's script sets, and nothing else is", {
+  r <- part(chf_lt(crossings(), cols_freeze_left = 2), "rules")
+  sticky <- grep("position: sticky !important", r, value = TRUE, fixed = TRUE)
+  expect_length(sticky, 2)
+  expect_match(sticky[1], "thead tr:last-child th:nth-child(1), tbody td:nth-child(1) {", fixed = TRUE)
+  expect_match(sticky[1], "left: var(--chf-left-1, 0px);", fixed = TRUE)
+  expect_match(sticky[2], "left: var(--chf-left-2, 0px);", fixed = TRUE)
+  expect_true(any(grepl("th:nth-child(-n+2) { z-index: 3; }", r, fixed = TRUE)))
+  expect_false(any(grepl("sticky", part(chf_lt(crossings(), cols_freeze_left = 0), "rules"))))
+})
+
 test_that("arguments in ... reach lt::lt(), and auto_format can be turned back on", {
   # lt stores auto_format only when it is off.
   expect_null(part(chf_lt(crossings(), auto_format = TRUE), "auto_format"))
   expect_false(is.null(part(chf_lt(crossings(), show_types = TRUE), "types")))
+  expect_null(part(chf_lt(crossings(), auto_label = TRUE), "auto_label"))
 })
 
 # lt::lt() takes `...` and drops a name it does not know without a word, so an argument meant for
@@ -173,6 +188,8 @@ test_that("in a bookdown knit the caption is written before the table, numbered 
     "```"
   ))
   expect_match(md, "<caption>(#tab:sites)Sites.</caption>", fixed = TRUE)
+  # Kept from pandoc, so the caption's text is not read as Markdown.
+  expect_match(md, "<!--html_preserve--><table", fixed = TRUE)
   # Before lt's table, and not also as lt's title.
   expect_lt(regexpr("(#tab:sites)", md, fixed = TRUE), regexpr("lt-wrap", md, fixed = TRUE))
   expect_length(gregexpr("Sites.", md, fixed = TRUE)[[1]], 1)
@@ -184,16 +201,15 @@ test_that("caption_text must be one string", {
   }
 })
 
+# On the printed output, where knitr files it under the chunk, so a cached chunk keeps it.
 test_that("printed in a knit, a table with frozen columns brings chef's script, and one without does not", {
   deps <- function(x) {
-    knitr::knit_meta(clean = TRUE)
-    withr::defer(knitr::knit_meta(clean = TRUE))
     # lt marks its assets written in knitr's options, which outside a knit nothing resets: left
     # set, the next document in this session would get no lt assets.
     old <- knitr::opts_knit$get()
     withr::defer(knitr::opts_knit$restore(old))
-    knitr::knit_print(x)
-    vapply(knitr::knit_meta("html_dependency"), `[[`, "", "name")
+    out <- knitr::knit_print(x)
+    vapply(attr(out, "knit_meta"), function(d) if (is.null(d$name)) "" else d$name, "")
   }
   expect_true("chf_lt" %in% deps(chf_lt(crossings())))
   expect_false("chf_lt" %in% deps(chf_lt(crossings(), cols_freeze_left = 0)))
@@ -204,15 +220,19 @@ test_that("an lt verb piped onto the table keeps it chef's", {
   expect_s3_class(x, "chf_lt")
 })
 
-test_that("in a web book a chf_lt() caption is numbered, both cross-references resolve, and the script is on the page", {
+test_that("in a web book a chf_lt() caption is numbered, both cross-references resolve, and the script is linked once", {
   skip_without_render()
   html <- render_web_book(crossings(), c(
     "```{r crossings, echo = FALSE}",
-    "chef::chf_lt(readRDS('tab.rds'), caption_text = 'PSCIS stream crossing assessments.')",
+    "chef::chf_lt(readRDS('tab.rds'), caption_text = \"PSCIS stream crossing assessments, 'as found'.\")",
+    "```", "",
+    "```{r second, echo = FALSE}",
+    "chef::chf_lt(readRDS('tab.rds'), cols_freeze_left = 1)",
     "```"
   ))
   txt <- output_text(html)
-  expect_match(txt, "Table 1.1: PSCIS stream crossing assessments.", fixed = TRUE)
+  # The quotes as written: pandoc did not read the caption as Markdown and curl them.
+  expect_match(txt, "Table 1.1: PSCIS stream crossing assessments, 'as found'.", fixed = TRUE)
   expect_match(txt, "Before the table: Table 1.1 lists", fixed = TRUE)
   expect_match(txt, "After the table: Table 1.1 again", fixed = TRUE)
   expect_no_match(txt, "??", fixed = TRUE)
@@ -220,6 +240,141 @@ test_that("in a web book a chf_lt() caption is numbered, both cross-references r
   page <- paste(readLines(html, warn = FALSE), collapse = "\n")
   expect_match(page, "lt-wrap", fixed = TRUE)
   expect_match(page, "data-chf-freeze", fixed = TRUE)
-  expect_match(page, "chf_lt.js", fixed = TRUE)
-  expect_length(gregexpr("PSCIS stream crossing assessments.", page, fixed = TRUE)[[1]], 1)
+  # Linked once in the head for both tables.
+  expect_length(gregexpr("chf_lt.js", page, fixed = TRUE)[[1]], 1)
+  expect_length(gregexpr("PSCIS stream crossing assessments", page, fixed = TRUE)[[1]], 1)
+})
+
+# The frozen columns as a reader meets them: a real knit, opened in Chrome 700 px wide, so the
+# 13-column table scrolls sideways inside its box.
+# Left edges, relative to the box, of the first k column-label cells, of the first k cells and
+# the first free cell of the first body row, and the box's scroll state.
+edges_js <- function(k) {
+  sprintf(paste0(
+    "(function() { var k = %d, w = document.querySelector('.lt-wrap[data-chf-freeze]');",
+    "  var t = w.querySelector('.lt-table'), hr = t.tHead.rows, h = hr[hr.length - 1];",
+    "  var r = Array.from(t.tBodies[0].rows).find(function(x) { return x.cells.length > k; });",
+    "  var x0 = w.getBoundingClientRect().left, L = function(e) { return e.getBoundingClientRect().left - x0; };",
+    "  var R = function(e) { return e.getBoundingClientRect().right - x0; };",
+    "  var o = {head: [], body: [], gaps: [], free: L(r.cells[k]), first: r.cells[0].textContent,",
+    "    scrolls: w.scrollWidth > w.clientWidth, width0: h.cells[0].getBoundingClientRect().width};",
+    "  for (var j = 0; j < k; j++) { o.head.push(L(h.cells[j])); o.body.push(L(r.cells[j])); }",
+    "  for (var j = 1; j < k; j++) o.gaps.push(L(r.cells[j]) - R(r.cells[j - 1]));",
+    "  return o; })()"
+  ), k)
+}
+
+# Whether each frozen column's offset on the box equals where the column starts, measured on the
+# column-label row while the box is scrolled to its left edge, where nothing is stuck. chef's script
+# sets the offsets after lt's layout settles (fonts, filter controls), so a test waits on this.
+settled_js <- function(k) {
+  sprintf(paste0(
+    "(function() { var k = %d, w = document.querySelector('.lt-wrap[data-chf-freeze]');",
+    "  if (!w || w.scrollLeft !== 0) return false; var t = w.querySelector('.lt-table');",
+    "  var hr = t.tHead.rows, h = hr[hr.length - 1], x0 = h.cells[0].getBoundingClientRect().left;",
+    "  for (var j = 0; j < k; j++) { var v = parseFloat(w.style.getPropertyValue('--chf-left-' + (j + 1)));",
+    "    if (!(Math.abs(v - (h.cells[j].getBoundingClientRect().left - x0)) < 1)) return false; }",
+    "  return true; })()"
+  ), k)
+}
+
+# Whether, with the box scrolled, the frozen body cells sit under their header cells, the first
+# at the box's left edge and each flush against the one before.
+stuck_js <- function(k) {
+  sprintf(paste0(
+    "(function() { var o = %s; if (!(o.body[0] > -1 && o.body[0] < 1)) return false;",
+    "  for (var j = 0; j < o.body.length; j++) if (Math.abs(o.body[j] - o.head[j]) >= 1) return false;",
+    "  return o.gaps.every(function(g) { return Math.abs(g) < 1; }); })()"
+  ), edges_js(k))
+}
+
+frozen_page <- function(k, env = parent.frame()) {
+  render_page(read_pscis()[1:40, ], c(
+    "```{r crossings, echo = FALSE}",
+    sprintf("chef::chf_lt(readRDS('tab.rds'), cols_freeze_left = %d)", k),
+    "```"
+  ), env = env)
+}
+
+test_that("frozen columns stay put when the box scrolls, after paging, and after a column is dragged wider", {
+  skip_without_chromote()
+  for (k in c(1, 3)) {
+    b <- local_browser(frozen_page(k))
+    expect_true(b$wait(settled_js(k)), info = paste("k =", k))
+    e0 <- b$js(edges_js(k))
+    expect_true(e0$scrolls, info = paste("k =", k))
+    b$js("document.querySelector('.lt-wrap[data-chf-freeze]').scrollLeft = 300")
+    b$wait("document.querySelector('.lt-wrap[data-chf-freeze]').scrollLeft > 0")
+    e1 <- b$js(edges_js(k))
+    # The free column moved with the scroll; the frozen ones, header and body, did not.
+    expect_lt(e1$free - e0$free, -100)
+    expect_equal(unlist(e1$head), unlist(e0$head), tolerance = 0, info = paste("k =", k))
+    expect_true(all(abs(unlist(e1$body) - unlist(e0$body)) < 1), info = paste("k =", k))
+    if (k > 1) expect_true(all(abs(unlist(e1$gaps)) < 1), info = paste(unlist(e1$gaps), collapse = " "))
+
+    # Page 2: lt draws a new body, which takes the rules as the first did.
+    b$js("document.querySelector('.lti-pager button[aria-label=Next]').click()")
+    expect_true(b$wait(sprintf(
+      "document.querySelector('.lt-wrap[data-chf-freeze] tbody tr').cells[0].textContent !== '%s'", e0$first
+    )))
+    # Its rows can change the column widths, so the frozen cells are checked against their own
+    # header cells and each other, still scrolled 300 px: stuck flush from the box's left edge.
+    expect_true(b$wait(stuck_js(k)), info = paste("page 2, k =", k))
+
+    if (k > 1) {
+      # A reader drags the first column's resize handle 80 px wider.
+      b$js("document.querySelector('.lt-wrap[data-chf-freeze]').scrollLeft = 0")
+      h <- b$js(paste0(
+        "(function() { var hr = document.querySelector('.lt-wrap[data-chf-freeze] .lt-table').tHead.rows;",
+        "  var g = hr[hr.length - 1].cells[0].querySelector('.lti-resizer').getBoundingClientRect();",
+        "  return {x: g.left + g.width / 2, y: g.top + g.height / 2}; })()"
+      ))
+      mouse <- function(type, x) {
+        b$session$Input$dispatchMouseEvent(type = type, x = x, y = h$y, button = "left", clickCount = 1L)
+      }
+      mouse("mousePressed", h$x)
+      for (dx in seq(10, 80, by = 10)) mouse("mouseMoved", h$x + dx)
+      mouse("mouseReleased", h$x + 80)
+      # The offsets follow the new width.
+      expect_true(b$wait(settled_js(k)), info = "after the drag")
+      b$js("document.querySelector('.lt-wrap[data-chf-freeze]').scrollLeft = 300")
+      b$wait("document.querySelector('.lt-wrap[data-chf-freeze]').scrollLeft > 0")
+      e3 <- b$js(edges_js(k))
+      expect_gt(e3$width0 - e0$width0, 40)
+      expect_true(all(abs(unlist(e3$gaps)) < 1), info = paste(unlist(e3$gaps), collapse = " "))
+    }
+    expect_identical(b$thrown(), character(), info = paste("k =", k))
+  }
+})
+
+test_that("in a comma-OutDec knit every slider builds and filters", {
+  skip_without_chromote()
+  html <- render_page(data.frame(
+    fractional = rep(c(1.25, 10.5, 3.75), 4),
+    whole = rep(c(150000, 250000, 3), 4),
+    day = rep(as.Date(c("2020-01-01", "2021-06-30", "2022-03-15")), 4)
+  ), c(
+    "```{r crossings, echo = FALSE}",
+    "old <- options(OutDec = ',', scipen = -5)",
+    "chef::chf_lt(readRDS('tab.rds'), page_length = 5)",
+    "```", "",
+    # Restored once the table has printed (lt writes its spec then), as render() runs in this
+    # process: left at scipen = -5, chromote writes its own numbers in e-notation and Chrome does
+    # not answer.
+    "```{r restore, include = FALSE}",
+    "options(old)",
+    "```"
+  ))
+  b <- local_browser(html)
+  # The sliders are built when each column's filter first opens.
+  b$js("document.querySelectorAll('.lti-funnel').forEach(function(f) { f.click(); })")
+  expect_true(b$wait("document.querySelectorAll('.lti-slider').length === 3"))
+  pos <- "document.querySelector('.lti-pos').textContent"
+  expect_match(b$js(pos), "/ 12$")
+  b$js(paste0(
+    "(function() { var t = document.querySelector('.lti-thumb'); t.focus();",
+    "  t.dispatchEvent(new KeyboardEvent('keydown', {key: 'End', bubbles: true})); })()"
+  ))
+  expect_true(b$wait(paste0(pos, ".indexOf('(12)') > 0")))
+  expect_identical(b$thrown(), character())
 })
