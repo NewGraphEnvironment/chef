@@ -108,7 +108,7 @@ Approved by the owner at the plan gate, 2026-11-30.
   - not yet, and why
 
   Plus the list of gaps
-- [x] File each gap as an `upstream-draft` stub (unsent). If the verdict is positive, file a chef issue for the switch, carrying the measured requirements. *Done:* #76 (the web switch). No upstream stub: each gap (the wrapper's overflow under paged.js, the padding and header borders, the resize rule outranking a sticky header, the `∞` label) is met by chef's own CSS and blocks nothing, so none would help lt's other users enough to report
+- [x] File each gap as an `upstream-draft` stub (unsent). If the verdict is positive, file a chef issue for the switch, carrying the measured requirements. *Done:* #76 (the web switch). No upstream stub: each gap is met by chef's own CSS (the wrapper's overflow under paged.js, the padding and header borders, the resize rule outranking a sticky header) or is cosmetic (the pager draws All as `∞`, which CSS cannot relabel), and none blocks; none would help lt's other users enough to report
 - [x] If the verdict changes the engine choice, update the engine paragraph in `CLAUDE.md` above the marker; otherwise only the DT status line
 
 ## Validation
