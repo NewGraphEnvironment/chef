@@ -25,3 +25,9 @@
 
 - Completed: vignette and README prose, `chf_caption()` links, NEWS, research files, CLAUDE.md; issues #80, #81, #82 filed; #17 and #56 updated. Full suite green (177, 1 Linux-only skip); lint 0.
 - Next: `devtools::check()`, pkgdown article, `/code-check branch`
+
+## Phase 5 and validation, 2026-12-01
+
+- Completed: #79 and #76 bodies (decisions), #17 and #56 bodies (forwarder targets `chf_lt()`), issues #80, #81, #82 filed. `devtools::test()` green; `R CMD check` 0/0/0 at 58d1b84; pkgdown article built and checked in Chrome.
+- Code check: seven rounds (findings in `review-round1.md` to `review-round7.md`, fixes in deee878, f497e82, 25541b7, dc75af3, 0cd5ac2, c7545c3, 899fba5); ended by the owner's decision after round 7, with the open items listed in `findings.md`.
+- Next: `/gh-pr-push`
