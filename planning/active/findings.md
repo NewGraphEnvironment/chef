@@ -1,0 +1,68 @@
+# Findings — Backlog move 8: chf_dt() on lt (#79)
+
+## Issue context
+
+**If we do it:** `chf_dt()` runs on lt, a maintained engine, before forwarders and outside users depend on `...` reaching DT. **If we never do:** chef stays on a maintenance-only DT and keeps its `OutDec` workaround indefinitely, and a later switch breaks callers who pass DT options.
+
+From `planning/backlog.md`, move 8. Run `/planning-init <this issue>`. When the plan finds that a batch, or one of its members, is more than one PR's work, it carries the first piece and files each other piece as its own issue naming move 8.
+
+## Batch 9: chf_dt() on lt
+
+- **Why here:** DT is maintenance-only (#75's verdict, in `research/table-engine.md`, "lt as the engine"); the switch costs least before outside users exist.
+- **Touches:** `R/chf_dt.R`, `tests/testthat/test-chf_dt.R`, `DESCRIPTION`, `vignettes/chef.Rmd`, `research/table-functions.md`, a new `inst/chf_dt/chf_dt.js`.
+- **Decided at the gate:** keep the name `chf_dt()` or rename it with a forwarder; what `...` (passed to `DT::datatable()` today) becomes; how the frozen-column script and stylesheet reach a Shiny app.
+- **First:** measure the three gaps #75 left: a filter on a text column, the CSV download in Shiny, and column alignment.
+
+| issue | title |
+|---|---|
+| #76 | Move chf_dt() from DT to lt for the web book and Shiny |
+
+
+## Member #76
+
+## Why
+
+DT, the engine behind `chf_dt()`, is maintenance-only. #75 measured lt (yihui/lt) as its successor; the results are in `research/table-engine.md`, "The web engine after DT". lt does what `chf_dt()` gives a reader in the web book and Shiny. Frozen columns and the numbered caption would be chef's to write. The Excel button and reader-dragged column order are dropped (decided on #75).
+
+Print stays on kableExtra. lt prints the long table only under the same paged.js rules chef already carries, so moving print would save little (#75).
+
+## What #75 measured that this must keep
+
+- **Under a comma `OutDec`** (and with a negative `scipen`):
+  - sliders build for numeric and Date columns, and nothing is thrown
+  - cell values are unchanged
+  - a slider filters, and the CSV download holds exactly the filtered rows
+
+  This needs xfun >= 0.63, where `tojson()` stopped following `OutDec`. lt itself asks for 0.62. The `OutDec` pin in `chf_dt()` would go.
+- **`auto_format = FALSE`.** lt's default writes 197380 as `197 380`, with a no-break space as the thousands mark.
+- **The numbered caption is written by chef beside the table**, as `chf_dt()` does now with `chf_caption()`. bookdown does not number a label inside `lt_header()`, and the cross-reference then points at nothing. lt isn't an htmlwidget, so `htmlwidgets::prependContent()` isn't available: the caption has to reach the page another way.
+- **Frozen left columns (`cols_freeze_left`, default 3):** `position: sticky !important`, a `left` offset and an opaque background on each frozen column's cells. `!important` is needed because lt's resize handle sets `position: relative` on header cells. Each `left` must come from the measured widths, re-measured with a `ResizeObserver`: fixed offsets left gaps of 25–112 px and overlapped after a resize drag. That took 4 CSS rules and 16 lines of script (`research/table-engine/probe_lt_frozen.R`). A row group's label row scrolls with the table. A spanner row needs its own rule: `:nth-child()` counts a row's cells, not its columns, so a spanner row's cells don't line up with the frozen columns.
+- **Type size:** `lt_css()` sets `chf_font()`'s web size (11 px). lt's `lt_css()` rules use `@scope`.
+- **Page length:** `pager = c(5, 10, 25, 50, Inf)`. The all-rows entry is drawn `∞`, not "All".
+- **HTML in cells:** `lt_html()` replaces `escape = FALSE`.
+- **Not measured by #75:** a filter on a text column, which `chf_dt()` gives every column (the probes filtered numbers and dates); the CSV download in Shiny; `chf_dt()`'s column alignment (`col_align`, centred by default).
+- **Shiny:** `lt_output()` and `render_lt()` replace `DT::renderDT(server = FALSE)`. They draw and filter under both decimal marks.
+
+## Open at the plan gate
+
+- Keep the name `chf_dt()`, or a new name with a forwarder?
+- What happens to arguments passed through `...` to `DT::datatable()`?
+- Whether a chef stylesheet or script for the frozen columns reaches a Shiny app, given that chef's stylesheet and script reach a document only through `chf_kable()` in a knit.
+
+
+
+
+
+## Found while planning (2026-12-01)
+
+- lt on CRAN is 0.5; 0.5.32 (r-universe, toward 0.6) has `filter = "auto"`, `@scope` in `lt_css()` and the pager's ∞. xfun 0.63 is on CRAN.
+- `lt:::lt.default(data, auto_format, auto_label, show_types, ...)` silently drops unknown names: `lt::lt(data.frame(a = 1), escape = FALSE)` returns a table, no error.
+- A class prepended to an `lt_tbl` survives piping `lt::lt_html()` afterwards.
+- `knit_print.lt_tbl` writes raw HTML (`knit_asis`), not htmltools tags, and adds lt's assets once per document. `render_lt()` ships `x$css` (a path becomes its content) but no script, so a chef script reaches Shiny only from the UI side.
+- Across local report checkouts, the ~40 `my_dt_table()` calls pass `cols_freeze_left` (41), `escape` (29), `page_length` (25), `font_size` (2); `escape = FALSE` is the only argument that goes through `...`.
+- Nothing in `R/` but `chf_dt.R` uses DT or htmlwidgets. `chf_dt()` is called in `test-chf_caption.R:103`, `test-chf_kable.R:2180`, `README.Rmd:62`, `vignettes/chef.Rmd`, `_pkgdown.yml`.
+
+## Errors Encountered
+
+| Error | Resolution |
+|-------|------------|
