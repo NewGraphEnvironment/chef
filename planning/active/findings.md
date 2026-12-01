@@ -137,3 +137,32 @@ Five findings, all inside round 3's fix (25541b7), all confirmed:
 5. Every page class or style change repainted every frozen cell: 63,009 `getComputedStyle` calls, about 270 ms, on a 3,000-row table at ∞.
 
 Fixed by taking the painting out of the script: frozen cells `background-color: inherit` (lt's inline cell colours win), rows take `--chf-bg` through a zero-specificity rule (page and lt stripes and row colours win), the script measures one value (`--chf-bg`, the colour behind the table) on any attribute or node change outside a frozen wrapper, sets up only a table whose own parent is the frozen wrapper (scan: `wrapper > .lt-table`), writes only what changed, and disconnects once its table is detached. New browser tests: an `lt_color()` column keeps its colour after a redraw; a `data-bs-theme` switch updates `--chf-bg` and the frozen cells follow; a row's detail table leaves the offsets settled before and after opening; a removed table makes no `getComputedStyle` call on later page changes. Round 3's script fails the new tests (1 and 3 failures); the new script passes all 27.
+
+## Enumeration: every assumption the frozen columns make about the page as drawn (after dc75af3)
+
+The mechanism rounds 1–4 named: a fact about the page as the browser draws it, fixed in advance (by R at knit time, or by a list in the script) where it has to be read from the live page. The candidate set is every place `chf_lt_freeze()` (R/chf_lt.R) or `inst/chf_lt/chf_lt.js` reads or assumes something about the page, taken from the code line by line. Each row: what is assumed, and where it comes from now.
+
+| # | assumption | source now | live? |
+|---|---|---|---|
+| 1 | which table to set up | `tbl.parentElement` matches `.lt-wrap[data-chf-freeze]` (onMount and scan `wrapper > .lt-table`) | DOM |
+| 2 | how many columns, k | `data-chf-freeze` (R) | fixed by the caller, as intended |
+| 3 | the column-label row | last `thead` row: lt inserts its control row at position 0 and spanner rows above the labels (lt.js:625-646, lt-interactive.js) | DOM |
+| 4 | group cells in a row | `th.lt-row-group` (lt.js:644, 680, 682) | DOM, per row |
+| 5 | rows that are no column | any cell `colSpan > 1`: separators, detail, no-match, notes, pager (lt.js:709, 774) | DOM, per row |
+| 6 | footer plot row's group fillers | first nGrp `<td>`s of `tr.lt-plot-foot` (lt.js:779-780) | DOM, from lt's markup |
+| 7 | where each column starts | label cells' measured widths, single group heading first | measured; ResizeObserver on those cells |
+| 8 | the body after a redraw | MutationObserver on the table (childList, subtree): lt replaces the body | DOM |
+| 9 | the colour behind the table | `--chf-bg` measured from the wrapper's parent upward, composited | measured; any attribute or node change outside a frozen wrapper, `prefers-color-scheme` |
+| 10 | a cell's own colour | CSS: frozen cell `background-color: inherit`; lt's inline cell colour wins | CSS cascade |
+| 11 | a row's colour | CSS: `&:where(.chf-frozen) tbody tr, tfoot tr` at zero added specificity, so any stripe or row colour wins | CSS cascade |
+| 12 | the header's colour | `thead tr` inherits lt's `thead { background: Canvas }` | CSS cascade |
+| 13 | sticky beats lt's `position: relative` | `!important` | CSS |
+| 14 | stacking | lt `thead` z-index 2; frozen cells 1; frozen header cells 3 | CSS |
+| 15 | the script ran | every rule under `&.chf-frozen`, added last | DOM |
+| 16 | the table is still on the page | `isConnected`; observers disconnected once not | DOM |
+| 17 | other frozen tables | page changes inside any frozen wrapper ignored; each table its own observers | DOM |
+| 18 | load order of chef's script and lt | `LT.onMount` list kept by lt either way, plus a scan | DOM |
+| 19 | Shiny | `chf_lt_output()` brings the script; `render_lt()` carries rules and `wrap` | measured (`results_lt_shiny_frozen.csv`) |
+| 20 | pages without the script | nothing frozen (row 15); documented | tested (lt's own page) |
+
+Rows still fixed rather than read: 2 (by design) and 6 (lt's markup for a footer plot row; a change in lt would show as a misaligned plot footer, not a hidden column). Rows 3–5 rest on lt's markup too, read live per row. Known limits, documented: spanner rows are not frozen; two or more rowspan group columns scroll away.
