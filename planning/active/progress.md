@@ -14,7 +14,7 @@
 
 ## Phase 2, 2026-12-01
 
-- Completed: `chf_lt()` and its tests (ce871d7); `chf_dt()` removed; DESCRIPTION on lt with `Remotes: yihui/lt`.
+- Completed: `chf_lt()` and its tests (7d9f80b); `chf_dt()` removed; DESCRIPTION on lt with `Remotes: yihui/lt`.
 
 ## Phase 3, 2026-12-01
 

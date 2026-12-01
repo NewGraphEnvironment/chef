@@ -3,7 +3,7 @@
 Blockers raised: 2
 Owner forks: 0
 
-The review read the plan against the code and lt 0.5.32. Phase 1 and Phase 2 had landed (397197f, ce871d7) when it returned. Each finding below carries its verdict and what was done.
+The review read the plan against the code and lt 0.5.32. Phase 1 and Phase 2 had landed (abc02a6, 7d9f80b) when it returned. Each finding below carries its verdict and what was done.
 
 ## Blocker
 
@@ -33,7 +33,7 @@ The review read the plan against the code and lt 0.5.32. Phase 1 and Phase 2 had
 1. `chf_lt_output` in `_pkgdown.yml` before it exists: **already** left for Phase 3.
 2. Vignette and README call `chf_dt()` after Phase 2 deletes it: **Accepted.** The call swaps land with Phase 3's commit; the prose stays in Phase 4.
 3. The "Decided" bullet credits Phase 2's `knit_print` with assets built in Phase 3: **Correct.** Phase 3 adds the dependency.
-4. Phase 1 and Phase 5's first box done but unticked: Phase 1 was ticked in 397197f; **Phase 5's first box is ticked** with this file.
+4. Phase 1 and Phase 5's first box done but unticked: Phase 1 was ticked in abc02a6; **Phase 5's first box is ticked** with this file.
 
 ## Assumption
 
