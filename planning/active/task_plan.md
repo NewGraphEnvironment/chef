@@ -108,7 +108,7 @@ Approved by the owner at the plan gate, 2026-11-30.
   - not yet, and why
 
   Plus the list of gaps
-- [x] File each gap as an `upstream-draft` stub (unsent). If the verdict is positive, file a chef issue for the switch, carrying the measured requirements. *Done:* #76 (the web switch). No upstream stub: each gap is met by chef's own code (CSS for the wrapper's overflow under paged.js, the padding and header borders and the resize rule outranking a sticky header; a 16-line script for the frozen columns' offsets; `chf_caption()` for the numbered caption) or is cosmetic (the pager draws All as `∞`, which CSS cannot relabel; slider bounds snap outward to the step), and none blocks; none would help lt's other users enough to report
+- [x] File each gap as an `upstream-draft` stub (unsent). If the verdict is positive, file a chef issue for the switch, carrying the measured requirements. *Done:* #76 (the web switch). No upstream stub filed: nothing blocks chef. The Excel button and column reorder were dropped as requirements; the wrapper's overflow under paged.js, the padding and header borders and the resize rule outranking a sticky header are met by chef's CSS, the frozen offsets by a 16-line script and the caption by `chf_caption()`; the `∞` label and the slider bounds snapping outward are cosmetic. One may help lt's other users: lt asks for xfun >= 0.62, while `tojson()` ignores `OutDec` only from xfun 0.63. Left to the owner whether to stub it (not measured below 0.63)
 - [x] If the verdict changes the engine choice, update the engine paragraph in `CLAUDE.md` above the marker; otherwise only the DT status line
 
 ## Validation

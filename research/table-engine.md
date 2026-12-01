@@ -11,7 +11,7 @@ Three things chef has to do around kableExtra, each measured:
 2. **Keep rows whole,** since a row pagedown splits loses cells, and then handle the row too tall for a page, and a table that starts low on a page ([table-pdf-page-breaks.md](table-pdf-page-breaks.md)).
 3. **Keep the header with the widest row no wider than the text block,** or the print hangs ([table-pdf-sizing.md](table-pdf-sizing.md)); estimating that in R and confirming it in the browser is in [table-browser-measure.md](table-browser-measure.md).
 
-**DT is maintenance-only** (its previous maintainer, replying on `rstudio/DT#1184`, 2026-11-30): it still works and is on CRAN, but fixes may not land. lt, a newer package that draws static and interactive tables from one spec, was measured as a successor (#75, [below](#lt-as-the-engine)): for the web book and Shiny it does what `chf_dt()` does except frozen columns, which take a few lines of chef's own, and the Excel button and reader-dragged column order, which were dropped as requirements (filters on text columns and the CSV download in Shiny were not measured); and it prints the long table as cleanly as kableExtra, but only under the paged.js rules chef carries for kableExtra, plus a caption written by chef, so moving print to it would not shrink chef's print rules.
+**DT is maintenance-only** (its previous maintainer, replying on `rstudio/DT#1184`, 2026-11-30): it still works and is on CRAN, but fixes may not land. lt, a newer package that draws static and interactive tables from one spec, was measured as a successor (#75); what it does and the verdict are [below](#lt-as-the-engine).
 
 **pagedown first, Typst second:** on Quarto 1.10.19 a book prints the 9-column table through Typst, with five things for chef to supply ([table-quarto-typst.md](table-quarto-typst.md)).
 
@@ -68,7 +68,7 @@ The page images agree with the table. gt's table runs off the right margin and s
 
 DT is maintenance-only (2026-11-30), so #75 asked whether **lt** (yihui/lt, 0.5.32), which builds a table from one spec as static HTML or as an interactive table, could replace DT for the web book and Shiny, and kableExtra for print. Swapping only the web engine would save chef little; the question that decides it is print, where almost all of chef's code is.
 
-### Print: lt prints cleanly, but only under kableExtra's print rules and a caption from chef
+### Print
 
 The harness ran lt four ways:
 - **`lt`**: as shipped
@@ -88,10 +88,10 @@ What it found:
 - **A row taller than a page, kept whole, hangs the print as it does for kableExtra.** `probe_lt_tall_row.R`, an lt copy of `probe_tall_row.R`, hung at two and six repeats of the long comment with `break-inside: avoid` and printed without it, at the same repeats as kableExtra in `results_tall_row.csv`.
 - **lt's own caption is not numbered.** bookdown numbers the cross-reference but rewrites a `tab:` label only on a line starting `<caption`, which lt's markup does not give it. Baking with `tidy = TRUE`, which does start that line, indents the table, and pandoc then printed the markup as a code block. Written beside the table, the caption is numbered, the cross-reference resolves, and the caption prints on the same page as the first row: chef's `chf_caption()` route, as for DT.
 
-So the print rules chef carries for kableExtra are paged.js's, and lt needs each of the four that were measured:
+lt needed each of these four rules to print cleanly:
 - no scroll box
 - the text block's width, and the cell spacing it is measured with
-- rows kept whole (without it, lt split 6–8 rows at 9 columns and lost one)
+- rows kept whole (without it, lt split 6–8 rows at 9 pt and 9 columns and lost one)
 - a row taller than a page
 
 lt also needs one rule kableExtra does not: its caption written by chef beside the table, as DT's is, where bookdown numbers a kable's caption itself.
@@ -114,12 +114,12 @@ What was measured is which rules lt needs, set with plain CSS in the harness, no
 - lt has no Excel button or reader-dragged column order, which the owner dropped as requirements, and no frozen columns. A filter on a text column, which `chf_dt()` gives every column, was not measured: the probes' tables filter numbers and dates.
 
 **Frozen columns take four CSS rules and a 16-line script** (`probe_lt_frozen.R`, the test table in a 700 px box scrolled 300 px):
-- `position: sticky`, a `left` offset and an opaque background on the first *k* columns' cells hold the body cells and the column-label header cells in place for *k* = 1, 2 and 3, with a row group too. The frozen cell draws on top at the header corner. A spanner row needs its own rule: `:nth-child()` counts a row's cells, not its columns, so in the *k* = 2 spanner case the cell over column 3 stuck as if frozen, over the frozen spanner.
+- `position: sticky`, a `left` offset and an opaque background on the first *k* columns' cells hold the body cells and the column-label header cells in place for *k* = 1, 2 and 3, with a row group too. The frozen cell draws on top at the header corner. A spanner row would need its own rule: `:nth-child()` counts a row's cells, not its columns, and a spanner cell covers several (the probe measures the column-label row only).
 - The rule needs `!important`, because lt-interactive.css sets `position: relative` on any header cell holding a resize handle.
-- Offsets written as fixed widths don't line up: after the scroll they left gaps of 25–112 px between frozen body cells, a frozen header cell sat over its neighbour before any scroll, and the cells overlapped after a reader dragged a column wider. Offsets set from the measured widths, re-measured by a `ResizeObserver`, leave none, before or after a resize.
+- Offsets written as fixed widths don't line up: after the scroll they left gaps of 25–112 px between frozen body cells, and the cells overlapped after a reader dragged a column wider. Offsets set from the measured widths, re-measured by a `ResizeObserver`, leave none, before or after a resize.
 - A row group's label row scrolls with the table.
 
-**Verdict:** lt can carry the web book and Shiny now, with frozen columns and the caption written by chef; the switch is #76. For print it is not yet worth it: lt needs the measured rules kableExtra needs and a caption from chef besides, so what was measured saves only in having one engine, not in chef's print code; chef's handlers were not run on lt's markup. A switch would still mean two lt specs per table, plain for print and interactive for the web, chosen by `chf_output()`.
+**Verdict:** on what was measured, lt can carry the web book and Shiny, with frozen columns and the caption written by chef; filters on text columns, the CSV download in Shiny and `chf_dt()`'s column alignment were not measured. The switch is #76. For print it is not yet worth it: lt needs the measured rules kableExtra needs and a caption from chef besides, so what was measured saves only in having one engine, not in chef's print code; chef's handlers were not run on lt's markup. A switch would still mean two lt specs per table, plain for print and interactive for the web, chosen by `chf_output()`.
 
 ## Limits
 
