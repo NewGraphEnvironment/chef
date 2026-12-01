@@ -53,6 +53,31 @@ Scratch harness only (session scratchpad, not committed); Phase 2 re-measures in
   label literally ("(#tab:tt) A smoke table."), yet the prose reference printed "Table 1". The
   caption also wraps narrow ("A / smoke table") while the table is not full width.
 
+## The header borders, bisected with chef's padding in place (2026-12-01)
+
+On `out/web/lt_static_f9_rowavoid_pad1_paged.html` (1 px cell padding already overriding lt's 5 px),
+with lt's stylesheet replaced by a flattened copy of chosen rules (scratchpad `hang5.R`,
+`chrome_print(timeout = 45)`). Numbers refer to the flattened rules:
+- rule 1: the wrapper's overflow
+- rule 2: `.lt-table` itself (separate border model, `margin: 1em auto`, top and bottom borders)
+- rule 3: the padding
+- rules 4-5: the caption
+- rules 9-10: the header cells' 4 px side borders
+
+| variant | result |
+|---|---|
+| wrapper only | 18 pages |
+| every rule but the padding | timeout |
+| wrapper + 2 + 9 + 10 | timeout |
+| wrapper + 9 + 10 | 18 pages |
+| wrapper + 2 | 16 pages |
+| wrapper + 4 + 5 | 18 pages |
+| every rule but the padding and 9-10 | 14 pages |
+| every rule but the padding and 4-5 | timeout |
+
+So with 1 px padding, the header borders hang the print beside `.lt-table`'s own rule, and either
+alone prints. `pad=1` therefore also removes the header borders.
+
 ## First harness run (2026-12-01, before the review's fixes)
 
 - `lt` (as shipped): 7 pages, the table clipped to its first page of rows, as the smoke test found.

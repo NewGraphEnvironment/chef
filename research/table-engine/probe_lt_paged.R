@@ -8,7 +8,8 @@
 #   font_before/_after  the computed font-size of the first body cell, before and after
 #   pad_before/_after   its computed padding-top (lt.css sets 5px through nested CSS)
 #   thead_before/_after the computed position of the first thead (lt.css: sticky)
-#   rows_after          body rows across the laid-out pages
+#   rows_after          body rows in the laid-out pages' DOM, clipped ones included (not what
+#                       prints: a clipping wrapper still holds every row)
 #   caption             the first caption's text on the laid-out pages, cut to 60 characters
 #   caption_page, first_row_page  the page holding the caption and the page holding the first
 #                       body row: a caption left behind on its own page shows as a difference

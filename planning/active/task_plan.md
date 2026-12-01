@@ -59,7 +59,7 @@ Approved by the owner at the plan gate, 2026-11-30.
   - (b) dynamic with no `lt_header()` and a separate caption chunk, as `chf_caption()` writes it
 
   Check that the caption prints on the same page as the first row
-- [x] Settings matrix (A1), lt engines named on every invocation:
+- [x] Settings matrix (A1), lt engines named on every invocation (`lt` as shipped ran the first three only; the visible engines ran all four, with and without `pad=1`):
   - default (13 columns at 12 px, which is also the "header wider than the text block" case, G7)
   - `font=9 avoid=1`
   - `ncol=9`
