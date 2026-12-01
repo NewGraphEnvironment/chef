@@ -37,7 +37,8 @@ w3 <- "10em"
 
 # Sets each frozen column's `left` to the widths of the columns before it, measured on the last
 # header row, and again whenever one of those header cells changes size.
-freeze_js <- function(k) c(
+freeze_js <- function(k) {
+  c(
   "<script>",
   "addEventListener('load', function() {",
   sprintf("  var k = %d, t = document.querySelector('.lt-table'); if (!t) return;", k),
@@ -56,7 +57,8 @@ freeze_js <- function(k) c(
   "  for (var j = 0; j < k; j++) ro.observe(h.children[j]);",
   "});",
   "</script>"
-)
+  )
+}
 
 freeze_css <- function(k) {
   # One rule per frozen column: header cells (every header row) and body cells alike.
@@ -64,11 +66,9 @@ freeze_css <- function(k) {
   # for the resize handle, later in the page and as specific as this rule; a sticky cell still
   # anchors the handle, which is absolutely positioned.
   lefts <- c("0", w1, sprintf("calc(%s + %s)", w1, w2))[seq_len(k)]
-  rules <- vapply(seq_len(k), function(j) sprintf(
-    paste0(".lt-table th:nth-child(%d), .lt-table tbody td:nth-child(%d) {",
-           " position: sticky !important; left: %s; z-index: 1; background: Canvas; }"),
-    j, j, lefts[j]
-  ), "")
+  rule <- paste0(".lt-table th:nth-child(%d), .lt-table tbody td:nth-child(%d) {",
+                 " position: sticky !important; left: %s; z-index: 1; background: Canvas; }")
+  rules <- sprintf(rule, seq_len(k), seq_len(k), lefts)
   # The header row stays above the body as it scrolls under it (lt.css gives thead z-index 2);
   # the frozen header cells sit above the other header cells.
   c(rules, sprintf(".lt-table thead th:nth-child(-n+%d) { z-index: 3; }", k))
@@ -116,7 +116,8 @@ probe <- function(cs) {
   js <- function(expr) b$Runtime$evaluate(expr, returnByValue = TRUE)$result$value
   # Left edges of the first k header cells (last header row), the first k cells and the first
   # free cell of the first body row that is not a group row.
-  edges <- function() js(sprintf(paste0(
+  edges <- function() {
+    js(sprintf(paste0(
     "(function() { var k = %d, t = document.querySelector('.lt-table');",
     "  var hr = t.querySelectorAll('thead tr'), h = hr[hr.length - 1];",
     "  var body = Array.from(t.querySelectorAll('tbody tr')).find(function(r) {",
@@ -130,31 +131,37 @@ probe <- function(cs) {
     "  for (var j = 1; j < k; j++) out.gaps.push(L(body.children[j]) - R(body.children[j - 1]));",
     "  out.head = []; for (var j = 0; j < k; j++) { out.head.push(L(h.children[j])); out.frozen.push(L(body.children[j])); }",
     "  return out; })()"
-  ), cs$k))
-  scroll <- function(x, y) js(sprintf(
-    "(function() { var w = document.querySelector('.lt-wrap'); w.scrollLeft = %d; w.scrollTop = %d;
-       return w.scrollWidth > w.clientWidth; })()", x, y
-  ))
+    ), cs$k))
+  }
+  scroll <- function(x, y) {
+    js(sprintf(paste0(
+      "(function() { var w = document.querySelector('.lt-wrap'); w.scrollLeft = %d; w.scrollTop = %d;",
+      "  return w.scrollWidth > w.clientWidth; })()"
+    ), x, y))
+  }
   wrap_scrolls <- scroll(0, 0)
   e0 <- edges()
   scroll(300, 0)
   Sys.sleep(0.3)
   e1 <- edges()
   # Which cell is drawn at a point: the frozen one, or whatever scrolled under it.
-  top_at <- function(sel) js(sprintf(paste0(
+  top_at <- function(sel) {
+    js(sprintf(paste0(
     "(function() { var c = document.querySelector('%s'); if (!c) return 'no cell';",
     "  var r = c.getBoundingClientRect();",
     "  var e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);",
     "  var cell = e && e.closest('td, th');",
     "  return cell === c ? 'frozen' : cell ? cell.tagName + ' ' + (cell.textContent || '').slice(0, 20) : 'none'; })()"
-  ), sel))
+    ), sel))
+  }
   body_sel <- ".lt-table tbody tr td:nth-child(1)"
   top_body <- top_at(body_sel)
   scroll(300, 120)
   Sys.sleep(0.3)
   top_corner <- top_at(".lt-table thead tr:last-child th:nth-child(1)")
   # A reader drags the first column's resize handle 80 px wider (lt_interactive(resize = TRUE),
-  # the default): the fixed `left` of the next frozen column does not follow.
+  # the default): a fixed `left` on the next frozen column does not follow; the _js cases
+  # re-measure.
   gap_resized <- NA_real_
   if (cs$k > 1) {
     scroll(0, 0)
@@ -164,8 +171,9 @@ probe <- function(cs) {
       "  return {x: b.left + b.width / 2, y: b.top + b.height / 2}; })()"
     ))
     if (!is.null(h)) {
-      mouse <- function(type, x) b$Input$dispatchMouseEvent(type = type, x = x, y = h$y, button = "left",
-                                                             clickCount = 1L)
+      mouse <- function(type, x) {
+        b$Input$dispatchMouseEvent(type = type, x = x, y = h$y, button = "left", clickCount = 1L)
+      }
       mouse("mousePressed", h$x)
       for (dx in seq(10, 80, by = 10)) mouse("mouseMoved", h$x + dx)
       mouse("mouseReleased", h$x + 80)

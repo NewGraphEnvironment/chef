@@ -24,7 +24,8 @@ app_fun <- function(port, outdec, cap) {
   ui <- shiny::fluidPage(lt::lt_output("tbl"))
   server <- function(input, output, session) {
     output$tbl <- lt::render_lt(
-      lt::lt(tab, auto_format = FALSE) |> lt::lt_header(title = cap) |>
+      lt::lt(tab, auto_format = FALSE) |>
+        lt::lt_header(title = cap) |>
         lt::lt_interactive(filter = "auto", pager = c(5, 10, Inf))
     )
   }
