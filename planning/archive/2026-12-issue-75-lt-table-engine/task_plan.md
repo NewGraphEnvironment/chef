@@ -116,5 +116,5 @@ Approved by the owner at the plan gate, 2026-11-30.
 - [x] `/code-check branch` before the PR (probe scripts, harness edits, research text)
 - [x] `lintr` on the touched R files under `research/` (the `.lintr` config applies), compared with `origin/main`
 - [x] Every number in the research text traced to a CSV row or a PDF check
-- [ ] PWF checkboxes match landed work; `/planning-archive`; `/gh-pr-push` into `main`, no bump
+- [x] PWF checkboxes match landed work; `/planning-archive`; `/gh-pr-push` into `main`, no bump
 
