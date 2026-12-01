@@ -126,3 +126,14 @@ Print stays on kableExtra. lt prints the long table only under the same paged.js
 - Fixed at the mechanism: `chf_lt.js` now marks the frozen cells in every row itself (`chf-frz`, `data-chf-col`, `chf-frz-g`), sets the offsets, paints each cell with the colour behind it (composited from its own and its ancestors' backgrounds, chef's paint taken off first), and adds `chf-frozen`; R's rules only style marked cells under that class. Re-runs on table mutations, label resizes and page class/style changes outside any frozen wrapper (so two tables cannot repaint each other forever).
 - New browser tests: a footer summary row stays under its frozen columns; in the web book's day and night themes every frozen body cell carries the colour behind its row. Mutations: plain white paint fails the night test twice; skipping `<tfoot>` fails the summary case once.
 - f497e82 itself held. Not inside a previous fix: both instances date from Phase 3.
+
+## Code check, round 4 (2026-12-01)
+
+Five findings, all inside round 3's fix (25541b7), all confirmed:
+1. `paint()` wiped a colour lt writes on a frozen cell (`lt_color()`, `lt_style(columns =, bg =)`): on the second run the cell's inline colour equalled chef's stored one and was cleared.
+2. The theme observer listed `class`, `style`, `data-theme`, missing `data-bs-theme` (bslib dark mode, pkgdown's switch) and stylesheet swaps: round 3's mechanism again, a fixed list standing in for "the page's colours changed".
+3. A detail table lt nests in a row is inside the outer frozen wrapper, so `closest()` set it up and it wrote the outer table's offsets (to 0, at lt's hidden presize).
+4. No teardown: replaced tables (Shiny re-render) kept page-wide observers and re-ran on every class change.
+5. Every page class or style change repainted every frozen cell: 63,009 `getComputedStyle` calls, about 270 ms, on a 3,000-row table at ∞.
+
+Fixed by taking the painting out of the script: frozen cells `background-color: inherit` (lt's inline cell colours win), rows take `--chf-bg` through a zero-specificity rule (page and lt stripes and row colours win), the script measures one value (`--chf-bg`, the colour behind the table) on any attribute or node change outside a frozen wrapper, sets up only a table whose own parent is the frozen wrapper (scan: `wrapper > .lt-table`), writes only what changed, and disconnects once its table is detached. New browser tests: an `lt_color()` column keeps its colour after a redraw; a `data-bs-theme` switch updates `--chf-bg` and the frozen cells follow; a row's detail table leaves the offsets settled before and after opening; a removed table makes no `getComputedStyle` call on later page changes. Round 3's script fails the new tests (1 and 3 failures); the new script passes all 27.

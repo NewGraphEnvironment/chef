@@ -121,7 +121,8 @@ test_that("the cells chef's script marks are sticky at the offsets it sets, and 
   # the offsets, so a page without the script freezes nothing.
   freeze <- grep("chf-", r, value = TRUE, fixed = TRUE)
   sels <- trimws(unlist(strsplit(sub("\\{.*$", "", freeze), ",")))
-  expect_true(all(startsWith(sels, "&.chf-frozen ")), info = paste(sels, collapse = " | "))
+  expect_true(all(startsWith(sels, "&.chf-frozen ") | startsWith(sels, "&:where(.chf-frozen) ")),
+              info = paste(sels, collapse = " | "))
   expect_false(any(grepl("chf-", part(chf_lt(crossings(), cols_freeze_left = 0), "rules"), fixed = TRUE)))
 })
 
@@ -413,6 +414,22 @@ test_that("without chef's script the table freezes nothing, and no column covers
   expect_true(all(abs(unlist(e1$gaps)) < 1), info = paste(unlist(e1$gaps), collapse = " "))
 })
 
+# Whether every body cell of frozen column `col` shows the colour behind its row, read through a
+# cell that is not frozen (column 6) in the same row: what scrolls under a frozen cell is hidden by the colour
+# the reader sees anyway.
+same_bg_js <- function(col = 1) {
+  sprintf(paste0(
+    "(function() { var w = document.querySelector('.lt-wrap[data-chf-freeze]');",
+    "  if (!w.classList.contains('chf-frozen')) return false;",
+    "  var rows = w.querySelector('.lt-table').tBodies[0].rows;",
+    "  var bg = function(e) { for (; e; e = e.parentElement) { var c = getComputedStyle(e).backgroundColor;",
+    "    if (!/rgba\\(.*, 0\\)$/.test(c) && c !== 'transparent') return c; } return 'rgb(255, 255, 255)'; };",
+    "  for (var i = 0; i < rows.length; i++) { var c = rows[i].cells;",
+    "    if (getComputedStyle(c[%d]).backgroundColor !== bg(c[5])) return false; }",
+    "  return true; })()"
+  ), col - 1)
+}
+
 # A frozen cell hides what scrolls under it with its own background, which must be what lies
 # behind it, not a fixed white: under gitbook's night theme a white frozen column carried light
 # text, about 1.8:1. Measured on the web book, the table's home, with the theme switched after the
@@ -426,24 +443,76 @@ test_that("in the web book's night theme the frozen cells take the page's colour
   ))
   b <- local_browser(html)
   expect_true(b$wait(settled_js(3)))
-  # The colour each frozen body cell carries against what lies behind its row, read on a cell
-  # chef does not paint: equal in every row on the page.
-  same_js <- paste0(
-    "(function() { var w = document.querySelector('.lt-wrap[data-chf-freeze]');",
-    "  if (!w.classList.contains('chf-frozen')) return false;",
-    "  var rows = w.querySelector('.lt-table').tBodies[0].rows;",
-    "  var bg = function(e) { for (; e; e = e.parentElement) { var c = getComputedStyle(e).backgroundColor;",
-    "    if (!/rgba\\(.*, 0\\)$/.test(c) && c !== 'transparent') return c; } return 'rgb(255, 255, 255)'; };",
-    "  for (var i = 0; i < rows.length; i++) { var c = rows[i].cells;",
-    "    if (getComputedStyle(c[0]).backgroundColor !== bg(c[5])) return false; }",
-    "  return true; })()"
-  )
-  expect_true(b$wait(same_js), info = "day theme")
+  expect_true(b$wait(same_bg_js()), info = "day theme")
   # gitbook's night theme is the class color-theme-2 on .book.
   b$js("document.querySelector('.book').classList.add('font-family-1', 'color-theme-2')")
   dark <- "getComputedStyle(document.querySelector('.book .book-body')).backgroundColor"
   expect_false(identical(b$js(dark), "rgb(255, 255, 255)"))
-  expect_true(b$wait(same_js), info = "night theme")
+  expect_true(b$wait(same_bg_js()), info = "night theme")
+  expect_identical(b$thrown(), character())
+})
+
+test_that("a colour lt gives a frozen cell stays, and a theme switched by any attribute is followed", {
+  skip_without_chromote()
+  html <- render_page(read_pscis()[1:40, ], c(
+    "```{css, echo = FALSE}",
+    "html[data-bs-theme=dark] body { background: rgb(20, 20, 20); color: rgb(222, 226, 230); }",
+    "```", "",
+    "```{r crossings, echo = FALSE}",
+    "chef::chf_lt(readRDS('tab.rds')) |>",
+    "  lt::lt_color(columns = 'stream crossing id', palette = c('#2166ac', '#b2182b'))",
+    "```"
+  ))
+  b <- local_browser(html)
+  expect_true(b$wait(settled_js(3)))
+  # lt writes the colour on the cell; the frozen cell keeps it, also after the script runs again
+  # (a resize, a redraw).
+  own <- paste0(
+    "(function() { var c = document.querySelector('.lt-wrap[data-chf-freeze] tbody tr').cells[0];",
+    "  return c.style.backgroundColor !== '' && getComputedStyle(c).backgroundColor === c.style.backgroundColor; })()"
+  )
+  expect_true(b$wait(own))
+  b$js("document.querySelector('.lti-pager button[aria-label=Next]').click()")
+  Sys.sleep(0.5)
+  expect_true(b$wait(own), info = "after a redraw")
+  # A theme switched through `data-bs-theme`, as bslib's dark mode and pkgdown's switch do.
+  b$js("document.documentElement.setAttribute('data-bs-theme', 'dark')")
+  expect_true(b$wait(paste0(
+    "getComputedStyle(document.querySelector('.lt-wrap[data-chf-freeze]')).getPropertyValue('--chf-bg').trim()",
+    " === 'rgb(20, 20, 20)'"
+  )))
+  # Column 2, which lt has not coloured.
+  expect_true(b$wait(same_bg_js(2)))
+  expect_identical(b$thrown(), character())
+})
+
+test_that("a row's detail table leaves the frozen offsets alone, and a removed table lets go", {
+  skip_without_chromote()
+  html <- render_page(read_pscis()[1:40, ], c(
+    "```{r crossings, echo = FALSE}",
+    "chef::chf_lt(readRDS('tab.rds')) |>",
+    "  lt::lt_interactive(pager = 10, detail = c('assessment comment', 'final score'))",
+    "```"
+  ))
+  b <- local_browser(html)
+  # lt builds the first row's detail, a table nested in the row, before anyone opens it.
+  expect_true(b$wait(settled_js(3)))
+  b$js("document.querySelector('.lti-expand').click()")
+  Sys.sleep(0.5)
+  expect_true(b$wait(settled_js(3)), info = "after opening a detail")
+  expect_true(b$js("!document.querySelector('.lt-wrap[data-chf-freeze] .lt-wrap .chf-frz')"))
+  # Once the table has left the page, a change in the page asks nothing of it.
+  b$js(paste0(
+    "(function() { var g = window.getComputedStyle; window.chfCalls = 0;",
+    "  window.getComputedStyle = function() { window.chfCalls++; return g.apply(window, arguments); };",
+    "  document.querySelector('.lt-wrap[data-chf-freeze]').remove(); })()"
+  ))
+  Sys.sleep(0.3)
+  b$js("window.chfCalls = 0; document.body.classList.add('x1')")
+  Sys.sleep(0.2)
+  b$js("document.body.classList.add('x2')")
+  Sys.sleep(0.3)
+  expect_identical(b$js("window.chfCalls"), 0L)
   expect_identical(b$thrown(), character())
 })
 

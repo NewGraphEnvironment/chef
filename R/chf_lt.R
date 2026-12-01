@@ -188,19 +188,25 @@ knit_print.chf_lt <- function(x, ...) {
 }
 
 # Freeze the first `k` columns. The wrapper is marked for chef's script, which decides in the
-# browser everything that depends on the page as drawn: which cells are column j in each row (lt's
-# rowspan groups, footer rows and wide cells make a cell count wrong), where each column starts,
-# and the colour behind each frozen cell. It marks those cells `chf-frz` with `data-chf-col="j"`
-# (and a single group column `chf-frz-g`), sets `--chf-left-j` on the wrapper, paints the cells,
-# and then adds `chf-frozen`. These rules only make the marked cells sticky, and only once that
-# class is there: they travel with the table to any page, and a page without the script freezes
-# nothing. They go through lt_css(), which scopes them to this table (`&` is its wrapper, lt's
-# @scope root) and which lt::render_lt() carries to Shiny. `!important`, because lt's stylesheet
-# sets `position: relative` on a header cell with a resize handle.
+# browser what depends on the page as drawn: which cells are column j in each row (lt's rowspan
+# groups, footer rows and wide cells make a cell count wrong), where each column starts, and the
+# colour behind the table. It marks those cells `chf-frz` with `data-chf-col="j"` (a single group
+# column `chf-frz-g`), sets `--chf-left-j` and `--chf-bg` on the wrapper, and then adds
+# `chf-frozen`. These rules take effect only under that class: they travel with the table to any
+# page, and a page without the script freezes nothing. They go through lt_css(), which scopes
+# them to this table (`&` is its wrapper, lt's @scope root) and which lt::render_lt() carries to
+# Shiny. `!important`, because lt's stylesheet sets `position: relative` on a header cell with a
+# resize handle.
+#
+# A frozen cell must hide what scrolls under it, with the colour it shows anyway: it inherits its
+# row's, and a colour lt writes on the cell itself (lt_color(), lt_style()) wins as an inline
+# style. A row with no colour of its own takes `--chf-bg`, through a rule with no specificity
+# (`:where()`), so a stripe or a row colour from the page or lt wins over it; the header's rows
+# inherit lt's opaque header colour.
 chf_lt_freeze <- function(x, k) {
   x <- lt::lt_wrap(x, `data-chf-freeze` = k)
   x <- lt::lt_css(x, "&.chf-frozen .chf-frz, &.chf-frozen .chf-frz-g" = list(
-    position = "sticky !important", zIndex = 1
+    position = "sticky !important", zIndex = 1, backgroundColor = "inherit"
   ))
   x <- lt::lt_css(x, "&.chf-frozen .chf-frz-g" = list(left = 0))
   for (j in seq_len(k)) {
@@ -209,6 +215,10 @@ chf_lt_freeze <- function(x, k) {
       sprintf('&.chf-frozen .chf-frz[data-chf-col="%d"]', j)
     )))
   }
+  x <- lt::lt_css(x, "&:where(.chf-frozen) tbody tr, &:where(.chf-frozen) tfoot tr" = list(
+    backgroundColor = "var(--chf-bg, Canvas)"
+  ))
+  x <- lt::lt_css(x, "&:where(.chf-frozen) thead tr" = list(backgroundColor = "inherit"))
   # The frozen header cells above the other header cells and the body scrolling under them.
   lt::lt_css(x, "&.chf-frozen thead .chf-frz, &.chf-frozen thead .chf-frz-g" = list(zIndex = 3))
 }
