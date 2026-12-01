@@ -189,7 +189,7 @@ Shiny, so one chunk gives each output its table:
 if (chf_output() == "paged") {
   chf_kable(crossings, caption_text = "Stream crossings assessed in 2019.")
 } else {
-  chf_dt(crossings, caption_text = "Stream crossings assessed in 2019.")
+  chf_lt(crossings, caption_text = "Stream crossings assessed in 2019.")
 }
 ```
 

@@ -4,14 +4,14 @@
 
 ## The answer
 
-**chef builds on kableExtra for print, and DT for the web book and Shiny.** kableExtra was the only engine that printed the full 13-column test table with every row, readable cells, the header repeated on every page, nothing past the margins and a numbered, cross-referenced caption. With one CSS rule (`tr { break-inside: avoid; }`) it also split no rows across pages. gt printed at most two pages of rows, whatever it was given. flextable printed only with fewer columns, or with every word allowed to break mid-word, and either way its caption lost its number and the cross-reference printed `??`.
+**chef builds on kableExtra for print, and lt for the web book and Shiny** (DT until #79). kableExtra was the only engine that printed the full 13-column test table with every row, readable cells, the header repeated on every page, nothing past the margins and a numbered, cross-referenced caption. With one CSS rule (`tr { break-inside: avoid; }`) it also split no rows across pages. gt printed at most two pages of rows, whatever it was given. flextable printed only with fewer columns, or with every word allowed to break mid-word, and either way its caption lost its number and the cross-reference printed `??`.
 
 Three things chef has to do around kableExtra, each measured:
 1. **Never put a scroll box in print:** it clips the table to its first 10 rows and nothing warns.
 2. **Keep rows whole,** since a row pagedown splits loses cells, and then handle the row too tall for a page, and a table that starts low on a page ([table-pdf-page-breaks.md](table-pdf-page-breaks.md)).
 3. **Keep the header with the widest row no wider than the text block,** or the print hangs ([table-pdf-sizing.md](table-pdf-sizing.md)); estimating that in R and confirming it in the browser is in [table-browser-measure.md](table-browser-measure.md).
 
-**DT is maintenance-only** (its previous maintainer, replying on `rstudio/DT#1184`, 2026-11-30): it still works and is on CRAN, but fixes may not land. lt, a newer package that draws static and interactive tables from one spec, was measured as a successor (#75); what it does and the verdict are [below](#lt-as-the-engine).
+**DT is maintenance-only** (its previous maintainer, replying on `rstudio/DT#1184`, 2026-11-30): it still works and is on CRAN, but fixes may not land. lt, a newer package that draws static and interactive tables from one spec, was measured as a successor (#75) and replaced DT for the web book and Shiny in #79 (`chf_lt()`); what it does and the verdict are [below](#lt-as-the-engine).
 
 **pagedown first, Typst second:** on Quarto 1.10.19 a book prints the 9-column table through Typst, with five things for chef to supply ([table-quarto-typst.md](table-quarto-typst.md)).
 
@@ -127,7 +127,7 @@ What was measured is which rules lt needs, set with plain CSS in the harness, no
 - Offsets written as fixed widths don't line up: after the scroll they left gaps of 25–112 px between frozen body cells, and the cells overlapped after a reader dragged a column wider. Offsets set from the measured widths, re-measured by a `ResizeObserver`, leave none, before or after a resize.
 - A row group's label row scrolls with the table.
 
-**Verdict:** on what was measured, lt can carry the web book and Shiny, with frozen columns and the caption written by chef; text-column filters, the CSV download in Shiny and the alignment were measured by #79 and hold. The switch is #76. For print it is not yet worth it: lt needs the measured rules kableExtra needs and a caption from chef besides, so what was measured saves only in having one engine, not in chef's print code; chef's handlers were not run on lt's markup. A switch would still mean two lt specs per table, plain for print and interactive for the web, chosen by `chf_output()`.
+**Verdict:** on what was measured, lt can carry the web book and Shiny, with frozen columns and the caption written by chef; text-column filters, the CSV download in Shiny and the alignment were measured by #79 and hold. The switch landed in #79: `chf_lt()` replaced `chf_dt()`, with frozen columns from chef's script, measured in a knit and in Shiny ([table-functions.md](table-functions.md)). For print it is not yet worth it: lt needs the measured rules kableExtra needs and a caption from chef besides, so what was measured saves only in having one engine, not in chef's print code; chef's handlers were not run on lt's markup. A switch would still mean two lt specs per table, plain for print and interactive for the web, chosen by `chf_output()`.
 
 ## Limits
 

@@ -1,7 +1,7 @@
 #' The numbered caption for an interactive table in the web book
 #'
 #' Writes the caption bookdown numbers for a table it cannot caption itself, such as a
-#' [chf_dt()] widget, which keeps its own caption where bookdown does not look. It replaces
+#' [chf_lt()] table, which lt draws in the browser, where bookdown does not look. It replaces
 #' `my_tab_caption()` from staticimports and takes its arguments, with the label added.
 #'
 #' The caption is a one-cell HTML table whose caption starts with `(#tab:` and the label.
@@ -13,7 +13,7 @@
 #' The label defaults to the current chunk's. Give `label` to name another chunk, such as
 #' the one that draws the table, so a cross-reference reads `\@ref(tab:` and that chunk's
 #' label. To keep the caption in the same chunk as the table, pass `caption_text` to
-#' [chf_dt()] instead, which in a bookdown knit calls `chf_caption()` itself.
+#' [chf_lt()] instead, which in a bookdown knit calls `chf_caption()` itself.
 #'
 #' `caption_text` and `tip_text` are read as HTML, as in `my_tab_caption()`, so `<i>` sets
 #' italics and a literal `<` or `&` is written `&lt;` or `&amp;`.
@@ -40,7 +40,7 @@
 #'   letters, digits and `-`. Defaults to the current chunk's label.
 #'
 #' @return An HTML tag (class `shiny.tag`), which prints in a knit as the caption.
-#' @seealso [chf_dt()], which takes `caption_text` and writes this caption itself.
+#' @seealso [chf_lt()], which takes `caption_text` and writes this caption itself.
 #' @export
 #'
 #' @examples

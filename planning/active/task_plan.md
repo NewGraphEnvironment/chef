@@ -68,29 +68,29 @@ DT, the engine behind `chf_dt()`, is maintenance-only. #75 measured lt (yihui/lt
 
 ## Phase 4: Docs and research
 
-- [ ] `vignettes/chef.Rmd`:
+- [x] `vignettes/chef.Rmd`:
   - "How do I give the web book an interactive table?" is rewritten for lt
   - the Shiny example becomes `chf_lt_output()` with `lt::render_lt()`
   - the paged/web chunk calls `chf_lt()`
-- [ ] `README.Rmd` line 62 calls `chf_lt()`; re-knit `README.md`.
-- [ ] Roxygen: `chf_caption()` refers to `chf_lt()`. If Phase 1 finds the tip is DT-only, file an issue for its default text rather than change it here.
-- [ ] `NEWS.md` bullet under a development heading: `chf_dt()` is replaced by `chf_lt()` on lt, with `chf_lt_output()` for Shiny; the Excel button and column reordering are gone.
-- [ ] `research/table-functions.md`: the `chf_dt()` rows become `chf_lt()`, the `OutDec` pin is retired, and the header line is re-verified. `research/table-engine.md`: the verdict says the switch landed.
-- [ ] `CLAUDE.md` (above the marker):
+- [x] `README.Rmd` line 62 calls `chf_lt()`; re-knit `README.md`.
+- [x] Roxygen: `chf_caption()` refers to `chf_lt()`. If Phase 1 finds the tip is DT-only, file an issue for its default text rather than change it here.
+- [x] `NEWS.md` bullet under a development heading: `chf_dt()` is replaced by `chf_lt()` on lt, with `chf_lt_output()` for Shiny; the Excel button and column reordering are gone.
+- [x] `research/table-functions.md`: the `chf_dt()` rows become `chf_lt()`, the `OutDec` pin is retired, and the header line is re-verified. `research/table-engine.md`: the verdict says the switch landed.
+- [x] `CLAUDE.md` (above the marker):
   - the engine is now kableExtra for print and lt for the web and Shiny
   - chef's assets reach a document through `chf_kable()`, or `chf_lt()` and `chf_lt_output()` for the frozen-column script
-- [ ] File an issue: drop `Remotes: yihui/lt` once lt 0.6 is on CRAN.
+- [x] File an issue: drop `Remotes: yihui/lt` once lt 0.6 is on CRAN.
 
 ## Phase 5: Issue bodies
 
 - [x] #79 and #76 bodies: `## Decisions` with the gate's answers (done right after approval).
-- [ ] #17's and #56's bodies: the `my_dt_table()` forwarder targets `chf_lt()`, translates `escape = FALSE` into `lt::lt_html()` on the text columns, and chef needs `Remotes: yihui/lt` until lt 0.6 is on CRAN. This stays in both bodies, as work owed between two open issues.
+- [x] #17's and #56's bodies: the `my_dt_table()` forwarder targets `chf_lt()`, translates `escape = FALSE` into `lt::lt_html()` on the text columns, and chef needs `Remotes: yihui/lt` until lt 0.6 is on CRAN. This stays in both bodies, as work owed between two open issues.
 
 ## Validation
 
-- [ ] `devtools::test()` passes (error grep in the same call)
-- [ ] `lintr::lint_package()` compared per file against `origin/main`, with no new lints
-- [ ] `devtools::document()` and `pkgdown::check_pkgdown()`
+- [x] `devtools::test()` passes (error grep in the same call)
+- [x] `lintr::lint_package()` compared per file against `origin/main`, with no new lints
+- [x] `devtools::document()` and `pkgdown::check_pkgdown()`
 - [ ] `devtools::check()`: 0 errors and 0 warnings
 - [ ] Vignette: install the branch, then build the article with pkgdown and confirm the lt table draws and filters on the site page (lt is not an htmlwidget, so check whether it survives pkgdown's article format)
 - [ ] `/code-check branch`, three-round floor

@@ -83,10 +83,11 @@ stopifnot(length(list.files("figures", "^paged-[0-9]+[.]png$")) == 2)
 
 ## How do I give the web book an interactive table?
 
-`chf_lt()` builds an interactive table with [DT](https://rstudio.github.io/DT/): a filter box
-above each column, Excel and CSV buttons that export the rows the filters leave, and the first
-three columns frozen while the rest scroll sideways. Given `caption_text` in a bookdown knit, it
-writes a caption bookdown numbers.
+`chf_lt()` builds an interactive table with [lt](https://github.com/yihui/lt): a filter on
+each column, chosen from its data (a range slider for numbers and dates, a checklist for text
+with few values, an expression box for other text), a CSV download of the rows the filters
+leave, and the first three columns frozen while the rest scroll sideways. Given `caption_text`
+in a bookdown knit, it writes a caption bookdown numbers.
 
 ```{r dt-check, include = FALSE}
 stopifnot(formals(chf_lt)$cols_freeze_left == 3)
@@ -138,8 +139,9 @@ stopifnot(chf_output() == "paged", chf_font() == 9)
 knitr::opts_knit$set(is.paged.js = old)
 ```
 
-In a Shiny app, return the interactive table from `DT::renderDT()` with `server = FALSE`, so
-the export buttons take every row the filters leave and not only the page on screen:
+In a Shiny app, put `chf_lt_output()` in the UI, which brings chef's script for the frozen
+columns, and return the table from `lt::render_lt()`. The download takes every row the filters
+leave, not only the page on screen:
 
 ```{r shiny, eval = FALSE}
 library(shiny)

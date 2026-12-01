@@ -4,10 +4,10 @@
 \alias{chf_lt_output}
 \title{The place a Shiny app shows a chf_lt() table}
 \usage{
-chf_lt_output(outputId, ...)
+chf_lt_output(output_id, ...)
 }
 \arguments{
-\item{outputId}{The output's id, the name the server assigns to in \code{output}.}
+\item{output_id}{The output's id, the name the server assigns to in \code{output}.}
 
 \item{...}{Passed to \code{\link[lt:lt_output]{lt::lt_output()}}.}
 }
@@ -27,7 +27,9 @@ script, so the script has to come with the output.
 f <- system.file("testdata", "pscis_assessments.csv", package = "chef")
 crossings <- utils::read.csv(f, check.names = FALSE)[, c(1:4, 10)]
 
-ui <- chf_lt_output("crossings")
+if (requireNamespace("shiny", quietly = TRUE)) {
+  ui <- chf_lt_output("crossings")
+}
 
 if (interactive() && requireNamespace("shiny", quietly = TRUE)) {
   server <- function(input, output) {

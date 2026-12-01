@@ -100,3 +100,9 @@ Print stays on kableExtra. lt prints the long table only under the same paged.js
 | Error | Resolution |
 |-------|------------|
 | chromote `Target.createTarget` timed out on the second browser test | the first page's `options(scipen = -5)` outlived the render; restore it in a later chunk |
+
+## Phase 4 and validation so far (2026-12-01)
+
+- Filed #80 (drop `Remotes: yihui/lt` once lt 0.6 is on CRAN), #81 (`chf_caption()`'s default tip is DT-only), #82 (try pkgdown `as_is: true` now that `chf_lt()` is not an htmlwidget). #17 and #56 bodies now name `chf_lt()` and the forwarder's translations (`escape = FALSE` → `lt::lt_html()`, `"dt-center"` → `"center"`, arguments by name).
+- Full suite (`devtools::test()`, 17:45–17:48 UTC): 177 tests, 0 failed, 0 errors, 1 skipped ("a paged print leaves nothing in the temp directory", Linux only). The chromote and web-book tests ran.
+- Lint against `origin/main` (worktree): main 0 lints, branch 1 (`outputId` in `chf_lt_output()`), renamed to `output_id`; now 0.

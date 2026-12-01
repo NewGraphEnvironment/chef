@@ -20,3 +20,8 @@
 
 - Completed: `chf_lt.js` (offsets on the wrapper, through `LT.onMount`), per-table sticky rules, `chf_lt_output()`, chromote tests on a real knit (frozen through scroll, paging and a resize; comma `OutDec` sliders), Shiny frozen-column probe; the Plan review's findings folded (`review-plan.md`). Vignette and README calls swapped to `chf_lt()`.
 - Next: Phase 4 prose and research; full test suite
+
+## Phase 4, 2026-12-01
+
+- Completed: vignette and README prose, `chf_caption()` links, NEWS, research files, CLAUDE.md; issues #80, #81, #82 filed; #17 and #56 updated. Full suite green (177, 1 Linux-only skip); lint 0.
+- Next: `devtools::check()`, pkgdown article, `/code-check branch`
