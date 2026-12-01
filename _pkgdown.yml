@@ -10,7 +10,7 @@ reference:
 - title: The interactive table
   desc: A table to filter, sort and export, in the web book and Shiny.
   contents:
-  - chf_dt
+  - chf_lt
 - title: Captions
   contents:
   - chf_caption

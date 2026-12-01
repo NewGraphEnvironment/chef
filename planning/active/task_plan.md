@@ -35,15 +35,15 @@ DT, the engine behind `chf_dt()`, is maintenance-only. #75 measured lt (yihui/lt
 
 ## Phase 2: chf_lt(), tests first
 
-- [ ] `tests/testthat/test-chf_lt.R`, replacing `test-chf_dt.R`. It checks the spec, not DT's JSON:
+- [x] `tests/testthat/test-chf_lt.R`, replacing `test-chf_dt.R`. It checks the spec, not DT's JSON:
   - filters, pager, CSV download, `auto_format = FALSE`, alignment, the type size through `lt_css()`, the freeze count
   - `...` reaches `lt()`, and an unknown name is refused, naming it
   - the caption paths: a bookdown knit writes the `(#tab:label)` caption before the table; a plain knit, the console and Shiny use the `lt_header` title; a Quarto knit stops; a label bookdown cannot read is refused
   - the spec is identical under `OutDec = ","` with `scipen = -5`
   - the web-book render test: the caption is numbered and both cross-references resolve
-- [ ] `R/chf_lt.R`: `chf_lt(dat, caption_text = NULL, cols_freeze_left = 3, page_length = 10, col_align = "center", font_size = chf_font(), ...)`, plus `knit_print.chf_lt`. `chf_css_size()` moves here. Delete `R/chf_dt.R` and `test-chf_dt.R`.
-- [ ] Repoint `chf_dt()` calls in `test-chf_caption.R:103` and `test-chf_kable.R:2180` (the Bootstrap 5 caption test) to `chf_lt()`.
-- [ ] `DESCRIPTION`:
+- [x] `R/chf_lt.R`: `chf_lt(dat, caption_text = NULL, cols_freeze_left = 3, page_length = 10, col_align = "center", font_size = chf_font(), ...)`, plus `knit_print.chf_lt`. `chf_css_size()` moves here. Delete `R/chf_dt.R` and `test-chf_dt.R`.
+- [x] Repoint `chf_dt()` calls in `test-chf_caption.R:103` and `test-chf_kable.R:2180` (the Bootstrap 5 caption test) to `chf_lt()`.
+- [x] `DESCRIPTION`:
   - `Imports`: drop DT and htmlwidgets (nothing else in `R/` uses them); add `lt (>= 0.5.32)` and `xfun (>= 0.63)`
   - `Remotes: yihui/lt`
   - `Suggests`: add `chromote` for Phase 3's browser tests

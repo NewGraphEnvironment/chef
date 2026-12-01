@@ -19,6 +19,7 @@ Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3
 Suggests: 
     bookdown,
+    chromote,
     pagedown (>= 0.21),
     pdftools,
     rmarkdown,
@@ -28,10 +29,13 @@ Suggests:
 Config/testthat/edition: 3
 VignetteBuilder: knitr
 Imports: 
-    DT,
     htmltools,
-    htmlwidgets,
     kableExtra,
     knitr,
+    lt (>= 0.5.32),
     stringi,
+    utils,
+    xfun (>= 0.63),
     xml2
+Remotes: 
+    yihui/lt

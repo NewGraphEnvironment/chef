@@ -77,3 +77,11 @@ Print stays on kableExtra. lt prints the long table only under the same paged.js
 - `chf_caption()`'s default tip (click a sort arrow before scrolling) is DT-only: lt's last column is in view after scrolling with no click. Phase 4 files an issue for the default text.
 - lt's `auto_label` writes `stream_name` as `stream name`, in the header and the CSV. chf_lt() keeps lt's default; `auto_label = FALSE` passes through `...`.
 - Probe snags: column headers are labelled in the browser, so the probe finds cells by position; the CSV header carries the labels too.
+
+## Phase 2: chf_lt() (2026-12-01)
+
+- lt stores `auto_format` only when FALSE; `show_types = TRUE` lands as `types`.
+- Under `scipen = -5` xfun 0.63 writes `1.25e+00` into the spec: valid JSON, the same number. Only `OutDec` leaves the spec byte-identical.
+- lt marks its assets written in `knitr::opts_knit` (`knit_once`). Calling `knitr::knit_print()` outside a knit sets that flag for the rest of the session, so the next document got no lt CSS/JS. A test that prints outside a knit must restore `opts_knit`.
+- lt builds `.lt-wrap` and the table in the browser; the saved page holds lt's CSS, its JS and the spec (with `"data-chf-freeze"`), not the table markup.
+- `xfun` is in `Imports` for its floor only; `@importFrom xfun tojson` keeps R CMD check's "Imports not used" note away.

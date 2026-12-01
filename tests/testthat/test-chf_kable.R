@@ -2177,7 +2177,7 @@ test_that("on a Bootstrap 5 page every chef caption prints above its table, on o
     "chef::chf_kable(readRDS('tab.rds'), caption_text = 'Kablecap on top.')",
     "```", "",
     "```{r sites, echo = FALSE}",
-    "chef::chf_dt(data.frame(dtalpha = 1:3, dtbeta = c('x', 'y', 'z')),",
+    "chef::chf_lt(data.frame(dtalpha = 1:3, dtbeta = c('x', 'y', 'z')),",
     "             caption_text = 'Dtcap on top.')",
     "```", "",
     "```{r note, echo = FALSE}",
