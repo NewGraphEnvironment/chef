@@ -8,6 +8,9 @@
 #' * a CSV download of the rows the filters leave;
 #' * the first `cols_freeze_left` columns frozen while the rest scroll sideways;
 #' * a choice of 5, 10, 25 or 50 rows a page, or all of them (drawn `∞`);
+#' * DT's look, as `chf_dt()` had it: bold column labels, a light rule round every cell, every
+#'   other row shaded and the row under the pointer highlighted, in shades that follow the page's
+#'   colours;
 #' * the numbers and column names as the data holds them: lt's `auto_format`, which would
 #'   write 197380 as `197 380`, and its `auto_label`, which would show `stream_name` as
 #'   `stream name`, are off.
@@ -161,9 +164,10 @@ chf_lt <- function(dat,
     download = list(formats = "csv")
   )
   x <- lt::lt_css(x, "td, th" = list(fontSize = size))
-  if (cols_freeze_left > 0) {
-    x <- chf_lt_freeze(x, cols_freeze_left)
-  }
+  x <- chf_lt_look(x)
+  # Every table is chef's script's, frozen columns or none: it measures the colour behind the
+  # table, which the header and the rows take.
+  x <- chf_lt_freeze(x, cols_freeze_left)
   if (!is.null(caption_text) && is.null(label)) {
     # As HTML, as the numbered caption reads it: lt writes a value given as I() unescaped.
     x <- lt::lt_header(x, title = I(caption_text))
@@ -222,6 +226,24 @@ chf_lt_freeze <- function(x, k) {
   }
   # The frozen header cells above the other header cells and the body scrolling under them.
   lt::lt_css(x, "&.chf-frozen thead .chf-frz, &.chf-frozen thead .chf-frz-g" = list(zIndex = 3))
+}
+
+# DT's look, as chf_dt() gave it (DT's `cell-border stripe`): bold column labels, a light rule
+# round every body cell, every other row shaded, and the row under the pointer highlighted. The
+# shades are mixed from the colour behind the table and the text's colour, so they follow a dark
+# theme, and are opaque, so a frozen cell that takes its row's colour still hides what scrolls
+# under it. Through lt_css(), so they reach Shiny and the console as the table's own rules.
+chf_lt_look <- function(x) {
+  line <- "1px solid color-mix(in srgb, currentColor 18%, transparent)"
+  x <- lt::lt_css(x, "thead tr:last-child th" = list(fontWeight = "bold"))
+  x <- lt::lt_css(x, "tbody td" = list(borderRight = line, borderBottom = line))
+  x <- lt::lt_css(x, "tbody td:first-child" = list(borderLeft = line))
+  x <- lt::lt_css(x, "tbody tr:nth-child(odd)" = list(
+    backgroundColor = "color-mix(in srgb, var(--chf-bg, Canvas) 95%, currentColor)"
+  ))
+  lt::lt_css(x, "tbody tr:hover" = list(
+    backgroundColor = "color-mix(in srgb, var(--chf-bg, Canvas) 88%, currentColor)"
+  ))
 }
 
 # chef's script and stylesheet for frozen columns, from a directory holding only them: Shiny

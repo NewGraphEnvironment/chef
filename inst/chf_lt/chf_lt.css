@@ -26,3 +26,11 @@
 .lt-wrap.chf-frozen .lti-pop-panel {
   z-index: 4 !important;
 }
+
+/* lt paints its header `Canvas`, the browser's page colour, which a host that forces a dark or a
+ * light theme turns into a black or a white bar across a page of the other colour. chef's header
+ * takes the colour behind the table instead, as its rows do. Specific enough to win over lt's own
+ * `.lt-table thead` rule. */
+.lt-wrap.chf-frozen > table.lt-table > thead {
+  background-color: var(--chf-bg, Canvas);
+}

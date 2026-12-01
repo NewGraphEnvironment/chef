@@ -49,6 +49,9 @@ checklist for text with at most 10 values, and an expression box for other text;
 \item a CSV download of the rows the filters leave;
 \item the first \code{cols_freeze_left} columns frozen while the rest scroll sideways;
 \item a choice of 5, 10, 25 or 50 rows a page, or all of them (drawn \verb{∞});
+\item DT's look, as \code{chf_dt()} had it: bold column labels, a light rule round every cell, every
+other row shaded and the row under the pointer highlighted, in shades that follow the page's
+colours;
 \item the numbers and column names as the data holds them: lt's \code{auto_format}, which would
 write 197380 as \verb{197 380}, and its \code{auto_label}, which would show \code{stream_name} as
 \verb{stream name}, are off.

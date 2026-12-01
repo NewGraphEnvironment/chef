@@ -93,7 +93,8 @@
     var wrap = tbl.parentElement;
     if (!wrap || !wrap.matches || !wrap.matches(FROZEN)) return;
     var k = parseInt(wrap.getAttribute("data-chf-freeze"), 10);
-    if (!(k > 0)) return;
+    // k may be 0: no column is frozen, and the colour behind the table is still measured.
+    if (!(k >= 0)) return;
     tbl._chfFreeze = true;
     var watched = [], pendingMark = false, pendingBg = false, mq = null;
 
