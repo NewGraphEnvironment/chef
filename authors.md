@@ -11,7 +11,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/NewGraphEnvironment/chef/blob/v0.1.0/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/NewGraphEnvironment/chef/blob/main/DESCRIPTION)
 
 Irvine A (2026). *chef: Define a Table Once and Serve It to PDF, Web and
 Shiny*. R package version 0.1.0,
