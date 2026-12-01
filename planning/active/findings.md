@@ -91,10 +91,50 @@ After the review's fixes (`auto_format = FALSE`, `method = "browser"`):
   chef's stylesheet sets 1 px cell padding and no caption padding (#51), so the harness gained
   `pad=1` to test lt with chef's padding.
 
+## Web and Shiny (2026-12-01, lt 0.5.32, xfun 0.63.2, Chrome 158)
+
+`results_lt_web.csv` (`probe_lt_web.R`): a 12-row table (id, fractional, whole, Date, an
+`lt_html()` column) with `filter = "auto"`, `pager = c(5, 10, Inf)` and a CSV download. Under `.`,
+`,` and `,` with `scipen = -5`, every row is the same:
+- 4 range sliders, bounds `197380..197391 | 1.2..10.5 | 1..10 | 0..2`, and nothing thrown or logged.
+  The `1.2` is lt snapping the bound outward to its 0.1 step so it brackets 1.25
+  (`resolveSpec()` in lt-interactive.js); it's the same under `.`. Dates slide by index.
+- The first row reads `197380 | 1.25 | 1 | 2020-01-01 | a`: no comma reached the data. xfun made
+  `tojson()` immune to OutDec in 0.63 (xfun NEWS), and lt's floor is 0.62, so chef would require
+  xfun >= 0.63.
+- The id slider's low thumb sent to its maximum leaves 1 row, and the CSV download then holds
+  exactly that row (`197391`).
+- `lt_html()` cells keep their HTML (5 `<b>` on the first page). The pager menu reads `5 10 ∞`:
+  "All" is drawn as `∞`.
+- `lt_css("td, th" = list(fontSize = "11px"))` gives the cells 11 px (`chf_font()`'s web default).
+
+`results_lt_shiny.csv` (`probe_lt_shiny.R`): under `.` and `,`, `render_lt()` draws the table
+(5 rows on the first page), the filter leaves 1, the first row reads `197380 | 1.25 | 2020-01-01`,
+`lt_header(title = )` shows as the caption, and nothing is thrown.
+
+## Frozen columns (2026-12-01)
+
+`results_lt_frozen.csv` (`probe_lt_frozen.R`), the test table's first 20 rows in a 700 px box,
+scrolled 300 px:
+- **The first try froze nothing in the header.** lt-interactive.css sets
+  `th:has(.lti-resizer) { position: relative }` for the resize handle, later in the page and as
+  specific as the freeze rule. With `position: sticky !important`, header and body cells move
+  0 px for k = 1, 2 and 3, with a spanner and with a row group, and the frozen cell draws on top
+  at the body and at the header corner.
+- **Fixed offsets don't line up.** `left` written in em, beside `lt_width()` widths in em,
+  leaves gaps of 35.6 px after column 1 and 111.9 px after column 2. A reader's resize drag of
+  80 px then overlaps by 44.4 px (55.4 px with a row group).
+- **Offsets set from measured widths by a 16-line script** (re-run by a `ResizeObserver` on the
+  frozen header cells) give 0 px gaps, still 0 after the resize drag, with or without a row
+  group. With that, the whole freeze is 4 CSS rules plus 16 lines of script.
+- A row-group row is one cell across the table, so it scrolls with the table (shift -299 px): its
+  label leaves view unless it is made sticky too.
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
 | lt PDFs unreadable by check_outputs.R: ids printed `197 380` | `lt::lt(tab, auto_format = FALSE)` |
 | `lt_static_tidy` printed the table's HTML as a code block | dropped the engine; pandoc reads indented raw HTML as code |
+| frozen header cells moved with the scroll | lt-interactive.css's `th:has(.lti-resizer) { position: relative }` wins; `position: sticky !important` |
 | every visible lt print timed out | lt.css's cell padding makes the table too wide; `pad=1` tests chef's 1 px padding |

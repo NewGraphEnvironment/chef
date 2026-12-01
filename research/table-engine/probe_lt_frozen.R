@@ -8,8 +8,9 @@
 # interactive as chf_dt() is) in a box narrower than the table, scrolls the box, and reads
 # from the browser:
 #   wrap_scrolls        the box scrolls sideways (its content is wider than it)
-#   frozen_shift_px     the largest horizontal move of a frozen header or body cell when the box
-#                       scrolls 300 px (0 means frozen)
+#   head_shift_px       the largest horizontal move of a frozen header cell when the box scrolls
+#                       300 px (0 means frozen)
+#   body_shift_px       the same for the frozen body cells
 #   free_shift_px       the move of the first unfrozen body cell (about -300 means it scrolled)
 #   frozen_gap_px       left edge of each frozen column minus the right edge of the one before,
 #                       after the scroll (k > 1; 0 is flush, negative overlaps, positive a gap)
@@ -20,7 +21,8 @@
 #   top_at_corner       the same at the centre of the first header cell, the box also scrolled
 #                       down, where the sticky header and the sticky column meet
 #   group_cell_shift_px the move of a row-group row's cell (group case only)
-#   css_lines           lines of CSS the freeze took
+#   css_lines           lines of CSS the freeze took (one rule a line)
+#   js_lines            lines of script that set the offsets from measured widths (the _js cases)
 #
 # Usage: Rscript research/table-engine/probe_lt_frozen.R
 # Writes research/table-engine/results_lt_frozen.csv, replacing the rows of an earlier run with
@@ -33,12 +35,38 @@ w1 <- "7em"    # widths fixed on the first columns for k > 1; each `left` is the
 w2 <- "12em"
 w3 <- "10em"
 
+# Sets each frozen column's `left` to the widths of the columns before it, measured on the last
+# header row, and again whenever one of those header cells changes size.
+freeze_js <- function(k) c(
+  "<script>",
+  "addEventListener('load', function() {",
+  sprintf("  var k = %d, t = document.querySelector('.lt-table'); if (!t) return;", k),
+  "  var hr = t.querySelectorAll('thead tr'), h = hr[hr.length - 1];",
+  "  var fix = function() {",
+  "    var x = 0;",
+  "    for (var j = 0; j < k; j++) {",
+  "      h.children[j].style.left = x + 'px';",
+  "      t.querySelectorAll('tbody tr').forEach(function(r) {",
+  "        if (r.children.length > k) r.children[j].style.left = x + 'px'; });",
+  "      x += h.children[j].getBoundingClientRect().width;",
+  "    }",
+  "  };",
+  "  fix();",
+  "  var ro = new ResizeObserver(fix);",
+  "  for (var j = 0; j < k; j++) ro.observe(h.children[j]);",
+  "});",
+  "</script>"
+)
+
 freeze_css <- function(k) {
   # One rule per frozen column: header cells (every header row) and body cells alike.
+  # `!important` on position: lt-interactive.css sets `th:has(.lti-resizer) { position: relative }`
+  # for the resize handle, later in the page and as specific as this rule; a sticky cell still
+  # anchors the handle, which is absolutely positioned.
   lefts <- c("0", w1, sprintf("calc(%s + %s)", w1, w2))[seq_len(k)]
   rules <- vapply(seq_len(k), function(j) sprintf(
     paste0(".lt-table th:nth-child(%d), .lt-table tbody td:nth-child(%d) {",
-           " position: sticky; left: %s; z-index: 1; background: Canvas; }"),
+           " position: sticky !important; left: %s; z-index: 1; background: Canvas; }"),
     j, j, lefts[j]
   ), "")
   # The header row stays above the body as it scrolls under it (lt.css gives thead z-index 2);
@@ -51,7 +79,11 @@ cases <- list(
   list(case = "k2", k = 2, spanner = FALSE, group = FALSE),
   list(case = "k2_spanner", k = 2, spanner = TRUE, group = FALSE),
   list(case = "k2_group", k = 2, spanner = FALSE, group = TRUE),
-  list(case = "k3", k = 3, spanner = FALSE, group = FALSE)   # chf_dt()'s default cols_freeze_left
+  list(case = "k3", k = 3, spanner = FALSE, group = FALSE),   # chf_dt()'s default cols_freeze_left
+  # The same with each frozen column's `left` set from the measured widths by a script, again
+  # whenever a frozen header cell changes size (a resize drag, a font load)
+  list(case = "k3_js", k = 3, spanner = FALSE, group = FALSE, js = TRUE),
+  list(case = "k3_js_group", k = 3, spanner = FALSE, group = TRUE, js = TRUE)
 )
 
 d <- tempfile("chef-lt-frozen-")
@@ -60,7 +92,7 @@ dir.create(d)
 probe <- function(cs) {
   css <- freeze_css(cs$k)
   x <- lt::lt(tab)
-  if (cs$group) x <- lt::lt_group(x, crossing_type_desc)
+  if (cs$group) x <- lt::lt_group(x, ~ crossing_type_desc)
   if (cs$spanner) x <- lt::lt_spanner(x, "Crossing", c("stream_crossing_id", "stream_name"))
   if (cs$k == 2) x <- lt::lt_width(x, stream_crossing_id = w1, stream_name = w2)
   if (cs$k == 3) x <- lt::lt_width(x, stream_crossing_id = w1, stream_name = w2, road_name = w3)
@@ -71,6 +103,8 @@ probe <- function(cs) {
   html <- format(x, fragment = FALSE)
   html <- sub("</head>", paste0("<style>\n", paste(css, collapse = "\n"), "\n</style>\n</head>"), html,
               fixed = TRUE)
+  js_lines <- if (isTRUE(cs$js)) freeze_js(cs$k) else character()
+  if (length(js_lines)) html <- sub("</body>", paste0(paste(js_lines, collapse = "\n"), "\n</body>"), html, fixed = TRUE)
   writeLines(html, page)
 
   b <- chromote::ChromoteSession$new(width = 1000, height = 800)
@@ -94,7 +128,7 @@ probe <- function(cs) {
     "  var out = {free: L(body.children[k]), group: g ? L(g.children[0]) : null,",
     "    gaps: [], frozen: []};",
     "  for (var j = 1; j < k; j++) out.gaps.push(L(body.children[j]) - R(body.children[j - 1]));",
-    "  for (var j = 0; j < k; j++) { out.frozen.push(L(h.children[j])); out.frozen.push(L(body.children[j])); }",
+    "  out.head = []; for (var j = 0; j < k; j++) { out.head.push(L(h.children[j])); out.frozen.push(L(body.children[j])); }",
     "  return out; })()"
   ), cs$k))
   scroll <- function(x, y) js(sprintf(
@@ -146,7 +180,8 @@ probe <- function(cs) {
     case = cs$case,
     k = cs$k,
     wrap_scrolls = wrap_scrolls,
-    frozen_shift_px = max(abs(unlist(e1$frozen) - unlist(e0$frozen))),
+    head_shift_px = max(abs(unlist(e1$head) - unlist(e0$head))),
+    body_shift_px = max(abs(unlist(e1$frozen) - unlist(e0$frozen))),
     free_shift_px = num(e1$free) - num(e0$free),
     frozen_gap_px = if (cs$k > 1) paste(round(unlist(e1$gaps), 1), collapse = " ") else NA_character_,
     gap_after_resize_px = round(as.numeric(gap_resized), 1),
@@ -154,6 +189,7 @@ probe <- function(cs) {
     top_at_corner = top_corner,
     group_cell_shift_px = if (cs$group) num(e1$group) - num(e0$group) else NA_real_,
     css_lines = length(css),
+    js_lines = max(0L, length(js_lines) - 2L),   # without the <script> tags
     lt = as.character(utils::packageVersion("lt")),
     chrome = b$Browser$getVersion()$product,
     run_utc = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")

@@ -74,7 +74,7 @@ Approved by the owner at the plan gate, 2026-11-30.
 
 *Revised after the Plan review: G1, G8, G9, G11 and G12.*
 
-- [ ] `research/table-engine/probe_lt_web.R` (chromote, `probe_dt_outdec.R`'s pattern). Under `OutDec` `.`, `,` and `,` with `scipen = -5`, it reads:
+- [x] `research/table-engine/probe_lt_web.R` (chromote, `probe_dt_outdec.R`'s pattern). Under `OutDec` `.`, `,` and `,` with `scipen = -5`, it reads:
   - range sliders and their bounds, plus cell text (G8: a comma could corrupt the JSON silently; state the xfun floor chef needs)
   - thrown and logged errors
   - whether a slider filters
@@ -82,23 +82,23 @@ Approved by the owner at the plan gate, 2026-11-30.
   - the page-length menu with All (`pager` with `Inf`) and an HTML cell through `lt_html()` (G12)
   - the cells' computed font-size from `lt_css()` at `chf_font()`'s 11 px
 - [ ] Numbered caption in the web book, read from the drawn DOM (G1): the caption text, and whether an element with id `tab:engine-table` exists. Both forms and both caption routes
-- [ ] Shiny (G11), under `.` and `,`:
+- [x] Shiny (G11), under `.` and `,`:
   - a minimal `lt_output()`/`render_lt()` app in a background R process, on a fixed port, waited on until it answers, then killed
   - in chromote: the table draws; set a filter by script and count visible rows before and after; note what happens to a caption
-- [ ] Results in `research/table-engine/results_lt_web.csv`
+- [x] Results in `research/table-engine/results_lt_web.csv`
 
 ## Phase 4: Frozen left columns, proof of concept
 
 *Revised after the Plan review: G10.*
 
-- [ ] `research/table-engine/probe_lt_frozen.R`: an interactive lt table wider than its box. The first *k* columns get `position: sticky`, a cumulative `left` and an opaque background through a document `<style>`. Run *k* = 1, 2 and 3 (`chf_dt()`'s default is 3), with widths fixed by `lt_width()` for *k* > 1
-- [ ] Measure in chromote, not by eye:
+- [x] `research/table-engine/probe_lt_frozen.R`: an interactive lt table wider than its box. The first *k* columns get `position: sticky`, a cumulative `left` and an opaque background through a document `<style>`. Run *k* = 1, 2 and 3 (`chf_dt()`'s default is 3), with widths fixed by `lt_width()` for *k* > 1
+- [x] Measure in chromote, not by eye:
   - each frozen cell's `getBoundingClientRect().left` before and after a horizontal scroll
   - the gap between frozen columns
   - which cell draws on top at a frozen body cell and at the header/column corner (`elementFromPoint`)
   - the same with a spanner row and with an `lt_group()` row group
   - record what a column-resize drag does to the offsets, as a limit
-- [ ] Note the number of lines of CSS it took
+- [x] Note the number of lines of CSS it took
 
 ## Phase 5: Verdict
 - [ ] Write "The web engine after DT" section and the lt print paragraph in `research/table-engine.md`, with a `**Verified:**` line naming the producers; update `research/README.md`'s row

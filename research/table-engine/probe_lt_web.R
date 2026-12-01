@@ -10,16 +10,20 @@
 # the page-length menu (with All), the CSV download after the filter (its rows and ids), and the
 # type size the cells take from chef's web default (chf_font(), 11 px) written through lt_css().
 #
+# rows_shown and rows_after_filter count the first page (5 rows) before and after the filter.
+#
 # Usage: Rscript research/table-engine/probe_lt_web.R
 # Writes research/table-engine/results_lt_web.csv, one row per setting, replacing the rows of
 # an earlier run with the same lt version.
 
+# Twelve rows, so the pager (pages of 5) shows its menu; the id slider comes first.
+n <- 12
 tab <- data.frame(
-  id = c(197380L, 197381L, 197382L),
-  fractional = c(1.25, 10.5, 3.75),
-  whole = c(1, 10, 3),
-  day = as.Date(c("2020-01-01", "2021-06-30", "2022-03-15")),
-  html = c("<b>a</b>", "<b>b</b>", "<b>c</b>")
+  id = 197380L + seq_len(n) - 1L,
+  fractional = rep(c(1.25, 10.5, 3.75), length.out = n),
+  whole = rep(c(1, 10, 3), length.out = n),
+  day = rep(as.Date(c("2020-01-01", "2021-06-30", "2022-03-15")), length.out = n),
+  html = paste0("<b>", letters[seq_len(n)], "</b>")
 )
 font <- "11px"   # chf_font()'s web default, as chf_dt() writes it
 
@@ -67,6 +71,9 @@ probe <- function(outdec, scipen = 0) {
   js <- function(expr) b$Runtime$evaluate(expr, returnByValue = TRUE)$result$value
   rows <- "document.querySelectorAll('.lt-table tbody tr').length"
   shown <- js(rows)
+  first_row <- js("Array.from(document.querySelector('.lt-table tbody tr').children).map(function(c) { return c.textContent; }).join(' | ')")
+  bold <- js("document.querySelectorAll('.lt-table tbody td b').length")
+  pager <- js("Array.from(document.querySelectorAll('.lti-pager select option')).map(function(o) { return o.textContent; }).join(' ')")
   # lt's slider is two <button> thumbs (lt-interactive.js, makeSlider()); End jumps a thumb to
   # its maximum, and the filter fires after a debounce.
   js(paste0(
@@ -91,9 +98,9 @@ probe <- function(outdec, scipen = 0) {
     )),
     rows_shown = shown,
     rows_after_filter = js(rows),
-    first_row_text = js("Array.from(document.querySelector('.lt-table tbody tr').children).map(function(c) { return c.textContent; }).join(' | ')"),
-    html_cell_bold = js("document.querySelectorAll('.lt-table tbody td b').length"),
-    pager_menu = js("Array.from(document.querySelectorAll('.lti-pager select option')).map(function(o) { return o.textContent; }).join(' ')"),
+    first_row_text = first_row,
+    html_cell_bold = bold,
+    pager_menu = pager,
     download_controls = js("document.querySelectorAll('.lti-download').length"),
     csv_rows = if (is.null(got)) NA_integer_ else nrow(got),
     csv_ids = if (is.null(got) || is.null(got$id)) "" else paste(got$id, collapse = " "),
