@@ -138,9 +138,9 @@ Five findings, all inside round 3's fix (25541b7), all confirmed:
 
 Fixed by taking the painting out of the script: frozen cells `background-color: inherit` (lt's inline cell colours win), rows take `--chf-bg` through a zero-specificity rule (page and lt stripes and row colours win), the script measures one value (`--chf-bg`, the colour behind the table) on any attribute or node change outside a frozen wrapper, sets up only a table whose own parent is the frozen wrapper (scan: `wrapper > .lt-table`), writes only what changed, and disconnects once its table is detached. New browser tests: an `lt_color()` column keeps its colour after a redraw; a `data-bs-theme` switch updates `--chf-bg` and the frozen cells follow; a row's detail table leaves the offsets settled before and after opening; a removed table makes no `getComputedStyle` call on later page changes. Round 3's script fails the new tests (1 and 3 failures); the new script passes all 27.
 
-## Enumeration: every assumption the frozen columns make about the page as drawn (after dc75af3)
+## Enumeration: every assumption the frozen columns make about the page as drawn (revised after round 5)
 
-The mechanism rounds 1–4 named: a fact about the page as the browser draws it, fixed in advance (by R at knit time, or by a list in the script) where it has to be read from the live page. The candidate set is every place `chf_lt_freeze()` (R/chf_lt.R) or `inst/chf_lt/chf_lt.js` reads or assumes something about the page, taken from the code line by line. Each row: what is assumed, and where it comes from now.
+The mechanism rounds 1–4 named: a fact about the page as the browser draws it, fixed in advance (by R at knit time, or by a list in the script) where it has to be read from the live page. The candidate set is every place `chf_lt_freeze()` (R/chf_lt.R), `inst/chf_lt/chf_lt.js` or `inst/chf_lt/chf_lt.css` reads or assumes something about the page, taken from the code line by line. Round 5 found rows 9-11 false as first written (dc75af3) and two assumptions missing (now 21, 22); the rows below are as revised. Each row: what is assumed, and where it comes from now.
 
 | # | assumption | source now | live? |
 |---|---|---|---|
@@ -148,13 +148,14 @@ The mechanism rounds 1–4 named: a fact about the page as the browser draws it,
 | 2 | how many columns, k | `data-chf-freeze` (R) | fixed by the caller, as intended |
 | 3 | the column-label row | last `thead` row: lt inserts its control row at position 0 and spanner rows above the labels (lt.js:625-646, lt-interactive.js) | DOM |
 | 4 | group cells in a row | `th.lt-row-group` (lt.js:644, 680, 682) | DOM, per row |
+| 22 | cells on show | a cell with no client rects (a column hidden through lt's column menu) is skipped: k counts columns on show | DOM, per row |
 | 5 | rows that are no column | any cell `colSpan > 1`: separators, detail, no-match, notes, pager (lt.js:709, 774) | DOM, per row |
 | 6 | footer plot row's group fillers | first nGrp `<td>`s of `tr.lt-plot-foot` (lt.js:779-780) | DOM, from lt's markup |
 | 7 | where each column starts | label cells' measured widths, single group heading first | measured; ResizeObserver on those cells |
 | 8 | the body after a redraw | MutationObserver on the table (childList, subtree): lt replaces the body | DOM |
-| 9 | the colour behind the table | `--chf-bg` measured from the wrapper's parent upward, composited | measured; any attribute or node change outside a frozen wrapper, `prefers-color-scheme` |
-| 10 | a cell's own colour | CSS: frozen cell `background-color: inherit`; lt's inline cell colour wins | CSS cascade |
-| 11 | a row's colour | CSS: `&:where(.chf-frozen) tbody tr, tfoot tr` at zero added specificity, so any stripe or row colour wins | CSS cascade |
+| 9 | the colour behind the table | `--chf-bg` measured from the wrapper itself upward, composited; any notation read through a one-pixel canvas; with no opaque layer, the browser's `Canvas` at that spot (follows `color-scheme`) | measured; any attribute or node change outside a frozen wrapper, `prefers-color-scheme` |
+| 10 | a cell's own colour | `chf_lt.css`, outside lt's `@scope`: frozen cell `background-color: inherit` inside `:where()` (no specificity), so a colour by class, element or inline style wins | CSS cascade |
+| 11 | a row's colour | `chf_lt.css`: `:where(.lt-wrap.chf-frozen > table > tbody > tr, … tfoot > tr)` at no specificity, outside lt's `@scope` (where `&` counts as a pseudo-class and wins by proximity), so any stripe or row colour wins | CSS cascade |
 | 12 | the header's colour | `thead tr` inherits lt's `thead { background: Canvas }` | CSS cascade |
 | 13 | sticky beats lt's `position: relative` | `!important` | CSS |
 | 14 | stacking | lt `thead` z-index 2; frozen cells 1; frozen header cells 3 | CSS |
@@ -164,5 +165,18 @@ The mechanism rounds 1–4 named: a fact about the page as the browser draws it,
 | 18 | load order of chef's script and lt | `LT.onMount` list kept by lt either way, plus a scan | DOM |
 | 19 | Shiny | `chf_lt_output()` brings the script; `render_lt()` carries rules and `wrap` | measured (`results_lt_shiny_frozen.csv`) |
 | 20 | pages without the script | nothing frozen (row 15); documented | tested (lt's own page) |
+| 21 | a row's colour is opaque | not assumed: a partly transparent row colour lets what scrolls under a frozen cell show through, and a gradient or image behind the table shows in the rows as one colour; documented limits | documented |
 
-Rows still fixed rather than read: 2 (by design) and 6 (lt's markup for a footer plot row; a change in lt would show as a misaligned plot footer, not a hidden column). Rows 3–5 rest on lt's markup too, read live per row. Known limits, documented: spanner rows are not frozen; two or more rowspan group columns scroll away.
+Rows still fixed rather than read: 2 (by design), 21 (documented limits) and 6 (lt's markup for a footer plot row; a change in lt would show as a misaligned plot footer, not a hidden column). Rows 3–5 rest on lt's markup too, read live per row. Known limits, documented: spanner rows are not frozen; two or more rowspan group columns scroll away.
+
+## Code check, round 5 (2026-12-01)
+
+The enumeration did not stand: rows 9, 10, 11 false, two rows missing, each the mechanism again, inside round 4's fix. All confirmed:
+1. Inside lt's `@scope{:scope{}}` the row rule's `&` is a pseudo-class: (0,1,2), and proximity wins ties, so frozen tables lost a page's stripes everywhere.
+2. The frozen cell's `inherit` at (0,3,0) beat a cell colour by class (lt's documented `lt_style(class =)` pattern) or element.
+3. `--chf-bg` started above the wrapper, read only `rgb()`, and fell back to white: a dark `color-scheme` with no colour set, `oklch()`, a colour on the wrapper.
+4. A partly transparent row colour made the frozen cell see-through (no row covered it).
+5. A column hidden through lt's column menu counted toward k (no row covered it).
+6. `same_bg_js()` compared against chef's own rule (verification reading its own output).
+
+Fixed: colour rules moved to `inst/chf_lt/chf_lt.css` (in the dependency, with the script), inside `:where()`, outside lt's scope; `--chf-bg` from the wrapper, any notation via canvas, `Canvas` probe as the floor; hidden cells skipped; 4 documented as a limit with gradients. Tests compare each frozen cell with the same cell of an unfrozen copy of the table on the page; new cases: page stripes and a cell coloured by a page rule (columns 1-3), a dark scheme with no colour set, a hidden column. Round 4's code (dc75af3, in a worktree) fails the new tests 6 and 2 times; the new code passes all 29.

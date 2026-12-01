@@ -42,7 +42,11 @@
 #'   `lt::lt_spanner()` is not frozen with them. Rows grouped into a column at the left (a
 #'   grouped data frame, or `lt::lt_group()` with short labels) keep that column frozen with
 #'   the first `cols_freeze_left` data columns; with two or more such group columns, the group
-#'   columns scroll away.
+#'   columns scroll away. A frozen column counts the columns on show, not one hidden through
+#'   lt's column menu.
+#' * A frozen cell takes its row's colour, and a row with none takes the colour behind the
+#'   table, so what scrolls under it stays hidden. A row colour that is partly transparent lets
+#'   it show through, and a gradient or image behind the table shows in the rows as one colour.
 #' * An argument in `...` that `lt::lt()` does not take stops with an error, since lt would
 #'   drop it without a word.
 #'
@@ -196,17 +200,14 @@ knit_print.chf_lt <- function(x, ...) {
 # page, and a page without the script freezes nothing. They go through lt_css(), which scopes
 # them to this table (`&` is its wrapper, lt's @scope root) and which lt::render_lt() carries to
 # Shiny. `!important`, because lt's stylesheet sets `position: relative` on a header cell with a
-# resize handle.
-#
-# A frozen cell must hide what scrolls under it, with the colour it shows anyway: it inherits its
-# row's, and a colour lt writes on the cell itself (lt_color(), lt_style()) wins as an inline
-# style. A row with no colour of its own takes `--chf-bg`, through a rule with no specificity
-# (`:where()`), so a stripe or a row colour from the page or lt wins over it; the header's rows
-# inherit lt's opaque header colour.
+# resize handle. The colours behind a frozen cell are not here: inside lt's `@scope` every rule
+# carries the scope's specificity and wins by proximity, over a page's stripes and a cell's colour
+# by class, so they are in chef's stylesheet (`inst/chf_lt/chf_lt.css`), with no specificity,
+# which comes with the script.
 chf_lt_freeze <- function(x, k) {
   x <- lt::lt_wrap(x, `data-chf-freeze` = k)
   x <- lt::lt_css(x, "&.chf-frozen .chf-frz, &.chf-frozen .chf-frz-g" = list(
-    position = "sticky !important", zIndex = 1, backgroundColor = "inherit"
+    position = "sticky !important", zIndex = 1
   ))
   x <- lt::lt_css(x, "&.chf-frozen .chf-frz-g" = list(left = 0))
   for (j in seq_len(k)) {
@@ -215,21 +216,17 @@ chf_lt_freeze <- function(x, k) {
       sprintf('&.chf-frozen .chf-frz[data-chf-col="%d"]', j)
     )))
   }
-  x <- lt::lt_css(x, "&:where(.chf-frozen) tbody tr, &:where(.chf-frozen) tfoot tr" = list(
-    backgroundColor = "var(--chf-bg, Canvas)"
-  ))
-  x <- lt::lt_css(x, "&:where(.chf-frozen) thead tr" = list(backgroundColor = "inherit"))
   # The frozen header cells above the other header cells and the body scrolling under them.
   lt::lt_css(x, "&.chf-frozen thead .chf-frz, &.chf-frozen thead .chf-frz-g" = list(zIndex = 3))
 }
 
-# chef's script for frozen columns, from a directory holding only it: Shiny serves a
-# dependency's whole `src`.
+# chef's script and stylesheet for frozen columns, from a directory holding only them: Shiny
+# serves a dependency's whole `src`.
 chf_lt_dependency <- function() {
   htmltools::htmlDependency(
     "chf_lt", as.character(utils::packageVersion("chef")),
     src = system.file("chf_lt", package = "chef", mustWork = TRUE),
-    script = "chf_lt.js"
+    script = "chf_lt.js", stylesheet = "chf_lt.css"
   )
 }
 

@@ -10,6 +10,7 @@ test_that("the Shiny output is lt's, with chef's script for frozen columns", {
   expect_true(any(startsWith(names, "lt")))
   chef <- deps[[match("chf_lt", names)]]
   expect_identical(chef$script, "chf_lt.js")
-  # Shiny serves a dependency's whole directory, so it holds only the script.
-  expect_identical(list.files(chef$src$file), "chf_lt.js")
+  expect_identical(chef$stylesheet, "chf_lt.css")
+  # Shiny serves a dependency's whole directory, so it holds only these two files.
+  expect_setequal(list.files(chef$src$file), c("chf_lt.css", "chf_lt.js"))
 })

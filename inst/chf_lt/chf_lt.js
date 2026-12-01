@@ -13,8 +13,9 @@
 //   <td>s for the group columns, and a row made of one wide cell (a separator, a detail row, a
 //   note, the pager) is no column at all;
 // * where each column starts: `--chf-left-j` on the wrapper, from the label row's widths;
-// * the colour behind the table: `--chf-bg` on the wrapper, measured once per table, so a colour
-//   lt or the page gives a cell or a row is left to CSS and shows as it is.
+// * the colour behind the table: `--chf-bg` on the wrapper, measured from the wrapper up, once
+//   per table, so a colour lt or the page gives a cell or a row is left to CSS (chf_lt.css, rules
+//   with no specificity) and shows as it is.
 //
 // The cells are marked again when lt redraws the table (paging, filtering, sorting replace the
 // whole body) and when a cell in the label row changes size; `--chf-bg` is measured again on any
@@ -34,16 +35,33 @@
 
   var FROZEN = ".lt-wrap[data-chf-freeze]";
 
-  // A computed colour as [r, g, b, a], or null.
+  // A computed colour as [r, g, b, a], or null. A colour the browser keeps in another notation
+  // (`oklch()`, `color()`) is read back through a one-pixel canvas.
+  var px = null;
   function rgba(c) {
-    var m = /rgba?\(([^)]+)\)/.exec(c || "");
-    if (!m) return null;
-    var p = m[1].split(/[ ,/]+/).filter(Boolean).map(parseFloat);
-    return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1];
+    if (!c || c === "transparent") return [0, 0, 0, 0];
+    var m = /^rgba?\(([^)]+)\)$/.exec(c);
+    if (m) {
+      var p = m[1].split(/[ ,/]+/).filter(Boolean).map(parseFloat);
+      return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1];
+    }
+    if (!px) {
+      var cv = document.createElement("canvas");
+      cv.width = cv.height = 1;
+      px = cv.getContext("2d", { willReadFrequently: true });
+    }
+    if (!px) return null;
+    px.clearRect(0, 0, 1, 1);
+    px.fillStyle = "rgba(0, 0, 0, 0)";
+    px.fillStyle = c;
+    px.fillRect(0, 0, 1, 1);
+    var d = px.getImageData(0, 0, 1, 1).data;
+    return [d[0], d[1], d[2], d[3] / 255];
   }
 
   // The opaque colour seen through `el`: its own and its ancestors' backgrounds laid over one
-  // another until one is opaque.
+  // another until one is opaque, over the browser's own page colour there (`Canvas`, which follows
+  // the page's `color-scheme`) when none is.
   function behind(el) {
     var layers = [];
     for (var e = el; e && e.nodeType === 1; e = e.parentElement) {
@@ -54,6 +72,14 @@
       }
     }
     var out = [255, 255, 255];
+    if (!layers.length || layers[layers.length - 1][3] < 1) {
+      var probe = document.createElement("div");
+      probe.style.cssText = "position:absolute;width:0;height:0;background-color:Canvas";
+      (el || document.body).appendChild(probe);
+      var cv = rgba(getComputedStyle(probe).backgroundColor);
+      probe.remove();
+      if (cv && cv[3] >= 1) out = cv.slice(0, 3);
+    }
     for (var i = layers.length - 1; i >= 0; i--) {
       var a = layers[i][3];
       for (var j = 0; j < 3; j++) out[j] = layers[i][j] * a + out[j] * (1 - a);
@@ -71,12 +97,14 @@
     tbl._chfFreeze = true;
     var watched = [], pendingMark = false, pendingBg = false, mq = null;
 
-    // The row group cells and the data cells of a row; null for a row of one wide cell.
+    // The row group cells and the data cells of a row; null for a row of one wide cell. A cell
+    // not on show (a column hidden through lt's column menu) is no column.
     function split(row, nGrp) {
       var grp = [], data = [];
       for (var i = 0; i < row.cells.length; i++) {
         var c = row.cells[i];
         if (c.colSpan > 1) return null;
+        if (!c.getClientRects().length) continue;
         (c.tagName === "TH" && c.classList.contains("lt-row-group") ? grp : data).push(c);
       }
       if (row.classList.contains("lt-plot-foot")) {
@@ -110,7 +138,7 @@
 
     function updateBg() {
       if (gone()) return;
-      set("--chf-bg", behind(wrap.parentElement));
+      set("--chf-bg", behind(wrap));
     }
 
     function markAll() {

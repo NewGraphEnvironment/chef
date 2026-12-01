@@ -282,7 +282,9 @@ settled_js <- function(k) {
     "(function() { var k = %d, w = document.querySelector('.lt-wrap[data-chf-freeze]');",
     "  if (!w || w.scrollLeft !== 0) return false; var t = w.querySelector('.lt-table');",
     # From the label row's first cell when a group column is frozen too, else the first data column.
-    "  var hr = t.tHead.rows, all = hr[hr.length - 1].cells, h = Array.from(all).filter(function(c) {",
+    # Columns on show only: one hidden through lt's column menu is no column.
+    "  var hr = t.tHead.rows, all = Array.from(hr[hr.length - 1].cells).filter(function(c) {",
+    "    return c.getClientRects().length; }), h = all.filter(function(c) {",
     "    return !c.classList.contains('lt-row-group'); });",
     "  var x0 = (w.querySelector('thead tr:last-child th.chf-frz-g') ? all[0] : h[0]).getBoundingClientRect().left;",
     "  for (var j = 0; j < k; j++) { var v = parseFloat(w.style.getPropertyValue('--chf-left-' + (j + 1)));",
@@ -414,20 +416,38 @@ test_that("without chef's script the table freezes nothing, and no column covers
   expect_true(all(abs(unlist(e1$gaps)) < 1), info = paste(unlist(e1$gaps), collapse = " "))
 })
 
-# Whether every body cell of frozen column `col` shows the colour behind its row, read through a
-# cell that is not frozen (column 6) in the same row: what scrolls under a frozen cell is hidden by the colour
-# the reader sees anyway.
+# Whether every body cell of frozen column `col` shows the colour the reader would see there
+# without chef: the same cell of an unfrozen copy of the table on the same page (`twin_chunk()`),
+# read as the first opaque background from that cell up, or the browser's own page colour
+# (`Canvas`, which follows the page's colour scheme) where none is. The copy has no `chf-frozen`,
+# so none of chef's rules colour it.
 same_bg_js <- function(col = 1) {
   sprintf(paste0(
-    "(function() { var w = document.querySelector('.lt-wrap[data-chf-freeze]');",
-    "  if (!w.classList.contains('chf-frozen')) return false;",
-    "  var rows = w.querySelector('.lt-table').tBodies[0].rows;",
-    "  var bg = function(e) { for (; e; e = e.parentElement) { var c = getComputedStyle(e).backgroundColor;",
-    "    if (!/rgba\\(.*, 0\\)$/.test(c) && c !== 'transparent') return c; } return 'rgb(255, 255, 255)'; };",
-    "  for (var i = 0; i < rows.length; i++) { var c = rows[i].cells;",
-    "    if (getComputedStyle(c[%d]).backgroundColor !== bg(c[5])) return false; }",
+    "(function() { var col = %d, w = document.querySelector('.lt-wrap[data-chf-freeze]');",
+    "  var twin = document.querySelector('.lt-wrap:not([data-chf-freeze])');",
+    "  if (!w || !twin || !w.classList.contains('chf-frozen')) return false;",
+    "  var bg = function(e) { var start = e;",
+    "    for (; e && e.nodeType === 1; e = e.parentElement) { var c = getComputedStyle(e).backgroundColor;",
+    "      if (c !== 'transparent' && !/^rgba\\(.*, 0\\)$/.test(c)) return c; }",
+    "    var p = document.createElement('div'); p.style.backgroundColor = 'Canvas'; start.appendChild(p);",
+    "    var v = getComputedStyle(p).backgroundColor; p.remove(); return v; };",
+    "  var rows = w.querySelector('.lt-table').tBodies[0].rows, trows = twin.querySelector('.lt-table').tBodies[0].rows;",
+    "  if (!rows.length || rows.length !== trows.length) return false;",
+    "  for (var i = 0; i < rows.length; i++) {",
+    "    var got = getComputedStyle(rows[i].cells[col - 1]).backgroundColor, want = bg(trows[i].cells[col - 1]);",
+    "    if (got !== want) { window.chfMismatch = i + ': ' + got + ' vs ' + want; return false; } }",
     "  return true; })()"
-  ), col - 1)
+  ), col)
+}
+
+# The chunk lines for a frozen table and its unfrozen copy, `pipe` piped onto both.
+twin_chunk <- function(pipe = "") {
+  c("```{r crossings, echo = FALSE}",
+    paste0("chef::chf_lt(readRDS('tab.rds'), caption_text = 'PSCIS stream crossing assessments.')", pipe),
+    "```", "",
+    "```{r twin, echo = FALSE}",
+    paste0("chef::chf_lt(readRDS('tab.rds'), cols_freeze_left = 0)", pipe),
+    "```")
 }
 
 # A frozen cell hides what scrolls under it with its own background, which must be what lies
@@ -436,11 +456,7 @@ same_bg_js <- function(col = 1) {
 # table is drawn.
 test_that("in the web book's night theme the frozen cells take the page's colour, and follow the switch", {
   skip_without_chromote()
-  html <- render_web_book(read_pscis()[1:40, ], c(
-    "```{r crossings, echo = FALSE}",
-    "chef::chf_lt(readRDS('tab.rds'), caption_text = 'PSCIS stream crossing assessments.')",
-    "```"
-  ))
+  html <- render_web_book(read_pscis()[1:40, ], twin_chunk())
   b <- local_browser(html)
   expect_true(b$wait(settled_js(3)))
   expect_true(b$wait(same_bg_js()), info = "day theme")
@@ -458,10 +474,7 @@ test_that("a colour lt gives a frozen cell stays, and a theme switched by any at
     "```{css, echo = FALSE}",
     "html[data-bs-theme=dark] body { background: rgb(20, 20, 20); color: rgb(222, 226, 230); }",
     "```", "",
-    "```{r crossings, echo = FALSE}",
-    "chef::chf_lt(readRDS('tab.rds')) |>",
-    "  lt::lt_color(columns = 'stream crossing id', palette = c('#2166ac', '#b2182b'))",
-    "```"
+    twin_chunk(" |> lt::lt_color(columns = 'stream crossing id', palette = c('#2166ac', '#b2182b'))")
   ))
   b <- local_browser(html)
   expect_true(b$wait(settled_js(3)))
@@ -484,6 +497,75 @@ test_that("a colour lt gives a frozen cell stays, and a theme switched by any at
   # Column 2, which lt has not coloured.
   expect_true(b$wait(same_bg_js(2)))
   expect_identical(b$thrown(), character())
+})
+
+test_that("a page's stripes and cell colours show in the frozen columns, and a dark scheme with no colour set", {
+  skip_without_chromote()
+  html <- render_page(read_pscis()[1:40, ], c(
+    "```{css, echo = FALSE}",
+    "tr:nth-child(even) { background: rgb(230, 230, 250); }",
+    "tbody tr:nth-child(3) td:nth-child(2) { background: rgb(0, 128, 0); }",
+    "```", "",
+    twin_chunk()
+  ))
+  b <- local_browser(html)
+  expect_true(b$wait(settled_js(3)))
+  for (col in 1:3) expect_true(b$wait(same_bg_js(col)), info = paste("column", col))
+  expect_identical(b$js(paste0(
+    "getComputedStyle(document.querySelector('.lt-wrap[data-chf-freeze] tbody').rows[2].cells[1]).backgroundColor"
+  )), "rgb(0, 128, 0)")
+
+  # A page that asks for a dark scheme and sets no colour: the browser's page colour is dark.
+  html <- render_page(read_pscis()[1:40, ], c(
+    # The page's own stylesheet paints the body white; with that gone the browser's page colour,
+    # dark under this scheme, is what lies behind the table.
+    "```{css, echo = FALSE}",
+    ":root { color-scheme: dark; } html, body { background: none; }",
+    "```", "",
+    twin_chunk()
+  ))
+  b <- local_browser(html)
+  expect_true(b$wait(settled_js(3)))
+  expect_true(b$wait(same_bg_js()))
+  expect_false(identical(b$js(
+    "getComputedStyle(document.querySelector('.lt-wrap[data-chf-freeze] tbody tr').cells[0]).backgroundColor"
+  ), "rgb(255, 255, 255)"))
+})
+
+test_that("a column hidden through lt's column menu does not count as frozen", {
+  skip_without_chromote()
+  html <- render_page(read_pscis()[1:40, ], c(
+    "```{r crossings, echo = FALSE}",
+    "chef::chf_lt(readRDS('tab.rds')) |> lt::lt_interactive(pager = 10, hide = NA)",
+    "```"
+  ))
+  b <- local_browser(html)
+  expect_true(b$wait(settled_js(3)))
+  # Hide the first column as the reader would, through the column menu's first box.
+  b$js(paste0(
+    "(function() { var c = document.querySelector('.lti-cols input[type=checkbox]');",
+    "  c.checked = false; c.dispatchEvent(new Event('change', {bubbles: true})); })()"
+  ))
+  expect_true(b$wait(paste0(
+    "(function() { var hr = document.querySelector('.lt-wrap[data-chf-freeze] .lt-table').tHead.rows;",
+    "  return !hr[hr.length - 1].cells[0].getClientRects().length; })()"
+  )))
+  # Three columns on show are frozen, through the scroll.
+  vis_js <- paste0(
+    "(function() { var w = document.querySelector('.lt-wrap[data-chf-freeze]');",
+    "  var r = Array.from(w.querySelector('.lt-table').tBodies[0].rows[0].cells).filter(function(c) {",
+    "    return c.getClientRects().length; });",
+    "  return r.slice(0, 4).map(function(c) { return c.getBoundingClientRect().left - w.getBoundingClientRect().left; }); })()"
+  )
+  expect_true(b$wait(settled_js(3)), info = "after hiding a column")
+  e0 <- unlist(b$js(vis_js))
+  b$js("document.querySelector('.lt-wrap[data-chf-freeze]').scrollLeft = 300")
+  b$wait("document.querySelector('.lt-wrap[data-chf-freeze]').scrollLeft > 0")
+  Sys.sleep(0.3)
+  e1 <- unlist(b$js(vis_js))
+  expect_true(all(abs(e1[1:3] - e0[1:3]) < 1), info = paste(round(c(e0, e1), 1), collapse = " "))
+  # The fourth column on show scrolled (the table is narrower with a column hidden).
+  expect_lt(e1[4] - e0[4], -40)
 })
 
 test_that("a row's detail table leaves the frozen offsets alone, and a removed table lets go", {
