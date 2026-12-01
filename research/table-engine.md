@@ -11,7 +11,7 @@ Three things chef has to do around kableExtra, each measured:
 2. **Keep rows whole,** since a row pagedown splits loses cells, and then handle the row too tall for a page, and a table that starts low on a page ([table-pdf-page-breaks.md](table-pdf-page-breaks.md)).
 3. **Keep the header with the widest row no wider than the text block,** or the print hangs ([table-pdf-sizing.md](table-pdf-sizing.md)); estimating that in R and confirming it in the browser is in [table-browser-measure.md](table-browser-measure.md).
 
-**DT is maintenance-only** (its previous maintainer, replying on `rstudio/DT#1184`, 2026-11-30): it still works and is on CRAN, but fixes may not land. lt, a newer package that draws static and interactive tables from one spec, was measured as a successor (#75, [below](#lt-as-the-engine)): for the web book and Shiny it does what `chf_dt()` does except frozen columns, which take a few lines of chef's own, and the Excel button and reader-dragged column order, which were dropped as requirements; and it prints the long table as cleanly as kableExtra, but only under four of the paged.js rules chef carries for kableExtra, so moving print to it would save chef little that was measured.
+**DT is maintenance-only** (its previous maintainer, replying on `rstudio/DT#1184`, 2026-11-30): it still works and is on CRAN, but fixes may not land. lt, a newer package that draws static and interactive tables from one spec, was measured as a successor (#75, [below](#lt-as-the-engine)): for the web book and Shiny it does what `chf_dt()` does except frozen columns, which take a few lines of chef's own, and the Excel button and reader-dragged column order, which were dropped as requirements (filters on text columns and the CSV download in Shiny were not measured); and it prints the long table as cleanly as kableExtra, but only under the paged.js rules chef carries for kableExtra, plus a caption written by chef, so moving print to it would not shrink chef's print rules.
 
 **pagedown first, Typst second:** on Quarto 1.10.19 a book prints the 9-column table through Typst, with five things for chef to supply ([table-quarto-typst.md](table-quarto-typst.md)).
 
@@ -68,7 +68,7 @@ The page images agree with the table. gt's table runs off the right margin and s
 
 DT is maintenance-only (2026-11-30), so #75 asked whether **lt** (yihui/lt, 0.5.32), which builds a table from one spec as static HTML or as an interactive table, could replace DT for the web book and Shiny, and kableExtra for print. Swapping only the web engine would save chef little; the question that decides it is print, where almost all of chef's code is.
 
-### Print: lt prints cleanly, but only under four of chef's print rules
+### Print: lt prints cleanly, but only under kableExtra's print rules and a caption from chef
 
 The harness ran lt four ways:
 - **`lt`**: as shipped
@@ -88,13 +88,15 @@ What it found:
 - **A row taller than a page, kept whole, hangs the print as it does for kableExtra.** `probe_lt_tall_row.R`, an lt copy of `probe_tall_row.R`, hung at two and six repeats of the long comment with `break-inside: avoid` and printed without it, at the same repeats as kableExtra in `results_tall_row.csv`.
 - **lt's own caption is not numbered.** bookdown numbers the cross-reference but rewrites a `tab:` label only on a line starting `<caption`, which lt's markup does not give it. Baking with `tidy = TRUE`, which does start that line, indents the table, and pandoc then printed the markup as a code block. Written beside the table, the caption is numbered, the cross-reference resolves, and the caption prints on the same page as the first row: chef's `chf_caption()` route, as for DT.
 
-So four of the print rules chef carries are paged.js's, not kableExtra's, and lt needs each of them:
+So the print rules chef carries for kableExtra are paged.js's, and lt needs each of the four that were measured:
 - no scroll box
 - the text block's width, and the cell spacing it is measured with
+- rows kept whole (without it, lt split 6–8 rows at 9 columns and lost one)
 - a row taller than a page
-- a numbered caption written by chef
 
-Moving print to lt would swap kableExtra's overrides for lt's (its wrapper's overflow, its padding, its header borders), and chef's estimate and the handlers for these four would have to be re-aimed at lt's markup. Three of chef's handlers were not run with lt: a table whose first row misses its page (#34), a table printed twice after a heading (#38) and a first row that fits only alone (#66). One of them may not apply: #38's cause is paged.js setting aside a table with an inline `style`, which kableExtra writes and lt's table does not ([table-pdf-page-breaks.md](table-pdf-page-breaks.md)).
+lt also needs one rule kableExtra does not: its caption written by chef beside the table, as DT's is, where bookdown numbers a kable's caption itself.
+
+What was measured is which rules lt needs, set with plain CSS in the harness, not chef's code on lt's markup. None of chef's handlers ran with lt: not `chf_kable.js` with its browser re-layout (#48), not the split of a row taller than a page (#13), not the word-break remedy (#10, #50), and not the handlers for a table whose first row misses its page (#34), a table printed twice after a heading (#38) or a first row that fits only alone (#66). Moving print to lt would swap kableExtra's overrides for lt's (its wrapper's overflow, its padding, its header borders), and chef's estimate and handlers would have to be re-aimed at lt's markup. One handler may not apply: #38's cause is paged.js setting aside a table with an inline `style`, which kableExtra writes and lt's table does not ([table-pdf-page-breaks.md](table-pdf-page-breaks.md)).
 
 ### The web engine after DT
 
@@ -117,7 +119,7 @@ Moving print to lt would swap kableExtra's overrides for lt's (its wrapper's ove
 - Offsets written as fixed widths don't line up: after the scroll they left gaps of 25–112 px between frozen body cells, a frozen header cell sat over its neighbour before any scroll, and the cells overlapped after a reader dragged a column wider. Offsets set from the measured widths, re-measured by a `ResizeObserver`, leave none, before or after a resize.
 - A row group's label row scrolls with the table.
 
-**Verdict:** lt can carry the web book and Shiny now, with frozen columns and the caption written by chef; the switch is #76. For print it is not yet worth it: it works only under the same four rules as kableExtra, so what was measured saves only in having one engine, not in chef's print code; whether #34, #38 and #66 carry over is untested. A switch would still mean two lt specs per table, plain for print and interactive for the web, chosen by `chf_output()`.
+**Verdict:** lt can carry the web book and Shiny now, with frozen columns and the caption written by chef; the switch is #76. For print it is not yet worth it: lt needs the measured rules kableExtra needs and a caption from chef besides, so what was measured saves only in having one engine, not in chef's print code; chef's handlers were not run on lt's markup. A switch would still mean two lt specs per table, plain for print and interactive for the web, chosen by `chf_output()`.
 
 ## Limits
 

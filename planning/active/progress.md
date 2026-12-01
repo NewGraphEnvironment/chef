@@ -18,8 +18,10 @@
 
 ## Phases 2-5, 2026-12-01
 
-- Plan review returned (review-plan.md): 2 blockers (ids split by lt's number format; a bare harness
-  run would overwrite #1's evidence), both confirmed and fixed; the gaps folded into the phases.
+- Plan review returned (review-plan.md): 2 blockers, both confirmed. Ids split by lt's number format:
+  fixed. A bare harness run re-rendering #1's evidence: narrowed only, so a bare run is #1's engines,
+  as before the branch, and lt runs when named; a bare run still re-renders #1 under the installed
+  packages. The gaps folded into the phases.
 - Print: lt's wrapper clips; visible, it hangs at 13 columns and 9 pt as kableExtra does, and also at
   6.75 pt with rows kept whole. Its 5 px cell padding alone hangs it; with 1 px padding, its header
   borders hang it beside `.lt-table`'s own rule (both bisected, findings.md). With chef's print

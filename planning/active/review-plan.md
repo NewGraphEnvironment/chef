@@ -8,7 +8,7 @@ The reviewer read the plan, the harness, lt 0.5.32's source, bookdown's `parse_f
 ## Blockers
 
 - **B1. lt's default number format splits every crossing id** (`auto_format = TRUE`, a no-break-space thousands mark). check_outputs.R matches whole words, so lt PDFs can't be read. **Confirmed:** `out/lt.pdf` page 6 prints `197 380`. **Folded:** `lt::lt(tab, auto_format = FALSE)` in table-engine.Rmd. The lt rows and PDFs from the first run are re-run.
-- **B2. A bare `run_engines.R` would now re-render #1's engines under new versions and overwrite #1's evidence.** **Confirmed** by reading `write_row()` and the `unlink(pdf)`. **Folded:** with no names, the runner runs only #1's engines; the lt engines run only when named.
+- **B2. A bare `run_engines.R` would now re-render #1's engines under new versions and overwrite #1's evidence.** **Confirmed** by reading `write_row()` and the `unlink(pdf)`. **Folded, in part:** with no names, the runner runs only #1's engines, as before the branch, and the lt engines run only when named. A bare run still re-renders #1's engines under the installed packages (code-check round 4).
 
 ## Gaps
 

@@ -49,8 +49,8 @@ fixed_layout <- opt_int("fixed", 0L) == 1L
 wrap_anywhere <- opt_int("wrap", 0L) == 1L
 chef_pad <- opt_int("pad", 0L) == 1L
 stopifnot(!is.na(font_px), !is.na(ncol), all(grepl("^(font|ncol|avoid|fixed|wrap|pad)=[0-9]+$", opt)))
-# With no names, #1's engines only: the lt engines (chef#75) run when named, so a bare run never
-# re-renders #1's evidence under newer packages.
+# With no names, #1's eight engines, as before chef#75: the lt engines run only when named. A bare
+# run still re-renders #1's PDFs and rows, under whatever packages are installed.
 engines <- if (length(args) >= 1) args else engines_all[!startsWith(engines_all, "lt")]
 stopifnot(all(engines %in% engines_all))
 runs <- expand.grid(output = c("paged", "web"), truncate = c(0L, 300L), engine = engines,
