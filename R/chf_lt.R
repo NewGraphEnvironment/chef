@@ -187,48 +187,30 @@ knit_print.chf_lt <- function(x, ...) {
   out
 }
 
-# Freeze the first `k` columns: the wrapper is marked for chef's script, which sets
-# `--chf-left-1` to `--chf-left-k` on it from the measured header widths, and each column's
-# cells are made sticky at that offset. The rules go through lt_css(), which scopes them to this
-# table and which lt::render_lt() carries to Shiny. Only the column-label row (the last header
-# row) is frozen with the body: in a spanner row a cell covers several columns.
-# The rules count data cells only. A row group's cells are <th>: in lt's rowspan mode (a grouped
-# data frame, or lt_group() with short labels) the label row starts with the group's heading and
-# only a group's first rows start with its cell, so counting every cell would land on a different
-# column from row to row. In the body `td:nth-of-type()` counts the <td>s; in the header
-# `:nth-child(j of :not(.lt-row-group))` skips the group heading. The frozen columns are the
-# first k data columns, after a single rowspan group column, which is frozen with them: chef's
-# script marks the wrapper `chf-frozen-group` when the label row holds exactly one group heading,
-# and starts the offsets after it. With two or more group columns they scroll away.
-# `!important`, because lt's stylesheet sets `position: relative` on a header cell with a resize
-# handle. Every rule waits for `chf-frozen`, which the script adds to the wrapper once it has set
-# the offsets: the rules travel with the table to any page, and where the script does not run (the
-# console viewer, a Shiny app on lt_output() alone) every column would stick at 0 px, one on top
-# of the other. `&` is the table's wrapper, lt's @scope root.
+# Freeze the first `k` columns. The wrapper is marked for chef's script, which decides in the
+# browser everything that depends on the page as drawn: which cells are column j in each row (lt's
+# rowspan groups, footer rows and wide cells make a cell count wrong), where each column starts,
+# and the colour behind each frozen cell. It marks those cells `chf-frz` with `data-chf-col="j"`
+# (and a single group column `chf-frz-g`), sets `--chf-left-j` on the wrapper, paints the cells,
+# and then adds `chf-frozen`. These rules only make the marked cells sticky, and only once that
+# class is there: they travel with the table to any page, and a page without the script freezes
+# nothing. They go through lt_css(), which scopes them to this table (`&` is its wrapper, lt's
+# @scope root) and which lt::render_lt() carries to Shiny. `!important`, because lt's stylesheet
+# sets `position: relative` on a header cell with a resize handle.
 chf_lt_freeze <- function(x, k) {
   x <- lt::lt_wrap(x, `data-chf-freeze` = k)
-  for (j in seq_len(k)) {
-    sel <- sprintf(
-      paste0("&.chf-frozen thead tr:last-child th:nth-child(%d of :not(.lt-row-group)), ",
-             "&.chf-frozen tbody td:nth-of-type(%d)"), j, j
-    )
-    x <- do.call(lt::lt_css, c(list(x), stats::setNames(list(list(
-      position = "sticky !important",
-      left = sprintf("var(--chf-left-%d, 0px)", j),
-      zIndex = 1,
-      background = "Canvas"
-    )), sel)))
-  }
-  # A single rowspan group column, at the left edge.
-  x <- lt::lt_css(x, "&.chf-frozen.chf-frozen-group thead tr:last-child th.lt-row-group, &.chf-frozen.chf-frozen-group tbody th.lt-row-group" = list(
-    position = "sticky !important", left = 0, zIndex = 1, background = "Canvas"
+  x <- lt::lt_css(x, "&.chf-frozen .chf-frz, &.chf-frozen .chf-frz-g" = list(
+    position = "sticky !important", zIndex = 1
   ))
+  x <- lt::lt_css(x, "&.chf-frozen .chf-frz-g" = list(left = 0))
+  for (j in seq_len(k)) {
+    x <- do.call(lt::lt_css, c(list(x), stats::setNames(
+      list(list(left = sprintf("var(--chf-left-%d, 0px)", j))),
+      sprintf('&.chf-frozen .chf-frz[data-chf-col="%d"]', j)
+    )))
+  }
   # The frozen header cells above the other header cells and the body scrolling under them.
-  do.call(lt::lt_css, c(list(x), stats::setNames(
-    list(list(zIndex = 3)),
-    sprintf(paste0("&.chf-frozen thead tr:last-child th:nth-child(-n+%d of :not(.lt-row-group)), ",
-                   "&.chf-frozen.chf-frozen-group thead tr:last-child th.lt-row-group"), k)
-  )))
+  lt::lt_css(x, "&.chf-frozen thead .chf-frz, &.chf-frozen thead .chf-frz-g" = list(zIndex = 3))
 }
 
 # chef's script for frozen columns, from a directory holding only it: Shiny serves a

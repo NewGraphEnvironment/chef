@@ -118,3 +118,11 @@ Print stays on kableExtra. lt prints the long table only under the same paged.js
 
 - Round 1's rowspan fix held (reviewer probed sorting by group and data column, Shiny re-renders).
 - Finding, confirmed and fixed: the sticky rules travel with the table's spec to any page, but only chef's script sets `--chf-left-j`; without the script every frozen column fell back to 0 px and stacked. Every freeze rule now starts `&.chf-frozen`, a class the script adds after setting the offsets. New browser test on lt's own page (no chef script): every column scrolls, none covers another; with the gate removed it fails twice. Not inside round 1's fix: the rules date from Phase 3.
+
+## Code check, round 3 (2026-12-01)
+
+- Mechanism (reviewer): R wrote the freeze rules once, at knit time, from a fixed picture of a page only the browser sees (which cell is column j, that offsets are set, which rows hold data cells, what colour lies behind a cell), and the CSS selectors and the script's measurement had to agree with it by coincidence.
+- Two more instances, both confirmed: `background: Canvas` hid row stripes and `lt_style(rows =)` colours and made the frozen columns white under gitbook's night theme; `<tfoot>` (the `lt_summary()` grand row, the plot footer row) was never frozen.
+- Fixed at the mechanism: `chf_lt.js` now marks the frozen cells in every row itself (`chf-frz`, `data-chf-col`, `chf-frz-g`), sets the offsets, paints each cell with the colour behind it (composited from its own and its ancestors' backgrounds, chef's paint taken off first), and adds `chf-frozen`; R's rules only style marked cells under that class. Re-runs on table mutations, label resizes and page class/style changes outside any frozen wrapper (so two tables cannot repaint each other forever).
+- New browser tests: a footer summary row stays under its frozen columns; in the web book's day and night themes every frozen body cell carries the colour behind its row. Mutations: plain white paint fails the night test twice; skipping `<tfoot>` fails the summary case once.
+- f497e82 itself held. Not inside a previous fix: both instances date from Phase 3.

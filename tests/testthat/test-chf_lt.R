@@ -110,24 +110,19 @@ test_that("the table's spec is written the same whatever OutDec says, and with n
   expect_identical(as.numeric(vals), c(1.25, 10.5))
 })
 
-test_that("each frozen column is sticky at the offset chef's script sets, and nothing else is", {
+test_that("the cells chef's script marks are sticky at the offsets it sets, and nothing else is", {
   r <- part(chf_lt(crossings(), cols_freeze_left = 2), "rules")
-  sticky <- grep("nth-of-type", grep("position: sticky !important", r, value = TRUE, fixed = TRUE),
-                 value = TRUE, fixed = TRUE)
-  expect_length(sticky, 2)
-  expect_match(sticky[1], paste0("&.chf-frozen thead tr:last-child th:nth-child(1 of :not(.lt-row-group)), ",
-                                 "&.chf-frozen tbody td:nth-of-type(1) {"), fixed = TRUE)
-  expect_match(sticky[1], "left: var(--chf-left-1, 0px);", fixed = TRUE)
-  expect_match(sticky[2], "left: var(--chf-left-2, 0px);", fixed = TRUE)
-  expect_true(any(grepl("th:nth-child(-n+2 of :not(.lt-row-group)), ", r, fixed = TRUE)))
-  # A single rowspan group column is frozen with them, once chef's script marks the wrapper.
-  expect_true(any(grepl("&.chf-frozen.chf-frozen-group tbody th.lt-row-group", r, fixed = TRUE)))
-  # Every freeze rule waits for the class chef's script adds, so a page without the script, where
-  # every offset would read 0, freezes nothing.
-  freeze <- grep("sticky|z-index: 3", r, value = TRUE)
+  expect_true(any(grepl("&.chf-frozen .chf-frz, &.chf-frozen .chf-frz-g { position: sticky !important;",
+                        r, fixed = TRUE)))
+  expect_true(any(grepl('&.chf-frozen .chf-frz[data-chf-col="1"] { left: var(--chf-left-1, 0px); }', r, fixed = TRUE)))
+  expect_true(any(grepl('&.chf-frozen .chf-frz[data-chf-col="2"] { left: var(--chf-left-2, 0px); }', r, fixed = TRUE)))
+  expect_false(any(grepl('data-chf-col="3"', r, fixed = TRUE)))
+  # Every freeze rule waits for the class chef's script adds once it has marked the cells and set
+  # the offsets, so a page without the script freezes nothing.
+  freeze <- grep("chf-", r, value = TRUE, fixed = TRUE)
   sels <- trimws(unlist(strsplit(sub("\\{.*$", "", freeze), ",")))
-  expect_true(all(startsWith(sels, "&.chf-frozen")), info = paste(sels, collapse = " | "))
-  expect_false(any(grepl("sticky", part(chf_lt(crossings(), cols_freeze_left = 0), "rules"))))
+  expect_true(all(startsWith(sels, "&.chf-frozen ")), info = paste(sels, collapse = " | "))
+  expect_false(any(grepl("chf-", part(chf_lt(crossings(), cols_freeze_left = 0), "rules"), fixed = TRUE)))
 })
 
 test_that("arguments in ... reach lt::lt(), and auto_format can be turned back on", {
@@ -269,7 +264,7 @@ edges_js <- function(k) {
     "  var x0 = w.getBoundingClientRect().left, L = function(e) { return e.getBoundingClientRect().left - x0; };",
     "  var R = function(e) { return e.getBoundingClientRect().right - x0; };",
     # lead: where the first frozen data column sticks, after a frozen group column or at 0.
-    "  var g = w.classList.contains('chf-frozen-group') ? w.querySelector('thead tr:last-child th.lt-row-group') : null;",
+    "  var g = w.querySelector('thead tr:last-child th.chf-frz-g');",
     "  var o = {head: [], body: [], gaps: [], free: L(r.cells[k]), first: r.cells[0].textContent, lead: g ? R(g) : 0,",
     "    scrolls: w.scrollWidth > w.clientWidth, width0: h.cells[0].getBoundingClientRect().width};",
     "  for (var j = 0; j < k; j++) { o.head.push(L(h.cells[j])); o.body.push(L(r.cells[j])); }",
@@ -288,7 +283,7 @@ settled_js <- function(k) {
     # From the label row's first cell when a group column is frozen too, else the first data column.
     "  var hr = t.tHead.rows, all = hr[hr.length - 1].cells, h = Array.from(all).filter(function(c) {",
     "    return !c.classList.contains('lt-row-group'); });",
-    "  var x0 = (w.classList.contains('chf-frozen-group') ? all[0] : h[0]).getBoundingClientRect().left;",
+    "  var x0 = (w.querySelector('thead tr:last-child th.chf-frz-g') ? all[0] : h[0]).getBoundingClientRect().left;",
     "  for (var j = 0; j < k; j++) { var v = parseFloat(w.style.getPropertyValue('--chf-left-' + (j + 1)));",
     "    if (!(Math.abs(v - (h[j].getBoundingClientRect().left - x0)) < 1)) return false; }",
     "  return true; })()"
@@ -317,13 +312,16 @@ frozen_page <- function(k, group = "none", env = parent.frame()) {
   }
   call <- sprintf("chef::chf_lt(readRDS('tab.rds'), cols_freeze_left = %d)", k)
   if (group != "none") call <- paste(call, "|> lt::lt_group(~ grp)")
+  # A grand summary row, which lt draws in <tfoot>: its cells freeze with their columns.
+  if (group == "summary") call <- paste(call, "|> lt::lt_summary(function(x) if (is.numeric(x)) sum(x, na.rm = TRUE) else NA)")
   render_page(tab, c("```{r crossings, echo = FALSE}", call, "```"), env = env)
 }
 
 test_that("frozen columns stay put when the box scrolls, after paging, and after a column is dragged wider", {
   skip_without_chromote()
   cases <- list(list(k = 1, group = "none"), list(k = 3, group = "none"),
-                list(k = 2, group = "rowspan"), list(k = 2, group = "separator"))
+                list(k = 2, group = "rowspan"), list(k = 2, group = "separator"),
+                list(k = 2, group = "summary"))
   for (cs in cases) {
     k <- cs$k
     b <- local_browser(frozen_page(k, cs$group))
@@ -339,13 +337,24 @@ test_that("frozen columns stay put when the box scrolls, after paging, and after
       expect_true(b$js(paste0(
         "(function() { var w = document.querySelector('.lt-wrap[data-chf-freeze]');",
         "  var g = w.querySelector('thead tr:last-child th.lt-row-group');",
-        "  return w.classList.contains('chf-frozen-group') &&",
+        "  return g.classList.contains('chf-frz-g') &&",
         "    Math.abs(g.getBoundingClientRect().left - w.getBoundingClientRect().left) < 1; })()"
       )), info = "the group column stays at the left edge")
     }
     expect_equal(unlist(e1$head), unlist(e0$head), tolerance = 0, info = paste("k =", k, cs$group))
     expect_true(all(abs(unlist(e1$body) - unlist(e0$body)) < 1), info = paste("k =", k, cs$group))
     if (k > 1) expect_true(all(abs(unlist(e1$gaps)) < 1), info = paste(unlist(e1$gaps), collapse = " "))
+    if (cs$group == "summary") {
+      # The grand summary row's first k cells sit under their frozen header cells.
+      expect_true(b$js(sprintf(paste0(
+        "(function() { var k = %d, w = document.querySelector('.lt-wrap[data-chf-freeze]');",
+        "  var t = w.querySelector('.lt-table'), hr = t.tHead.rows, h = hr[hr.length - 1].cells;",
+        "  var s = t.tFoot.querySelector('tr.lt-summary'); if (!s) return false;",
+        "  for (var j = 0; j < k; j++) if (Math.abs(s.cells[j].getBoundingClientRect().left -",
+        "    h[j].getBoundingClientRect().left) >= 1) return false;",
+        "  return true; })()"
+      ), k)), info = "the summary row under its frozen columns")
+    }
 
     # Page 2: lt draws a new body, which takes the rules as the first did.
     b$js("document.querySelector('.lti-pager button[aria-label=Next]').click()")
@@ -402,6 +411,40 @@ test_that("without chef's script the table freezes nothing, and no column covers
   # Every column scrolled, the first three with the rest, still side by side.
   expect_true(all(unlist(e1$body) - unlist(e0$body) < -100), info = paste(unlist(e1$body), collapse = " "))
   expect_true(all(abs(unlist(e1$gaps)) < 1), info = paste(unlist(e1$gaps), collapse = " "))
+})
+
+# A frozen cell hides what scrolls under it with its own background, which must be what lies
+# behind it, not a fixed white: under gitbook's night theme a white frozen column carried light
+# text, about 1.8:1. Measured on the web book, the table's home, with the theme switched after the
+# table is drawn.
+test_that("in the web book's night theme the frozen cells take the page's colour, and follow the switch", {
+  skip_without_chromote()
+  html <- render_web_book(read_pscis()[1:40, ], c(
+    "```{r crossings, echo = FALSE}",
+    "chef::chf_lt(readRDS('tab.rds'), caption_text = 'PSCIS stream crossing assessments.')",
+    "```"
+  ))
+  b <- local_browser(html)
+  expect_true(b$wait(settled_js(3)))
+  # The colour each frozen body cell carries against what lies behind its row, read on a cell
+  # chef does not paint: equal in every row on the page.
+  same_js <- paste0(
+    "(function() { var w = document.querySelector('.lt-wrap[data-chf-freeze]');",
+    "  if (!w.classList.contains('chf-frozen')) return false;",
+    "  var rows = w.querySelector('.lt-table').tBodies[0].rows;",
+    "  var bg = function(e) { for (; e; e = e.parentElement) { var c = getComputedStyle(e).backgroundColor;",
+    "    if (!/rgba\\(.*, 0\\)$/.test(c) && c !== 'transparent') return c; } return 'rgb(255, 255, 255)'; };",
+    "  for (var i = 0; i < rows.length; i++) { var c = rows[i].cells;",
+    "    if (getComputedStyle(c[0]).backgroundColor !== bg(c[5])) return false; }",
+    "  return true; })()"
+  )
+  expect_true(b$wait(same_js), info = "day theme")
+  # gitbook's night theme is the class color-theme-2 on .book.
+  b$js("document.querySelector('.book').classList.add('font-family-1', 'color-theme-2')")
+  dark <- "getComputedStyle(document.querySelector('.book .book-body')).backgroundColor"
+  expect_false(identical(b$js(dark), "rgb(255, 255, 255)"))
+  expect_true(b$wait(same_js), info = "night theme")
+  expect_identical(b$thrown(), character())
 })
 
 test_that("in a comma-OutDec knit every slider builds and filters", {
