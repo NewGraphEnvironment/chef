@@ -61,7 +61,9 @@ freeze_js <- function(k) {
 }
 
 freeze_css <- function(k) {
-  # One rule per frozen column: header cells (every header row) and body cells alike.
+  # One rule per frozen column: the header cells and body cells in that position. `:nth-child()`
+  # counts a row's cells, not its columns, so in a spanner row it picks the wrong cells (the
+  # k2_spanner case measures the column-label row only).
   # `!important` on position: lt-interactive.css sets `th:has(.lti-resizer) { position: relative }`
   # for the resize handle, later in the page and as specific as this rule; a sticky cell still
   # anchors the handle, which is absolutely positioned.

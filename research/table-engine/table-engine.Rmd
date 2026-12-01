@@ -57,7 +57,7 @@ cat("<style>.lt-table { font-size: ", font_px, "px; width: 100%; }</style>\n", s
 ```{css chef-pad, eval = isTRUE(params$chef_pad), echo = FALSE}
 /* chef's print spacing: its cell and caption padding (inst/chf_kable's stylesheet, #51) in place of
    the engine's own, and no side borders on header cells (lt.css gives each a 4 px transparent
-   border on either side, 8 px a column; kableExtra has none). Both widen the table (chef#75). */
+   border on every side but the table's outer edges, 8 px between columns; kableExtra has none). Both widen the table (chef#75). */
 th, td { padding: 1px !important; }
 caption { padding-top: 0 !important; padding-bottom: 0 !important; }
 thead th { border-left: 0 !important; border-right: 0 !important; }

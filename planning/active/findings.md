@@ -55,7 +55,11 @@ Scratch harness only (session scratchpad, not committed); Phase 2 re-measures in
 
 ## The header borders, bisected with chef's padding in place (2026-12-01)
 
-On `out/web/lt_static_f9_rowavoid_pad1_paged.html` (1 px cell padding already overriding lt's 5 px),
+On `out/web/lt_static_f9_rowavoid_pad1_paged.html` as rendered by the first `pad=1` runs
+(2026-12-01 02:12-02:30Z), when `pad=1` set only chef's cell and caption padding (1 px cell padding
+already overriding lt's 5 px). The harness has since overwritten that page with `pad=1`'s header-border
+rule too (commit eb75887), so to reproduce, re-render without the `thead th` line of the Rmd's
+`chef-pad` chunk,
 with lt's stylesheet replaced by a flattened copy of chosen rules (scratchpad `hang5.R`,
 `chrome_print(timeout = 45)`). Numbers refer to the flattened rules:
 - rule 1: the wrapper's overflow
