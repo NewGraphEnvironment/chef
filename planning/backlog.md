@@ -6,6 +6,8 @@
 
 **Verified:** 2026-11-24 against 9 open issues · **Produced by:** a read of the three open issues the file did not place (#64, #66, #68) and their comments, and #38's again · `research_check.sh`: `research/table-engine.md` flagged at 11,830 words · open issues and pull requests searched in the pagedown fork (one open draft, #34's)
 
+**Verified:** 2026-12-01 against 8 open issues · **Produced by:** a read of the two open issues the file did not place (#76, #78) and their bodies · `research_check.sh`: no file flagged · #76's premise is #75's measurements (`research/table-engine.md`, "lt as the engine")
+
 How to use this file: `/backlog-sweep` writes it. Take the first move in **Moves** that is not
 ticked and not **waiting**; `/planning-init <umbrella>` plans it, one phase per batch, one PR.
 When the plan finds that a batch, or one of its members, is more than one PR's work, it carries the first piece and files each other piece as its own issue, naming the move it was split from, and leaves it out of this file: the next `/backlog-sweep` reads an issue the file does not name as unplaced, and folds it into a move other than the one it was split from.
@@ -25,10 +27,11 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 1 | #53 | 1: published docs (2 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/61 | B | — | opus |
 | - [x] 2 | #54 | 2: column widths (2 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/59 | A | — | opus |
 | - [x] 3 | #55 | 3: fit from the browser's layout (4 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/67 | A | 2, 5 | fable then opus |
-| - [ ] 4 | #56 | 4: forwarders once public (2 issues) | **waiting** on chef going public (#68), so fpr and staticimports users can install it | C | — | sonnet |
+| - [ ] 4 | #56 | 4: forwarders once public (2 issues) | **waiting** on chef going public (#68), so fpr and staticimports users can install it | C | 8 | sonnet |
 | - [x] 5 | #63 | 5, 6: captions on any page, test data licence line (3 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/65 | A | 2 | sonnet |
 | - [x] 6 | #70 | 7: how paged.js lays a table out across a page (2 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/72 | A | — | fable then opus |
 | - [x] 7 | #71 | 8: consolidate the table-engine research (1 issue) | done: https://github.com/NewGraphEnvironment/chef/pull/73 | A | 6 | sonnet |
+| - [ ] 8 | #79 | 9: chf_dt() on lt (1 issue) | open: start here | A | — | opus |
 
 No tracks.
 
@@ -44,6 +47,7 @@ No tracks.
 | 6 | #63 | Test data licence line: #58 | 1 | none: decided 2026-11-21, keep the table with no NOTICE | one sentence, carried by move 5's PR |
 | 7 | #70 | How paged.js lays a table out across a page: #66, #38 | 2 | #66: which bound a row is measured against; #38: chef's or pagedown's (a plain `knitr::kable()` table decides) | one print probe through chef's handler that reads each row's page back, and one set of print tests |
 | 8 | #71 | Consolidate the table-engine research: #64 | 1 | split into topic files or one file rewritten; the paths that cite it | revised once, after move 6 changes what it says about the handler |
+| 9 | #79 | chf_dt() on lt: #76 | 1 | keep the name `chf_dt()` or rename with a forwarder; what `...` (passed to `DT::datatable()` today) becomes; how chef's frozen-column script and stylesheet reach a Shiny app | — | DT is maintenance-only; before forwarders and outside users depend on `...` reaching DT |
 
 ### 1. Published docs
 
@@ -109,13 +113,22 @@ No tracks.
 
 #64: `research/table-engine.md` has grown run by run to 11,830 words and the research check flags it. Rewrite it into the current statement of each finding, keeping the evidence pointers and dropping the run narration the archives hold. Waits on move 6, which edits the same file. Gate: split into topic files, each revised in place, or one file rewritten; a split changes the paths `CLAUDE.md`, `?chf_kable`, the tests and the archives cite.
 
+### 9. chf_dt() on lt
+
+- [ ] Carried by move 8, #79
+
+**Touches:** `R/chf_dt.R`, `tests/testthat/test-chf_dt.R`, `DESCRIPTION`, `vignettes/chef.Rmd`, `research/table-functions.md`, a new `inst/chf_dt/chf_dt.js`
+
+#76: move `chf_dt()` from DT to lt (`auto_format = FALSE`, xfun >= 0.63, the caption written beside the table, frozen columns by sticky CSS and offsets set from measured widths). First measure the three gaps #75 left: a filter on a text column, the CSV download in Shiny, and column alignment. Gate: the name, what `...` becomes, and how the frozen-column assets reach Shiny.
+
 ## Singles
 
-- #46: in flight, PR #52 into `scaffold`; close by hand after it merges (closing keywords do nothing on `scaffold`).
-- #68: going public (a release, the README, the registry row, the private-reference sweep): in flight in another session, its first PR merged; move 4 waits on it.
+- #68: going public: v0.1.0 is released (PR #74); the repository's visibility flip remains. Move 4 waits on it.
 - #12: the List of Tables lists no `chf_kable()` table. A feature of its own (chef writes the list, or a Lua filter); no other issue shares its cost.
+- #78: the research harness's `check_outputs.R` drops committed rows whose inputs are missing; a one-script fix with no shared cost (model: sonnet).
 - #36: send three upstream reports drafted in our quarto-cli and orange-book forks. Each post needs the owner's word, and each waits on a re-run of its reprex on the latest Quarto pre-release.
 
 ## Closed and transferred
 
+- #46: closed, merged in PR #52.
 - #45: closed 2026-11-21, superseded by #46 (merged in PR #52: chef sets the table's line height, so a report's body line height no longer reaches it) and #48 (the browser measures the line height the document sets). Move 3 carries the rest of its batch.
