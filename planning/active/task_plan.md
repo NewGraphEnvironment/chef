@@ -34,12 +34,12 @@ Approved by the owner at the plan gate, 2026-11-30.
 - **No version bump.** `research/` and `planning/` are in `.Rbuildignore`, so the PR changes nothing in the package (`Bump:` none).
 
 ## Phase 0: Set up
-- [ ] Install lt and xfun from yihui's r-universe; record the versions of lt, xfun, pagedown and Chrome
-- [ ] Smoke test: one small lt table renders in an `rmarkdown::render()` web page and in a `pagedown::html_paged` page, both the dynamic and the baked form
+- [x] Install lt and xfun from yihui's r-universe; record the versions of lt, xfun, pagedown and Chrome
+- [x] Smoke test: one small lt table renders in an `rmarkdown::render()` web page and in a `pagedown::html_paged` page, both the dynamic and the baked form
 
 ## Phase 1: Record DT's status
-- [ ] `research/table-engine.md`: note in "The answer" that the web and Shiny engine (DT) is maintenance-only (2026-11-30), linking the lt section below
-- [ ] `research/table-functions.md`: change "The pin goes when DT writes the bounds itself" to say DT is maintenance-only and the upstream fix may never land; the pin stays
+- [x] `research/table-engine.md`: note in "The answer" that the web and Shiny engine (DT) is maintenance-only (2026-11-30), linking the lt section below
+- [x] `research/table-functions.md`: change "The pin goes when DT writes the bounds itself" to say DT is maintenance-only and the upstream fix may never land; the pin stays
 
 ## Phase 2: Print test (decides the scope)
 - [ ] Add engines `lt` (dynamic) and `lt_static` (baked through `lt.lt_static`) to `run_engines.R`'s `engines_all` and to `table-engine.Rmd`'s `switch()`: same data, same 12 px type and full width (through `lt_css()`), caption through `lt_header(title = )` with the `(#tab:engine-table)` label, plain (non-interactive) table for print

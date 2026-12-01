@@ -11,6 +11,8 @@ Three things chef has to do around kableExtra, each measured:
 2. **Keep rows whole,** since a row pagedown splits loses cells, and then handle the row too tall for a page, and a table that starts low on a page ([table-pdf-page-breaks.md](table-pdf-page-breaks.md)).
 3. **Keep the header with the widest row no wider than the text block,** or the print hangs ([table-pdf-sizing.md](table-pdf-sizing.md)); estimating that in R and confirming it in the browser is in [table-browser-measure.md](table-browser-measure.md).
 
+**DT is maintenance-only** (its previous maintainer, replying on `rstudio/DT#1184`, 2026-11-30): it still works and is on CRAN, but fixes may not land. Whether lt, a newer package that draws static and interactive tables from one spec, could take the web book and Shiny, or print as well, is being evaluated in #75.
+
 **pagedown first, Typst second:** on Quarto 1.10.19 a book prints the 9-column table through Typst, with five things for chef to supply ([table-quarto-typst.md](table-quarto-typst.md)).
 
 ## What was rendered

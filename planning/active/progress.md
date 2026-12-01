@@ -6,3 +6,12 @@
 - Created branch `75-evaluate-lt-as-a-table-engine-print-firs` off origin/main
 - Scaffolded PWF baseline from issue #75 with approved phases
 - Next: start Phase 1
+
+## Phases 0 and 1, 2026-12-01
+
+- Installed lt 0.5.32 and xfun 0.63.2 from yihui's r-universe; smoke test in the scratchpad
+  (findings.md): both lt forms print, clipped by `.lt-wrap`'s overflow until it is made visible,
+  then every row on every page; the caption is not numbered.
+- Recorded DT's maintenance-only status in `research/table-engine.md` and `research/table-functions.md`.
+- Plan review spawned 2026-12-01T01:24:42Z (background).
+- Next: Phase 2, lt in the #1 harness.

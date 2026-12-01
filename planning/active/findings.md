@@ -31,6 +31,26 @@ If an lt table paginates cleanly in a pagedown PDF, chef could define a table on
 
 DT features chef carries that a switch may drop: the Excel button (CSV covers it) and readers dragging columns to reorder them.
 
+## Phase 0 smoke test (2026-12-01)
+
+Versions: lt 0.5.32 and xfun 0.63.2 from yihui's r-universe; knitr 1.52, rmarkdown 2.32,
+pagedown 0.25, bookdown 0.48, chromote 0.5.1 (#1 ran pagedown 0.24, bookdown 0.47).
+Scratch harness only (session scratchpad, not committed); Phase 2 re-measures in the #1 harness.
+
+- **Both forms reach the PDF.** A 40-row lt table, dynamic (inline `<script>` spec) and baked
+  (`options(lt.lt_static = list(fragment = TRUE))`), renders in `bookdown::html_document2` and
+  `pagedown::html_paged`, and `chrome_print()` prints both in about 3 s.
+- **As shipped, lt's wrapper clips the print like the `fpr_kable()` scroll box:** 17 of 40 rows,
+  page 1 only, both forms. `lt.css` line 1 is `.lt-wrap { overflow-x: auto; }`, and paged.js does
+  not split an element with overflow set (the gt failure in `research/table-engine.md`).
+- **With `.lt-wrap { overflow: visible }`, `thead { position: static }` and `width: 100%`**, a
+  200-row table printed every row on 12 pages, the header on 11, in 2.9-3.0 s, **both forms**.
+  So the dynamic form's table is in the DOM before paged.js parses it: lt's inline scripts build
+  it during page load.
+- **The caption is not numbered** in either form: `lt_header(title = "(#tab:tt) ...")` prints the
+  label literally ("(#tab:tt) A smoke table."), yet the prose reference printed "Table 1". The
+  caption also wraps narrow ("A / smoke table") while the table is not full width.
+
 ## Errors Encountered
 
 | Error | Resolution |
