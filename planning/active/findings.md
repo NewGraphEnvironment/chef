@@ -66,3 +66,14 @@ Print stays on kableExtra. lt prints the long table only under the same paged.js
 
 | Error | Resolution |
 |-------|------------|
+
+## Phase 1: the three gaps (2026-12-01, lt 0.5.32, Chrome 158)
+
+- `probe_lt_gaps.R` → `results_lt_gaps.csv`; `probe_lt_shiny.R` → `results_lt_shiny.csv`. All pass under `OutDec` `.` and `,`, nothing thrown.
+- Text filter: many-valued text column → funnel with an expression box ("Stratton" kept 2 of 2 expected, CSV 2 rows); ≤10 values → checklist (unticking "Barrier" kept 29 of 29, NA included).
+- `lt_align(names, "center")` centres every column-label `th` and every body `td`.
+- Pager: the first size is the start, and the menu keeps the given order (`10 5 25 50 ∞`). chf_lt() writes `c(page_length, the rest ascending)`. lt has no separate "starting size"; a possible upstream offer, cosmetic, not filed.
+- Shiny CSV: 12 rows unfiltered (not the page of 5), 1 row (id 197391) filtered.
+- `chf_caption()`'s default tip (click a sort arrow before scrolling) is DT-only: lt's last column is in view after scrolling with no click. Phase 4 files an issue for the default text.
+- lt's `auto_label` writes `stream_name` as `stream name`, in the header and the CSV. chf_lt() keeps lt's default; `auto_label = FALSE` passes through `...`.
+- Probe snags: column headers are labelled in the browser, so the probe finds cells by position; the CSV header carries the labels too.

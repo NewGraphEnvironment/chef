@@ -24,14 +24,14 @@ DT, the engine behind `chf_dt()`, is maintenance-only. #75 measured lt (yihui/lt
 
 ## Phase 1: Measure the three gaps #75 left
 
-- [ ] Before building: re-check that each member of batch 9 is still free (the backlog tooling's member check). On a non-zero exit or any line but `FREE`, build nothing of this batch: write the line under `## Open decisions` and stop.
-- [ ] `research/table-engine/probe_lt_gaps.R`, in the style of `probe_lt_web.R`, writing `results_lt_gaps.csv`. It measures:
+- [x] Before building: re-check that each member of batch 9 is still free (the backlog tooling's member check). On a non-zero exit or any line but `FREE`, build nothing of this batch: write the line under `## Open decisions` and stop.
+- [x] `research/table-engine/probe_lt_gaps.R`, in the style of `probe_lt_web.R`, writing `results_lt_gaps.csv`. It measures:
   - a filter on a text column under `filter = "auto"`: the checklist for few distinct values, the plain box otherwise; each filters, and the CSV holds the filtered rows
   - `lt_align("center")` reaching every body and header cell (computed `text-align`)
   - how lt sets the starting page size when the pager offers `c(5, 10, 25, 50, Inf)`
   - whether `chf_caption()`'s default tip ("click on one of the sort arrows ... before scrolling") still describes lt
-- [ ] The CSV download in Shiny: `probe_lt_shiny.R` gains the download after a filter, with the app served from a separate R process (chromote waits on a private event loop, so it cannot load a page R serves itself).
-- [ ] Record the results in `research/table-engine.md`, "The web engine after DT", replacing the "not measured" sentences. A gap that fails is a scope fork: put it to the owner, and carry on with the phases that do not depend on it. An lt defect gets an `upstream-draft` stub on our side, not a workaround.
+- [x] The CSV download in Shiny: `probe_lt_shiny.R` gains the download after a filter, with the app served from a separate R process (chromote waits on a private event loop, so it cannot load a page R serves itself).
+- [x] Record the results in `research/table-engine.md`, "The web engine after DT", replacing the "not measured" sentences. A gap that fails is a scope fork: put it to the owner, and carry on with the phases that do not depend on it. An lt defect gets an `upstream-draft` stub on our side, not a workaround.
 
 ## Phase 2: chf_lt(), tests first
 
