@@ -18,7 +18,7 @@ a tool package is a subject of cross-repo conversation, not a participant.
 `my_dt_table` and `my_tab_caption` (staticimports). Each moves here with a forwarder left
 in its old home that warns once and calls the new function.
 
-**The engine is kableExtra for print, DT for the web and Shiny** (#1,
+**The engine is kableExtra for print, DT for the web and Shiny** (DT is maintenance-only; lt measured as its successor in #75, same file) (#1,
 [`research/table-engine.md`](research/table-engine.md); the rest of the table research is indexed in [`research/README.md`](research/README.md)). kableExtra was the only engine that
 printed a long, wide table in the pagedown PDF with every row, readable cells and a numbered
 caption. gt stopped after one or two pages of rows, and flextable hung or lost its caption

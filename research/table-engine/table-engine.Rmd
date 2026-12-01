@@ -8,6 +8,7 @@ params:
   row_avoid: false
   fixed_layout: false
   wrap_anywhere: false
+  chef_pad: false
 lot: true
 toc: false
 ---
@@ -31,6 +32,36 @@ cap <- "PSCIS stream crossing assessments since 2019, rendered through the engin
 font_px <- params$font_px
 font_pt <- font_px * 0.75
 is_dt <- params$engine == "DT"
+# lt (yihui/lt, chef#75) runs three ways: as shipped (`lt`), with its wrapper's overflow made
+# visible (`lt_visible`), and baked to static HTML at knit time, also visible (`lt_static`).
+is_lt <- startsWith(params$engine, "lt")
+# A caption route on top (review G1): `lt_chunkcap` is `lt_visible` with no lt_header() and the
+# caption written beside the table, as the DT run does. (Baking with tidy = TRUE was tried and
+# dropped: pandoc reads its indented HTML as a code block and prints the markup as text.)
+# method = "browser": with "auto", lt bakes through Node whenever Node is on PATH.
+if (params$engine == "lt_static") options(lt.lt_static = list(fragment = TRUE, method = "browser"))
+is_chunkcap <- params$engine == "lt_chunkcap"
+```
+
+```{r lt-type, eval = is_lt, results = "asis"}
+# The type size and full width every engine under test gets.
+cat("<style>.lt-table { font-size: ", font_px, "px; width: 100%; }</style>\n", sep = "")
+```
+
+```{css lt-visible, eval = is_lt && params$engine != "lt", echo = FALSE}
+/* lt wraps its table in a div with overflow-x: auto, which paged.js will not split
+   (the gt failure); this overrides that one rule. */
+.lt-wrap { overflow: visible !important; }
+```
+
+```{css chef-pad, eval = isTRUE(params$chef_pad), echo = FALSE}
+/* chef's print spacing: its cell and caption padding (inst/chf_kable's stylesheet, #51) in place of
+   the engine's own, and no side borders on header cells (lt.css gives them 4 px transparent
+   left and right borders, none on the table's two outer edges, so 8 px between columns;
+   kableExtra has none). Both widen the table (chef#75). */
+th, td { padding: 1px !important; }
+caption { padding-top: 0 !important; padding-bottom: 0 !important; }
+thead th { border-left: 0 !important; border-right: 0 !important; }
 ```
 
 ```{css row-avoid, eval = isTRUE(params$row_avoid), echo = FALSE}
@@ -56,6 +87,10 @@ Table \@ref(tab:engine-table) lists `r nrow(tab)` crossing assessments, rendered
 **`r params$engine`**. The prose before and after it checks that the cross-reference
 resolves to a number.
 
+```{r engine-table-lt-caption, eval = is_chunkcap, results = "asis"}
+cat("<table>", paste0("<caption>(#tab:engine-table)", cap, "</caption>"), "</table>", sep = "\n")
+```
+
 ```{r engine-table, eval = !is_dt}
 switch(params$engine,
   kableExtra = knitr::kable(tab, format = "html", caption = cap, booktabs = TRUE) |>
@@ -80,6 +115,13 @@ switch(params$engine,
     flextable::set_caption(caption = cap) |>
     flextable::fontsize(size = font_pt, part = "all") |>
     flextable::set_table_properties(layout = "autofit", width = 1),
+  lt_chunkcap = lt::lt(tab, auto_format = FALSE),
+  lt = ,
+  lt_visible = ,
+  # The label inside the title, as a kable caption carries it; a plain table, not interactive.
+  # auto_format = FALSE: lt's default writes 197380 as "197 380" (a no-break space), which
+  # check_outputs.R cannot read as a crossing id.
+  lt_static = lt::lt(tab, auto_format = FALSE) |> lt::lt_header(title = paste0("(#tab:engine-table) ", cap)),
   stop("unknown engine: ", params$engine)
 )
 ```
