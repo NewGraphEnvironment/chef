@@ -217,13 +217,15 @@ Enumeration: every rule chef writes that colours or rules a cell, and what it mu
 
 | rule | where | specificity | must win over | must lose to |
 |---|---|---|---|---|
-| bold labels `thead tr:last-child th` | lt_css (scoped) | (0,1,2)+scope | lt `th { font-weight: normal }` (0,1,1) | nothing |
+| bold labels `thead tr:last-child th` | lt_css (scoped) | (0,1,3), (0,2,3) with the scope | lt `th { font-weight: normal }` (0,1,1) | nothing |
 | cell rules `&.chf-frozen tbody tr td` (+ `:first-child`) | lt_css, waits for the script | (0,2,3) | lt `.lt-table tbody :not(:last-child) :is(td, th)` (0,2,2) | a page border rule of higher specificity (accepted) |
 | base row colour `tbody > tr`, `tfoot > tr` | chf_lt.css `:where()` | 0 | nothing | any page or lt row colour |
 | odd-row shade, hover | chf_lt.css `:where()`, after the base rule | 0 | the base row rule (order) | any page or lt row colour |
 | header row `thead > tr` inherit | chf_lt.css `:where()` | 0 | — | — |
-| header `thead` background `var(--chf-bg)` | chf_lt.css | (0,3,2) | lt `.lt-table thead { background: Canvas }` (0,1,1) | a page `thead` rule above (0,3,2) (accepted) |
+| header `thead` background `var(--chf-bg-head)`, measured from the table up | chf_lt.css | (0,3,2) | lt `.lt-table thead { background: Canvas }` (0,1,1) | a page `thead` rule above (0,3,2) (accepted) |
 | frozen cell inherit | chf_lt.css `:where()` | 0 | — | a cell colour by class, element or inline style |
 | sticky, `left`, z-index | lt_css, waits for the script | ≥ (0,2,0) | lt `position: relative` on resize handles (`!important`) | — |
 
-Every colour rule waits for `chf-frozen`, so a page without chef's script keeps lt's look; `--chf-bg` is measured from the body (`--chf-bg-foot` from the footer).
+Every colour rule waits for `chf-frozen`, so a page without chef's script keeps lt's look; `--chf-bg` is measured from the body, `--chf-bg-foot` from the footer, `--chf-bg-head` from the table (round 3 of the look change found the header taking the body's colour).
+
+Look change review: round 1 four findings (k = 0 froze a group; shades white without the script; lt's border won; tests compared chef with chef), round 2 two (shades outranked page row colours; two tests still chef against chef), round 3 two (header took the body's colour; a regex test could not match). Each fixed, each new test shown to fail on the commit before it. Round 3 checked the enumeration above and found it complete, and true with two corrections, now applied; the loop ended on that enumeration.

@@ -134,7 +134,8 @@ test_that("the table looks as chf_dt()'s did: bold labels, ruled cells, shaded r
   css <- readLines(system.file("chf_lt", "chf_lt.css", package = "chef"))
   expect_true(any(grepl(":where(.lt-wrap.chf-frozen > table > tbody > tr:nth-child(odd))", css, fixed = TRUE)))
   expect_true(any(grepl(":where(.lt-wrap.chf-frozen > table > tbody > tr:hover)", css, fixed = TRUE)))
-  expect_false(any(grepl("nth-child(odd)|:hover", r)))
+  expect_false(any(grepl("nth-child(odd)", r, fixed = TRUE)))
+  expect_false(any(grepl(":hover", r, fixed = TRUE)))
 })
 
 test_that("arguments in ... reach lt::lt(), and auto_format can be turned back on", {
@@ -576,6 +577,9 @@ test_that("a page's stripes and cell colours show in the frozen columns, and a d
   expect_true(b$wait(same_bg_js()), info = "a colour on the body")
   expect_identical(b$js("getComputedStyle(document.querySelector('.lt-wrap[data-chf-freeze] tbody').rows[1].cells[0]).backgroundColor"),
                    "rgb(230, 240, 255)")
+  # Nor is the header: it shows the page's white too.
+  expect_identical(b$js("getComputedStyle(document.querySelector('.lt-wrap[data-chf-freeze] .lt-table thead')).backgroundColor"),
+                   "rgb(255, 255, 255)")
   # The footer is not the body: its rows show the page's white.
   expect_identical(b$js(paste0(
     "(function() { var f = document.querySelector('.lt-wrap[data-chf-freeze] .lt-table').tFoot.rows;",

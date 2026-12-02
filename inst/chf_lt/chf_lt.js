@@ -140,13 +140,16 @@
       return true;
     }
 
-    // From the table's first body up, and for the footer's rows from the footer up: a colour on
-    // the body, the footer or the table counts, as it shows behind the rows of a table chef does
-    // not freeze.
+    // From the table's first body up, for the footer's rows from the footer up, and for the header
+    // from the table up: a colour on the body, the footer or the table counts where it shows behind
+    // those rows in a table chef does not freeze.
     function updateBg() {
       if (gone()) return;
       set("--chf-bg", behind(tbl.tBodies[0] || tbl));
       set("--chf-bg-foot", behind(tbl.tFoot || tbl));
+      // The header from the table up: chef paints the header itself, and a colour on the body
+      // alone is not behind it.
+      set("--chf-bg-head", behind(tbl));
     }
 
     function markAll() {

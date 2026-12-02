@@ -39,8 +39,9 @@
 
 /* lt paints its header `Canvas`, the browser's page colour, which a host that forces a dark or a
  * light theme turns into a black or a white bar across a page of the other colour. chef's header
- * takes the colour behind the table instead, as its rows do. Specific enough to win over lt's own
+ * takes the colour behind the table instead (--chf-bg-head, measured from the table up, so a
+ * colour on the body alone does not reach it). Specific enough to win over lt's own
  * `.lt-table thead` rule. */
 .lt-wrap.chf-frozen > table.lt-table > thead {
-  background-color: var(--chf-bg, Canvas);
+  background-color: var(--chf-bg-head, var(--chf-bg, Canvas));
 }
