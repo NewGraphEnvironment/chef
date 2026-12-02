@@ -50,9 +50,12 @@ than a page among them, is in the same file, "Quarto with Typst".
 (`knitr::knit_meta_add()` in `chf_kable()`), never a Shiny app or a page with only `chf_lt()` or
 `chf_caption()`. A rule that must hold there is written inline on the tag, as the caption rules
 are (`caption-side: top`, `width: 100%`; #63), or for `chf_lt()` as an `lt_css()` rule, which lt
-scopes to the table and `lt::render_lt()` carries to Shiny. `chf_lt()`'s frozen-column script,
-`inst/chf_lt/chf_lt.js`, is separate: it rides on the knit output's `knit_meta` and reaches Shiny
-only through `chf_lt_output()`.
+scopes to the table and `lt::render_lt()` carries to Shiny. `chf_lt()`'s own script and stylesheet,
+`inst/chf_lt/chf_lt.js` and `chf_lt.css`, are separate: every `chf_lt()` table carries them, frozen
+columns or none, on the knit output's `knit_meta`, and they reach Shiny only through
+`chf_lt_output()`. The script decides in the browser what depends on the page as drawn (which cells
+freeze, their offsets, the colour behind the table), and the colour rules sit in `chf_lt.css` at no
+specificity, outside lt's `@scope`, so a page's own colours win; why, in `research/table-functions.md`.
 
 **pkgdown:** the site deploys from pushes to `main` (`.github/workflows/pkgdown.yaml`, a
 caller of flows); until #68 merged into `scaffold` it also deployed from `scaffold`, so
