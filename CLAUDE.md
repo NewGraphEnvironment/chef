@@ -494,7 +494,7 @@ ask it the same way, commit, and continue on the phases that do not depend on it
 (`planning.md`, "When Something Keeps Failing": escalating is not stopping).
 
 In plan mode, ask the "this changes what I build" forks together before `ExitPlanMode`.
-**Ask only a real fork** (stored data, a post outside our repos, a machine change, a merge, scope
+**Ask only a real fork** (stored data, a post outside our repos, a machine change bar the first-party install `newgraph.md` allows, a merge, scope
 and priority); do anything else and report it. A question opens with what is happening (what
 started, where, what it does first) and a link to catch up from, then the options.
 
@@ -1055,7 +1055,7 @@ Read a raw-accept `gh::gh()` result with `rawToChar(unclass(x))`, and stop on no
 - `requireNamespace("pkg")` succeeds whenever **any** version is installed.
 
 ### `lintr` also resolves against the installed package, not the source tree
-For a `no visible binding` lint on a constant added on this branch, check `exists(name, asNamespace(pkg))`, then lint against a scratch install, not over the shared library.
+For a `no visible binding` lint on a constant added on this branch, check `exists(name, asNamespace(pkg))`.
 
 ### Regenerated binaries churn git even when nothing changed
 - Formats that embed a creation timestamp or other run-varying metadata produce a different file on every rebuild.
@@ -1115,7 +1115,7 @@ Write native types from R and cast once in SQL.
 - arrow's dplyr backend errors on grouped `slice_max`/`slice_min` (`arrow_not_supported("Slicing grouped data")`).
 
 ### as.POSIXct on a Date pins UTC midnight; on a character it uses the machine zone
-Construct instants explicitly: a `Date` becomes UTC midnight whatever `tz =` says, and a character with no zone is read in the machine's zone, so pass `tz =` at parse time.
+Construct instants explicitly, passing `tz =` at parse time.
 
 ### as.POSIXct on character infers ONE format for the whole vector
 - `as.POSIXct(x)` on a character vector picks one format, the first that parses **every** element, and `strptime` **ignores trailing characters**.
@@ -1241,13 +1241,13 @@ Install a pure-R package with `R CMD INSTALL <checkout>` when `pak::pak()` repor
 The string round trip is the bug.
 
 ### `expect_false(identical(x, y))` cannot fail when the two are different types
-`identical()` is type-strict, so it is already `FALSE` for any pair that differs in storage mode, and an assertion the defect would make *true* cannot fire.
+`identical()` is type-strict, so it is already `FALSE` for any pair that differs in storage mode.
 
 ### `unlist()` prefixes a `split()` group's name, so reassembling by name silently yields all-NA
 Putting per-group results back in input order by naming them looks right and returns nothing:
 
 ### `tolerance` in testthat is RELATIVE, so it pins a published figure far more loosely than it looks
-`expect_equal(x, 12.529, tolerance = 2e-2)` accepts anything within **two percent**, so a figure published to three decimals survives drifting to `12.629`.
+`expect_equal(x, 12.529, tolerance = 2e-2)` accepts anything within **two percent**.
 
 ### `cli` reads `{.name}` as a STYLE, not a variable, and a fold can swallow an interpolation
 Three ways a `cli` message misleads: two lose a value, one runs code.
@@ -1298,7 +1298,7 @@ Run a copy of the script for anything long-running, or leave the file alone unti
 Sum a range directly (per-range `sum()` or grouped sums), not as `cumsum[hi] - cumsum[lo]`, when ranges are small against the running total.
 
 ### A `pkg::` call in a test passes `devtools::test()` and fails `R CMD check` if `pkg` is undeclared
-List every package a test reaches with `::` in `DESCRIPTION`, and run `tools:::.check_packages_used_in_tests` on the source tree before pushing.
+List every package a test reaches with `::` in `DESCRIPTION`.
 
 ### Inside a dplyr verb, a column named like a local variable wins
 Inject a local value into a data-masked verb with `!!x` or `.env$x`, never a bare `x`.
@@ -1334,7 +1334,7 @@ Guard an empty input before naming or indexing a `clusterApply()` or `clusterApp
 Strip the name before you label it: `c(axis = unname(v[1]))` or `c(axis = v[[1]])`.
 
 ### `trace(exit =)` also fires when the function raises, and `returnValue()` then has no value
-Give `returnValue()` a default and check its length: `trace(f, exit = quote(rec(returnValue(NULL))))`, then treat anything not length 1 as "no value".
+Give `returnValue()` a default and check its length.
 
 ### `Rscript -e` supplies `--args` itself, so adding your own shifts every argument by one
 Write `Rscript -e 'expr' a b`, not `Rscript -e 'expr' --args a b`.
@@ -1367,7 +1367,7 @@ Keep only the observed series (`DATASET == "<obs_ts_dataset>"`, four-digit `PERI
 Assert a `function(...)` mock's argument names against the real callee's `formals()`.
 
 ### `expect_message(regexp = "...$")` never matches, because `message()` appends `"\n"`
-The condition message carries the trailing newline, so an end anchor fails and the test reports "did not throw a message" though it printed.
+Do not end-anchor the regexp: the condition message carries the trailing newline.
 
 ### `load_all()` refuses an installed dependency below the `Imports:` floor, so measure old-against-new from a frozen worktree
 Run the old-dependency side of a before/after comparison from a `git worktree` of the pre-bump commit.
@@ -1406,7 +1406,7 @@ Resolve NA before an `ifelse()` whose result must keep a type (`!is.na(x) & x`),
 Paste a per-element suffix on instead (`paste0(sub("]$", "", x), suffix)`): a `replacement` longer than one uses its first element, with only a warning.
 
 ### `officer::body_replace_all_text()` misses a phrase that spans Word runs
-Replace whole paragraphs, not phrases inside them: officer matches within one text run, and Word splits a paragraph into runs wherever formatting changes.
+Replace whole paragraphs, not phrases inside them.
 
 ### Fill an xlsx template through its sheet XML, not openxlsx's `saveWorkbook()`
 Write the input cells into the sheet XML with xml2 and re-zip, so only the parts you edit change.
@@ -1510,7 +1510,7 @@ Wait on the PIDs you started (`wait "$pid"`), because a bare `wait` also blocks 
 Inside the branch, `$?` is the status of the `!` compound — which is **0 by construction**, because the negation succeeded.
 
 ### A `pgrep -f` waiter matches a waiter's command line, so it never exits
-Wait on a PID with `while ps -p "$PID" >/dev/null 2>&1; do sleep 30; done`, never `pgrep -f "job"`, whose pattern matches the waiting loop itself.
+Wait on a PID with `while ps -p "$PID" >/dev/null 2>&1; do sleep 30; done`, never `pgrep -f "job"`.
 
 ### `timeout` is GNU coreutils — a portable deadline
 An assertion around something that might hang can only pass or hang, never fail (`code-check.md`, "Restore the bug and prove the guard fires").
@@ -1552,7 +1552,7 @@ Two traps from seeding one repo out of another's history (2026-09-02), both sile
 A tool upgrade across the fleet can remove a capability without reporting failure.
 
 ### An Excel save driven by AppleScript can report success while the file keeps the old version
-Read the saved file back from disk (readxl or openpyxl) before every commit, never the save's return, and keep to one editor.
+Read the saved file back from disk (readxl or openpyxl) before every commit, never the save's return.
 
 ### An amd64-only image needs `--platform`, and it works on your machine because it is cached
 Pass `--platform` to `docker run` for an amd64-only image.
@@ -1597,10 +1597,10 @@ Count instead: `while :; do left=0; for i in $ids; do done_yet "$i" || left=$((l
 Write `cd "$D" || exit 1` (or `cd "$D" && …`), never `cd "$D"; …`.
 
 ### macOS `/bin/bash` 3.2 quote-matches a heredoc inside `$( )`, so an apostrophe in the body is a syntax error
-Pass multi-line text through a file (`--body-file`, `-F`), never a heredoc inside `$( )`; open each `case` pattern there with `(`.
+Pass multi-line text through a file (`--body-file`, `-F`), never a heredoc inside `$( )`.
 
 ### A skill's bash blocks run as separate calls, and its `$` + digits are replaced by its arguments
-Open every block after the first with guards: re-set its variables, confirm the tree, and refuse edits or commits the last block did not check.
+Open every block after the first with guards.
 
 ### An apostrophe in a `${VAR:?message}` inside double quotes is an unterminated quote
 Keep apostrophes out of the message of a `"${VAR:?…}"` guard.
@@ -1612,7 +1612,7 @@ Keep apostrophes out of comments inside an `awk '…'`, `sed '…'` or `python3 
 After a rejected push, read the remote ref first: `git fetch -q origin && git merge-base --is-ancestor HEAD origin/<branch>`.
 
 ### Over Tailscale SSH to a Mac, `ssh` exits 0 whatever the remote command returned
-Never branch on the exit status of `ssh <mac-host> cmd` over Tailscale SSH: test what the command prints, or run the loop remotely and gate on its output.
+Test what `ssh <mac-host> cmd` prints over Tailscale SSH, never its exit status.
 
 ### awk `==` compares version strings as numbers, so `1.1` matches `1.10`
 Compare a field to a version as strings, `($i "") == (v "")`.
@@ -1627,7 +1627,7 @@ Clean up temp files and worktrees in one EXIT handler that reads globals.
 Remove only your own registration: `git worktree remove --force "$wt"`, and on failure delete only its admin dir.
 
 ### `git push --porcelain` ends with `Done` on a rejection, so `tail -1` names no reason
-Take the reason from the `!` row's third tab field, else the last non-`Done` line: `awk -F'\t' '$1 == "!" { print $3; exit }'`.
+Take the reason from the `!` row's third tab field, else the last non-`Done` line.
 
 ### In a Perl replacement, `$1` followed by a digit is a different group
 Write `${1}` whenever the text after a backreference starts with a digit.
@@ -1657,7 +1657,10 @@ Rename an untracked file with `mv` and a tracked one with `git mv` without `-k`,
 Capture the output first (`out=$(cmd 2>&1)`) and test the variable, or run the probe without `pipefail`.
 
 ### A list read page by page repeats an item when the list grows between pages
-Drop repeats (`awk '!seen[$1]++'`) before anything counts the list or refuses a repeat: GitHub's `?page=N` reads are offsets, so an item added between reads repeats the last of one page atop the next.
+Drop repeats (`awk '!seen[$1]++'`) before anything counts the list or refuses a repeat.
+
+### An `ssh` inside a remote command whose script arrives on stdin reads that script
+Pass `-n` to every `ssh` that runs before `bash -s` in a remote command, or the inner `ssh` takes the piped script.
 
 # Code Check — Spatial
 terra, sf, bcdata, GDAL/OGR CLIs.
@@ -1726,6 +1729,9 @@ A `.qgs` carries each layer's style **inside** its `<maplayer>` node — the sid
 
 ### A QGIS value map's empty choice is a fixed GUID value; its `<NULL>` label is editable
 When reading a value map's choices from a `.qml` or `.qgs`, drop QGIS's empty choice by its value, `{2839923C-8B7D-419E-B84B-CA2FE9B80EC7}`, not its editable `<NULL>` label.
+
+### An XML comment written into a `.qgs` must not contain `--`, which xml2 writes and every reader refuses
+Check comment text for `--` before `xml2::xml_comment()`: XML forbids it inside a comment, xml2 writes it without complaint, and QGIS then refuses the whole project with `Expected '>', but got '[a-zA-Z]'`, a message that names no comment.
 
 ### A GeoPackage is a SQLite database, and that leaks in three ways
 Writing to one directly (a `layer_styles` row, an attribute fix) is a plain `INSERT` and needs no GDAL.
@@ -3417,6 +3423,9 @@ Describe each weakness in one sentence about what the product does, with no advi
 
 ### State each claim by the code's definition
 Describe a set the code defines by that definition, never by its best-known member or a proxy, or the sentence and its guard cover the proxy, not the set.
+
+### State the version a claim holds from, and link code at its tag
+State the version a claim about software holds from ("since link 0.81.0") and the build a result came from, and link code at a release tag, not `main`.
 
 ### Check that each guard covers the set its sentence names
 Guard each claim over the whole set its sentence names, at the precision written, and re-read the guard whenever the sentence moves or is reworded.
