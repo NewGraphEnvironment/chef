@@ -33,10 +33,16 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="chef-development-version">chef (development version)<a class="anchor" aria-label="anchor" href="#chef-development-version"></a></h2>
+<ul><li>
+<code>chf_dt()</code> is replaced by <code><a href="../reference/chf_lt.html">chf_lt()</a></code>, which builds the interactive table with <a href="https://github.com/yihui/lt" class="external-link">lt</a> instead of DT, now maintenance-only. Filters, the CSV download, frozen columns, the numbered caption and DT’s look (bold labels, ruled cells, shaded rows) carry over; the Excel button and dragging columns into another order are gone. In Shiny, use the new <code><a href="../reference/chf_lt_output.html">chf_lt_output()</a></code> with <code><a href="https://rdrr.io/pkg/lt/man/lt_output.html" class="external-link">lt::render_lt()</a></code>. lt is installed from GitHub until lt 0.6 is on CRAN.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0" id="chef-010">chef 0.1.0<a class="anchor" aria-label="anchor" href="#chef-010"></a></h2>
 <ul><li>Initial release: define a table once and serve it to the paged PDF, the web book and Shiny, replacing <code>fpr::fpr_kable()</code> and staticimports’ <code>my_dt_table()</code> and <code>my_tab_caption()</code>.</li>
 </ul></div>
-  </main></div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">

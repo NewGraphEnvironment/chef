@@ -2,8 +2,8 @@
 
 Writes the caption bookdown numbers for a table it cannot caption
 itself, such as a
-[`chf_dt()`](https://www.newgraphenvironment.com/chef/reference/chf_dt.md)
-widget, which keeps its own caption where bookdown does not look. It
+[`chf_lt()`](https://www.newgraphenvironment.com/chef/reference/chf_lt.md)
+table, which lt draws in the browser, where bookdown does not look. It
 replaces `my_tab_caption()` from staticimports and takes its arguments,
 with the label added.
 
@@ -56,7 +56,7 @@ The label defaults to the current chunk's. Give `label` to name another
 chunk, such as the one that draws the table, so a cross-reference reads
 `\@ref(tab:` and that chunk's label. To keep the caption in the same
 chunk as the table, pass `caption_text` to
-[`chf_dt()`](https://www.newgraphenvironment.com/chef/reference/chf_dt.md)
+[`chf_lt()`](https://www.newgraphenvironment.com/chef/reference/chf_lt.md)
 instead, which in a bookdown knit calls `chf_caption()` itself.
 
 `caption_text` and `tip_text` are read as HTML, as in
@@ -84,7 +84,7 @@ Limits:
 
 ## See also
 
-[`chf_dt()`](https://www.newgraphenvironment.com/chef/reference/chf_dt.md),
+[`chf_lt()`](https://www.newgraphenvironment.com/chef/reference/chf_lt.md),
 which takes `caption_text` and writes this caption itself.
 
 ## Examples

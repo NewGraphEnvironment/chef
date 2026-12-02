@@ -1,5 +1,19 @@
 # Changelog
 
+## chef (development version)
+
+- `chf_dt()` is replaced by
+  [`chf_lt()`](https://www.newgraphenvironment.com/chef/reference/chf_lt.md),
+  which builds the interactive table with
+  [lt](https://github.com/yihui/lt) instead of DT, now maintenance-only.
+  Filters, the CSV download, frozen columns, the numbered caption and
+  DT’s look (bold labels, ruled cells, shaded rows) carry over; the
+  Excel button and dragging columns into another order are gone. In
+  Shiny, use the new
+  [`chf_lt_output()`](https://www.newgraphenvironment.com/chef/reference/chf_lt_output.md)
+  with [`lt::render_lt()`](https://rdrr.io/pkg/lt/man/lt_output.html).
+  lt is installed from GitHub until lt 0.6 is on CRAN.
+
 ## chef 0.1.0
 
 - Initial release: define a table once and serve it to the paged PDF,

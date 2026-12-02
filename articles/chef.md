@@ -6,7 +6,7 @@ the report is read. One
 call prints a numbered table in the paged PDF, keeping its rows whole
 across pages and its caption with it, and shows the same table in the
 web book.
-[`chf_dt()`](https://www.newgraphenvironment.com/chef/reference/chf_dt.md)
+[`chf_lt()`](https://www.newgraphenvironment.com/chef/reference/chf_lt.md)
 gives the web book and Shiny an interactive table, to filter, sort and
 export, from the same data. A report stops keeping a second copy of each
 table, and a switch rewritten before each build, for each output.
@@ -197,16 +197,17 @@ across pages.
 
 ## How do I give the web book an interactive table?
 
-[`chf_dt()`](https://www.newgraphenvironment.com/chef/reference/chf_dt.md)
-builds an interactive table with [DT](https://rstudio.github.io/DT/): a
-filter box above each column, Excel and CSV buttons that export the rows
-the filters leave, and the first three columns frozen while the rest
-scroll sideways. Given `caption_text` in a bookdown knit, it writes a
-caption bookdown numbers.
+[`chf_lt()`](https://www.newgraphenvironment.com/chef/reference/chf_lt.md)
+builds an interactive table with [lt](https://github.com/yihui/lt): a
+filter on each column, chosen from its data (a range slider for numbers
+and dates, a checklist for text with few values, an expression box for
+other text), a CSV download of the rows the filters leave, and the first
+three columns frozen while the rest scroll sideways. Given
+`caption_text` in a bookdown knit, it writes a caption bookdown numbers.
 
 ``` r
 
-chf_dt(crossings, caption_text = "PSCIS stream crossing assessments, to filter and export.")
+chf_lt(crossings, caption_text = "PSCIS stream crossing assessments, to filter and export.")
 ```
 
 For a caption with a tip on how to see every column, write it with
@@ -227,7 +228,7 @@ whichever table the output shows:
 if (chef::chf_output() == "paged") {
   chef::chf_kable(crossings, caption_text = "PSCIS stream crossing assessments.")
 } else {
-  chef::chf_dt(crossings, caption_text = "PSCIS stream crossing assessments.")
+  chef::chf_lt(crossings, caption_text = "PSCIS stream crossing assessments.")
 }
 ```
 ````
@@ -252,18 +253,20 @@ chf_font()
 #> [1] 11
 ```
 
-In a Shiny app, return the interactive table from
-[`DT::renderDT()`](https://rdrr.io/pkg/DT/man/dataTableOutput.html) with
-`server = FALSE`, so the export buttons take every row the filters leave
-and not only the page on screen:
+In a Shiny app, put
+[`chf_lt_output()`](https://www.newgraphenvironment.com/chef/reference/chf_lt_output.md)
+in the UI, which brings chef’s script for the frozen columns, and return
+the table from
+[`lt::render_lt()`](https://rdrr.io/pkg/lt/man/lt_output.html). The
+download takes every row the filters leave, not only the page on screen:
 
 ``` r
 
 library(shiny)
 
-ui <- fluidPage(DT::DTOutput("crossings"))
+ui <- fluidPage(chef::chf_lt_output("crossings"))
 server <- function(input, output) {
-  output$crossings <- DT::renderDT(chef::chf_dt(crossings), server = FALSE)
+  output$crossings <- lt::render_lt(chef::chf_lt(crossings))
 }
 shinyApp(ui, server)
 ```

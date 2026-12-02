@@ -67,7 +67,7 @@ output its table:
 if (chf_output() == "paged") {
   chf_kable(crossings, caption_text = "Stream crossings assessed in 2019.")
 } else {
-  chf_dt(crossings, caption_text = "Stream crossings assessed in 2019.")
+  chf_lt(crossings, caption_text = "Stream crossings assessed in 2019.")
 }
 ```
 
@@ -104,8 +104,10 @@ One table for the paged PDF and the web book.
 
 A table to filter, sort and export, in the web book and Shiny.
 
-- [`chf_dt()`](https://www.newgraphenvironment.com/chef/reference/chf_dt.md)
+- [`chf_lt()`](https://www.newgraphenvironment.com/chef/reference/chf_lt.md)
   : An interactive table for the web book and Shiny
+- [`chf_lt_output()`](https://www.newgraphenvironment.com/chef/reference/chf_lt_output.md)
+  : The place a Shiny app shows a chf_lt() table
 
 ## Captions
 

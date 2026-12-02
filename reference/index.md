@@ -11,8 +11,10 @@ One table for the paged PDF and the web book.
 
 A table to filter, sort and export, in the web book and Shiny.
 
-- [`chf_dt()`](https://www.newgraphenvironment.com/chef/reference/chf_dt.md)
+- [`chf_lt()`](https://www.newgraphenvironment.com/chef/reference/chf_lt.md)
   : An interactive table for the web book and Shiny
+- [`chf_lt_output()`](https://www.newgraphenvironment.com/chef/reference/chf_lt_output.md)
+  : The place a Shiny app shows a chf_lt() table
 
 ## Captions
 
