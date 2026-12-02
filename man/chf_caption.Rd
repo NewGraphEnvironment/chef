@@ -28,7 +28,7 @@ An HTML tag (class \code{shiny.tag}), which prints in a knit as the caption.
 }
 \description{
 Writes the caption bookdown numbers for a table it cannot caption itself, such as a
-\code{\link[=chf_dt]{chf_dt()}} widget, which keeps its own caption where bookdown does not look. It replaces
+\code{\link[=chf_lt]{chf_lt()}} table, which lt draws in the browser, where bookdown does not look. It replaces
 \code{my_tab_caption()} from staticimports and takes its arguments, with the label added.
 }
 \details{
@@ -41,7 +41,7 @@ that gives tables no width of their own included.
 The label defaults to the current chunk's. Give \code{label} to name another chunk, such as
 the one that draws the table, so a cross-reference reads \verb{\\@ref(tab:} and that chunk's
 label. To keep the caption in the same chunk as the table, pass \code{caption_text} to
-\code{\link[=chf_dt]{chf_dt()}} instead, which in a bookdown knit calls \code{chf_caption()} itself.
+\code{\link[=chf_lt]{chf_lt()}} instead, which in a bookdown knit calls \code{chf_caption()} itself.
 
 \code{caption_text} and \code{tip_text} are read as HTML, as in \code{my_tab_caption()}, so \verb{<i>} sets
 italics and a literal \code{<} or \code{&} is written \verb{&lt;} or \verb{&amp;}.
@@ -72,5 +72,5 @@ chf_caption("Stream crossings assessed in 2019.", label = "crossings")
 #   ```
 }
 \seealso{
-\code{\link[=chf_dt]{chf_dt()}}, which takes \code{caption_text} and writes this caption itself.
+\code{\link[=chf_lt]{chf_lt()}}, which takes \code{caption_text} and writes this caption itself.
 }

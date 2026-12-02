@@ -18,7 +18,7 @@ a tool package is a subject of cross-repo conversation, not a participant.
 `my_dt_table` and `my_tab_caption` (staticimports). Each moves here with a forwarder left
 in its old home that warns once and calls the new function.
 
-**The engine is kableExtra for print, DT for the web and Shiny** (DT is maintenance-only; lt measured as its successor in #75, same file) (#1,
+**The engine is kableExtra for print, lt for the web and Shiny** (`chf_lt()`, which replaced DT's `chf_dt()` in #79; DT is maintenance-only) (#1,
 [`research/table-engine.md`](research/table-engine.md); the rest of the table research is indexed in [`research/README.md`](research/README.md)). kableExtra was the only engine that
 printed a long, wide table in the pagedown PDF with every row, readable cells and a numbered
 caption. gt stopped after one or two pages of rows, and flextable hung or lost its caption
@@ -47,9 +47,12 @@ renderer, Quarto with Typst, comes after pagedown (#4); what chef must supply fo
 than a page among them, is in the same file, "Quarto with Typst".
 
 **chef's stylesheet and paged.js script reach a document only through `chf_kable()` in a knit**
-(`knitr::knit_meta_add()` in `chf_kable()`), never a Shiny app or a page with only `chf_dt()` or
+(`knitr::knit_meta_add()` in `chf_kable()`), never a Shiny app or a page with only `chf_lt()` or
 `chf_caption()`. A rule that must hold there is written inline on the tag, as the caption rules
-are (`caption-side: top`, `width: 100%`; #63).
+are (`caption-side: top`, `width: 100%`; #63), or for `chf_lt()` as an `lt_css()` rule, which lt
+scopes to the table and `lt::render_lt()` carries to Shiny. `chf_lt()`'s frozen-column script,
+`inst/chf_lt/chf_lt.js`, is separate: it rides on the knit output's `knit_meta` and reaches Shiny
+only through `chf_lt_output()`.
 
 **pkgdown:** the site deploys from pushes to `main` (`.github/workflows/pkgdown.yaml`, a
 caller of flows); until #68 merged into `scaffold` it also deployed from `scaffold`, so
@@ -59,8 +62,9 @@ https://www.newgraphenvironment.com/chef/. Pages from a private repo serves publ
 site is public and unlisted while the repo is private (#43); flows removes `CLAUDE.md` before
 the build and deploys with `clean: true`. The README installs from `main`. The site prints the Get started article's
 captions unnumbered: pkgdown renders articles through its own format, and `pkgdown: as_is:
-true`, which would number them, drops every htmlwidget's scripts, so `chf_dt()` draws nothing
-(#44); the installed vignette numbers them.
+true`, which would number them, drops every htmlwidget's scripts, so DT's `chf_dt()` drew nothing
+(#44); the installed vignette numbers them. `chf_lt()` is not an htmlwidget, so `as_is` may now
+work (#82).
 
 **Branches:** until v0.1.0, `scaffold` is the integration branch: cut each issue's branch from
 `origin/scaffold` and open its PR into `scaffold`; merges there cut no release (no version bump,

@@ -1,0 +1,22 @@
+# Code check, round 1 (#79): git diff 141a4ed...HEAD
+
+## Checklist read
+
+- code-check.md: every H3 under `## Mechanisms` read as prose (tables skipped): A guard that fails toward pass; A fixture that cannot reach the failure mode; A proxy is not the property; Verification that reads its own output; A guard's scope, escape hatches, and remedies; A fix lands in one of two callers that share a harness; Restore the bug and prove the guard fires; A shared working tree, and what generators leave in it; A wrapper's exit is not the work; Zero-length, empty, and unset are three different things; The probe is broken before the world is (the last three mechanisms, Written data outlives the fix, Serialization loses meaning silently and One fact derived twice, from the index line only). No `## Rules that stand alone` heading read in full.
+- code-check-r.md: 8 headings read: Shiny serves a dependency's whole `src`; chromote waits on a private event loop, and a throw inside a paged.js hook hangs `chrome_print()`; `pagedown::chrome_print()` in a test leaves Chrome's scratch directories in `$TMPDIR`; `$` on a list partial-matches, so a longer sibling key answers for a missing one; Under `R CMD check`, tests run from a temp dir against the INSTALLED package; A `pkg::` call in a test passes `devtools::test()` and fails `R CMD check` if `pkg` is undeclared; Tests that silently do not run; A `function(...)` mock hides arguments the real callee no longer accepts. The rest not read (index lines only).
+- code-check-shell.md: no heading read (no shell in the diff). code-check-spatial.md: no heading read (no spatial code).
+- index, diff and changed files read from file.
+
+Probes, each run in a detached worktree of HEAD that has since been removed:
+- `tools:::.check_packages_used(dir = ".")`: nothing undeclared (`stats::setNames` is exempt).
+- An rmarkdown page with `chf_lt(tab, cols_freeze_left = 2) |> lt::lt_group(~ grp)` (short group labels), opened in headless Chrome 500 px wide through the branch's `local_browser()` and scrolled 200 px: the misalignment in finding 1, measured.
+- `dplyr::summarise()` over two groups, then `chf_lt()`: the result is a `grouped_df`, and `unclass(chf_lt(d))$row_group` is `"cyl"`.
+- `local_browser()$thrown()` on a page that throws at load, from a timer, and from an evaluated script: all three recorded, so the tests' `expect_identical(b$thrown(), character())` can fail.
+
+## Findings
+
+- **[severity: bug]** R/chf_lt.R:197 (with inst/chf_lt/chf_lt.js:30) — Frozen columns break when lt draws a row group in rowspan mode. lt does that for any grouped data frame: `lt.default()` turns dplyr groups into `row_group`, so a two-variable `group_by() |> summarise()` result, which stays grouped, is enough. It also happens for `lt::lt_group(x, ~ col)` piped onto the table, which the roxygen invites, unless a label is over 20 characters (then lt uses separator rows, the only group case `probe_lt_frozen.R` measured). In rowspan mode the column-label row starts with the group's `<th>`. Body rows start with a group `<th>` only at the first and second row of each group, and rows after that start with a `td`. The rules count cells with `td:nth-child(j)`, and the script measures the header from cell 1, so the frozen offsets land on a different column from row to row. Measured, scrolled 200 px with `cols_freeze_left = 2`: in the group's first two rows only data column 1 is sticky, at 33 px, and column 2 and the group label scroll away. In the third row data columns 1 and 2 are both sticky, at 0 and 33 px, so column 1 sits where the group label was and column 2 sits where column 1 is in the rows above. No error is raised. The roxygen lists spanner rows as a limit but not row groups, and none of the tests use grouped input. Possible fixes: refuse or drop grouping (`dplyr::ungroup`/`as.data.frame(dat)` before `lt::lt()`), offset the selectors by the number of rowspan group columns, or document it as a limit.
+  - **Rule:** code-check.md "A proxy is not the property" ; code-check.md "A fixture that cannot reach the failure mode"
+
+- **[severity: security]** planning/active/task_plan.md:27 — This line, added on this branch, names a private repository of the organisation and an internal script path inside it. The repo is going public, and `planning/` is committed, so the line would be published. Restate it in general terms or remove it before the visibility flip.
+  - **Rule:** none

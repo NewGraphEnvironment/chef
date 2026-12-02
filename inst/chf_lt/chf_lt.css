@@ -1,0 +1,47 @@
+/* chef: the colours behind chf_lt()'s frozen columns (see chf_lt.js).
+ *
+ * A frozen cell must hide what scrolls under it, with the colour the reader sees there anyway. It
+ * takes its row's colour, and a row with no colour of its own takes --chf-bg, the colour behind
+ * the table, which chf_lt.js measures. Every colour rule here has no specificity (:where) and sits outside
+ * lt's scoped rules, so any colour the page or lt gives a row or a cell, by class, element or
+ * inline style, wins over it. Only a table chf_lt.js has set up (.chf-frozen) is touched, and only
+ * its own rows, not those of a detail table nested in one of them.
+ */
+:where(.lt-wrap.chf-frozen > table > tbody > tr) {
+  background-color: var(--chf-bg, Canvas);
+}
+/* DT's look, as chf_dt() had it: every other row shaded and the row under the pointer
+ * highlighted, mixed from the colour behind the table and the text's colour, so they follow a dark
+ * theme and stay opaque. After the base rule, at the same (no) specificity, so they win over it and
+ * a page's own row colours win over them. */
+:where(.lt-wrap.chf-frozen > table > tbody > tr:nth-child(odd)) {
+  background-color: color-mix(in srgb, var(--chf-bg, Canvas) 95%, currentColor);
+}
+:where(.lt-wrap.chf-frozen > table > tbody > tr:hover) {
+  background-color: color-mix(in srgb, var(--chf-bg, Canvas) 88%, currentColor);
+}
+:where(.lt-wrap.chf-frozen > table > tfoot > tr) {
+  background-color: var(--chf-bg-foot, var(--chf-bg, Canvas));
+}
+:where(.lt-wrap.chf-frozen > table > thead > tr) {
+  background-color: inherit;
+}
+:where(.lt-wrap.chf-frozen .chf-frz, .lt-wrap.chf-frozen .chf-frz-g) {
+  background-color: inherit;
+}
+
+/* lt's column menu and filter popovers open inside the sticky header, where the frozen header
+ * cells (z-index 3) would cover them and the boxes for the frozen columns could not be clicked. */
+.lt-wrap.chf-frozen .lti-menu,
+.lt-wrap.chf-frozen .lti-pop-panel {
+  z-index: 4 !important;
+}
+
+/* lt paints its header `Canvas`, the browser's page colour, which a host that forces a dark or a
+ * light theme turns into a black or a white bar across a page of the other colour. chef's header
+ * takes the colour behind the table instead (--chf-bg-head, measured from the table up, so a
+ * colour on the body alone does not reach it). Specific enough to win over lt's own
+ * `.lt-table thead` rule. */
+.lt-wrap.chf-frozen > table.lt-table > thead {
+  background-color: var(--chf-bg-head, var(--chf-bg, Canvas));
+}

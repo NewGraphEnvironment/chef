@@ -100,7 +100,7 @@ test_that("in a web book the caption is numbered and both cross-references resol
     "chef::chf_caption('PSCIS stream crossing assessments.', tip_flag = FALSE, label = 'crossings')",
     "```", "",
     "```{r crossings, echo = FALSE}",
-    "chef::chf_dt(readRDS('tab.rds'))",
+    "chef::chf_lt(readRDS('tab.rds'))",
     "```"
   ))
   txt <- output_text(html)
