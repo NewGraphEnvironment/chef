@@ -10,6 +10,16 @@
 :where(.lt-wrap.chf-frozen > table > tbody > tr) {
   background-color: var(--chf-bg, Canvas);
 }
+/* DT's look, as chf_dt() had it: every other row shaded and the row under the pointer
+ * highlighted, mixed from the colour behind the table and the text's colour, so they follow a dark
+ * theme and stay opaque. After the base rule, at the same (no) specificity, so they win over it and
+ * a page's own row colours win over them. */
+:where(.lt-wrap.chf-frozen > table > tbody > tr:nth-child(odd)) {
+  background-color: color-mix(in srgb, var(--chf-bg, Canvas) 95%, currentColor);
+}
+:where(.lt-wrap.chf-frozen > table > tbody > tr:hover) {
+  background-color: color-mix(in srgb, var(--chf-bg, Canvas) 88%, currentColor);
+}
 :where(.lt-wrap.chf-frozen > table > tfoot > tr) {
   background-color: var(--chf-bg-foot, var(--chf-bg, Canvas));
 }

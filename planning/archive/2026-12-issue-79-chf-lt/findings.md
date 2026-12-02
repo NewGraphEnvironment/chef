@@ -208,3 +208,22 @@ Fixed: only as many of the k columns as fit in half the box are frozen (ResizeOb
 Open, not fixed: a right-to-left page freezes the wrong side, and the code assumes lt's wrapper is the box that scrolls (enumeration row 26).
 
 **The loop did not reach its stopping rule.** Rounds 4, 5 and 6 each found defects inside the previous fix, so only an enumeration that holds ends it, and round 7 found the enumeration incomplete again (rows 9, 14, a missing 25). After round 6 the owner chose one more round, then the PR, with what remained listed as open (answer recorded 2026-12-01). Spend: one plan review and seven code-check rounds, eight reviewer agents, against a bound of about five. Every round found real defects; all after round 1 were in the frozen-column script, narrowing from a wrong column frozen to scaled slides and eased theme switches.
+
+## The look change (after the PR opened, owner's request, 2026-12-02)
+
+Owner: options 1 (lt's header in the page's colour, not `Canvas`) and 2 (DT's look). Review rounds on the change: `review-look-round*.md`.
+
+Enumeration: every rule chef writes that colours or rules a cell, and what it must win or lose against (after round 2 of the look change).
+
+| rule | where | specificity | must win over | must lose to |
+|---|---|---|---|---|
+| bold labels `thead tr:last-child th` | lt_css (scoped) | (0,1,2)+scope | lt `th { font-weight: normal }` (0,1,1) | nothing |
+| cell rules `&.chf-frozen tbody tr td` (+ `:first-child`) | lt_css, waits for the script | (0,2,3) | lt `.lt-table tbody :not(:last-child) :is(td, th)` (0,2,2) | a page border rule of higher specificity (accepted) |
+| base row colour `tbody > tr`, `tfoot > tr` | chf_lt.css `:where()` | 0 | nothing | any page or lt row colour |
+| odd-row shade, hover | chf_lt.css `:where()`, after the base rule | 0 | the base row rule (order) | any page or lt row colour |
+| header row `thead > tr` inherit | chf_lt.css `:where()` | 0 | — | — |
+| header `thead` background `var(--chf-bg)` | chf_lt.css | (0,3,2) | lt `.lt-table thead { background: Canvas }` (0,1,1) | a page `thead` rule above (0,3,2) (accepted) |
+| frozen cell inherit | chf_lt.css `:where()` | 0 | — | a cell colour by class, element or inline style |
+| sticky, `left`, z-index | lt_css, waits for the script | ≥ (0,2,0) | lt `position: relative` on resize handles (`!important`) | — |
+
+Every colour rule waits for `chf-frozen`, so a page without chef's script keeps lt's look; `--chf-bg` is measured from the body (`--chf-bg-foot` from the footer).

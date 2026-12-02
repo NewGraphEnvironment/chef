@@ -1,0 +1,30 @@
+# Code check, commits 013b414 and 8b73223 (DT's look, header colour), round 2
+
+## Checklist read
+
+- code-check.md: the prose of every H3 under `## Mechanisms` (A guard that fails toward pass; A fixture that cannot reach the failure mode; A proxy is not the property; Verification that reads its own output; A guard's scope, escape hatches, and remedies; A fix lands in one of two callers that share a harness; Restore the bug and prove the guard fires; A shared working tree, and what generators leave in it), skimmed for the remaining six (A wrapper's exit is not the work; Zero-length, empty, and unset are three different things; The probe is broken before the world is; Written data outlives the fix; Serialization loses meaning silently; One fact derived twice). Rules that stand alone: none applied; not read.
+- code-check-r.md: "Shiny serves a dependency's whole `src`" (the dependency now goes on every table; `src` is still `inst/chf_lt`, holding only the two files), "chromote waits on a private event loop, and a throw inside a paged.js hook hangs `chrome_print()`" (the probes below used chromote). 132 headings not read: no index line names a tool or shape this diff uses.
+- code-check-shell.md, code-check-spatial.md: no heading names a tool or shape this diff uses; 0 read.
+
+## What 8b73223 got right (verified)
+
+- Borders: `&.chf-frozen tbody tr td` is `:scope.chf-frozen tbody tr td`, specificity (0,2,3), above lt's `.lt-table tbody :not(:last-child) :is(td, th)` at (0,2,2). Measured in Chrome at 8b73223: body rows 1-4 `border-bottom-color: color(srgb 0.2 0.2 0.2 / 0.18)`, not lt's `#ddd`.
+- No script: all the shades wait for `chf-frozen`, and the fallback `Canvas` is gone, so lt's own page keeps transparent rows. The new test's second half fails on 013b414's ungated rule.
+- `k = 0`: the script sets `nGrp = -1`, so it marks no group cell. Every other path that reads `nGrp = -1` has `n = 0`, so `split()`'s `slice(0, -1)` for a plot-footer row marks nothing.
+- The new absolute stripe check (frozen even rows read `rgb(230, 230, 250)`) goes red when the `:where()` is taken off chf_lt.css's row rule, as round 1 asked.
+
+## Findings
+
+- **[severity: bug]** R/chf_lt.R:246-251. Chef's odd-row and hover shades now outrank a row colour the page sets, by element or class, and on a page that colours its rows dark the odd rows become unreadable. The rules sit inside lt's `@scope{:scope{...}}` at (0,3,2): `:scope.chf-frozen tbody tr:nth-child(odd)` and `tr:hover`. They therefore beat any page rule on `tr` below that, such as `tbody tr {...}` (0,0,2), `tr:nth-child(odd)` (0,1,1) or `tr.highlight` (0,1,1). This breaks the invariant chef's colour design rests on. chf_lt.css's header says "any colour the page or lt gives a row or a cell, by class, element or inline style, wins over it". chf_lt_freeze()'s comment (R/chf_lt.R:211-214) says that is why row colours stay out of lt_css(). The shade is mixed from `--chf-bg`, which is measured from the tbody up and so never sees the page's row colour. Measured in Chrome at 8b73223 with `chf_lt(read_pscis()[1:40, ])` in an html_document:
+  - Page CSS `tbody tr { background: rgb(40, 40, 40); color: rgb(238, 238, 238); }` on the default white body: `--chf-bg` reads `rgb(255, 255, 255)`. Odd rows and their frozen cells read `color(srgb 0.996667 0.996667 0.996667)` under text `rgb(238, 238, 238)`, about 1.1:1 contrast. Even rows read the page's `rgb(40, 40, 40)`. Hovering a dark even row turns it near-white in the same way.
+  - Page CSS `tbody tr:nth-child(odd) { background: rgb(255, 240, 200); }`: the odd rows read chef's `color(srgb 0.96 0.96 0.96)`, so the page's stripe is gone.
+
+  Before 013b414, chef's only row colour was the zero-specificity `:where(...> tbody > tr)` rule, so the page's row colours won on every row. 8b73223 fixed the no-script fallback, but this other path, where chef's row colour outranks the page's, is still open. The new absolute check cannot see it, because its page stripes only the even rows, which chef does not shade. One way to restore the invariant: put the stripe and hover backgrounds in chf_lt.css as `:where(.lt-wrap.chf-frozen > table > tbody > tr:nth-child(odd))` and `:where(... > tr:hover)`, after the base row rule (equal specificity, so the later rule wins), and keep only the bold labels and the borders in lt_css().
+  - **Rule:** none
+
+- **[severity: fragile]** tests/testthat/test-chf_lt.R:533-561 (the "a colour on the table" and "a colour on the body" sub-tests, and their footer comparison). These still compare chef with chef, so they can no longer catch the defect they were written for. 8b73223 added an absolute check to the stripes sub-test only. The twin is `cols_freeze_left = 0`, which now runs the script and takes chf_lt.css's `--chf-bg` and `--chf-bg-foot` exactly as the frozen table does. So a wrong measurement of the colour behind the table moves both sides together. Proven by mutation: I replaced `behind(tbl.tBodies[0] || tbl)` and `behind(tbl.tFoot || tbl)` with `behind(wrap)` in chf_lt.js, which measures from the wrapper, misses a colour on the table or body, and leaves the frozen cells white over a coloured body. I then ran those two sub-tests' steps with each version's own `twin_chunk()` and `same_bg_js()`. At 8b73223, `same_bg_js()` is TRUE for "a colour on the body" (`rgb(230, 240, 255)`) and for "a colour on the table" (`rgb(200, 200, 200)`), while the frozen even-row cell reads `rgb(255, 255, 255)`. At 403e69e, the same mutation makes both FALSE. The footer comparison has the same blind spot: both footers come from the same mutated `--chf-bg-foot`. No other check in those sub-tests is absolute. The data-bs-theme sub-test's absolute `--chf-bg` check does not cover this case, because the page colour there is on the body, which a measurement from the wrapper also reaches.
+  - **Rule:** code-check.md "Verification that reads its own output"
+
+No private reference added to tracked files.
+
+index, diff and changed files read from file

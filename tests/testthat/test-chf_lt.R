@@ -130,11 +130,11 @@ test_that("the table looks as chf_dt()'s did: bold labels, ruled cells, shaded r
   r <- part(chf_lt(crossings()), "rules")
   expect_true(any(grepl("thead tr:last-child th { font-weight: bold; }", r, fixed = TRUE)))
   expect_true(any(grepl("&.chf-frozen tbody tr td { border-right: 1px solid", r, fixed = TRUE)))
-  # Opaque shades, mixed from the colour behind the table, so a frozen cell still hides what
-  # scrolls under it; only once chef's script has measured that colour (`chf-frozen`).
-  expect_true(any(grepl("&.chf-frozen tbody tr:nth-child(odd) { background-color: color-mix(in srgb, var(--chf-bg) 95%, currentColor); }",
-                        r, fixed = TRUE)))
-  expect_true(any(grepl("&.chf-frozen tbody tr:hover { background-color: color-mix(", r, fixed = TRUE)))
+  # The shades are in chef's stylesheet, with no specificity, so a page's row colours win.
+  css <- readLines(system.file("chf_lt", "chf_lt.css", package = "chef"))
+  expect_true(any(grepl(":where(.lt-wrap.chf-frozen > table > tbody > tr:nth-child(odd))", css, fixed = TRUE)))
+  expect_true(any(grepl(":where(.lt-wrap.chf-frozen > table > tbody > tr:hover)", css, fixed = TRUE)))
+  expect_false(any(grepl("nth-child(odd)|:hover", r)))
 })
 
 test_that("arguments in ... reach lt::lt(), and auto_format can be turned back on", {
@@ -536,6 +536,20 @@ test_that("a page's stripes and cell colours show in the frozen columns, and a d
     "getComputedStyle(document.querySelector('.lt-wrap[data-chf-freeze] tbody').rows[2].cells[1]).backgroundColor"
   )), "rgb(0, 128, 0)")
 
+  # A page that colours every row dark: its colour wins over chef's shades, odd rows included.
+  html <- render_page(read_pscis()[1:40, ], c(
+    "```{css, echo = FALSE}",
+    "tbody tr { background: rgb(40, 40, 40); color: rgb(238, 238, 238); }",
+    "```", "",
+    twin_chunk()
+  ))
+  b <- local_browser(html)
+  expect_true(b$wait(settled_js(3)))
+  expect_identical(b$js(paste0(
+    "(function() { var r = document.querySelector('.lt-wrap[data-chf-freeze] tbody').rows;",
+    "  return [0, 1, 2].map(function(i) { return getComputedStyle(r[i].cells[0]).backgroundColor; }); })()"
+  )), as.list(rep("rgb(40, 40, 40)", 3)))
+
   # A colour on the table itself shows in its rows, frozen or not.
   html <- render_page(read_pscis()[1:40, ], c(
     "```{css, echo = FALSE}",
@@ -546,6 +560,9 @@ test_that("a page's stripes and cell colours show in the frozen columns, and a d
   b <- local_browser(html)
   expect_true(b$wait(settled_js(3)))
   expect_true(b$wait(same_bg_js()), info = "a colour on the table")
+  # Read absolutely: an even row, which chef does not shade, shows the table's colour.
+  expect_identical(b$js("getComputedStyle(document.querySelector('.lt-wrap[data-chf-freeze] tbody').rows[1].cells[0]).backgroundColor"),
+                   "rgb(200, 200, 200)")
 
   # A colour on the body alone: the footer's rows keep what lies behind the footer.
   html <- render_page(read_pscis()[1:40, ], c(
@@ -557,6 +574,13 @@ test_that("a page's stripes and cell colours show in the frozen columns, and a d
   b <- local_browser(html)
   expect_true(b$wait(settled_js(3)))
   expect_true(b$wait(same_bg_js()), info = "a colour on the body")
+  expect_identical(b$js("getComputedStyle(document.querySelector('.lt-wrap[data-chf-freeze] tbody').rows[1].cells[0]).backgroundColor"),
+                   "rgb(230, 240, 255)")
+  # The footer is not the body: its rows show the page's white.
+  expect_identical(b$js(paste0(
+    "(function() { var f = document.querySelector('.lt-wrap[data-chf-freeze] .lt-table').tFoot.rows;",
+    "  return getComputedStyle(f[f.length - 1]).backgroundColor; })()"
+  )), "rgb(255, 255, 255)")
   foot_js <- paste0(
     "(function(sel) { var t = document.querySelector(sel + ' .lt-table');",
     "  for (var e = t.tFoot.rows[t.tFoot.rows.length - 1]; e; e = e.parentElement) {",
