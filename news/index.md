@@ -1,6 +1,6 @@
 # Changelog
 
-## chef (development version)
+## chef 0.2.0
 
 - `chf_dt()` is replaced by
   [`chf_lt()`](https://www.newgraphenvironment.com/chef/reference/chf_lt.md),
