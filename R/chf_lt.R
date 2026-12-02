@@ -230,19 +230,24 @@ chf_lt_freeze <- function(x, k) {
 
 # DT's look, as chf_dt() gave it (DT's `cell-border stripe`): bold column labels, a light rule
 # round every body cell, every other row shaded, and the row under the pointer highlighted. The
-# shades are mixed from the colour behind the table and the text's colour, so they follow a dark
-# theme, and are opaque, so a frozen cell that takes its row's colour still hides what scrolls
-# under it. Through lt_css(), so they reach Shiny and the console as the table's own rules.
+# shades are mixed from `--chf-bg`, the colour behind the table that chef's script measures, and
+# the text's colour, so they follow a dark theme, and are opaque, so a frozen cell that takes its
+# row's colour still hides what scrolls under it. All but the bold labels wait for `chf-frozen`,
+# which the script adds once it has measured: without it (Shiny on lt_output() alone, the console
+# viewer) the only fallback is `Canvas`, which on a dark page that declares no dark colour scheme
+# is white, so there the table keeps lt's own plain look. `tr td` rather than `td`: inside lt's
+# `@scope` the rule must outrank lt's own `.lt-table tbody :not(:last-child) :is(td, th)` border.
+# Through lt_css(), so they reach Shiny as the table's own rules.
 chf_lt_look <- function(x) {
   line <- "1px solid color-mix(in srgb, currentColor 18%, transparent)"
   x <- lt::lt_css(x, "thead tr:last-child th" = list(fontWeight = "bold"))
-  x <- lt::lt_css(x, "tbody td" = list(borderRight = line, borderBottom = line))
-  x <- lt::lt_css(x, "tbody td:first-child" = list(borderLeft = line))
-  x <- lt::lt_css(x, "tbody tr:nth-child(odd)" = list(
-    backgroundColor = "color-mix(in srgb, var(--chf-bg, Canvas) 95%, currentColor)"
+  x <- lt::lt_css(x, "&.chf-frozen tbody tr td" = list(borderRight = line, borderBottom = line))
+  x <- lt::lt_css(x, "&.chf-frozen tbody tr td:first-child" = list(borderLeft = line))
+  x <- lt::lt_css(x, "&.chf-frozen tbody tr:nth-child(odd)" = list(
+    backgroundColor = "color-mix(in srgb, var(--chf-bg) 95%, currentColor)"
   ))
-  lt::lt_css(x, "tbody tr:hover" = list(
-    backgroundColor = "color-mix(in srgb, var(--chf-bg, Canvas) 88%, currentColor)"
+  lt::lt_css(x, "&.chf-frozen tbody tr:hover" = list(
+    backgroundColor = "color-mix(in srgb, var(--chf-bg) 88%, currentColor)"
   ))
 }
 

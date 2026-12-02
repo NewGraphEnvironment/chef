@@ -119,7 +119,7 @@ test_that("the cells chef's script marks are sticky at the offsets it sets, and 
   expect_false(any(grepl('data-chf-col="3"', r, fixed = TRUE)))
   # Every freeze rule waits for the class chef's script adds once it has marked the cells and set
   # the offsets, so a page without the script freezes nothing.
-  freeze <- grep("chf-fr", r, value = TRUE, fixed = TRUE)
+  freeze <- grep("chf-frz|data-chf-col", r, value = TRUE)
   sels <- trimws(unlist(strsplit(sub("\\{.*$", "", freeze), ",")))
   expect_true(all(startsWith(sels, "&.chf-frozen ") | startsWith(sels, "&:where(.chf-frozen) ")),
               info = paste(sels, collapse = " | "))
@@ -129,12 +129,12 @@ test_that("the cells chef's script marks are sticky at the offsets it sets, and 
 test_that("the table looks as chf_dt()'s did: bold labels, ruled cells, shaded rows, a highlighted row", {
   r <- part(chf_lt(crossings()), "rules")
   expect_true(any(grepl("thead tr:last-child th { font-weight: bold; }", r, fixed = TRUE)))
-  expect_true(any(grepl("tbody td { border-right: 1px solid", r, fixed = TRUE)))
+  expect_true(any(grepl("&.chf-frozen tbody tr td { border-right: 1px solid", r, fixed = TRUE)))
   # Opaque shades, mixed from the colour behind the table, so a frozen cell still hides what
-  # scrolls under it.
-  expect_true(any(grepl("tbody tr:nth-child(odd) { background-color: color-mix(in srgb, var(--chf-bg, Canvas) 95%, currentColor); }",
+  # scrolls under it; only once chef's script has measured that colour (`chf-frozen`).
+  expect_true(any(grepl("&.chf-frozen tbody tr:nth-child(odd) { background-color: color-mix(in srgb, var(--chf-bg) 95%, currentColor); }",
                         r, fixed = TRUE)))
-  expect_true(any(grepl("tbody tr:hover { background-color: color-mix(", r, fixed = TRUE)))
+  expect_true(any(grepl("&.chf-frozen tbody tr:hover { background-color: color-mix(", r, fixed = TRUE)))
 })
 
 test_that("arguments in ... reach lt::lt(), and auto_format can be turned back on", {
@@ -526,6 +526,12 @@ test_that("a page's stripes and cell colours show in the frozen columns, and a d
   b <- local_browser(html)
   expect_true(b$wait(settled_js(3)))
   for (col in 1:3) expect_true(b$wait(same_bg_js(col)), info = paste("column", col))
+  # The page's own stripe, on even rows, shows in the frozen cells: chef's row colour does not
+  # outrank it (read absolutely, not against a copy chef also colours).
+  expect_identical(b$js(paste0(
+    "(function() { var r = document.querySelector('.lt-wrap[data-chf-freeze] tbody').rows;",
+    "  return [1, 3, 5].map(function(i) { return getComputedStyle(r[i].cells[0]).backgroundColor; }); })()"
+  )), as.list(rep("rgb(230, 230, 250)", 3)))
   expect_identical(b$js(paste0(
     "getComputedStyle(document.querySelector('.lt-wrap[data-chf-freeze] tbody').rows[2].cells[1]).backgroundColor"
   )), "rgb(0, 128, 0)")
@@ -575,6 +581,34 @@ test_that("a page's stripes and cell colours show in the frozen columns, and a d
   expect_false(identical(b$js(
     "getComputedStyle(document.querySelector('.lt-wrap[data-chf-freeze] tbody tr').cells[0]).backgroundColor"
   ), "rgb(255, 255, 255)"))
+})
+
+test_that("with no column frozen, a row-group column is not frozen, and without chef's script the rows keep lt's look", {
+  skip_without_chromote()
+  tab <- read_pscis()[1:40, ]
+  tab$grp <- substr(tab[["crossing type desc"]], 1, 4)
+  html <- render_page(tab, c(
+    "```{r crossings, echo = FALSE}",
+    "chef::chf_lt(readRDS('tab.rds'), cols_freeze_left = 0) |> lt::lt_group(~ grp)",
+    "```"
+  ))
+  b <- local_browser(html)
+  expect_true(b$wait("document.querySelector('.lt-wrap[data-chf-freeze]').classList.contains('chf-frozen')"))
+  Sys.sleep(0.3)
+  expect_identical(b$js("document.querySelectorAll('.lt-wrap[data-chf-freeze] .chf-frz-g, .lt-wrap[data-chf-freeze] .chf-frz').length"), 0L)
+  expect_identical(b$js("getComputedStyle(document.querySelector('.lt-wrap[data-chf-freeze] thead th.lt-row-group')).position"),
+                   "relative")
+
+  # lt's own page, as the console viewer shows it, on a dark page: no shade lighter than the page.
+  d <- withr::local_tempdir("chef-dark-")
+  page <- file.path(d, "page.html")
+  html <- format(chf_lt(read_pscis()[1:40, ]), fragment = FALSE)
+  html <- sub("</head>", "<style>body { background: rgb(34, 34, 34); color: rgb(238, 238, 238); }</style></head>", html, fixed = TRUE)
+  writeLines(html, page)
+  b <- local_browser(page)
+  expect_true(b$wait("!!document.querySelector('.lt-wrap[data-chf-freeze] tbody tr')"))
+  expect_identical(b$js("getComputedStyle(document.querySelector('.lt-wrap[data-chf-freeze] tbody tr')).backgroundColor"),
+                   "rgba(0, 0, 0, 0)")
 })
 
 test_that("a column hidden through lt's column menu does not count as frozen", {

@@ -179,6 +179,8 @@
         n = j + 1;
       }
       if (nGrp === 1 && !n && width(label.grp[0]) > room) nGrp = -1;
+      // With no column to freeze, a group column is not frozen either.
+      if (k === 0) nGrp = -1;
       var watch = label.data.slice(0, k).concat(nGrp === 1 ? label.grp : []);
       for (var w = 0; w < watch.length; w++) {
         if (watched.indexOf(watch[w]) < 0) {
