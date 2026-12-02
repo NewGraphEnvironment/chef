@@ -823,15 +823,14 @@ gh run list --limit 20 --json databaseId,headBranch,event,workflowName,conclusio
 ```
 
 A row with no suffix is a live failure on the default branch; `· fixed by run <id>` and
-`· branch merged` are history, listed so the reader can see why nothing is raised. Only a
+`· branch merged` are history. Only a
 `success` fixes a failure: a newer run that is still running, was skipped, or died at startup
 leaves the failure live, and the row says `· newest run <id> <conclusion>`. A `startup_failure`
 (a workflow file pushed broken), a `timed_out` and an `action_required` are failures in their own
-right and print as rows. Keep a
-`cancelled` row only if its annotations report a timeout, or, where they cannot be read, no other
+right and print as rows. Keep a `cancelled` row only if its annotations report a timeout, or, where they cannot be read, no other
 run of its workflow arrived in its last 5 minutes ("A timed-out run reads `cancelled`"); say timed out (or by hand), not failed.
 
-*6 lines of evidence for this rule are in `conventions/ci-monitoring.md`.*
+*5 lines of evidence for this rule are in `conventions/ci-monitoring.md`.*
 
 If any live failures since the last visit, surface to the user before starting other work:
 
@@ -857,7 +856,7 @@ GitHub can create a workflow run minutes after the push that triggered it, and
 out of order with a later push, so a parent commit's run can deploy over its child's with
 both runs green and the published site one commit stale.
 
-Things that do **not** fix this, so don't reach for them:
+These do **not** fix it:
 
 - `cancel-in-progress: true` — cancels an *overlapping* run. In the measured case the
   runs never overlapped (`created == started` on both, second created after first
@@ -878,10 +877,9 @@ rather than assuming.
 ## Don't push to the default branch between a merge and its CI settling
 
 The r-lib templates set `concurrency` with `cancel-in-progress: true`, so a second push
-to `main` cancels the first push's still-running workflows. That is correct behaviour and
-it is not the problem; the problem is that a **cancelled** run and a **failed** run look
+to `main` cancels the first push's still-running workflows. That is correct; the problem is that a **cancelled** run and a **failed** run look
 the same in the status column, so a routine follow-up push turns a green merge into
-something the next person has to go read a log about — and the log does not exist.
+one the next person must read a log about, and the log does not exist.
 
 The routine follow-up is the one that bites, because it is the one nobody counts as a
 push: a typo fix, a `.gitignore` line, an untagged `CLAUDE.md` drift sync. `/compact-prep`
@@ -919,8 +917,7 @@ download of package 'pak' failed
 Error in loadNamespace(x) : there is no package called 'pak'
 ```
 
-That is `setup-r-dependencies` failing before the package was ever built. On a release
-commit the natural but wrong reading is "the release is broken".
+That is `setup-r-dependencies` failing before the package was ever built.
 
 **Read which step failed before drawing a conclusion**, especially on a release commit
 where the instinct is to distrust the tag:
@@ -930,15 +927,16 @@ gh run view <id> --log-failed | grep -iE 'error|fatal' | head
 ```
 
 If it died in dependency setup, rerun once. If it dies the same way again it is the
-upstream CDN, and the honest move is to say so and stop — not to keep spending runs on
-something no change in the repo can fix.
+upstream CDN: say so and stop, rather than spend runs on something no change in the repo can fix.
 
 A job that failed with **no steps** never started, and `--log-failed` answers `log not found`.
 Read why from its check run's annotations, `gh api repos/<owner>/<repo>/check-runs/<job id>/annotations
 --jq '.[].message'`: a refusal for failed payments or a spending limit is the account owner's to fix, and a
 re-run before they fix it is refused the same way.
 
-*6 lines of evidence for this rule are in `conventions/ci-monitoring.md`.*
+A PR with **no checks at all** may be conflicted: read `gh api repos/<o>/<r>/pulls/<N> --jq .mergeable_state` first, re-reading while it says `unknown` (GitHub computes it lazily). GitHub creates no `pull_request` run while it reads `dirty`, so merge the base in, resolving the conflicts, instead of waiting or re-dispatching.
+
+*7 lines of evidence for this rule are in `conventions/ci-monitoring.md`.*
 
 ## A timed-out run reads `cancelled`
 Read a `cancelled` run's annotations before calling it superseded: its job ids from `gh run view <id> --json jobs --jq '.jobs[].databaseId'`, then `gh api repos/<o>/<r>/check-runs/<job id>/annotations`. A timeout says "The job has exceeded the maximum execution time", and its `--log-failed` is empty. A fine-grained token has no Checks permission, so it cannot read annotations: read the runs instead (`gh api 'repos/<o>/<r>/actions/workflows/<id>/runs?created=%3C%3D<updated_at>&per_page=100'`). The cancel was superseded when another run of its workflow, not from a pull request, was created or started in its last 5 minutes (a group that does not cancel in progress leaves an earlier one waiting); otherwise it was a timeout or a hand cancel.
@@ -957,8 +955,7 @@ A run `in_progress` long past its usual duration, with a newer run of it `pendin
 
 `concurrency` at the **job** level is evaluated **per matrix job**, so a group string that
 does not vary with the matrix puts every runner in one group — and with
-`cancel-in-progress: true` they cancel each other. At most one platform runs per push,
-which is the entire justification for having a matrix.
+`cancel-in-progress: true` they cancel each other. At most one platform runs per push.
 
 ```yaml
 # WRONG: identical for all three entries
@@ -977,10 +974,9 @@ two platforms that never ran look like two superseded by a newer push, and nothi
 coverage was lost. `/gh-pr-merge` step 10 reads it as `✗` when no other run of its workflow
 arrived in its last 5 minutes, but the status column does not.
 
-The entries above concern cancellation **between pushes**, which is the behaviour you
-want. This is cancellation **within one push**, which is never what you want.
+The entries above concern cancellation **between pushes**, which you want; this is cancellation **within one push**, which you never do.
 
-*11 lines of evidence for this rule are in `conventions/ci-monitoring.md`.*
+*10 lines of evidence for this rule are in `conventions/ci-monitoring.md`.*
 
 
 ## A push `paths:` filter skips an empty commit, and dispatch and schedule run only from the default branch
@@ -1106,6 +1102,9 @@ Give an `htmlDependency` a `src` holding only its files: Shiny ignores `all_file
 ### `$` on a list partial-matches, so a longer sibling key answers for a missing one
 - `x$foo` on a list returns `x$foo_bar` when `foo` is absent and `foo_bar` is the only key with that prefix.
 
+### `modifyList()` can ignore an unnamed or empty list
+Set whole named fields, `x[names(val)] <- val`, with every element of `val` named.
+
 ### A database driver's value is not a base R type — and it fails twice
 A column fetched through DBI does not arrive as the base type its SQL type suggests.
 
@@ -1149,7 +1148,7 @@ Leading empties survive and trailing ones do not, which is what makes it hard to
 Compare the file itself (`tools::md5sum()`) to show it was not modified, never two reader results.
 
 ### Under `R CMD check`, tests run from a temp dir against the INSTALLED package
-Two shapes, both green under `devtools::test()` and broken under `R CMD check`, the direction that costs the most time.
+Three shapes, all green under `devtools::test()` and broken under `R CMD check`, the direction that costs the most time.
 
 ### `dbConnect(SQLite(), path)` CREATES the file, so a read has a write side effect
 SQLite creates a database on connect.
@@ -1267,6 +1266,9 @@ Once `frames = sum(frames)` has run, `frames` inside the next argument is that o
 
 ### `\<` and `\>` are word boundaries in R's default regex, not escaped `<` and `>`
 Leave `<` and `>` unescaped when you build a pattern from data.
+
+### Long non-ASCII text makes base R extraction crawl
+Use stringr or stringi, not `gregexpr(perl = TRUE)`, `regmatches()` or `substring()`.
 
 ### `tempfile()` lives in the session tempdir, so a path printed in an error names a file R is about to delete
 R removes its session `tempdir()` on exit, including after `stop()`.
@@ -1444,8 +1446,8 @@ Use three-dot `git diff a...b` for what a branch changed; two-dot compares tips,
 ### Reading a file line-by-line drops the last line without a trailing newline
 - `while IFS= read -r line; do ...; done < file` skips a final line that has no newline after it.
 
-### Empty arrays under `set -u` on bash 3.2
-- macOS still ships bash **3.2**, where `"${ARR[@]}"` on an empty array is an unbound-variable error under `set -u`.
+### Two bash 3.2 traps under `set -u`
+Two traps: an empty array, and `BASH_SOURCE` after an imported function.
 
 ### Quoting
 - Variables in double-quoted strings containing single quotes break if value has `'`
@@ -1460,7 +1462,7 @@ Give an outer heredoc a delimiter its body cannot contain, or run the script fro
 - Hardcoded absolute paths (`/Users/<name>/...`) break for other users
 
 ### Diagnose env/PATH problems in the shell that actually runs, not the ambient one
-- Get ground truth **before** forming any theory: `env -i HOME=$HOME TERM=$TERM bash -lc 'echo $PATH | tr ":" "\n" | nl'` (swap in `zsh` to check the other side).
+- Get ground truth **before** forming any theory: `env -i HOME=$HOME TERM=$TERM bash -lc 'echo $PATH | tr ":" "\n" | nl'`.
 
 ### Parallel writers sharing one output file interleave mid-record
 - `xargs -P N ... >> shared_file` (or any fan-out appending to one path) is safe only while each record fits in one `write()`.
@@ -1777,7 +1779,7 @@ A `levels`/`col` pair is not a value-to-colour mapping.
 Set `varnames` and `longnames` before `wrap()` or writing a raster produced with `filename = tempfile()`, or its random basename makes a committed artifact churn.
 
 ### `terra::plot()` leaves the device in a state where a keyword-placed `legend()` draws nothing
-`graphics::legend("topleft", …)` after a `terra::plot()` or `terra::plotRGB()` **silently draws nothing** — no error, no warning, and the rest of the figure renders normally.
+`graphics::legend("topleft", …)` after a `terra::plot()` or `terra::plotRGB()` **silently draws nothing**.
 
 ### A name is not a key: `GNIS_NAME` matches features all over BC
 `filter(GNIS_NAME == "Buck Creek")` returns every Buck Creek in the province.
@@ -1798,7 +1800,7 @@ GDAL's curl handles do not survive a fork.
 `terra::align(e, r)` snaps each edge of `e` to the **nearest** cell boundary of `r`, which moves an edge *inward* as readily as outward.
 
 ### GDAL reserves 3,276 MB per process before reading a cell, and PSOCK workers outlive their master
-Two independent reasons a parallel raster job uses far more memory than its data, both measured 2026-09-20 on a 64 GB machine (fly#58) while a sweep was killed four times.
+Two independent reasons a parallel raster job uses far more memory than its data, both measured on a 64 GB machine (fly#58).
 
 ### `terra::distance(x, target = NA)` measures FROM the NA cells, so every data cell reads 0
 Reaching for it to answer "how far is each data cell from the nearest nodata" gives the opposite.
@@ -1958,6 +1960,9 @@ Set a loaded table's column order yourself when anything hashes its rows: the fi
 
 ### Headless Chrome's `--screenshot` captures a MapLibre map before it draws
 Capture a mapgl or MapLibre page after a real wait (`chromote`, `Sys.sleep(15)`), never with Chrome's `--screenshot --virtual-time-budget`.
+
+### tippecanoe stamps its command line into the file and tiles past an input it cannot open
+Run tippecanoe in its own directory with relative names, set `-n` and `-N`, and check each input exists before the call.
 
 # Code Check Conventions
 Structured checklist for reviewing diffs before commit.
