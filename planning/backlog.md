@@ -31,7 +31,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 5 | #63 | 5, 6: captions on any page, test data licence line (3 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/65 | A | 2 | sonnet |
 | - [x] 6 | #70 | 7: how paged.js lays a table out across a page (2 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/72 | A | — | fable then opus |
 | - [x] 7 | #71 | 8: consolidate the table-engine research (1 issue) | done: https://github.com/NewGraphEnvironment/chef/pull/73 | A | 6 | sonnet |
-| - [ ] 8 | #79 | 9: chf_dt() on lt (1 issue) | open: start here | A | — | opus |
+| - [x] 8 | #79 | 9: chf_dt() on lt (1 issue) | done: https://github.com/NewGraphEnvironment/chef/pull/83 | A | — | opus |
 
 No tracks.
 
@@ -115,7 +115,7 @@ No tracks.
 
 ### 9. chf_dt() on lt
 
-- [ ] Carried by move 8, #79
+- [x] Carried by move 8, #79 (merged in https://github.com/NewGraphEnvironment/chef/pull/83)
 
 **Touches:** `R/chf_dt.R`, `tests/testthat/test-chf_dt.R`, `DESCRIPTION`, `vignettes/chef.Rmd`, `research/table-functions.md`, a new `inst/chf_dt/chf_dt.js`
 
