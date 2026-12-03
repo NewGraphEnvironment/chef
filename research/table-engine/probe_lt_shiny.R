@@ -128,7 +128,7 @@ cat("wrote", nrow(prev) + nrow(res), "rows to", out, "\n")
 # Writes research/table-engine/results_lt_shiny_frozen.csv, replacing rows of the same lt version.
 frozen_app <- function(port, chef) {
   pkgload::load_all(chef, quiet = TRUE)
-  tab <- utils::read.csv(file.path(chef, "inst", "testdata", "pscis_assessments.csv"),
+  tab <- utils::read.csv(file.path(chef, "research", "table-engine", "table.csv"),
                          na.strings = "", check.names = FALSE)[1:40, ]
   ui <- shiny::fluidPage(chf_lt_output("tbl"))
   server <- function(input, output, session) {

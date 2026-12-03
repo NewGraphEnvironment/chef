@@ -28,7 +28,7 @@
 # Writes research/table-engine/results_lt_gaps.csv, one row per OutDec, replacing the rows of an
 # earlier run with the same lt version.
 
-tab <- utils::read.csv("inst/testdata/pscis_assessments.csv", na.strings = "", check.names = FALSE,
+tab <- utils::read.csv("research/table-engine/table.csv", na.strings = "", check.names = FALSE,
                        encoding = "UTF-8")[1:40, ]
 names(tab) <- tolower(names(tab))
 tab$assessment_date <- as.Date(tab$assessment_date)

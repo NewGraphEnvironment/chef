@@ -8,7 +8,7 @@
 # The book: bookdown with pagedown::html_paged, chef from the source tree through pkgload, a letter
 # page with 30 mm margins, a 10 pt Helvetica body with pagedown's 1.3 line height, and headings at
 # 12 pt (level 1) and 11 pt (level 2), as the reports' stylesheet sets them. It holds the bundled
-# test table (inst/testdata/pscis_assessments.csv, 120 rows) twice: all 13 columns, and 9 (the
+# test table (research/table-engine/table.csv, 120 rows) twice: all 13 columns, and 9 (the
 # first 8 and the comment), each under a level-2 heading with a paragraph of body text before it.
 #
 # Scales (each sets table text, caption size and weight, and the line height of table and caption):
@@ -74,7 +74,7 @@ if (!web_run && exists("chf_kable_type", envir = asNamespace("chef"), inherits =
 f_out <- if (length(arg("out"))) arg("out") else
   file.path(dir_eng, if (web_run) "results_type_scale_web.csv" else "results_type_scale.csv")
 
-pscis <- utils::read.csv(file.path(dir_repo, "inst", "testdata", "pscis_assessments.csv"),
+pscis <- utils::read.csv(file.path(dir_repo, "research", "table-engine", "table.csv"),
                          na.strings = "", check.names = FALSE, encoding = "UTF-8")
 names(pscis) <- gsub("_", " ", tolower(names(pscis)))
 tabs <- list(full = pscis, nine = pscis[, c(1:8, 13)])

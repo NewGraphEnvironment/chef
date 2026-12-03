@@ -56,10 +56,10 @@ Mechanism, decided here:
   no longer exists).
 
 ## Phase 1: Move PSCIS to a test fixture
-- [ ] Baseline: commit the baseline, then run `devtools::test()` and record the pass/skip counts
-- [ ] `git mv inst/testdata/pscis_assessments.csv tests/testthat/fixtures/pscis_assessments.csv`; add `tests/testthat/fixtures/README.md` (what it is, source layer, no licence stated, why the tests keep it, identical to `research/table-engine/table.csv`)
-- [ ] `helper-render.R`: `read_pscis()` reads `testthat::test_path("fixtures", "pscis_assessments.csv")`; `test-chf_lt.R` lines 2 and 732 read the fixture
-- [ ] Repoint `probe_browser_fit.R`, `probe_caption_low.R`, `probe_lt_gaps.R`, `probe_lt_shiny.R` and `probe_type_scale.R` at `research/table-engine/table.csv`
+- [x] Baseline: commit the baseline, then run `devtools::test()` and record the pass/skip counts
+- [x] `git mv inst/testdata/pscis_assessments.csv tests/testthat/fixtures/pscis_assessments.csv`; add `tests/testthat/fixtures/README.md` (what it is, source layer, no licence stated, why the tests keep it, identical to `research/table-engine/table.csv`)
+- [x] `helper-render.R`: `read_pscis()` reads `testthat::test_path("fixtures", "pscis_assessments.csv")`; `test-chf_lt.R` lines 2 and 732 read the fixture
+- [x] Repoint `probe_browser_fit.R`, `probe_caption_low.R`, `probe_lt_gaps.R`, `probe_lt_shiny.R` and `probe_type_scale.R` at `research/table-engine/table.csv`
 - [ ] Verify: `devtools::test()` gives the same counts as the baseline
 
 ## Phase 2: Build the FISS table

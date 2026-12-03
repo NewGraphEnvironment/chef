@@ -1,6 +1,5 @@
 crossings <- function() {
-  f <- system.file("testdata", "pscis_assessments.csv", package = "chef", mustWork = TRUE)
-  utils::read.csv(f, check.names = FALSE)[1:5, c(1:4, 10)]
+  utils::read.csv(test_path("fixtures", "pscis_assessments.csv"), check.names = FALSE)[1:5, c(1:4, 10)]
 }
 
 # Knit `text` as bookdown would, with the option bookdown sets to have labels written.
@@ -728,9 +727,8 @@ test_that("a table drawn out of view freezes once shown, and under a scaled page
 
 test_that("on a narrow screen the frozen columns leave room, and lt's column menu stays on top", {
   skip_without_chromote()
-  # The bundled table's own names, which cannot wrap, so its first three columns are wide.
-  f <- system.file("testdata", "pscis_assessments.csv", package = "chef", mustWork = TRUE)
-  raw <- utils::read.csv(f, check.names = FALSE)[1:40, ]
+  # The test table's own names, which cannot wrap, so its first three columns are wide.
+  raw <- utils::read.csv(test_path("fixtures", "pscis_assessments.csv"), check.names = FALSE)[1:40, ]
   html <- render_page(raw, c(
     "```{r crossings, echo = FALSE}",
     "chef::chf_lt(readRDS('tab.rds')) |>",

@@ -18,9 +18,10 @@ skip_without_print <- function() {
   skip_if(!nzchar(chrome), "Chrome is not available")
 }
 
-# The bundled 120-row test table, with the column names a report would print.
+# The 120-row PSCIS test table (fixtures/README.md), with the column names a report would print.
 read_pscis <- function() {
-  f <- system.file("testdata", "pscis_assessments.csv", package = "chef", mustWork = TRUE)
+  f <- testthat::test_path("fixtures", "pscis_assessments.csv")
+  stopifnot(file.exists(f))
   tab <- utils::read.csv(f, na.strings = "", check.names = FALSE, encoding = "UTF-8")
   names(tab) <- gsub("_", " ", tolower(names(tab)))
   tab

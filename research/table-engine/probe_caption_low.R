@@ -63,7 +63,7 @@ if (length(cands) == 0) cands <- c("none", "A1", "A2", "E", "B", "C", "D")
 befores <- if (length(arg("before"))) as.integer(strsplit(arg("before"), ",")[[1]]) else c(0L, 3L, 5L, 7L, 10L, 13L)
 case_set <- if (length(arg("cases"))) strsplit(arg("cases"), ",")[[1]] else c("row1", "short")
 
-f_tab <- file.path(dir_repo, "inst", "testdata", "pscis_assessments.csv")
+f_tab <- file.path(dir_repo, "research", "table-engine", "table.csv")
 pscis <- utils::read.csv(f_tab, na.strings = "", check.names = FALSE, encoding = "UTF-8")
 names(pscis) <- gsub("_", " ", tolower(names(pscis)))
 long <- pscis[["assessment comment"]][which.max(nchar(pscis[["assessment comment"]]))]
