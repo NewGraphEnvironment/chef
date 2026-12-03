@@ -23,3 +23,8 @@
 - Completed: `--public-clean` (marker `public`, `.claude/settings.json` with `sessionUrl: false`, appendix already current, every check clean); `--above` read; the tarball carries no `.claude/` (`pkgbuild::build(vignettes = FALSE)`)
 - Commits: the scrub's own "Refresh CLAUDE.md and project configuration", and this one
 - Next: `/code-check branch`, `/planning-archive`, `/gh-pr-push`
+
+## Phase 5, 2026-12-03
+- Completed: `/code-check branch`, three rounds (1 finding, fixed and folded into its unpushed commit; then Clean, Clean); verdict written
+- Commits: the round records and this one
+- Next: `/planning-archive`, `/gh-pr-push`

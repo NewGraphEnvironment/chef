@@ -55,7 +55,7 @@ The owner approved this plan at the plan gate on 2026-12-02.
 - [x] Read its `check_public_render.sh --above` report; reword any hit in the project section by hand: one hit, `NewGraphEnvironment/chef` (line 8), the repo's own name, flagged only while chef is on the conventions repo's private list; it clears with the owed PR that drops chef, so nothing is reworded
 
 ## Phase 5: Review and PR
-- [ ] `/code-check branch` (three-round floor)
+- [x] `/code-check branch` (three-round floor): ended clean at round 3; round 1's one finding was folded into its commit before any push
 - [ ] `/planning-archive`, then `/gh-pr-push` (its `push_refs_check.sh` scans the branch, since the marker says public)
 
 ## Owed at the end (reported, done after merge)
@@ -67,9 +67,9 @@ The owner approved this plan at the plan gate on 2026-12-02.
 
 ## Validation
 
-- [ ] Tests pass (no R code changes; R CMD check on the PR is the check)
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] Tests pass (no R code changes; R CMD check on the PR is the check)
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 How each change is proved:
