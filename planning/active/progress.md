@@ -37,3 +37,6 @@
 
 ## Code check round 4 (enumeration), 2026-12-03
 - 85 claims enumerated from the diff and the repo's copies of changed facts; 81 held. Fixed the 4: the ranges comment in the build (the layer also holds zeros and pool depths in centimetres, not only placeholders); `rows_split_blind()` now checks the last row against the header, as `rows_split()` does (inside round 2's fix); `vignette_paged.R`'s comment on what the build reads (inside round 2's fix); three research probe comments that called the PSCIS table "bundled". The table rebuilt byte-identical (md5 1a62431b…).
+
+## Code check round 5, 2026-12-03
+- Three of round 4's fixes held, measured (`rows_split_blind()` on the CSV, the fixture, zero- and one-row frames and an all-header last row; `rows_split()` driven with mocked pages). The ranges comment was found short a second time (gradients over 100, long surveys, two more placeholders), so its claim is cut to what the code does rather than reworded a third time. Comment only; the CSV is unchanged.
