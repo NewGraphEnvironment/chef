@@ -34,7 +34,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 6 | #70 | 7: how paged.js lays a table out across a page (2 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/72 | A | — | fable then opus |
 | - [x] 7 | #71 | 8: consolidate the table-engine research (1 issue) | done: https://github.com/NewGraphEnvironment/chef/pull/73 | A | 6 | sonnet |
 | - [x] 8 | #79 | 9: chf_dt() on lt (1 issue) | done: https://github.com/NewGraphEnvironment/chef/pull/83 | A | — | opus |
-| - [ ] 9 | #85 | 10: go public (1 issue) | open: start here | A | — | sonnet |
+| - [x] 9 | #85 | 10: go public (1 issue) | done: https://github.com/NewGraphEnvironment/chef/pull/87 | A | — | sonnet |
 | - [ ] 10 | #86 | 11, 12, 13: after lt: caption tip, pkgdown as_is, table-engine research (3 issues) | open | A | 9 | sonnet |
 
 No tracks.
@@ -131,7 +131,7 @@ No tracks.
 
 ### 10. Go public
 
-- [ ] Carried by move 9, #85
+- [x] Carried by move 9, #85 (merged in https://github.com/NewGraphEnvironment/chef/pull/87)
 
 **Touches:** `CLAUDE.md`, `.claude/visibility`
 
