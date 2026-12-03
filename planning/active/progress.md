@@ -40,3 +40,7 @@
 
 ## Code check round 5, 2026-12-03
 - Three of round 4's fixes held, measured (`rows_split_blind()` on the CSV, the fixture, zero- and one-row frames and an all-header last row; `rows_split()` driven with mocked pages). The ranges comment was found short a second time (gradients over 100, long surveys, two more placeholders), so its claim is cut to what the code does rather than reworded a third time. Comment only; the CSV is unchanged.
+
+## Validation, 2026-12-03
+- Tests `[ FAIL 0 | WARN 13 | SKIP 1 | PASS 936 ]` at 5c9f122 (1f85f49 changes one comment in data-raw). R CMD check 0 errors, 0 warnings, 0 notes at 24d7841 (later commits: `rows_split_blind()`'s last row and comments, covered by the test run). lintr 0 lints. `pkgdown::check_pkgdown()` clean. Code check: 5 rounds, ended by enumeration.
+- Filed #89: `rows_split()` misses a split that moves only words the next row shares.

@@ -86,9 +86,9 @@ Mechanism, decided here:
 - [ ] Offer the owner a draft of the low-key issue: move the measured `chf_kable()` tests to FISS and delete the PSCIS fixture (discuss; not filed)
 
 ## Validation
-- [ ] Tests pass (`devtools::test()`, same counts as the baseline plus the new file)
-- [ ] `/code-check branch` clean
-- [ ] `R CMD check` (examples and vignette) clean; lintr compared per file against `origin/main`; `pkgdown::check_pkgdown()`
-- [ ] PWF checkboxes match landed work
+- [x] Tests pass (`devtools::test()`, same counts as the baseline plus the new file): `[ FAIL 0 | WARN 13 | SKIP 1 | PASS 936 ]` at 5c9f122, the baseline's 925 plus 11
+- [x] `/code-check branch` clean: 5 rounds, ended by enumeration (85 claims; review-verdict.md)
+- [x] `R CMD check` (examples and vignette) clean at 24d7841 (0/0/0); lintr 0 lints on `origin/main` and on 1f85f49; `pkgdown::check_pkgdown()` no problems
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive`, then `/gh-pr-push` with `Bump: minor`
 
