@@ -40,3 +40,4 @@ commits' diffs still hold those paths. The tracked tree holds none: `git grep -I
 |-------|------------|
 | The agent shell's `grep` is a wrapper: a recursive grep for `scaffold` missed `.github/workflows/pkgdown.yaml` and `dev/dev.R` | `command grep` (the Plan review caught the miss) |
 | `gh_repo_private_names_for <owner>` hung with no output | Given no file, it reads names from stdin; run it with `< /dev/null` |
+| `--public-clean` step 3b: `FileNotFoundError` for its public-settings template | A known defect in the conventions repo: the published copy the step reads from lacks the template. Read the template from the same pinned commit into a temp file and re-ran the whole block; content `{"attribution": {"sessionUrl": false}}` |

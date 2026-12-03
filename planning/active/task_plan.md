@@ -41,7 +41,7 @@ The owner approved this plan at the plan gate on 2026-12-02.
 ## Phase 2: Commit-message scan
 - [x] Scan `origin/main`'s commit messages for every private repo name GitHub lists (`gh_repo_private_names_for`, the repo's own name dropped): URL form, `<name>#N` and bare name; read history for commits that say they scrubbed something; keep the hit list (sha, subject, matched text) for the final report only
 - [x] Record the method and the counts in `findings.md` with no repo names
-- [x] Search the conventions repo's open issues for the drift sync's commit message naming that repo in a public or pre-public repo; file one there if none exists (it is our repo; the issue describes what the sync writes and offers a neutral wording): filed, the conventions repo's issue 1557
+- [x] Search the conventions repo's open issues for the drift sync's commit message naming that repo in a public or pre-public repo; file one there if none exists (it is our repo; the issue describes what the sync writes and offers a neutral wording): filed
 
 ## Phase 3: Reword `CLAUDE.md`'s project section for after the release
 - [x] **Status**: released (point to `NEWS.md`, no version string) and written as public, with no client or project names, hosts or private-repo references, and no `comms/`
@@ -51,8 +51,8 @@ The owner approved this plan at the plan gate on 2026-12-02.
 - [x] `command grep` the text above the marker, `pkgdown.yaml` and `dev/dev.R` for anything else pre-release (`scaffold` as the branch, `until v0.1.0`, `while the repo is private`) and fix each hit
 
 ## Phase 4: `/claude-md-init --public-clean`
-- [ ] Run the skill's `--public-clean` block on this branch (marker → `public`, `.claude/settings.json` tracked with `sessionUrl: false`, appendix rebuilt and verified, its own commit); tick this box in a follow-up commit, since the skill commits by itself
-- [ ] Read its `check_public_render.sh --above` report; reword any hit in the project section by hand
+- [x] Run the skill's `--public-clean` block on this branch (marker → `public`, `.claude/settings.json` tracked with `sessionUrl: false`, appendix rebuilt and verified, its own commit); tick this box in a follow-up commit, since the skill commits by itself
+- [x] Read its `check_public_render.sh --above` report; reword any hit in the project section by hand: one hit, `NewGraphEnvironment/chef` (line 8), the repo's own name, flagged only while chef is on the conventions repo's private list; it clears with the owed PR that drops chef, so nothing is reworded
 
 ## Phase 5: Review and PR
 - [ ] `/code-check branch` (three-round floor)
