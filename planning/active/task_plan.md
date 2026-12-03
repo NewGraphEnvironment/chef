@@ -24,21 +24,31 @@ The owner approved this plan at the plan gate on 2026-12-02.
 - Mechanism: no release. Everything this PR touches is in `.Rbuildignore` (`CLAUDE.md`, `.claude`, `planning`), so the PR body carries no `Bump:` line and says nothing ships.
 - Mechanism: the PR body closes #85 at the merge, and #68 stays open for the post-flip steps.
 
+### Folded from the Plan review (2026-12-03, `review-85.md`)
+
+- Gap taken: chef is still on the conventions repo's hard-coded list of private repos (both the private floor and its human-word partition, in `skills/_shared/filter_conventions.sh`). After the flip that repo's own tests go red, and every public repo's reference scan reads `chef#N` as private, fpr and staticimports included, where move 4's forwarders land. Dropping chef from both lists is owed after the flip, in the same PR as the registry re-render, before move 4 opens.
+- Assumption corrected: `.github/workflows/pkgdown.yaml:11-12` and `dev/dev.R:12-13` also carry the `scaffold` history in comments, so Phase 3 covers them. My first grep missed them because the agent's `grep` is a wrapper; `command grep` finds them.
+- Wording corrected: Status says "written as public", which holds on both sides of the flip. The pkgdown sentence names every deploy trigger (a push to `main`, a published release, a dispatch).
+- Acceptance corrected: grep the text above the marker, not a fixed line range, and grep the branch's planning files for the conventions repo's name before the push, since the push scan treats that name as an ordinary word and never refuses on it.
+- Phase 2 method: the repo's own name is dropped from the private list (it lists chef while chef is private), and the scan also reads history for commits that say they scrubbed something.
+- Declined: adding `.claude/settings.local.json` to `.gitignore` (outside this move's work list); re-sweeping issue and PR bodies since the 2026-11-23 sweep (the reviewer's probe found nothing, and neither issue asks for it).
+
 ## Phase 1: Delete `scaffold`
-- [ ] Re-check right before deleting: `git rev-list --count origin/main..origin/scaffold` is 0, and no open PR has `scaffold` as base or head
-- [ ] `git push origin --delete scaffold`; confirm `git ls-remote --heads origin scaffold` prints nothing; delete any local `scaffold` branch
-- [ ] Tick #68's "Delete `scaffold`" box in its body
+- [x] Re-check right before deleting: `git rev-list --count origin/main..origin/scaffold` is 0, and no open PR has `scaffold` as base or head
+- [x] `git push origin --delete scaffold`; confirm `git ls-remote --heads origin scaffold` prints nothing; delete any local `scaffold` branch
+- [x] Tick #68's "Delete `scaffold`" box in its body
 
 ## Phase 2: Commit-message scan
-- [ ] Scan `origin/main`'s commit messages for every private repo name GitHub lists (`gh_repo_private_names_for`): URL form, `<name>#N` and bare name, the conventions repo's bare name included; keep the hit list (sha, subject, matched text) for the final report only
-- [ ] Record the method and the counts in `findings.md` with no repo names
+- [x] Scan `origin/main`'s commit messages for every private repo name GitHub lists (`gh_repo_private_names_for`, the repo's own name dropped): URL form, `<name>#N` and bare name; read history for commits that say they scrubbed something; keep the hit list (sha, subject, matched text) for the final report only
+- [x] Record the method and the counts in `findings.md` with no repo names
 - [ ] Search the conventions repo's open issues for the drift sync's commit message naming that repo in a public or pre-public repo; file one there if none exists (it is our repo; the issue describes what the sync writes and offers a neutral wording)
 
 ## Phase 3: Reword `CLAUDE.md`'s project section for after the release
-- [ ] **Status**: a released, public tool package (point to `NEWS.md`, no version string), still written as public with no client or project names, hosts or private-repo references, and no `comms/`
-- [ ] **pkgdown**: drop the `scaffold` deploy history and the "public and unlisted while the repo is private (#43)" sentence; keep: deploys on pushes to `main`, `gh-pages`, the domain, `clean: true`, flows removing `CLAUDE.md`, the unnumbered-captions note and #82
+- [ ] **Status**: released (point to `NEWS.md`, no version string) and written as public, with no client or project names, hosts or private-repo references, and no `comms/`
+- [ ] **pkgdown**: drop the `scaffold` deploy history and the "public and unlisted while the repo is private (#43)" sentence; keep: every deploy trigger (a push to `main`, a published release, a dispatch), `gh-pages`, the domain, `clean: true`, flows removing `CLAUDE.md`, the unnumbered-captions note and #82
 - [ ] **Branches**: `main` is the integration branch: cut from `origin/main`, PR into `main`, `/gh-pr-merge` cuts each release, closing keywords work, R CMD check runs on pushes to `main` and on PRs; keep "No `CITATION.cff` yet"
-- [ ] Grep the section for anything else pre-release (`scaffold`, `until v0.1.0`, `while the repo is private`) and fix each hit
+- [ ] The same history in comments: `.github/workflows/pkgdown.yaml:11-12` (chef's own copy of the template's header; the job itself stays flows') and `dev/dev.R:12-13`
+- [ ] `command grep` the text above the marker, `pkgdown.yaml` and `dev/dev.R` for anything else pre-release (`scaffold` as the branch, `until v0.1.0`, `while the repo is private`) and fix each hit
 
 ## Phase 4: `/claude-md-init --public-clean`
 - [ ] Run the skill's `--public-clean` block on this branch (marker → `public`, `.claude/settings.json` tracked with `sessionUrl: false`, appendix rebuilt and verified, its own commit); tick this box in a follow-up commit, since the skill commits by itself
@@ -51,7 +61,7 @@ The owner approved this plan at the plan gate on 2026-12-02.
 ## Owed at the end (reported, done after merge)
 
 - [ ] The owner flips the visibility (`gh repo edit NewGraphEnvironment/chef --visibility public`) and deletes the old revisions listed privately
-- [ ] After the flip: a PR in the conventions repo that re-renders the ecosystem registry README so chef shows public
+- [ ] After the flip: one PR in the conventions repo that re-renders the ecosystem registry README so chef shows public, and drops chef from both private-name lists in `skills/_shared/filter_conventions.sh`; it lands before move 4 opens, proved by neither list naming chef on that repo's `origin/main`
 - [ ] After the flip: open move 4 (#56) in `planning/backlog.md` (its state from **waiting** to open)
 - [ ] Tick #68's remaining boxes and mark #68 done by hand
 
@@ -66,6 +76,7 @@ How each change is proved:
 - `scaffold`: `git ls-remote --heads origin scaffold` is empty after the delete.
 - Marker and settings: `git show HEAD:.claude/visibility` reads `public`; `git show HEAD:.claude/settings.json` sets `attribution.sessionUrl` false (the skill's step 5 asserts both).
 - Appendix: the skill's internal-heading check and `check_public_render.sh --file CLAUDE.md` pass.
-- Project section: `check_public_render.sh --above CLAUDE.md` reports nothing left that the rule bars, and a grep of lines 1–79 for `scaffold|until v0.1.0|while the repo is private` is empty.
+- Project section: `check_public_render.sh --above CLAUDE.md` reports nothing left that the rule bars, and `command grep` of the text above the marker, `pkgdown.yaml` and `dev/dev.R` for `scaffold|until v0.1.0|while the repo is private` finds only `dev/dev.R`'s "Package scaffold" step title.
+- Planning text: `command grep` of the branch's `planning/` additions (`git diff origin/main...HEAD -- planning/`) for the conventions repo's name and the hit SHAs finds nothing.
 - Tarball unaffected: `R CMD build` lists no `.claude/` (it's in `.Rbuildignore` already).
 - Push: `push_refs_check.sh main` prints `PUSH_REFS: clear`.

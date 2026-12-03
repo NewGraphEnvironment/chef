@@ -18,7 +18,25 @@ From `planning/backlog.md`, move 9. Run `/planning-init <this issue>`. When the 
 | #68 | Going public: release, README, ecosystem row and a private-reference sweep |
 
 
+## Commit-message scan (2026-12-03)
+
+**Method:** every commit message on `origin/main` at `98d71fb` (417 commits), against the 77 private
+repository names GitHub lists for the organisation, the repo's own name dropped (GitHub lists it
+while it is private). Three forms, bounded as the merge gate's private-reference scan bounds them:
+a GitHub URL naming the repo, `<name>#N`, and the bare name.
+
+**Result:** no URL and no `<name>#N`. The bare-name lines went to the owner in the session report,
+not here: the owner decided on 2026-11-23 to leave history as it is, and a list in this file would
+publish what it lists.
+
+**History read for scrubs:** `git log -i --grep='real-world\|residue\|neutral\|rename\|scrub\|redact\|anonymi'`
+gave three commits, one of which re-pointed planning notes after local paths were taken out. Older
+commits' diffs still hold those paths. The tracked tree holds none: `git grep -I -E '/Users/[a-z]|/home/[a-z]' origin/main`,
+`CLAUDE.md` excluded, prints nothing. History stays as it is.
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
+| The agent shell's `grep` is a wrapper: a recursive grep for `scaffold` missed `.github/workflows/pkgdown.yaml` and `dev/dev.R` | `command grep` (the Plan review caught the miss) |
+| `gh_repo_private_names_for <owner>` hung with no output | Given no file, it reads names from stdin; run it with `< /dev/null` |
