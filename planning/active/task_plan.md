@@ -63,11 +63,11 @@ Mechanism, decided here:
 - [ ] Verify: `devtools::test()` gives the same counts as the baseline
 
 ## Phase 2: Build the FISS table
-- [ ] Write `#88`'s body `## Decisions` (the two gate decisions above)
-- [ ] Test first: `tests/testthat/test-testdata.R` checks `fiss_sample_sites.csv` has 120 rows, 11 named columns, unique ids, exactly 3 comments of 600 characters or more, and fits at 9 px but not at 12 px (`chf_kable_width()`, 589 px)
-- [ ] `git mv data-raw/testdata_pscis.R data-raw/testdata_fiss.R` and rewrite it: fetch by permanent id, select, filter and pick as above, assert, write `inst/testdata/fiss_sample_sites.csv` (UTF-8, `na = ""`), print the retrieval date
-- [ ] Run it; `inst/testdata/README.md` describes the table and credits the source in one line
-- [ ] Verify: `test-testdata.R` passes; read the CSV for anything that names a project or person beyond the public agency data
+- [x] Write `#88`'s body `## Decisions` (the two gate decisions above)
+- [x] Test first: `tests/testthat/test-testdata.R` checks `fiss_sample_sites.csv` has 120 rows, 11 named columns, unique ids, exactly 3 comments of 600 characters or more, and fits at 9 px but not at 12 px (`chf_kable_width()`, 589 px)
+- [x] `git mv data-raw/testdata_pscis.R data-raw/testdata_fiss.R` and rewrite it: fetch by permanent id, select, filter and pick as above, assert, write `inst/testdata/fiss_sample_sites.csv` (UTF-8, `na = ""`), print the retrieval date
+- [x] Run it; `inst/testdata/README.md` describes the table and credits the source in one line
+- [x] Verify: `test-testdata.R` passes; read the CSV for anything that names a project or person beyond the public agency data
 
 ## Phase 3: Examples, docs, README, article
 - [ ] Examples in `R/chf_kable.R`, `R/chf_lt.R`, `R/chf_lt_output.R` read FISS, pick columns by name, with captions and footnote worded for sample sites
