@@ -58,7 +58,7 @@ main <- function() {
   pkgload::load_all(".", quiet = TRUE)
   source("tests/testthat/helper-render.R", local = TRUE)
 
-  # id_fiss and cols_text_fiss come from the helper, as the table's build reads them.
+  # id_fiss and cols_text_fiss come from the helper; the table's build reads cols_text_fiss there too.
   tab <- read_fiss()
   stopifnot(all(c(id_fiss, cols_text_fiss) %in% names(tab)))
   pdf <- render_chf_kable(tab, "paged", env = environment(),

@@ -5,7 +5,7 @@
 # caption and header moves whole to the next page. The part left behind holds the caption and
 # header with no body row; pagedown's hideEmptyTables() (hooks.js) hides it, and the PDF prints no
 # "Table 1.1:" (found in #13's code-check round 4). Here the tests' book (bookdown, a 10 pt body on
-# a letter page with 30 mm margins, chef from the source tree through pkgload) prints the bundled
+# a letter page with 30 mm margins, chef from the source tree through pkgload) prints the PSCIS test
 # table through chf_kable() after 0 to 14 paragraphs of prose. Candidates:
 #
 #   none  chef's stylesheet alone (chef's paged.js handler, inst/chf_kable/chf_kable.js, blanked)

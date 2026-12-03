@@ -7,7 +7,7 @@
 #
 # The book: bookdown with pagedown::html_paged, chef from the source tree through pkgload, a letter
 # page with 30 mm margins, a 10 pt Helvetica body with pagedown's 1.3 line height, and headings at
-# 12 pt (level 1) and 11 pt (level 2), as the reports' stylesheet sets them. It holds the bundled
+# 12 pt (level 1) and 11 pt (level 2), as the reports' stylesheet sets them. It holds the PSCIS
 # test table (research/table-engine/table.csv, 120 rows) twice: all 13 columns, and 9 (the
 # first 8 and the comment), each under a level-2 heading with a paragraph of body text before it.
 #

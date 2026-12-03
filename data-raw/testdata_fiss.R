@@ -38,7 +38,8 @@ raw$SITE_COMMENTS <- gsub("\r\n?", "\n", raw$SITE_COMMENTS)
 com <- raw$SITE_COMMENTS
 longest_word <- vapply(strsplit(ifelse(is.na(com), "", com), "[[:space:]]+"),
                        function(w) max(c(0L, nchar(w))), 1L)
-# A measurement outside these ranges is one of the layer's placeholders (99999, 999, -1).
+# A measurement outside these ranges is a placeholder (99999, 999, -1), a zero, or likely in another
+# unit (pool depths of 25 or 30, read as centimetres), and the site is left out.
 in_range <- function(v, lo, hi) !is.na(v) & v >= lo & v <= hi
 keep <- stats::complete.cases(raw[, cols_keep]) &
   nzchar(trimws(com)) &

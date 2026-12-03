@@ -3,7 +3,7 @@
 # Also whether chf_caption()'s default tip (written for DT: "click on one of the sort arrows
 # within column headers before scrolling to the right") still describes an lt table.
 #
-# The table is the first 40 rows of the bundled PSCIS test table, interactive as chef would build
+# The table is the first 40 rows of the PSCIS test table, interactive as chef would build
 # it: lt(auto_format = FALSE), lt_interactive(filter = "auto", pager, download as CSV), every
 # column centred with lt_align(), in a box 700 px wide so it scrolls sideways. Each page is saved
 # under OutDec "." and ",", loaded in headless Chrome, and read:

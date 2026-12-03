@@ -243,8 +243,9 @@ rows_tokens <- function(tab, cols_text) {
 rows_split_blind <- function(tab, cols_text = cols_text_pscis) {
   rt <- rows_tokens(tab, cols_text)
   ht <- split_tokens(names(tab))
-  which(vapply(seq_len(max(nrow(tab) - 1L, 0L)),
-               function(i) length(setdiff(rt[[i]], c(rt[[i + 1L]], ht))) == 0L, TRUE))
+  # The last row is followed by no row, so only the header can hide it, as in rows_split().
+  nxt <- function(i) if (i < length(rt)) rt[[i + 1L]] else character()
+  which(vapply(seq_along(rt), function(i) length(setdiff(rt[[i]], c(nxt(i), ht))) == 0L, TRUE))
 }
 rows_split <- function(pdf, tab, id = "stream crossing id", cols_text = cols_text_pscis) {
   ids <- as.character(tab[[id]])
