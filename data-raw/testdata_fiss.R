@@ -65,8 +65,9 @@ shown_names <- function(t) {
 # Long cells: the shortest comment at or over 600 characters, the median of those, and the
 # longest up to 1,500, about the PSCIS table's longest (1,495), so its row fits a page at 9 px.
 # The rest: the first sites by id with a comment under 600 characters. A row with no word of its
-# own beyond the next row's and the header's would hide a split from the figures' check
-# (rows_split_blind()), so such a row leaves the pool and the pick is made again.
+# own beyond the next row's and the header's would hide any split of it from the figures' check
+# (rows_split_blind()), so such a row leaves the pool and the pick is made again. A split that
+# moves only shared words is still unseen (#89).
 pick <- function(x) {
   n_char <- nchar(x$SITE_COMMENTS)
   long <- which(n_char >= 600 & n_char <= 1500)

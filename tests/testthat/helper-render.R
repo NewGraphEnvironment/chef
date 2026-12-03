@@ -224,9 +224,10 @@ output_text <- function(f) {
 # prose after the table ("After the table"). A count of ids cannot see this: without the
 # rule that keeps rows whole, #1's runs lost no id and split 10 rows. `id` names the id column and
 # `cols_text` the text columns; the defaults are the PSCIS table's.
-# A split is seen only through words of the earlier row that the next row and the header lack, so
-# rows_split_blind() gives the rows with none, where a split cannot be seen: data-raw/testdata_fiss.R
-# builds the example table with none.
+# A split is seen only through words of the earlier row that the next row and the header lack,
+# printed in the part of the row that moved. rows_split_blind() gives the rows with no such word
+# anywhere, whose split can never be seen; data-raw/testdata_fiss.R builds the example table with
+# none. A split that moves only words the next row shares still goes unseen (#89).
 cols_text_pscis <- c("stream name", "road name", "crossing type desc", "barrier result description",
                      "habitat value desc", "assessment comment")
 # The example table's (inst/testdata/fiss_sample_sites.csv), for the data-raw scripts.

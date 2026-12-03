@@ -31,3 +31,6 @@
 
 ## Code check round 2, 2026-12-03
 - One finding, inside round 1's fix: dropping exact repeats was a proxy. `rows_split()` cannot see a split after any row with no word of its own beyond the next row's and the header's (row 56, id 18597, was one). Its tokenizer is now `split_tokens()`/`rows_tokens()` in the helper, with `rows_split_blind()`; the build sources the helper, repicks until no row is blind and checks the read-back for none. `id_fiss` and `cols_text_fiss` live in the helper, read by both data-raw scripts.
+
+## Code check round 3, 2026-12-03
+- Mechanism (round 3): each round guarded a stand-in for "a split of this row would be seen"; `rows_split()` reads only the moved part of a row, so a split moving only words the next row shares goes unseen (sites 19004, 19012, 19022). That limit is `rows_split()`'s own, older than this branch and shared with the PSCIS print tests: filed as #89 rather than redesigning the helper here. The helper and build comments now say what is checked; `rows_split_blind()` stays, for rows whose split could never be seen.
