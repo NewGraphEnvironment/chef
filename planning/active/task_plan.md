@@ -79,8 +79,8 @@ Mechanism, decided here:
 
 ## Phase 4: Paged figures
 - [x] `helper-render.R`: `id` (and `cols_text`) arguments on `ids_missing()`, `ids_printed()` and `rows_split()`, `caption` and `intro_text` on `render_chf_kable()`, PSCIS defaults (review B1, B2); `data-raw/vignette_paged.R` prints FISS through its own `read_fiss()`, read by path (review A4), and records the column count (review AC2)
-- [ ] Commit, then run `Rscript data-raw/vignette_paged.R` on the clean tree; commit `vignettes/figures/paged-*.png`, `man/figures/README-paged.png` and the provenance file
-- [ ] Verify: read the PNGs (every row whole, no words broken, caption numbered); the provenance row count is 120
+- [x] Commit, then run `Rscript data-raw/vignette_paged.R` on the clean tree; commit `vignettes/figures/paged-*.png`, `man/figures/README-paged.png` and the provenance file
+- [x] Verify: read the PNGs (every row whole, no words broken, caption numbered); the provenance row count is 120
 
 ## Owed at the end (reported, done after merge)
 - [ ] Offer the owner a draft of the low-key issue: move the measured `chf_kable()` tests to FISS and delete the PSCIS fixture (discuss; not filed)
