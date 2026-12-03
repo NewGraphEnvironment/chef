@@ -9,9 +9,8 @@ formats, and filtering and export where the output supports them.
 **Primary Language:** R
 **Prefix:** `chf_`
 
-**Status:** going public (#68): v0.1.0 is its first release, and the repo's visibility flips
-after it. Write every issue, commit and file as public: no client or project names, hosts or
-private-repo references. No `comms/`:
+**Status:** released (each version in `NEWS.md`) and written as public. Write every issue, commit
+and file as public: no client or project names, hosts or private-repo references. No `comms/`:
 a tool package is a subject of cross-repo conversation, not a participant.
 
 **What it takes in:** three table helpers used across the reports, `fpr_kable` (fpr),
@@ -57,25 +56,19 @@ columns or none, on the knit output's `knit_meta`, and they reach Shiny only thr
 freeze, their offsets, the colour behind the table), and the colour rules sit in `chf_lt.css` at no
 specificity, outside lt's `@scope`, so a page's own colours win; why, in `research/table-functions.md`.
 
-**pkgdown:** the site deploys from pushes to `main` (`.github/workflows/pkgdown.yaml`, a
-caller of flows); until #68 merged into `scaffold` it also deployed from `scaffold`, so
-between that merge and v0.1.0 a merge into `scaffold` publishes nothing. GitHub Pages serves the
-`gh-pages` branch, which the organisation's domain serves at
-https://www.newgraphenvironment.com/chef/. Pages from a private repo serves publicly, so the
-site is public and unlisted while the repo is private (#43); flows removes `CLAUDE.md` before
-the build and deploys with `clean: true`. The README installs from `main`. The site prints the Get started article's
+**pkgdown:** the site deploys on a push to `main`, a published release and a dispatch
+(`.github/workflows/pkgdown.yaml`, a caller of flows), so a merge publishes the site. GitHub
+Pages serves the `gh-pages` branch, which the organisation's domain serves at
+https://www.newgraphenvironment.com/chef/; flows removes `CLAUDE.md` before the build and deploys
+with `clean: true`. The README installs from `main`. The site prints the Get started article's
 captions unnumbered: pkgdown renders articles through its own format, and `pkgdown: as_is:
 true`, which would number them, drops every htmlwidget's scripts, so DT's `chf_dt()` drew nothing
 (#44); the installed vignette numbers them. `chf_lt()` is not an htmlwidget, so `as_is` may now
 work (#82).
 
-**Branches:** until v0.1.0, `scaffold` is the integration branch: cut each issue's branch from
-`origin/scaffold` and open its PR into `scaffold`; merges there cut no release (no version bump,
-no tag), closing keywords do nothing there, so close each issue by hand after its merge, and
-R CMD check runs on PRs only, because its push trigger is `main`. v0.1.0 merges `scaffold` into
-`main`. From then `main` is the integration branch and `scaffold` is deleted: cut each branch
-from `origin/main`, open its PR into `main`, and `/gh-pr-merge` cuts each release. No
-`CITATION.cff` yet.
+**Branches:** `main` is the integration branch: cut each issue's branch from `origin/main` and
+open its PR into `main`; `/gh-pr-merge` cuts each release, closing keywords close their issues at
+the merge, and R CMD check runs on each PR and on each push to `main`. No `CITATION.cff` yet.
 
 <!-- BEGIN SOUL CONVENTIONS — DO NOT EDIT BELOW THIS LINE -->
 

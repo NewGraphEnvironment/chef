@@ -8,8 +8,7 @@
 #
 # flows deploys on every event but a pull request: a push to main, a published release, and a
 # dispatch from any branch once this file is on main, so each of them publishes its own build
-# over the last. Pushes to scaffold deployed too until #68 merged there; from then until the
-# v0.1.0 release merges scaffold into main, a merge into scaffold publishes nothing.
+# over the last.
 on:
   push:
     branches: [main]

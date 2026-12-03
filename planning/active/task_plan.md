@@ -41,14 +41,14 @@ The owner approved this plan at the plan gate on 2026-12-02.
 ## Phase 2: Commit-message scan
 - [x] Scan `origin/main`'s commit messages for every private repo name GitHub lists (`gh_repo_private_names_for`, the repo's own name dropped): URL form, `<name>#N` and bare name; read history for commits that say they scrubbed something; keep the hit list (sha, subject, matched text) for the final report only
 - [x] Record the method and the counts in `findings.md` with no repo names
-- [ ] Search the conventions repo's open issues for the drift sync's commit message naming that repo in a public or pre-public repo; file one there if none exists (it is our repo; the issue describes what the sync writes and offers a neutral wording)
+- [x] Search the conventions repo's open issues for the drift sync's commit message naming that repo in a public or pre-public repo; file one there if none exists (it is our repo; the issue describes what the sync writes and offers a neutral wording): filed, the conventions repo's issue 1557
 
 ## Phase 3: Reword `CLAUDE.md`'s project section for after the release
-- [ ] **Status**: released (point to `NEWS.md`, no version string) and written as public, with no client or project names, hosts or private-repo references, and no `comms/`
-- [ ] **pkgdown**: drop the `scaffold` deploy history and the "public and unlisted while the repo is private (#43)" sentence; keep: every deploy trigger (a push to `main`, a published release, a dispatch), `gh-pages`, the domain, `clean: true`, flows removing `CLAUDE.md`, the unnumbered-captions note and #82
-- [ ] **Branches**: `main` is the integration branch: cut from `origin/main`, PR into `main`, `/gh-pr-merge` cuts each release, closing keywords work, R CMD check runs on pushes to `main` and on PRs; keep "No `CITATION.cff` yet"
-- [ ] The same history in comments: `.github/workflows/pkgdown.yaml:11-12` (chef's own copy of the template's header; the job itself stays flows') and `dev/dev.R:12-13`
-- [ ] `command grep` the text above the marker, `pkgdown.yaml` and `dev/dev.R` for anything else pre-release (`scaffold` as the branch, `until v0.1.0`, `while the repo is private`) and fix each hit
+- [x] **Status**: released (point to `NEWS.md`, no version string) and written as public, with no client or project names, hosts or private-repo references, and no `comms/`
+- [x] **pkgdown**: drop the `scaffold` deploy history and the "public and unlisted while the repo is private (#43)" sentence; keep: every deploy trigger (a push to `main`, a published release, a dispatch), `gh-pages`, the domain, `clean: true`, flows removing `CLAUDE.md`, the unnumbered-captions note and #82
+- [x] **Branches**: `main` is the integration branch: cut from `origin/main`, PR into `main`, `/gh-pr-merge` cuts each release, closing keywords work, R CMD check runs on pushes to `main` and on PRs; keep "No `CITATION.cff` yet"
+- [x] The same history in comments: `.github/workflows/pkgdown.yaml:11-12` (chef's own copy of the template's header; the job itself stays flows') and `dev/dev.R:12-13`
+- [x] `command grep` the text above the marker, `pkgdown.yaml` and `dev/dev.R` for anything else pre-release (`scaffold` as the branch, `until v0.1.0`, `while the repo is private`) and fix each hit
 
 ## Phase 4: `/claude-md-init --public-clean`
 - [ ] Run the skill's `--public-clean` block on this branch (marker → `public`, `.claude/settings.json` tracked with `sessionUrl: false`, appendix rebuilt and verified, its own commit); tick this box in a follow-up commit, since the skill commits by itself
