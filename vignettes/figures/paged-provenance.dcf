@@ -1,8 +1,8 @@
-commit: 87ce9b7eed73892dd6dcf4e2942ecf2e543dbf8a
+commit: 6d24b1f7c96241d7f64a0dc2ffa06c9bcc374e74
 built: 2026-12-03
 chef: 0.2.0
 pagedown: 0.25
 rows: 120
 cols: 11
-pdf_pages: 14
-table_pages: 3-14
+pdf_pages: 13
+table_pages: 3-13

@@ -60,7 +60,7 @@ prov <- read.dcf("figures/paged-provenance.dcf")
 stopifnot(prov[, "rows"] == nrow(sites), prov[, "cols"] == ncol(sites))
 table_pages <- as.integer(strsplit(prov[, "table_pages"], "-")[[1]])
 n_pages <- diff(table_pages) + 1
-stopifnot(n_pages == 12)
+stopifnot(n_pages == 11)
 ```
 
 ```{r paged-1, echo = FALSE, out.width = "100%", fig.cap = "The table's first page in the paged PDF, under its numbered caption."}
