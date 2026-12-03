@@ -6,3 +6,25 @@
 - Created branch `88-bundle-fiss-stream-sample-sites-as-the-e` off origin/main
 - Scaffolded PWF baseline from issue #88 with approved phases
 - Next: start Phase 1
+
+## Phase 1, 2026-12-03
+- Baseline on 4a5064f: `[ FAIL 0 | WARN 13 | SKIP 1 | PASS 925 ]`.
+- PSCIS CSV moved to `tests/testthat/fixtures/`, read through `test_path()`; five research probes read `research/table-engine/table.csv`. Tests on the commit, in a worktree: `[ FAIL 0 | WARN 13 | SKIP 1 | PASS 925 ]`, the same.
+- Commits: 132c50e
+
+## Phase 2, 2026-12-03
+- `data-raw/testdata_fiss.R` built `inst/testdata/fiss_sample_sites.csv`: 120 rows, 11 columns, long comments of 604, 720 and 1,398 characters, surveyed 1998-07-30 to 2001-10-02; header with widest row 485.2 px at 9 px, 631.6 at 12. A second run wrote the same bytes (md5 6d57156f…).
+- `test-testdata.R` pins the shape and the widths; #88's body carries the gate decisions.
+- Commits: a0ddf64
+
+## Phase 3, 2026-12-03
+- Examples, `chf_font()` note (fits up to about 11 px: the header with its widest row crosses 589 px at 11.13 px), README, Get started article and NEWS moved to FISS; the Plan review (review-plan.md) folded in: the test pins the 11 px bound and checks every row fits a page at 9 px.
+- Examples run clean; the article renders.
+- Commits: 8cdaa2e
+
+## Phase 4, 2026-12-03
+- Render helpers take the caption, id and text columns (PSCIS defaults); `vignette_paged.R` prints FISS: 120 rows on PDF pages 3-14 of 14, none split, caption "Table 1.1: Stream inventory sample sites."; the article checks the column count and 12 pages.
+- Commits: 87ce9b7, e426a4e
+
+## Code check round 1, 2026-12-03
+- Two findings, both real: comments kept the catalogue's CRLF, so the build counted characters a reader never sees (the shortest long comment was 604 in memory, 601 read back); 22 sites repeated another in every column but the id, which hides a split from `rows_split()`. The build now turns CRLF into LF, drops repeated sites and checks the CSV as read back. Rebuilt: long comments 601, 713 and 1,391; surveyed 1997-08-16 to 2001-10-02; widths unchanged.

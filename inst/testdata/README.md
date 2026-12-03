@@ -1,6 +1,6 @@
 # Test data
 
-`fiss_sample_sites.csv`: 120 stream inventory sample sites with a site comment, surveyed 1998
+`fiss_sample_sites.csv`: 120 stream inventory sample sites with a site comment, surveyed 1997
 to 2001, 11 columns: the site, its stream, the survey date, the channel measured there and the
 surveyor's comments. Three comments are 600 characters or longer, so the table is long, wide
 and carries long text.
