@@ -78,7 +78,7 @@ Mechanism, decided here:
 - [x] Verify: examples run (`devtools::run_examples()`), the article renders (`rmarkdown::render()` after `load_all()`), `git grep -i -E 'pscis|crossing|assessment'` outside tests/, research/, planning/, NEWS.md and data-raw/testdata_fiss.R finds only data-raw/vignette_paged.R (Phase 4), the data's own words and chf_caption()'s illustrative caption (review G2, declined)
 
 ## Phase 4: Paged figures
-- [ ] `helper-render.R`: `read_fiss()`, plus an `id` argument on `ids_missing()` and `rows_split()`; `data-raw/vignette_paged.R` prints FISS
+- [x] `helper-render.R`: `id` (and `cols_text`) arguments on `ids_missing()`, `ids_printed()` and `rows_split()`, `caption` and `intro_text` on `render_chf_kable()`, PSCIS defaults (review B1, B2); `data-raw/vignette_paged.R` prints FISS through its own `read_fiss()`, read by path (review A4), and records the column count (review AC2)
 - [ ] Commit, then run `Rscript data-raw/vignette_paged.R` on the clean tree; commit `vignettes/figures/paged-*.png`, `man/figures/README-paged.png` and the provenance file
 - [ ] Verify: read the PNGs (every row whole, no words broken, caption numbered); the provenance row count is 120
 
