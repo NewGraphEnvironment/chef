@@ -6,6 +6,8 @@
 
 **Verified:** 2026-11-24 against 9 open issues · **Produced by:** a read of the three open issues the file did not place (#64, #66, #68) and their comments, and #38's again · `research_check.sh`: `research/table-engine.md` flagged at 11,830 words · open issues and pull requests searched in the pagedown fork (one open draft, #34's)
 
+**Verified:** 2026-12-02 against 10 open issues · **Produced by:** a read of the three issues the file did not place (#80, #81, #82, all filed by move 8) and #68's status list against `origin/main` · `research_check.sh`: `research/table-engine.md` flagged at 3,023 words, filed as #84, which batch 13 carries · the owner, at the go: go public soon, since a private repo spends Actions minutes
+
 **Verified:** 2026-12-01 against 8 open issues · **Produced by:** a read of the two open issues the file did not place (#76, #78) and their bodies · `research_check.sh`: no file flagged · #76's premise is #75's measurements (`research/table-engine.md`, "lt as the engine")
 
 How to use this file: `/backlog-sweep` writes it. Take the first move in **Moves** that is not
@@ -32,6 +34,8 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 6 | #70 | 7: how paged.js lays a table out across a page (2 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/72 | A | — | fable then opus |
 | - [x] 7 | #71 | 8: consolidate the table-engine research (1 issue) | done: https://github.com/NewGraphEnvironment/chef/pull/73 | A | 6 | sonnet |
 | - [x] 8 | #79 | 9: chf_dt() on lt (1 issue) | done: https://github.com/NewGraphEnvironment/chef/pull/83 | A | — | opus |
+| - [ ] 9 | #85 | 10: go public (1 issue) | open: start here | A | — | sonnet |
+| - [ ] 10 | #86 | 11, 12, 13: after lt: caption tip, pkgdown as_is, table-engine research (3 issues) | open | A | 9 | sonnet |
 
 No tracks.
 
@@ -48,6 +52,10 @@ No tracks.
 | 7 | #70 | How paged.js lays a table out across a page: #66, #38 | 2 | #66: which bound a row is measured against; #38: chef's or pagedown's (a plain `knitr::kable()` table decides) | one print probe through chef's handler that reads each row's page back, and one set of print tests |
 | 8 | #71 | Consolidate the table-engine research: #64 | 1 | split into topic files or one file rewritten; the paths that cite it | revised once, after move 6 changes what it says about the handler |
 | 9 | #79 | chf_dt() on lt: #76 | 1 | keep the name `chf_dt()` or rename with a forwarder; what `...` (passed to `DT::datatable()` today) becomes; how chef's frozen-column script and stylesheet reach a Shiny app | — | DT is maintenance-only; before forwarders and outside users depend on `...` reaching DT |
+| 10 | #85 | Go public: #68 | 1 | none left: decided 2026-11-23; the visibility flip and deleting old revisions stay the owner's | the last housekeeping before the flip, which ends the Actions minutes a private repo spends and releases move 4 |
+| 11 | #86 | chf_caption()'s tip after lt: #81 | 1 | a tip true for lt, or `tip_flag = FALSE` by default | one argument default, read through the staticimports forwarder too |
+| 12 | #86 | pkgdown as_is: #82 | 1 | keep the site's captions unnumbered if `as_is: true` drops lt's table | one `_pkgdown.yml` change, checked on the built page |
+| 13 | #86 | Consolidate the table-engine research again: #84 | 1 | — | the lt sections grew it past the line again after move 7 |
 
 ### 1. Published docs
 
@@ -121,9 +129,41 @@ No tracks.
 
 #76: move `chf_dt()` from DT to lt (`auto_format = FALSE`, xfun >= 0.63, the caption written beside the table, frozen columns by sticky CSS and offsets set from measured widths). First measure the three gaps #75 left: a filter on a text column, the CSV download in Shiny, and column alignment. Gate: the name, what `...` becomes, and how the frozen-column assets reach Shiny.
 
+### 10. Go public
+
+- [ ] Carried by move 9, #85
+
+**Touches:** `CLAUDE.md`, `.claude/visibility`
+
+#68's status list, as it stands on `origin/main` after v0.2.0: delete `scaffold` (nothing is based on it); scan the commit messages on `main` for private references and list the hits for the owner, rewriting none; `/claude-md-init --public-clean` on `main`, with the project section reworded for after the release (Status, pkgdown, Branches); then the owner flips the visibility and deletes the old revisions listed privately, re-renders the ecosystem registry, and move 4 opens.
+
+### 11. chf_caption()'s tip after lt
+
+- [ ] Carried by move 10, #86
+
+**Touches:** `R/chf_caption.R`, `man/chf_caption.Rd`, `tests/testthat/test-chf_caption.R`
+
+#81: the default `tip_text` tells the reader to click a sort arrow before scrolling, a DT workaround lt does not need. Gate: a tip that is true for lt, or `tip_flag = FALSE` by default.
+
+### 12. pkgdown as_is
+
+- [ ] Carried by move 10, #86
+
+**Touches:** `_pkgdown.yml`, `vignettes/chef.Rmd`, `CLAUDE.md`
+
+#82: try `as_is: true` now that `chf_lt()` is not an htmlwidget, checked on the built page (table draws, filters, frozen columns, numbered captions).
+
+### 13. Consolidate the table-engine research again
+
+- [ ] Carried by move 10, #86
+
+**Touches:** `research/table-engine.md`, `research/README.md`
+
+#84: `research/table-engine.md` is at 3,023 words, past `research_check.sh`'s line again after move 7's consolidation, the lt sections added by #75 and #79 the growth.
+
 ## Singles
 
-- #68: going public: v0.1.0 is released (PR #74); the repository's visibility flip remains. Move 4 waits on it.
+- #80: drop `Remotes: yihui/lt` once lt 0.6 is on CRAN; waits on that release, outside this repo (model: sonnet).
 - #12: the List of Tables lists no `chf_kable()` table. A feature of its own (chef writes the list, or a Lua filter); no other issue shares its cost.
 - #78: the research harness's `check_outputs.R` drops committed rows whose inputs are missing; a one-script fix with no shared cost (model: sonnet).
 - #36: send three upstream reports drafted in our quarto-cli and orange-book forks. Each post needs the owner's word, and each waits on a re-run of its reprex on the latest Quarto pre-release.
