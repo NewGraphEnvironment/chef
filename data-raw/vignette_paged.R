@@ -21,13 +21,10 @@ pages_out <- 2L    # table pages in the article's figure
 dpi <- 110         # a letter page 935 px wide: legible at a ~700 px column
 
 # The bundled example table, read from the source tree, with the names a report would print.
-id_fiss <- "stream sample site id"
-cols_text_fiss <- c("gazetted name", "dominant bed material", "channel pattern", "site comments")
 read_fiss <- function() {
   tab <- utils::read.csv("inst/testdata/fiss_sample_sites.csv", na.strings = "", check.names = FALSE,
                          encoding = "UTF-8")
   names(tab) <- gsub("_", " ", tolower(names(tab)))
-  stopifnot(all(c(id_fiss, cols_text_fiss) %in% names(tab)))
   tab
 }
 
@@ -61,7 +58,9 @@ main <- function() {
   pkgload::load_all(".", quiet = TRUE)
   source("tests/testthat/helper-render.R", local = TRUE)
 
+  # id_fiss and cols_text_fiss come from the helper, as the table's build reads them.
   tab <- read_fiss()
+  stopifnot(all(c(id_fiss, cols_text_fiss) %in% names(tab)))
   pdf <- render_chf_kable(tab, "paged", env = environment(),
                           caption = "Stream inventory sample sites.",
                           intro_text = "Table \\@ref(tab:pscis) lists the sites.")

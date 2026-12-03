@@ -28,3 +28,6 @@
 
 ## Code check round 1, 2026-12-03
 - Two findings, both real: comments kept the catalogue's CRLF, so the build counted characters a reader never sees (the shortest long comment was 604 in memory, 601 read back); 22 sites repeated another in every column but the id, which hides a split from `rows_split()`. The build now turns CRLF into LF, drops repeated sites and checks the CSV as read back. Rebuilt: long comments 601, 713 and 1,391; surveyed 1997-08-16 to 2001-10-02; widths unchanged.
+
+## Code check round 2, 2026-12-03
+- One finding, inside round 1's fix: dropping exact repeats was a proxy. `rows_split()` cannot see a split after any row with no word of its own beyond the next row's and the header's (row 56, id 18597, was one). Its tokenizer is now `split_tokens()`/`rows_tokens()` in the helper, with `rows_split_blind()`; the build sources the helper, repicks until no row is blind and checks the read-back for none. `id_fiss` and `cols_text_fiss` live in the helper, read by both data-raw scripts.

@@ -17,6 +17,8 @@
 dst <- "inst/testdata/fiss_sample_sites.csv"
 stopifnot(file.exists("DESCRIPTION"), dir.exists(dirname(dst)))
 pkgload::load_all(".", quiet = TRUE)
+# rows_split_blind() and cols_text_fiss, which the figures' split check also reads.
+source("tests/testthat/helper-render.R", local = TRUE)
 
 cols_keep <- c(
   "STREAM_SAMPLE_SITE_ID", "GAZETTED_NAME", "SURVEY_DATE", "SURVEYED_LENGTH", "CHANNEL_WIDTH",
@@ -53,22 +55,35 @@ keep <- stats::complete.cases(raw[, cols_keep]) &
 keep[is.na(keep)] <- FALSE
 x <- raw[keep, cols_keep]
 x <- x[order(x$STREAM_SAMPLE_SITE_ID), ]
-# A site that repeats an earlier one in every column but its id reads as the same row twice, and
-# its words cannot tell a split between the two (rows_split() in tests/testthat/helper-render.R).
-x <- x[!duplicated(x[, setdiff(cols_keep, "STREAM_SAMPLE_SITE_ID")]), ]
-n_char <- nchar(x$SITE_COMMENTS)
+
+# The names a report prints, which the figures' split check reads (data-raw/vignette_paged.R).
+shown_names <- function(t) {
+  names(t) <- gsub("_", " ", tolower(names(t)))
+  t
+}
 
 # Long cells: the shortest comment at or over 600 characters, the median of those, and the
 # longest up to 1,500, about the PSCIS table's longest (1,495), so its row fits a page at 9 px.
-long <- which(n_char >= 600 & n_char <= 1500)
-stopifnot(length(long) >= 3)
-long <- long[order(n_char[long])]
-pick_long <- unique(long[c(1, ceiling(length(long) / 2), length(long))])
-
-# The rest: the first sites by id with a comment under 600 characters.
-pick_rest <- head(which(n_char < 600), 120 - length(pick_long))
-tab <- x[sort(c(pick_rest, pick_long)), ]
-rownames(tab) <- NULL
+# The rest: the first sites by id with a comment under 600 characters. A row with no word of its
+# own beyond the next row's and the header's would hide a split from the figures' check
+# (rows_split_blind()), so such a row leaves the pool and the pick is made again.
+pick <- function(x) {
+  n_char <- nchar(x$SITE_COMMENTS)
+  long <- which(n_char >= 600 & n_char <= 1500)
+  stopifnot(length(long) >= 3)
+  long <- long[order(n_char[long])]
+  pick_long <- unique(long[c(1, ceiling(length(long) / 2), length(long))])
+  pick_rest <- head(which(n_char < 600), 120 - length(pick_long))
+  t <- x[sort(c(pick_rest, pick_long)), ]
+  rownames(t) <- NULL
+  t
+}
+repeat {
+  tab <- pick(x)
+  blind <- rows_split_blind(shown_names(tab), cols_text_fiss)
+  if (!length(blind)) break
+  x <- x[!x$STREAM_SAMPLE_SITE_ID %in% tab$STREAM_SAMPLE_SITE_ID[blind], ]
+}
 tab$SURVEY_DATE <- format(tab$SURVEY_DATE, "%Y-%m-%d")
 
 # The checks run on the file as a reader gets it, read back the way the examples read it: the
@@ -76,19 +91,18 @@ tab$SURVEY_DATE <- format(tab$SURVEY_DATE, "%Y-%m-%d")
 # warns on, since paged.js lays a table out a page at a time.
 tmp <- tempfile(fileext = ".csv")
 utils::write.csv(tab, tmp, row.names = FALSE, na = "", fileEncoding = "UTF-8")
-shown <- utils::read.csv(tmp, na.strings = "", check.names = FALSE, encoding = "UTF-8")
+shown <- shown_names(utils::read.csv(tmp, na.strings = "", check.names = FALSE, encoding = "UTF-8"))
 stopifnot(
   nrow(shown) == 120, ncol(shown) == 11, !anyNA(shown),
-  !anyDuplicated(shown[, setdiff(cols_keep, "STREAM_SAMPLE_SITE_ID")]),
-  sum(nchar(shown$SITE_COMMENTS) >= 600) == 3
+  sum(nchar(shown[["site comments"]]) >= 600) == 3,
+  !length(rows_split_blind(shown, cols_text_fiss))
 )
-names(shown) <- gsub("_", " ", tolower(names(shown)))
 width <- function(font) chf_kable_width(knitr::kable(shown, format = "html"), font)[["page"]]
 stopifnot(width(9) < 589, width(12) > 589)
 stopifnot(file.copy(tmp, dst, overwrite = TRUE))
 cat(
   "rows:", nrow(tab), " columns:", ncol(tab),
-  " long comments (chars):", paste(sort(nchar(tab$SITE_COMMENTS))[118:120], collapse = ", "),
+  " long comments (chars):", paste(sort(nchar(shown[["site comments"]]))[118:120], collapse = ", "),
   " surveyed:", paste(range(tab$SURVEY_DATE), collapse = " to "),
   " width at 9 / 12 px:", round(width(9), 1), "/", round(width(12), 1),
   " retrieved:", format(Sys.time(), "%Y-%m-%d", tz = "UTC"), "\n"

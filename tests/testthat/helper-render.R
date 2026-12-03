@@ -224,16 +224,32 @@ output_text <- function(f) {
 # prose after the table ("After the table"). A count of ids cannot see this: without the
 # rule that keeps rows whole, #1's runs lost no id and split 10 rows. `id` names the id column and
 # `cols_text` the text columns; the defaults are the PSCIS table's.
+# A split is seen only through words of the earlier row that the next row and the header lack, so
+# rows_split_blind() gives the rows with none, where a split cannot be seen: data-raw/testdata_fiss.R
+# builds the example table with none.
 cols_text_pscis <- c("stream name", "road name", "crossing type desc", "barrier result description",
                      "habitat value desc", "assessment comment")
+# The example table's (inst/testdata/fiss_sample_sites.csv), for the data-raw scripts.
+id_fiss <- "stream sample site id"
+cols_text_fiss <- c("gazetted name", "dominant bed material", "channel pattern", "site comments")
+split_tokens <- function(x) {
+  t <- unlist(strsplit(tolower(x[!is.na(x)]), "[^a-z0-9]+"))
+  unique(t[nchar(t) >= 3])
+}
+rows_tokens <- function(tab, cols_text) {
+  lapply(seq_len(nrow(tab)), function(i) split_tokens(unlist(tab[i, cols_text])))
+}
+rows_split_blind <- function(tab, cols_text = cols_text_pscis) {
+  rt <- rows_tokens(tab, cols_text)
+  ht <- split_tokens(names(tab))
+  which(vapply(seq_len(max(nrow(tab) - 1L, 0L)),
+               function(i) length(setdiff(rt[[i]], c(rt[[i + 1L]], ht))) == 0L, TRUE))
+}
 rows_split <- function(pdf, tab, id = "stream crossing id", cols_text = cols_text_pscis) {
   ids <- as.character(tab[[id]])
-  tokens <- function(x) {
-    t <- unlist(strsplit(tolower(x[!is.na(x)]), "[^a-z0-9]+"))
-    unique(t[nchar(t) >= 3])
-  }
-  row_tokens <- lapply(seq_len(nrow(tab)), function(i) tokens(unlist(tab[i, cols_text])))
-  header_tokens <- tokens(names(tab))
+  tokens <- split_tokens
+  row_tokens <- rows_tokens(tab, cols_text)
+  header_tokens <- split_tokens(names(tab))
   margin_pt <- 30 / 25.4 * 72
   words <- pdftools::pdf_data(pdf)
   id_x <- unlist(lapply(words, function(w) w$x[w$text %in% ids]))
