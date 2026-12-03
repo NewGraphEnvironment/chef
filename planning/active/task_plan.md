@@ -70,12 +70,12 @@ Mechanism, decided here:
 - [x] Verify: `test-testdata.R` passes; read the CSV for anything that names a project or person beyond the public agency data
 
 ## Phase 3: Examples, docs, README, article
-- [ ] Examples in `R/chf_kable.R`, `R/chf_lt.R`, `R/chf_lt_output.R` read FISS, pick columns by name, with captions and footnote worded for sample sites
-- [ ] `R/chf_font.R` note: the 11 columns fit a letter page with 30 mm margins up to about the px that `chf_kable_width()` gives (computed, not guessed)
-- [ ] `devtools::document()`; `README.Rmd` example and Data section (one-line credit with link); `devtools::build_readme()`
-- [ ] `vignettes/chef.Rmd`: data paragraph, `crossings` → `sites`, `stopifnot` to 11 columns, captions, the credit line at the end
-- [ ] NEWS bullet under a development heading
-- [ ] Verify: examples run (`devtools::run_examples()`), the article renders (`rmarkdown::render()` after `load_all()`), `git grep -i pscis` outside tests/, research/, planning/ is empty
+- [x] Examples in `R/chf_kable.R`, `R/chf_lt.R`, `R/chf_lt_output.R` read FISS, pick columns by name, with captions and footnote worded for sample sites
+- [x] `R/chf_font.R` note: the 11 columns fit a letter page with 30 mm margins up to about the px that `chf_kable_width()` gives (computed, not guessed)
+- [x] `devtools::document()`; `README.Rmd` example and Data section (one-line credit with link); `devtools::build_readme()`
+- [x] `vignettes/chef.Rmd`: data paragraph, `crossings` → `sites`, `stopifnot` to 11 columns, captions, the credit line at the end
+- [x] NEWS bullet under a development heading
+- [x] Verify: examples run (`devtools::run_examples()`), the article renders (`rmarkdown::render()` after `load_all()`), `git grep -i -E 'pscis|crossing|assessment'` outside tests/, research/, planning/, NEWS.md and data-raw/testdata_fiss.R finds only data-raw/vignette_paged.R (Phase 4), the data's own words and chf_caption()'s illustrative caption (review G2, declined)
 
 ## Phase 4: Paged figures
 - [ ] `helper-render.R`: `read_fiss()`, plus an `id` argument on `ids_missing()` and `rows_split()`; `data-raw/vignette_paged.R` prints FISS

@@ -164,16 +164,16 @@
 #' @export
 #'
 #' @examples
-#' f <- system.file("testdata", "pscis_assessments.csv", package = "chef")
-#' crossings <- utils::read.csv(f, check.names = FALSE)[1:5, c(1:4, 10)]
+#' f <- system.file("testdata", "fiss_sample_sites.csv", package = "chef")
+#' sites <- utils::read.csv(f, check.names = FALSE)[1:5, c(1:3, 5, 7)]
 #'
 #' # In a report chunk this prints the table; here, its HTML. Outside a knit the output
 #' # reads as the web book, so the table scrolls.
-#' chf_kable(crossings, caption_text = "Stream crossings assessed in 2019.")
+#' chf_kable(sites, caption_text = "Stream inventory sample sites.")
 #'
 #' # A footnote, and no scroll box in any output:
-#' chf_kable(crossings, caption_text = "Stream crossings assessed in 2019.",
-#'           footnote_text = "From the PSCIS assessment form.", scroll = FALSE)
+#' chf_kable(sites, caption_text = "Stream inventory sample sites.",
+#'           footnote_text = "Channel width in m, gradient in percent.", scroll = FALSE)
 chf_kable <- function(dat,
                       caption_text = "",
                       font = chf_font(),
