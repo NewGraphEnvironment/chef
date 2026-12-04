@@ -1,6 +1,6 @@
 # Changelog
 
-## chef (development version)
+## chef 0.3.0
 
 - The bundled example table is now 120 stream inventory sample sites
   (`fiss_sample_sites.csv`, 11 columns, from the BC Data Catalogue under
