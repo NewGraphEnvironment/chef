@@ -13,21 +13,21 @@ table, and a switch rewritten before each build, for each output.
 
 ## What does a table look like on the web?
 
-The examples use 120 stream crossing assessments that ship with chef,
-from the Provincial Stream Crossing Information System (PSCIS). They
-make a long, wide table with long text, which is where tables break in
-print.
+The examples use 120 stream inventory sample sites that ship with chef,
+from the BC Data Catalogue: the channel measured at each site, and the
+surveyor’s comments. They make a long, wide table with long text, which
+is where tables break in print.
 
 ``` r
 
-f <- system.file("testdata", "pscis_assessments.csv", package = "chef")
-crossings <- utils::read.csv(f, na.strings = "", check.names = FALSE)
-names(crossings) <- gsub("_", " ", tolower(names(crossings)))
-dim(crossings)
-#> [1] 120  13
+f <- system.file("testdata", "fiss_sample_sites.csv", package = "chef")
+sites <- utils::read.csv(f, na.strings = "", check.names = FALSE)
+names(sites) <- gsub("_", " ", tolower(names(sites)))
+dim(sites)
+#> [1] 120  11
 ```
 
-The table has 120 rows and 13 columns.
+The table has 120 rows and 11 columns.
 [`chf_kable()`](https://www.newgraphenvironment.com/chef/reference/chf_kable.md)
 builds it with
 [kableExtra](https://cran.r-project.org/package=kableExtra) and takes
@@ -38,133 +38,133 @@ numbered, and `\@ref(tab:` with the chunk’s label refers to it.
 
 ``` r
 
-chf_kable(crossings, caption_text = "PSCIS stream crossing assessments.")
+chf_kable(sites, caption_text = "Stream inventory sample sites.")
 ```
 
-| stream crossing id | stream name | road name | assessment date | crossing type desc | diameter or span | length or width | outlet drop | culvert slope | final score | barrier result description | habitat value desc | assessment comment |
-|---:|:---|:---|:---|:---|---:|---:|---:|---:|---:|:---|:---|:---|
-| 197380 | Daves Creek | Adams FSR | 2019-07-09 | Closed Bottom Structure | 1.00 | 13.5 | 1.20 | 5.5 | 36 | Barrier | Medium habitat value | 21 % gradient to outlet, culvert angled. Not recommended for fix |
-| 197381 | South Stratton Creek | Adams FSR | 2019-07-09 | Closed Bottom Structure | 0.60 | 18.8 | 0.44 | 1.0 | 31 | Barrier | Low habitat value | low probability of fish useage. |
-| 197382 | North Stratton Creek | Adams FSR | 2019-07-09 | Open Bottom Structure | 2.10 | 18.8 | NA | NA | NA | Passable - No barrier | NA | Recent install. Known fish upstream |
-| 197383 | Gollen Creek | Adams FSR | 2019-07-09 | Open Bottom Structure | 16.20 | 6.0 | NA | NA | NA | Passable - No barrier | NA | Lower bridge crossing on Gollen Creek |
-| 197384 | Faulkner Creek | Sunset Mammoth FSR | 2019-07-10 | Open Bottom Structure | 9.20 | 4.1 | NA | NA | NA | Passable - No barrier | NA | recent flood event. New bridge install. |
-| 197385 | Dennery Creek | Sunset Mammoth FSR | 2019-07-10 | Open Bottom Structure | 8.40 | 4.5 | NA | NA | NA | Passable - No barrier | NA | New bridge. Recent logging in area. |
-| 197386 | Dudgeon Creek | Tum Dudgeon FSR | 2019-07-10 | Open Bottom Structure | 16.40 | 4.7 | NA | NA | NA | Passable - No barrier | NA | Bridge in good condition. Bull trout stream |
-| 197387 | Unnamed | FinnTum Tum | 2019-07-10 | Closed Bottom Structure | 2.00 | 10.5 | 0.56 | 3.0 | 36 | Barrier | Medium habitat value | estimated 1 km upstream habitat. Thickly shrouded stream channel |
-| 197388 | Unnamed | FinnTum Tum | 2019-07-10 | Closed Bottom Structure | 1.00 | 7.5 | 0.00 | 1.0 | 18 | Potential barrier | Medium habitat value | potential rearing habitat upstream |
-| 197389 | Unnamed | FinnTum Tum | 2019-07-10 | Open Bottom Structure | 14.10 | 4.8 | NA | NA | NA | Passable - No barrier | NA | Railings rotting, bridge deck in good condition |
-| 197390 | Unnamed | FinnTum Tum | 2019-07-10 | Closed Bottom Structure | 1.10 | 11.8 | 0.00 | 2.0 | 18 | Potential barrier | Medium habitat value | stream channel thick with willow. Potential passage |
-| 197392 | Burton Creek | Adams FSR | 2019-07-10 | Open Bottom Structure | 15.40 | 5.1 | NA | NA | NA | Passable - No barrier | NA | High quality habitat. Lower crossing |
-| 197393 | Unnamed | Finn Tum Tum | 2019-07-10 | Closed Bottom Structure | 1.50 | 11.5 | 0.00 | 6.0 | 26 | Barrier | High habitat value | High quality habitat. Recommend for replacement |
-| 197394 | Cayene tributary | Bates FSR | 2019-07-11 | Open Bottom Structure | 12.10 | 5.0 | NA | NA | NA | Passable - No barrier | NA | Good condition bridge and fish habitat |
-| 197395 | Momich River | Cayenne FSR | 2019-07-11 | Open Bottom Structure | 16.50 | 4.1 | NA | NA | NA | Passable - No barrier | NA | Coho fry identified below bridge. |
-| 197396 | Tsikwustum Creek | Adams East FSR | 2019-07-11 | Open Bottom Structure | 16.50 | 5.0 | NA | NA | NA | Passable - No barrier | NA | Concrete Deck. |
-| 197397 | Bear Creek | Bear Creek FSR | 2019-07-11 | Open Bottom Structure | 9.70 | 4.2 | NA | NA | NA | Passable - No barrier | NA | Collapsed old bridge requiring removal on deactivated spur road. |
-| 197398 | Unnamed Creek | Harbour FSR | 2019-07-11 | Closed Bottom Structure | 1.30 | 13.5 | 1.08 | 3.0 | 36 | Barrier | Medium habitat value | recent flood signs. 32% slope to outlet. Low fish probability. |
-| 197399 | Gannett Creek | Adams East FSR | 2019-07-11 | Open Bottom Structure | 16.40 | 5.2 | NA | NA | NA | Passable - No barrier | NA | Recent newer bridge and concrete deck |
-| 197400 | Dudgeon Creek | Tum Harbour FSR | 2019-07-11 | Open Bottom Structure | 13.20 | 4.5 | NA | NA | NA | Passable - No barrier | NA | NA |
-| 197401 | Unnamed | Tum Harbour FSR | 2019-07-11 | Open Bottom Structure | 1.60 | 14.5 | NA | NA | NA | Passable - No barrier | NA | Past flood event and newly installed structure. |
-| 197402 | Troy Creek | Sunset Mammoth FSR | 2019-07-10 | Open Bottom Structure | 7.30 | 4.0 | NA | NA | NA | Passable - No barrier | NA | Creek appears to be mapped incorrectly. End of assessment |
-| 197403 | Roberts Creek | Adams Vavenby FSR | 2019-07-12 | Open Bottom Structure | 12.30 | 5.4 | NA | NA | NA | Passable - No barrier | NA | Tributary to Burton Creek |
-| 197404 | Trib to Gollen Creek | Gollen FSR | 2019-07-12 | Open Bottom Structure | 12.10 | 4.9 | NA | NA | NA | Passable - No barrier | NA | Tributary to Gollen Creek. Concrete deck |
-| 197405 | Gollen Creek | Gollen FSR | 2019-07-12 | Closed Bottom Structure | 0.90 | 10.0 | 0.39 | 4.0 | 36 | Barrier | Medium habitat value | Upper crossing Gollen. Good candidate for replacement |
-| 197406 | Harper Creek | Harper FSR | 2019-08-20 | Open Bottom Structure | 14.00 | 4.7 | NA | NA | NA | Passable - No barrier | NA | upper bridge crossing. Concrete deck. Railing rough shape |
-| 197407 | Trib to Harper Creek | Harper FSR | 2019-08-20 | Open Bottom Structure | 13.00 | 4.8 | NA | NA | NA | Passable - No barrier | NA | Tailings Creek old Yellowhead Mine. Concrete deck |
-| 197408 | Trib to Harper Creek | Barriere Lake-Dunn FSR | 2019-08-20 | Open Bottom Structure | 10.40 | 4.6 | NA | NA | NA | Passable - No barrier | NA | older bridge with wood deck |
-| 197409 | Trib to Harper Creek | Barriere Lake-Dunn FSR | 2019-08-20 | Open Bottom Structure | 10.50 | 4.5 | NA | NA | NA | Passable - No barrier | NA | large trib to Harper Creek. Wood deck |
-| 197410 | Harper Creek | Barriere Lake-Dunn FSR | 2019-08-20 | Open Bottom Structure | 14.50 | 4.4 | NA | NA | NA | Passable - No barrier | NA | older bridge with wood deck may need replacing soon. |
-| 197411 | Trib to Harper Creek | Harper FSR | 2019-08-20 | Open Bottom Structure | 10.20 | 5.0 | NA | NA | NA | Passable - No barrier | NA | water staff guage noted upstream side. Wood deck |
-| 197414 | Fennell Creek | Kozy Lake | 2019-08-21 | Open Bottom Structure | 18.50 | 4.4 | NA | NA | NA | Passable - No barrier | NA | Concrete deck high fish habitat value |
-| 197415 | Trib to Barriere River | Kozy Lake | 2019-08-21 | Closed Bottom Structure | 1.80 | 13.4 | 1.17 | 1.0 | 31 | Barrier | Low habitat value | Drains Baird Lake and small wetland |
-| 197416 | Barriere River | Doe FSR | 2019-08-21 | Open Bottom Structure | 15.70 | 3.8 | NA | NA | NA | Passable - No barrier | NA | Boulder section of Barriere River. |
-| 197417 | Fennell Creek | Swale FSR | 2019-08-21 | Open Bottom Structure | 15.30 | 4.6 | NA | NA | NA | Passable - No barrier | NA | hole in road approach. Concrete deck |
-| 197418 | Trib to Fennell Creek | Swale FSR | 2019-08-21 | Closed Bottom Structure | 1.00 | 9.9 | 0.25 | 2.0 | 23 | Barrier | Low habitat value | flowing stream marginal habitat potential. |
-| 197419 | Trib to Fennell Creek | North Barriere FSR | 2019-08-21 | Closed Bottom Structure | 1.00 | 9.2 | 0.00 | 4.0 | 23 | Barrier | Medium habitat value | outlet from Summitt Lake. Suspected passable |
-| 197420 | Trib to Fennell Creek | Summitt Lake FSR | 2019-08-21 | Closed Bottom Structure | 1.20 | 16.0 | 0.00 | 5.0 | 29 | Barrier | Medium habitat value | Newer culvert. Summitt Lake outlet stream. Active logging |
-| 197421 | Trib to Fennell Creek | Summitt Lake FSR | 2019-08-21 | Closed Bottom Structure | 1.20 | 14.3 | 0.08 | 4.0 | 23 | Barrier | Medium habitat value | unmapped spur road access. |
-| 197422 | Trib to Fennell Creek | Summitt Lake FSR | 2019-08-21 | Other e.g. Ford, Deactivated | NA | NA | NA | NA | NA | Unknown | NA | upper crossing below Summitt Lake. Inactive road. |
-| 197423 | Trib to Bendelin Creek | Bendelin FSR | 2019-08-21 | Open Bottom Structure | 8.00 | 4.9 | NA | NA | NA | Passable - No barrier | NA | wood deck bridge. Good condition |
-| 197424 | Bendelin Creek | Bendelin FSR | 2019-08-21 | Open Bottom Structure | 8.60 | 4.5 | NA | NA | NA | Passable - No barrier | NA | bridge in good condition |
-| 197425 | Trib to Bendelin Creek | spur off Bendelin | 2019-08-21 | Closed Bottom Structure | 1.10 | 9.8 | 0.26 | 1.0 | 26 | Barrier | Medium habitat value | old inactive road. Potential rehab site. |
-| 197426 | Bendelin Creek | Bendelin FSR | 2019-08-21 | Open Bottom Structure | 8.00 | 4.4 | NA | NA | NA | Passable - No barrier | NA | filter fabric over log stringer |
-| 197427 | Trib to Haggard Creek | Spur off South Lake | 2019-08-22 | Other e.g. Ford, Deactivated | NA | NA | NA | NA | NA | Unknown | NA | ATV crossing old deactivated road |
-| 197428 | Blomley Creek | Blomley Creek FSR | 2019-08-22 | Open Bottom Structure | 9.40 | 4.6 | NA | NA | NA | Passable - No barrier | NA | Concrete deck bridge. Sediment source |
-| 197429 | Trib to Blomley Creek | Grouse Road | 2019-08-22 | Open Bottom Structure | 7.10 | 3.1 | NA | NA | NA | Passable - No barrier | NA | Sanders Pipe Arch culvert |
-| 197430 | Blomley Creek | South Barriere Lake FSR | 2019-08-22 | Open Bottom Structure | 11.40 | 4.2 | NA | NA | NA | Passable - No barrier | NA | Concrete deck. High fish habitat |
-| 197431 | Haggard Creek | South Barriere Lake FSR | 2019-08-22 | Open Bottom Structure | 12.70 | 4.5 | NA | NA | NA | Passable - No barrier | NA | Concrete deck. High fish habitat |
-| 197432 | Trib to Haggard Creek | Upper South Barriere Lake | 2019-08-22 | Other e.g. Ford, Deactivated | NA | NA | NA | NA | NA | Unknown | NA | Dry channel road crosses |
-| 197433 | East Barriere River | East Barriere Lake Br 12 | 2019-08-22 | Open Bottom Structure | 12.40 | 4.9 | NA | NA | NA | Passable - No barrier | NA | Brand new bridge install. New road |
-| 197434 | East Barriere River | East Barriere Lake | 2019-08-22 | Open Bottom Structure | 16.40 | 4.8 | NA | NA | NA | Passable - No barrier | NA | Concrete deck. High fish habitat |
-| 197435 | Trib to East Barriere | spur off East Barriere | 2019-08-22 | Open Bottom Structure | 6.50 | 4.4 | NA | NA | NA | Passable - No barrier | NA | log stringer bridge |
-| 197436 | Trib to East Barriere | spur off East Barriere | 2019-08-22 | Closed Bottom Structure | 1.60 | 14.0 | 0.45 | 5.0 | 30 | Barrier | Low habitat value | little habitat upstream, unconfined channel downstream |
-| 197437 | John Creek | East Barriere Lake | 2019-08-22 | Open Bottom Structure | 6.50 | 4.3 | NA | NA | NA | Passable - No barrier | NA | lower crossing near East Barriere Lake |
-| 197438 | East Barriere River | spur off East Barriere | 2019-08-22 | Open Bottom Structure | 16.60 | 4.9 | NA | NA | NA | Passable - No barrier | NA | NA |
-| 197439 | Deadfall Creek | East Barriere Lake | 2019-08-22 | Closed Bottom Structure | 1.00 | 12.1 | 0.67 | 6.0 | 33 | Barrier | Medium habitat value | Not mapped correctly. Potential for rehab. |
-| 197440 | John Creek | Upper John Creek | 2019-08-22 | Open Bottom Structure | 3.10 | 7.2 | NA | NA | NA | Passable - No barrier | NA | Sanders Pipe Arch culvert |
-| 197441 | Rushton Creek | Wentworth FSR | 2019-09-11 | Closed Bottom Structure | 1.70 | 21.7 | 0.69 | 2.0 | 34 | Barrier | Medium habitat value | Older culvert. Candidate for restoration |
-| 197442 | Trib to Rushton Creek | spur off Wentworth | 2019-09-11 | Closed Bottom Structure | 0.50 | 10.6 | 0.20 | 8.0 | 28 | Barrier | Low habitat value | Marginal habitat potential. Channel goes subsurface |
-| 197443 | Inskip Creek | spur off Wentworth | 2019-09-11 | Closed Bottom Structure | 1.10 | 8.0 | 0.00 | 2.0 | 18 | Potential barrier | Medium habitat value | Porcupine snow mobile trail. Deactivated road. |
-| 197444 | Trib to Bob Lake | Meighan Lake FSR | 2019-09-11 | Closed Bottom Structure | 1.25 | 11.8 | 0.22 | 4.0 | 28 | Barrier | Medium habitat value | two recently installed plastic pipes |
-| 197445 | Trib to Jamieson | Jamieson Beaverhut FSR | 2019-09-12 | Closed Bottom Structure | 1.80 | 17.9 | 0.58 | 2.0 | 34 | Barrier | Medium habitat value | culvert crushed in center in bent. Potential rehab. |
-| 197446 | Trib to Jamieson | spur Jamieson Beaverhut | 2019-09-12 | Closed Bottom Structure | 0.60 | 12.2 | 0.00 | 5.0 | 26 | Barrier | Medium habitat value | Poison Hill area. Possible Weyrhauser road |
-| 197448 | Trib to Jamieson | Rea Lake | 2019-09-12 | Closed Bottom Structure | 0.90 | 11.4 | 0.26 | 3.0 | 28 | Barrier | Medium habitat value | channel goes subsurface downstream under rootwad. |
-| 197449 | Trib to Jamieson | Rea Lake | 2019-09-12 | Closed Bottom Structure | 1.00 | 11.5 | 0.28 | 2.0 | 26 | Barrier | Medium habitat value | pond upstream |
-| 197451 | Jamieson Creek | spur off Rea Lake | 2019-09-12 | Other e.g. Ford, Deactivated | NA | NA | NA | NA | NA | Unknown | NA | Crossing recently removed |
-| 197452 | Jamieson Creek | spur off Rea Lake | 2019-09-12 | Other e.g. Ford, Deactivated | NA | NA | NA | NA | NA | Unknown | NA | ford crossing |
-| 197453 | Trib to Jamieson | Jamieson FSR | 2019-09-12 | Closed Bottom Structure | 1.00 | 19.1 | 0.41 | 3.0 | 39 | Barrier | Low habitat value | minimal habitat upstream. |
-| 197454 | Trib to Jamieson | spur off Jamieson | 2019-09-12 | Closed Bottom Structure | 1.00 | 14.5 | 0.35 | 2.5 | 31 | Barrier | Low habitat value | low probability of fish useage. |
-| 197455 | Trib to Jamieson | Jamieson FSR | 2019-09-12 | Closed Bottom Structure | 2.00 | 19.0 | 0.00 | 1.0 | 16 | Potential barrier | Medium habitat value | Previously rehab culvert for fish passage. |
-| 197456 | Stuart Creek | Jamieson FSR | 2019-09-12 | Closed Bottom Structure | 0.90 | 13.0 | 0.00 | 2.0 | 21 | Barrier | Low habitat value | mapped incorrect. Fish useage seasonal. Dry channel |
-| 197457 | Jamieson Creek | Jamieson Wenworth | 2019-09-12 | Open Bottom Structure | 15.30 | 5.2 | NA | NA | NA | Passable - No barrier | NA | older bridge. Deck covered in sediment |
-| 197458 | Stuart Creek | Stuart Lake Road | 2019-09-12 | Closed Bottom Structure | 1.00 | 6.7 | 0.00 | 1.0 | 21 | Barrier | Low habitat value | Dry channel. Undefined upstream. Low probability of fish |
-| 197459 | Jamieson Creek | Jamieson FSR | 2019-09-15 | Open Bottom Structure | 31.50 | 4.9 | NA | NA | NA | Passable - No barrier | NA | Lower crossing , adult Pink Salmon observed |
-| 197460 | Jamieson Creek | Jamieson FSR | 2019-09-15 | Open Bottom Structure | 24.60 | 9.5 | NA | NA | NA | Passable - No barrier | NA | New bridge, adult pink salmon observed spawning |
-| 197461 | Jamieson Creek | Jamieson FSR | 2019-09-15 | Open Bottom Structure | 9.00 | 4.6 | NA | NA | NA | Passable - No barrier | NA | adult pink salmon spotted below bridge |
-| 197462 | Jamieson Creek | Jamieson FSR | 2019-09-15 | Open Bottom Structure | 10.00 | 5.2 | NA | NA | NA | Passable - No barrier | NA | older bridge, adult pink salmon observed. |
-| 197463 | Jamieson Creek | Jamieson FSR | 2019-09-15 | Open Bottom Structure | 10.60 | 6.8 | NA | NA | NA | Passable - No barrier | NA | Older bridge |
-| 197464 | Gollen Creek | Gollen Branch 3 | 2019-07-12 | Open Bottom Structure | 19.00 | 4.8 | NA | NA | NA | Passable - No barrier | NA | NA |
-| 197465 | Trib to Rushton Creek | spur off Wentworth | 2019-09-11 | Closed Bottom Structure | 0.50 | 10.5 | 0.28 | 8.0 | 31 | Barrier | Medium habitat value | Marginal habitat potential. Channel goes subsurface |
-| 197466 | Wentworth Creek | Wentworth FSR | 2019-09-11 | Open Bottom Structure | 15.20 | 5.5 | NA | NA | NA | Passable - No barrier | NA | Concrete deck, new bridge. |
-| 197467 | Wentworth Creek | Brown RR12 | 2019-09-11 | Open Bottom Structure | 12.30 | 4.3 | NA | NA | NA | Passable - No barrier | NA | wood deck bridge. Good condition |
-| 6432 | George Creek | Adams Vavenby FSR | 2019-07-12 | Open Bottom Structure | 11.60 | 4.2 | NA | NA | NA | Passable - No barrier | NA | Tributary to Burton Creek. Previously assessed 6432. |
-| 7870 | Trib to Wentworth | Brown RR12 | 2019-09-11 | Closed Bottom Structure | 1.00 | 10.9 | 0.24 | 8.0 | 31 | Barrier | Medium habitat value | Potential candidate for rehab |
-| 7924 | Trib to Bob Creek | Bob Lake | 2019-09-12 | Closed Bottom Structure | 1.50 | 10.3 | 0.00 | 1.0 | 21 | Barrier | High habitat value | Previously assessed 7924. Road damage and recent flood signs downstream. |
-| 358 | Fisher Creek | Adams FSR | 2019-07-12 | Closed Bottom Structure | 2.10 | 22.5 | 0.42 | 1.0 | 34 | Barrier | High habitat value | Fish observed and indicated upstream. Potential replacement. |
-| 7867 | Rushton Creek | spur off Wentworth | 2019-09-11 | Closed Bottom Structure | 1.80 | 9.6 | 0.21 | 3.0 | 31 | Barrier | High habitat value | High Candidate for rehab. Damaged culvert |
-| 7871 | Wentworth Creek | Brown RR12 | 2019-09-11 | Closed Bottom Structure | 2.00 | 25.0 | 0.68 | 15.0 | 36 | Barrier | Medium habitat value | Potential candidate for rehab |
-| 197480 | Hodda Creek | Hodda FSR | 2019-08-30 | Closed Bottom Structure | 1.50 | 12.0 | 0.00 | 0.7 | 11 | Passable - No barrier | Medium habitat value | Nice stream. Culvert passable. Some debris at inlet. |
-| 197481 | Unnamed tributary to Parsnip River | Hodda FSR | 2019-08-30 | Open Bottom Structure | 12.00 | 4.0 | NA | NA | NA | Passable - No barrier | NA | Bridge |
-| 197482 | Unnamed tributary to Parsnip River | CN Railway | 2019-09-04 | Closed Bottom Structure | 3.00 | 92.0 | 0.00 | 0.0 | 22 | Barrier | Medium habitat value | Good habitat. Surveyed downstream for 250 m to beaver dammed area on floodplain of Parsnip River. |
-| 197483 | Unnamed tributary to Table River | NA | 2019-09-04 | Open Bottom Structure | 12.00 | 4.8 | NA | NA | NA | Passable - No barrier | NA | new structure. Upstream from BR2 |
-| 197484 | Unnamed tributary to Table River | Chuchinka-Table FSR | 2019-09-04 | Open Bottom Structure | 9.00 | 4.8 | NA | NA | NA | Passable - No barrier | NA | new structure. Downstream from BR1 |
-| 197486 | Tributary to Parsnip River | Hodda FSR | 2019-08-30 | Closed Bottom Structure | 0.50 | 12.0 | 0.00 | 2.0 | 21 | Barrier | Low habitat value | Small stream. A few gravels present. Abundant small woody debris and overhanging vegetation for cover. Frog in outlet pool. |
-| 197487 | Tributary to Parsnip River | Hodda FSR | 2019-08-30 | Closed Bottom Structure | 0.50 | 12.0 | 0.40 | 2.0 | 31 | Barrier | Low habitat value | Small stream. Some gravels present. Very low flows. Vole (shrew?) in outlet pool. |
-| 197488 | Tributary to Parsnip River | Hodda FSR | 2019-08-30 | Open Bottom Structure | 40.00 | 4.8 | NA | NA | NA | Passable - No barrier | NA | Bridge |
-| 197489 | Tributary to Parsnip River | Hodda FSR | 2019-08-30 | Open Bottom Structure | 19.00 | 5.0 | NA | NA | NA | Passable - No barrier | NA | Bridge |
-| 197490 | Tributary to Parsnip River | Hodda FSR | 2019-08-30 | Closed Bottom Structure | 0.80 | 13.0 | 0.60 | 6.0 | 36 | Barrier | Low habitat value | Steeper small stream. Some gravels present. |
-| 197491 | Isadore Ck | Parsnip River Rd | 2019-08-30 | Other e.g. Ford, Deactivated | NA | NA | NA | NA | NA | Unknown | NA | Ford. Crossing removed. No issues. |
-| 197494 | Tributary to Table River | R09333 UR5_1 0 | 2019-09-04 | Open Bottom Structure | 16.00 | 4.5 | NA | NA | NA | Passable - No barrier | NA | Newly installed bridge upstream of crossing 125243 |
-| 197495 | Tributary to Table River | R09333 UR5_1 0 | 2019-09-04 | Open Bottom Structure | 15.00 | 4.5 | NA | NA | NA | Passable - No barrier | NA | NA |
-| 197496 | Tributary to Parsnip River | CN Railway | 2019-09-04 | Closed Bottom Structure | 2.30 | 47.0 | 0.00 | 0.5 | 22 | Barrier | Medium habitat value | Fully backwatered due to beaver dam located downstream of the FSR. Wetland located upstream. |
-| 197497 | Trib to Tacheeda Lk | CN Railway | 2019-09-05 | Closed Bottom Structure | 0.90 | 40.0 | 0.70 | 5.0 | 39 | Barrier | Low habitat value | Dry stream with no visible channel. |
-| 197498 | Tacheeda Lk | CN Railway | 2019-09-05 | Open Bottom Structure | 35.00 | 4.3 | NA | NA | NA | Passable - No barrier | NA | NA |
-| 197499 | Tributary to Table River | R09333 UN5_4 0 | 2019-09-05 | Open Bottom Structure | 12.00 | 4.5 | NA | NA | NA | Passable - No barrier | NA | NA |
-| 197500 | Tributary to Parsnip River | R01821 49A 0 | 2019-09-08 | Closed Bottom Structure | 0.60 | 10.0 | 0.20 | 4.0 | 31 | Barrier | Low habitat value | Shallow stagnant water. Fine substrate. Length of culvert estimated. |
-| 57696 | Unnamed tributary to Wichcika Creek | Chuchinka-Wichcika FSR | 2019-08-28 | Closed Bottom Structure | 0.65 | 20.0 | 0.60 | 7.0 | 39 | Barrier | Medium habitat value | Moderate priority for rehabilitation. Some occasional pools. Frequent steps 30 - 50 cm due to large woody debris jams. Mature spreuce forest. Cascade at top end of site not passable by any species or life stage. Good sized stream with som intermittent small paches of gravel suitable forspawning. Overall nice stream but unlikely overly important to adfluvial bull trout populations due to limited spawning habitat. Too steep for rainbow access due to rock drop below the crossing. |
-| 125175 | Unnamed tributary to Missinka River | Chuchinka-Missinka FSR | 2019-08-29 | Closed Bottom Structure | 1.20 | 15.0 | 0.10 | 4.0 | 29 | Barrier | Medium habitat value | Moderate priority for rehabilitation. Surveyed upstream for 565 m. At approximately 300m upstream of culvert stream spilts into three tributaries. Western most tributary has the most flow. Abundant gravels. Very overwintering habitat available if fish passage was restored at the crossing due to lack of large woody debris and deep pools. |
-| 125179 | Unnamed tributary to Missinka River | Chuchinka-Missinka FSR | 2019-08-29 | Closed Bottom Structure | 1.20 | 10.0 | 0.30 | 5.0 | 36 | Barrier | High habitat value | High priority candidate for restoration with habitat for rearing and overwintering upstream. Surveyed upstream for 520 m with no barriers to fish passage present. Bull trout and rainbow recorded upstream. Some deep pools for overwintering and rearing. Large woody debris and undercut banks throughout. Sections of gravel suitable for spawning. Good flow. Surveyed downstream for 360 m. No barriers observed and none likely downstream of surveyed section due to gradients. Abundant large woody debris and gravels suitable for spawning. |
-| 125403 | tributary to Parsnip River | Hodda Lake FSR | 2019-08-30 | Closed Bottom Structure | 0.80 | 20.0 | 0.48 | 8.0 | 39 | Barrier | Low habitat value | Low priority for rehabilitation. Surveyed upstream for approximately 350 m. Beaver influenced wetland for first 50 m then small stream with deep polls and undercut banks, overhanging vegetation. Large wetland upstream of beaver dam located at approx. 200m from crossing. Fixing culvert provides access to plateau wetland areas and not a priority. |
-| 57695 | tributary to Wichcika Creek | Chuchinka-Wichcika FSR | 2019-09-01 | Closed Bottom Structure | 1.50 | 20.0 | 0.95 | 8.0 | 39 | Barrier | Medium habitat value | Moderate priority for rehabilitation. Surveyed upstream for 920 m. Larger stream wth pockets of gravels, some shallow pools and some widely spaced large woody devris. No bariers observed besides debris jams of 50 - 100cm. These obstructions are non-permanent and likley navigateable at different flows and by large fish. Surveyed downstream for 520 m to beyond historic observation of bull trout. |
-| 57690 | tributary to Wichcika Creek | Chuchinka FSR | 2019-09-01 | Closed Bottom Structure | 1.80 | 38.0 | 0.80 | 5.0 | 42 | Barrier | Medium habitat value | Moderate priority for rehabilitation. Surveyed upstream for 650 m. Large stream with many deep pools suitable for overwintering and rearing. Multiple rock chutes up to 1 m high in surveyed area with 1.4 m falls at top end of site. Rainbow trout (120 mm) observed approximately 60 m upstream of culvert. Some gravels present suitable for spawning . Falls only potentially passable for adfluvial bull trout and migration to this area seems unlikely given plateau topography and wetland character present upstream (based on google earth review). Downstream surveyed to Wichcika Creek. |
-| 125247 | tributary to Parsnip River | Chuchinka-Table FSR and CN Railway | 2019-09-06 | Closed Bottom Structure | 0.90 | 12.0 | 0.00 | 2.0 | 21 | Barrier | Medium habitat value | High priority candidate for restoration. Surveyed to 700 m upstream. Good habitat to where beaver dammed area begins at 700m. Abundant undercut banks, overhanging vegetation, large woody debris and gravels. Gradients decreasing at top end of the site due to historic beaver dam. Railway culvert (modelled crossing 16603287) is located approximately 200 m upstream and is barrier (very long, unembedded and 3%). |
-| 125253 | tributary to Parsnip River | Chuchinka-Table FSR | 2019-06-04 | Closed Bottom Structure | 0.80 | 16.0 | 0.00 | 2.0 | 24 | Barrier | High habitat value | High priority for restoration. Surveyed upstream for 800 m. Stable channel with large woody debris throughout. Railway crossing culvert (modelled ID 16603267) is located 60 m downstream of the crossing and is a barrier. Overhanging vegetation and undercut banks present for cover. Historic beaver impounded area at top of site. |
-| 197485 | tributary to Table River | CN Railway | 2019-06-05 | Closed Bottom Structure | 3.00 | 28.0 | 0.20 | 5.0 | 34 | Barrier | High habitat value | Good habitat. Surveyed upstream for 440 m. Culvert is under railway and there are recently installed bridges downsteam and upstream. 20 cm long bull trout observed approximately 340 m upstream of the culvert at (10 U 547058 6064136). Redd (40 - 50 cm diameter) observed as well as young of year salmonids. Abundant gravels, large woody debris, undercut banks, overhanging vegetation and small woody debris. Stable stream with good flow. |
-| 57681 | tributary to Parsnip River | Chuchinka-Colbourne FSR and CN Railway | 2019-06-04 | Closed Bottom Structure | 1.50 | 50.0 | 0.50 | 5.0 | 42 | Barrier | Medium habitat value | Drains Goose Lake. Surveyed upstream for 550 m. Culvert is continous under the CN railway (PSCIS crossing 57681) and Anzac FSR (PSCIS crossing 125353) and empties into margins of Parsnip River. No downstream site recorded. Numerous unidentified salmonids present upstream. Small woody debris and undercut banks abundant. Overhanging vegetation. Minnowtrapping conducted upsteam and downstream. Rainbow trout captured upstream and burbot and rainbow trout captured downstream. |
-| 198692 | Tributary To Kerry Lake | Kerry Lake FSR | 2024-09-05 | Closed Bottom Structure | 1.20 | 19.0 | 0.34 | 4.0 | 39 | Barrier | Medium habitat value | Rainbow trout juveniles and adults (40-120mm in fork length) were captured with electrofishing within sites located 50m upstream and downstream of the Kerry Lake FSR. Fish were also observed in the outlet pool and upstream of the FSR crossing. There was beaver activity near the inlet and a large outlet drop. Upstream gravels provide suitable spawning habitat for resident fish, with good riparian vegetation supporting overall habitat quality. If there are no plans for further logging in the area, removing the crossing and deactivating the road could be considered as a fish passage remediation option. |
-| 199278 | Teepee Creek | Highway 5 | 2024-10-09 | Closed Bottom Structure | 1.40 | 22.0 | 0.40 | 2.0 | 34 | Barrier | High habitat value | A moderate outlet drop was present and would be substantial at lower flows. Flow was steady at the time of assessment. The culvert was in good condition. A large, deep outlet pool indicated the culvert was likely undersized for the stream. Additionally, minimal road fill made this crossing a significant flood hazard, which could wash out Highway 5. Downstream, the stream had frequent pools 0.3-0.5m deep, providing good overwintering habitat for fish, and abundant gravels suitable for spawning. Roughly 150m downstream of the culvert, several cattle pens crossed the stream and appeared to be set up to provide cattle access for drinking. These areas were visibly trampled, with significant loss of riparian vegetation. Upstream, the stream was relatively confined, with only rare pockets of unembedded gravels. Deep pools were present, formed by boulder and large woody debris scour. Numerous small steps, ranging from 30-60cm, were present due to the steep, boulder-dominated nature of the stream. A salmon point was noted near the pipeline location in FISS. Bull trout have previously been captured both upstream and downstream of the highway crossing by Triton Environmental Consultants Ltd. Electrofishing would be beneficial for further assessment. The site was a highway crossing, making replacement difficult. Upstream of the Mount Tinsley Pit Road crossing, a hiking trail follows Teepee Creek and provides access to Mount Terry Fox Provincial Park. MoTi chris_culvert_id: 1467202 |
-| 204365 | Craig Creek | E&N Railway | 2025-04-01 | Closed Bottom Structure | 2.45 | 60.0 | 0.38 | 1.1 | 37 | Barrier | High habitat value | The crossing consists of a concrete arch culvert with concrete bottom and aprons. The culvert had a outlet drop of 38cm at the time of the survey. The culvert is also very long, has a large stream width ration and lacks embeddedness. Due to these factors the culvert scored as a barrier and in all aspects appears to be a complete barrier to fish passage. This being said coho are known to pass through this culvert and spawn upstream of it. Coho juveniles were observed below the culvert but none we seen above during the survey. There is a large amount of fill on top of this crossing making removal or replacement difficult and very costly. Baffles could be installed in this culvert to alleviate some of the fish passage issues. |
+| stream sample site id | gazetted name | survey date | surveyed length | channel width | wetted width | gradient | pool depth | dominant bed material | channel pattern | site comments |
+|---:|:---|:---|---:|---:|---:|---:|---:|:---|:---|:---|
+| 17305 | PHILLIPS RIVER | 2000-09-06 | 192 | 18.07 | 12.27 | 2.33 | 0.37 | Cobble | Sinuous | WATER: Conductivity too low to measure (\<10ms) |
+| 17306 | PHILLIPS RIVER | 2000-09-07 | 140 | 13.60 | 9.95 | 5.67 | 0.24 | Cobble | Sinuous | SITE CARD: This site is located above the 10 and 25m falls on the Philips mainstem. MORPHOLOGY: LWD jam, while changing stream direction, would not hinder any u/s fish migration. |
+| 17423 | MALLARD CREEK | 1998-08-22 | 203 | 2.42 | 1.15 | 10.75 | 0.11 | Cobble | Sinuous | COVER: Cover is more abundant than reach 1. SITE CARD: Irrigation pipe located just below culvert in reach 2 is removing most of the flow for about 30 m, and then dumps back into channel. |
+| 17425 | HOGRANCH CREEK | 1998-08-18 | 210 | 3.17 | 2.03 | 4.75 | 0.26 | Cobble | Sinuous | COVER: Swift creek with good habitat |
+| 17426 | HOGRANCH CREEK | 1998-08-21 | 100 | 7.70 | 3.70 | 22.00 | 0.23 | Cobble | Sinuous | CHANNEL: Falls and chutes are frequent in this reach. The reach is non-fish bearing. The gradient increases to \>30% above and below site. |
+| 17427 | HOGGET CREEK | 1998-08-21 | 204 | 4.82 | 3.85 | 7.00 | 0.38 | Fines | Irregular, Wandering | MORPHOLOGY: Abundant amount of silt and clay. COVER: Very good habitat; deep pools and lots of cover. SITE CARD: Series of chutes and cascades throughout reach 2 in the mainstem below this site. Very probable that high velocity is the fish barrier. There is an irrigation dam located in reach 2 of the mainstem of Hogranch creek. |
+| 17486 | CARBONATE CREEK | 1998-08-18 | 120 | 3.35 | 2.70 | 2.00 | 0.34 | Gravels | Sinuous | SITE CARD: Creek has been affected by the public. Lots of garbage in creek. Very close to private homes. SITE CARD: The dam is not considered a barrier in high flow. Fish were observed above. COVER: Abundant with fish; excellent cover. |
+| 17505 | WILSON CREEK | 2000-09-30 | 100 | 9.63 | 7.85 | 2.50 | 2.60 | Rock | Sinuous | SITE CARD: there are bedrock islands SITE CARD: flood signs, yes LWD on bank 1m above water MORPHOLOGY: all habitat units excellent for fish activity SITE CARD: had to estimate all parameters due to depth and flow of water, \>6m deep in some areas |
+| 17508 | FITZSTUBBS CREEK | 2000-09-27 | 100 | 18.42 | 14.77 | 1.00 | 1.33 | Fines | Sinuous | SITE CARD: had to estimate pools depths, to deep for meter stick |
+| 17509 | FITZSTUBBS CREEK | 2000-09-05 | 100 | 4.26 | 3.63 | 3.00 | 0.24 | Fines | Irregular Meanders | CHANNEL: the bank shape is mostly sloping but very undercut where thalweg MORPHOLOGY: substrate changes from fines to cobbles covered in moss COVER: the majority of the stream cover is moderate except for a few sections with thick alder CHANNEL: the undercut banks in some areas are \<50cm above water, this stream must rage at freshet |
+| 17521 | HAMLING CREEK | 2000-08-24 | 100 | 10.56 | 8.65 | 9.50 | 0.38 | Boulders | Sinuous | COVER: plenty of rootwads in stream that where cut and burnt MORPHOLOGY: this stream becomes braided below road SITE CARD: added salt block conductivity went from 27 to 98 |
+| 17522 | HAMLING CREEK | 2000-09-14 | 100 | 3.44 | 3.08 | 26.50 | 0.35 | Rock | Sinuous | WATER: added salt block to raise conductivity from 7 to 52 MORPHOLOGY: approximately 100m d/s fo headwaters substrate consists predom. Of bedrock MORPHOLOGY: gradient and substrate change dramatically within site, should be a reach break |
+| 17526 | BURKITT CREEK | 2000-09-18 | 100 | 20.88 | 12.62 | 4.00 | 0.41 | Cobble | Regular Meanders | CHANNEL: this section of the reach is braided with islands providing lots of OV COVER: there are a few log jams close together WATER: added salt block to raise conductivity from 23 to 141 |
+| 17527 | KEENE CREEK | 2000-09-18 | 100 | 11.93 | 9.60 | 5.00 | 0.44 | Boulders | Irregular, Wandering | WATER: extremely fast flowing water WATER: added salt block to raise the conductivity from 50 to 136 CHANNEL: fines deposited along sides of channel downstream of slide |
+| 17759 | BREADALBANE CREEK | 1998-09-01 | 100 | 1.70 | 1.56 | 1.00 | 0.33 | Fines | Irregular, Wandering | MORPHOLOGY: Braiding channels and islands throughout reach. Flood signs consist of spongy banks and water logged, dead, willow. |
+| 17760 | BREADALBANE CREEK | 1998-09-01 | 100 | 2.40 | 2.37 | 1.50 | 0.51 | Fines | Irregular, Wandering | MORPHOLOGY: Flood signs include undercut banks, instream vegetation, abandoned off-channel habitats. There are occassional islands which may provide good habitat for fish. |
+| 17761 | BREADALBANE CREEK | 1998-09-01 | 100 | 0.95 | 0.95 | 1.00 | 0.74 | Fines | Sinuous | CHANNEL: The pool depths are only depths not really pools as there were no riffles present |
+| 17860 | MCNALLY CREEK | 1999-09-10 | 100 | 2.15 | 1.63 | 7.00 | 0.25 | Gravels | Irregular, Wandering | WATER: Water levels probably become lower during drier years. |
+| 17863 | MURPHY CREEK | 1999-09-17 | 100 | 6.58 | 4.57 | 6.50 | 0.44 | Cobble | Sinuous | CHANNEL: Site near top of the 100m section is highly disturbed. Multiple channels are present and the channel is extremely aggraded. |
+| 17880 | NOOTUM RIVER | 2001-09-27 | 170 | 16.98 | 16.82 | 0.50 | 1.34 | Fines | Sinuous | CHANNEL: Residual pools few- site is long glide habitat with occasional LWD influenced riffles COVER: localized rearing habitat cover present however mid-channel areas are predominantly open sand substrate. MORPHOLOGY: Gravel is very small and in limited amounts intermixed with sand. SITE CARD: Pink carcasses in channel |
+| 17881 | NOOTUM RIVER | 2001-09-27 | 100 | 5.30 | 4.13 | 6.25 | 0.38 | Cobble | Sinuous | COVER: Cutblock on L. bank reaches to stream bank at 0+040m to 0+050m. SITE CARD: Access to site from Nootum mainline at 15 km sign down very steep, thickly vegetated bank, heavy slash. Previous hipchain noted in stream. |
+| 17938 | ALEXANDER CREEK | 2001-08-30 | 200 | 14.98 | 4.93 | 1.25 | 0.36 | Fines | Irregular Meanders | SITE CARD: Electro-fishing effort: 501 seconds @ 250 volts. Lake chub, longnose sucker and longnose dace captured. |
+| 17939 | ALEXANDER CREEK | 2001-08-30 | 150 | 6.97 | 6.60 | 0.50 | 0.98 | Fines | Irregular Meanders | SITE CARD: Electro-fishing effort: 209 seconds @ 250 volts Lake chub and white sucker captured. WATER: Water tannic. CHANNEL: Backful depth = residual pool depth due to large channel morphology. |
+| 17961 | LITTLE TOBA RIVER | 1999-08-25 | 289 | 67.50 | 38.33 | 3.33 | 1.33 | Cobble | Irregular, Wandering | SITE CARD: The full 10x the bankfull width was not surveyed in this reach as the stream was uncrossable and therefore all measurements were ground estimates. |
+| 17965 | LITTLE TOBA RIVER | 1999-08-28 | 128 | 13.17 | 11.00 | 6.00 | 0.77 | Boulders | Irregular, Wandering | WATER: Electrofishing cancelled due to hazardous conditions. |
+| 17966 | LITTLE TOBA RIVER | 1999-08-28 | 150 | 15.33 | 11.67 | 7.50 | 0.45 | Boulders | Sinuous | WATER: Too fast to cross |
+| 17968 | LUNAR CREEK | 1999-08-27 | 135 | 17.50 | 15.50 | 1.67 | 0.55 | Gravels | Sinuous | WATER: Water level too high to cross river. |
+| 18098 | MOOSE CREEK | 1998-09-04 | 601 | 5.55 | 4.37 | 9.50 | 0.34 | Boulders | Regular Meanders | CHANNEL: Channel avulsing into avalanche colluvial deposits. CHANNEL: Numerous boulder falls to 1.5m. WATER: pH meter broken. |
+| 18214 | DAINARD CREEK | 1998-09-03 | 600 | 23.83 | 9.21 | 3.25 | 0.45 | Cobble | Irregular, Wandering | CHANNEL: Large debris jam causing downstream channel widening and braiding. Large amounts of wedge sediment remains upstream. |
+| 18215 | DAINARD CREEK | 1998-09-03 | 200 | 6.35 | 5.92 | 6.00 | 0.29 | Boulders | Irregular, Wandering | CHANNEL: Stable natural boulder step pool habitat with conifers on banks. Moss throughout channel. Fairly confined with good flow. |
+| 18216 | DAINARD CREEK | 1998-09-03 | 200 | 2.23 | 2.23 | 1.00 | 0.20 | Fines | Tortuous Meanders | CHANNEL: Tortuous meander alpine meadow channel with riffle/glide habitat. Good cutbank and over vegetation. High turbidity throughout. |
+| 18268 | QUILCHENA CREEK | 1998-09-16 | 100 | 5.30 | 4.87 | 1.00 | 0.83 | Gravels | Sinuous | CHANNEL: channel passes through the middle of an open field. water is taken for irrigation |
+| 18269 | POTHOLE CREEK | 1998-09-13 | 305 | 14.33 | 5.17 | 3.00 | 0.80 | Cobble | Irregular Meanders | CHANNEL: very good fish habitat |
+| 18278 | PIMAINUS CREEK | 1998-09-14 | 100 | 2.04 | 1.29 | 1.00 | 0.33 | Fines | Sinuous | CHANNEL: numerous undercut banks throughout site. sand and fines dominate above BD. BD is 55m from road. |
+| 18280 | POTHOLE CREEK | 1998-09-22 | 100 | 2.95 | 1.92 | 4.00 | 0.12 | Cobble | Irregular Meanders | CHANNEL: good cover for fish |
+| 18312 | KLOKLOWUCK CREEK | 1998-09-21 | 100 | 1.80 | 0.83 | 7.00 | 0.18 | Boulders | Sinuous | CHANNEL: clear water, good flow at top of reach. lower in reach there is little flow. |
+| 18431 | QUEEST CREEK | 1999-09-14 | 639 | 4.98 | 4.47 | 3.00 | 0.40 | Cobble | Sinuous | MORPHOLOGY: Channel morphology bordering between RP and CP with boulder, cobble and wood. SITE CARD: Very few aquatic insects. Only 1 Rb captured despite 200m of habitat sampled. Very low densities. Fish possibly downstream migrants. CHANNEL: Cascade section between 200 - 389m upstream into site. |
+| 18438 | OLD TOWN CREEK | 1999-09-21 | 200 | 2.22 | 1.38 | 13.50 | 0.28 | Cobble | Sinuous | CHANNEL: Natural stable CP channel with moss to banks in mature forest. Some evidence of aggradation and scour along streambanks and behind LWD. SITE CARD: New road built in lower reach with moderate to high amounts of sedimentation downstream of culvert. |
+| 18456 | TENTFIRE CREEK | 1998-08-02 | 100 | 0.47 | 0.00 | 15.67 | 0.10 | Gravels | Sinuous | SITE CARD: Site located in a sub-alpine meadow WATER: No water, no shocking |
+| 18463 | TENTFIRE CREEK | 1998-07-30 | 150 | 13.52 | 3.27 | 2.50 | 0.32 | Cobble | Irregular, Wandering | MORPHOLOGY: Wide flood plain. 2m high rafted debris. |
+| 18474 | CLUB CREEK | 1998-07-30 | 100 | 11.75 | 6.93 | 2.33 | 0.65 | Cobble | Sinuous | COVER: Outstanding pools created by LWD |
+| 18531 | SWIFT RIVER | 1998-10-04 | 100 | 0.50 | 0.35 | 33.33 | 0.01 | Fines | Straight | COVER: Instream vegetation includes small-fruited bulrush, cattail in short (3m) flat near river. MORPHOLOGY: Fines 60%, Gravels 40%. Fines dominate with a thin layer of gravel. |
+| 18533 | SWIFT RIVER | 1998-09-30 | 817 | 259.33 | 38.85 | 0.50 | 0.62 | Gravels | Irregular Meanders | CHANNEL: Refer to aerial photo for bars and channel braiding. Sandbars in channel have been bulldozed and piled for 500m, and there is also cattle activity in channel, which have impacted fish habitats. MORPHOLOGY: Gravel 70%, Cobble 20%, Fines 10%. Scattered boulders. SITE CARD: See also Site 222 at confluence with Fraser River for fish sampling (only) results where the channel is highly braided and a range of high value rearing habitats for juv CH (and RB), as well as other non-game species (PCC, CMC, CSU, LDC) were sampled. |
+| 18534 | TAKO CREEK | 1998-10-11 | 300 | 7.13 | 3.77 | 2.75 | 0.33 | Gravels | Irregular, Wandering | CHANNEL: Canyon banks are bedrock (20m long). Fish caught above cascade (1.5m). RB only caught. Elsewhere banks are fines, gravels. |
+| 18535 | MARVIN CREEK | 1998-10-20 | 210 | 2.42 | 1.87 | 3.50 | 0.36 | Gravels | Irregular Meanders | SITE CARD: Site done at the road crossing at upstream end. MORPHOLOGY: Gravel 70%, Fines 30%. Fines 70% sand and 30% silt. COVER: Cover total 10% - horsetail, grass and an unknown aquatic. |
+| 18563 | STEWART CREEK | 1999-07-09 | 250 | 3.40 | 3.37 | 8.25 | 0.47 | Gravels | Sinuous | SITE CARD: Fish Collection Form \#006702 |
+| 18565 | WALLACE CREEK | 2001-10-02 | 100 | 2.60 | 1.05 | 4.50 | 0.27 | Gravels | Sinuous | CHANNEL: intermittent pockets of water. Possible undergound flow. Ef upstream from10km. No other barriers. Walked 400 m u/s from 10km and no barriers observed. CHANNEL: intermittent pockets of water. Possible undergound flow. Ef upstream from10km. No other barriers. Walked 400 m u/s from 10km and no barriers observed. |
+| 18566 | CHRISTENSEN CREEK | 1999-07-12 | 300 | 3.55 | 3.87 | 6.75 | 0.57 | Cobble | Sinuous | SITE CARD: Fish Collection form \#003482. Fish may not have moved into upper stream due to low water temp. Aquatic invert sample taken. |
+| 18567 | LEE CREEK | 2001-09-28 | 100 | 1.88 | 1.17 | 6.50 | 0.09 | Gravels | Sinuous | CHANNEL: several RB observed during stream card. CHANNEL: several RB observed during stream card. |
+| 18568 | CARMI CREEK | 1999-07-08 | 150 | 0.85 | 0.77 | 3.25 | 0.15 | Gravels | Sinuous | SITE CARD: Fish Collection Form \#006704 |
+| 18571 | MANNING CREEK | 1998-10-06 | 200 | 6.98 | 3.18 | 24.00 | 0.27 | Boulders | Sinuous | CHANNEL: falls and cascade start at 350m, EF for 200m found fish - seen fish right up to the falls |
+| 18593 | CASCADE CREEK | 2000-09-11 | 100 | 16.47 | 13.05 | 2.50 | 0.83 | Cobble | Sinuous | COVER: A relatively large portion of the left bank is bordered by the road with shrubs and small conifers and deciduous trees holding up the banks. COVER: Many of the pools are composed completely of fines. MORPHOLOGY: Above the log jam (at the falls), substrate consists of C and G; upstream (at 2nd log jam), substrate consists of C and B. MORPHOLOGY: Texture of the left bank consists mostly of cobble-sized, turquoise bedrock. COVER: Lots of LWD pileups along banks, with lots of cut LWD in jams. MORPHOLOGY: Fines deposited on top of cobbles and lots of gravels along sides of channel. |
+| 18594 | CASCADE CREEK | 2000-09-08 | 120 | 10.27 | 7.89 | 6.00 | 0.70 | Boulders | Sinuous | CHANNEL: This reach is primarily whitewater/cascades with few resting areas. Side channels (2 dry) have lots of fines and gravels deposited. COVER: There are lots of log jams. MORPHOLOGY: The banks are slumping into the creek (30 m upstream of first slump is another slump). WATER: The temperature at the time of shocking dropped to 4.0 degrees Celsius. |
+| 18595 | CASCADE CREEK | 2000-09-08 | 100 | 12.48 | 10.57 | 2.50 | 0.65 | Cobble | Sinuous | MORPHOLOGY: Fines deposited along the sides of channel - perhaps from landslides upstream. COVER: Lots of LWD jams. MORPHOLOGY: Lots of potential landslide areas between the road and creek. COVER: Most of the riparian zone consists of shrubs growing in avalanche chutes, but there is small pockets of mature conifers. |
+| 18596 | CASCADE CREEK | 2000-09-09 | 100 | 10.43 | 8.49 | 0.50 | 0.82 | Cobble | Irregular, Wandering | MORPHOLOGY: Left bank is eroding throughout reach. MORPHOLOGY: Lots of gravels and fines deposited along sides of channel; some sediment cover on top of cobbles. COVER: Bridge debris laid in reach providing cover. MORPHOLOGY: Lots of sediment wedges. WATER: Temperature dropped 1 degree Celsius overnight (4.5-3.5). |
+| 18598 | CASCADE CREEK | 2000-09-12 | 100 | 7.68 | 5.97 | 11.50 | 0.47 | Boulders | Sinuous | MORPHOLOGY: Fines deposited along the sides of stream. MORPHOLOGY: The tributary attached to this site has a side channel that flows into the stream. The is an abandoned channel attached to this site. |
+| 18610 | FAITH CREEK | 1999-08-24 | 100 | 10.38 | 6.47 | 6.67 | 0.43 | Boulders | Sinuous | SITE CARD: Site 100m above mouth, bottom of reach. MORPHOLOGY: Barrier below site stops fish passage from Dog creek. |
+| 18611 | FAITH CREEK | 1999-09-27 | 324 | 7.15 | 3.98 | 16.00 | 0.81 | Boulders | Sinuous | SITE CARD: Site below trib -49700. Very hard access. |
+| 18699 | HUME CREEK | 1999-09-21 | 200 | 17.70 | 14.32 | 8.25 | 0.23 | Cobble | Sinuous | CHANNEL: Very steep |
+| 18701 | HUME CREEK | 1999-08-13 | 100 | 6.28 | 5.05 | 1.50 | 0.20 | Cobble | Irregular, Wandering | SITE CARD: DID NOT FISH SAMPLE. 5 SITES SAMPLED DOWNSTREAM BETWEEN THE CHUTE IN REACH 10 OF HUME. THE CHUTE FALLS IN REACH 6 OF 70800 AND NO FISH WERE CAPTURED. THIS REACH IS BETWEEN A LARGE CHUTE DOWNSTREAM AND FALLS UPSTREAM. |
+| 18721 | HAINES CREEK | 2000-09-26 | 100 | 3.06 | 2.36 | 0.50 | 0.43 | Boulders | Sinuous | CHANNEL: BD NEAR UPSTREAM END OF SITE (IMPASSABLE AT LOW FLOWS). CHANNEL BEGINS TO ALTERNATE POND/STREAM 50 M DOWNSTREAM OF SITE (ROLL 6-29) |
+| 18722 | HAINES CREEK | 2000-09-24 | 200 | 3.07 | 2.35 | 0.50 | 0.33 | Cobble | Irregular Meanders | CHANNEL: ABUNDANT MILFOIL AND BRANCHING PLANTS IN CHANNEL. CHANNEL DRYS IN SECTIONS WITH ALTERNATING PONDS AND LOW FLOW |
+| 18758 | KLOCH CREEK | 1999-08-10 | 100 | 1.03 | 0.85 | 5.00 | 0.06 | Gravels | Straight | COVER: THE RIPARIAN HABITAT ON THE LEFT BANK IS A CLEARCUT. |
+| 18766 | TAKATOOT CREEK | 1999-08-05 | 100 | 8.10 | 5.93 | 1.00 | 0.40 | Cobble | Sinuous | MORPHOLOGY: THE BANK SHAPE SWITCHES BETWEEN THE LEFT AND RIGHT, DEPENDING ON THE WAY THE RIVER CUTS. MORPHOLOGY: BOULDERS ARE A COMMON SUBSTRATE. |
+| 18768 | TAKATOOT CREEK | 1999-08-08 | 150 | 8.59 | 8.25 | 1.33 | 0.46 | Cobble | Sinuous | CHANNEL: ONLY FOUR RESIDUAL POOLS EXISTED IN THE 150M SAMPLE SITE. SITE CARD: THE UPPER LIMIT OF SAMPLE SITE IS ACTUALLY 50 M U/S OF GPS POSITION. |
+| 18769 | TAKATOOT CREEK | 1999-08-06 | 100 | 5.20 | 5.20 | 0.00 | 1.00 | Fines | Regular Meanders | CHANNEL: THE WETTED WIDTH WAS MEASURED THE SAME AS THE CHANNEL BECAUSE MOST OF THE WATER WAS CONFINED TO THE CHANNEL. SITE CARD: THE RESIDUAL POOL IS ACTUALLY THE AVERAGE CHANNEL DEPTH. CHANNEL: BANK NOT REALLY HIGHER THAN WATER. |
+| 18798 | PEARSON CREEK | 1999-08-27 | 100 | 3.78 | 3.70 | 3.67 | 0.33 | Gravels | Irregular, Wandering | SITE CARD: Site bottom of reach above road. MORPHOLOGY: Beaver dams are in the top of reach 1. |
+| 18800 | ARMSTRONG CREEK | 1999-09-20 | 200 | 15.65 | 3.68 | 17.75 | 0.18 | Gravels | Tortuous Meanders | SITE CARD: Site bottom of reach. MORPHOLOGY: High flooding throughout vegetation with no defined channel. |
+| 18802 | FULLMER CREEK | 1999-09-29 | 200 | 7.57 | 6.00 | 12.00 | 0.33 | Cobble | Sinuous | SITE CARD: Site middle of reach. Photos did not turn out. |
+| 18803 | FULLMER CREEK | 1999-09-21 | 215 | 1.72 | 1.53 | 10.67 | 0.21 | Cobble | Sinuous | SITE CARD: Site top of reach below lake. MORPHOLOGY: Below site gradient is 75%. WATER: Lake is not deep enough to support fish through winter. |
+| 18910 | CHAMBERS CREEK | 2000-12-01 | 150 | 9.00 | 8.00 | 5.00 | 2.50 | Boulders | Sinuous | SITE CARD: site=UTM=above 1st chute CHANNEL: FPC=S5 |
+| 18911 | CHAMBERS CREEK | 2000-12-02 | 100 | 5.18 | 4.53 | 6.50 | 0.39 | Boulders | Straight | SITE CARD: site=UTM=near lower boundary d/s from ILP 81087 SITE CARD: Added reach instead of reach 8 to confirm fish absence in best available habitat above cascades d/s MORPHOLOGY: 8m falls observed from helicopter in reach 6 above cascade. CHANNEL: FPC=S5 |
+| 18952 | MCNAIRN CREEK | 1998-08-06 | 100 | 1.93 | 1.24 | 6.50 | 0.27 | Gravels | Sinuous | WATER: recent rainfall |
+| 18964 | DOONAN CREEK | 1998-08-06 | 110 | 1.28 | 0.40 | 4.67 | 0.08 | Cobble | Sinuous | WATER: Most of the wetted parts of the stream are standing water WATER: Too shallow to shock |
+| 18997 | HEAKAMIE RIVER | 2000-09-18 | 100 | 2.97 | 0.53 | 12.75 | 0.23 | Cobble | Sinuous | CHANNEL: stream runs subsurface approx. 30m upstream from the road. WATER: water appears to run subsurface under road as well. SITE CARD: This site replaces 900-406900-11600, reach 10 (Jewakwa) CHANNEL: Trib. Gradient increases around area of subsurface flow approx. 30m upstream from bridge. SITE CARD: substrate: gravels present as well CHANNEL: stream not visible on NTS, only at 1:20000 scale SITE CARD: Site appears to be located in what would be reach 1. Trib. Not broken out into reaches. |
+| 18999 | HOMATHKO RIVER | 2000-09-18 | 75 | 5.70 | 3.97 | 2.00 | 0.21 | Fines | Sinuous | CHANNEL: stream is filled with alder leaves CHANNEL: This stream flows into ILP 3 - 75m downstream from road crossing SITE CARD: this site replaces 900-406900-10500, reach 5 |
+| 19004 | TOBA RIVER | 2000-09-13 | 110 | 30.86 | 27.86 | 9.33 | 0.28 | Cobble | Sinuous | SITE CARD: High number of fines also present from glacial meltwater MORPHOLOGY: Cascades all throughout this reach WATER: conductivity \<10ms |
+| 19006 | KLITE RIVER | 2000-09-13 | 201 | 40.88 | 29.05 | 5.50 | 0.32 | Cobble | Sinuous | WATER: conductivity \<10ms |
+| 19008 | BOYLE CREEK | 2000-09-13 | 103 | 11.10 | 7.58 | 3.50 | 0.63 | Gravels | Irregular, Wandering | WATER: conductivity \<10ms |
+| 19010 | FILER CREEK | 2000-09-13 | 300 | 224.17 | 42.50 | 1.00 | 0.32 | Cobble | Sinuous | CHANNEL: Channel widths hipchained, with the wetted distances being estimated WATER: conductivity \<10ms SITE CARD: Substrate is 95% cobble and 5% gravel. |
+| 19012 | FILER CREEK | 2000-09-12 | 242 | 24.67 | 16.83 | 6.00 | 0.51 | Boulders | Sinuous | WATER: Stream not crossable due to high and fast water. SITE CARD: Only edge habitat was sampled due to safety concerns WATER: conductivity \<10ms |
+| 19016 | HEADWALL CREEK | 2000-09-12 | 200 | 41.09 | 36.90 | 3.00 | 0.25 | Cobble | Sinuous | WATER: turbidity due to glacial meltwater WATER: conductivity \<10ms |
+| 19018 | RACOON CREEK | 2000-09-13 | 200 | 32.88 | 26.97 | 7.33 | 0.42 | Cobble | Sinuous | SITE CARD: Immediate riparian veg. Includes alders and willows. |
+| 19022 | RACOON CREEK | 2000-09-13 | 200 | 14.30 | 11.00 | 5.50 | 0.37 | Cobble | Sinuous | COVER: Abundance of willow along stream bank which acts as overhanging veg. WATER: conductivity \<10ms |
+| 19024 | JIMMIE CREEK | 2000-09-12 | 200 | 39.59 | 28.47 | 4.33 | 0.16 | Boulders | Sinuous | SITE CARD: Abundance of willow as riparian veg. MORPHOLOGY: Also a lot of fines from glacial meltwater WATER: conductivity \<10ms |
+| 19026 | EAST TOBA RIVER | 2000-09-12 | 200 | 80.00 | 43.57 | 1.67 | 0.17 | Cobble | Sinuous | SITE CARD: substrate: also a lot of fines present, presumably from glacial meltwater CHANNEL: Multiple channels resulted from very high flows in fall and spring. |
+| 19028 | ZOLTAN CREEK | 2000-09-12 | 150 | 14.50 | 11.17 | 2.67 | 0.17 | Cobble | Straight | WATER: Water is moderately turbid due to glacial run-off. |
+| 19032 | BREM RIVER | 2000-09-14 | 205 | 25.33 | 19.83 | 2.00 | 0.23 | Cobble | Sinuous | SITE CARD: Lots of deep pools, however the riffle crest is approx. 0.4m at most of them. Therefore residual depths are low. WATER: Stream too deep and fast to cross. |
+| 19040 | HILLIS CREEK | 2000-09-14 | 150 | 15.02 | 10.07 | 1.38 | 0.44 | Cobble | Sinuous | SITE CARD: Riparian veg includes willows WATER: conductivity \<10ms |
+| 19042 | LARSON CREEK | 2000-09-15 | 205 | 14.83 | 10.87 | 2.67 | 0.36 | Cobble | Sinuous | SITE CARD: Majority of riparian vegetation is willows with the occasional mature conifer along bank. |
+| 19046 | QUATAM RIVER | 2000-09-11 | 254 | 24.17 | 13.50 | 3.50 | 0.83 | Boulders | Sinuous | WATER: stream too deep and fast to cross |
+| 19048 | QUATAM RIVER | 2000-09-11 | 100 | 6.15 | 3.30 | 6.00 | 0.30 | Cobble | Sinuous | SITE CARD: Other riparian veg. Consists of willows and alders. COVER: The majority of overhanging veg. Is willow. WATER: turbidity \<10ms |
+| 19052 | SOUTHGATE RIVER | 2000-09-16 | 140 | 104.17 | 83.50 | 2.00 | 0.20 | Cobble | Straight | SITE CARD: Replacement site for 900-404100-50400, reach 1 (Raleigh Creek) WATER: Stream too fast and deep to measure or estimate pool depths. |
+| 19056 | ELLIOT CREEK | 2000-09-16 | 226 | 32.00 | 27.17 | 4.00 | 0.24 | Cobble | Sinuous | WATER: Stream too fast and deep to cross. SITE CARD: Pool depths measured from edge of stream. WATER: conductivity \<10ms |
+| 19058 | HOMATHKO RIVER | 2000-09-17 | 110 | 285.00 | 163.33 | 3.00 | 0.23 | Cobble | Sinuous | SITE CARD: Replacement site for 900-406900-21700, reach 11. |
+| 19060 | SMITH CREEK | 2000-09-15 | 110 | 21.50 | 19.00 | 3.00 | 0.39 | Cobble | Sinuous | WATER: Stream too deep and fast to cross. Edge habitat sampled for fish. |
+| 19064 | BREW CREEK | 2000-09-17 | 200 | 124.17 | 32.50 | 3.33 | 0.28 | Cobble | Irregular, Wandering | WATER: conductivity \<10ms |
+| 19079 | CLEMENT CREEK | 1999-08-30 | 100 | 3.95 | 2.66 | 10.00 | 0.38 | Cobble | Sinuous | WATER: Flow severly altered to provide irrigation for farmers, water pipes present MORPHOLOGY: Sections of bedrock create falls and chutes CHANNEL: Reach 1 should be moved to first set of falls |
+| 19083 | CHRISTENSEN CREEK | 1999-08-27 | 100 | 1.46 | 1.55 | 8.50 | 0.21 | Gravels | Sinuous | MORPHOLOGY: Good habitat however several small drops ranging from 0.5-1m were seen in reach 4 SITE CARD: No fish recorded in reach 1 by TCL |
+| 19093 | ARTHURS CREEK | 1999-09-25 | 100 | 8.31 | 18.55 | 3.50 | 0.42 | Boulders | Sinuous | MORPHOLOGY: Large barrier at reach 1-2, prevent upstream movement from Rendell Creek but all of Arthurs considered fish bearing due to stocked lake |
+| 19096 | BEHRMAN CREEK | 2001-08-10 | 200 | 8.73 | 5.83 | 39.67 | 0.38 | Cobble | Sinuous | MORPHOLOGY: Very steep channel with sedimentation. Small sets of falls throughout reach and 1large falls. No fish captured. |
+| 19097 | BEHRMAN CREEK | 2001-08-10 | 265 | 12.35 | 11.30 | 13.33 | 0.57 | Cobble | Sinuous | CHANNEL: Suspect no fish captured due to gradient barriers downstream. Lots of LWD jams throughout reach. Stream appears to get very high flows that probably create and flush out log jams every year. |
+| 19098 | BEHRMAN CREEK | 2001-08-10 | 200 | 8.93 | 5.55 | 13.33 | 0.32 | Cobble | Sinuous | CHANNEL: Avalanche chutes cross stream completely in some areas. |
+| 19099 | BEHRMAN CREEK | 2001-08-10 | 200 | 8.20 | 4.75 | 8.33 | 0.08 | Cobble | Irregular, Wandering | WATER: The stream and lake are very turbid. |
+| 19100 | BEHRMAN CREEK | 2001-08-10 | 200 | 6.12 | 3.67 | 8.67 | 0.05 | Gravels | Sinuous | CHANNEL: This reach has large amounts of braiding. |
+| 19210 | ANTONELLI CREEK | 2001-09-06 | 500 | 1.55 | 1.02 | 1.13 | 0.17 | Fines | Sinuous | SITE CARD: POC 10 668478 6259965 and POT 10 668337 6260384 WATER: lots of algae and vascular plants in the water COVER: riparian zone destroyed by beavers above the road crossing MORPHOLOGY: multiple, old, non-functioning, beaver dams present SITE CARD: no beaver dams inhibiting U/S migration of fish present in survey |
+| 19214 | MACKIE CREEK | 2001-09-07 | 500 | 1.25 | 0.28 | 1.00 | 0.15 | Fines | Sinuous | WATER: no flow at time of sampling, only stagnant pools of standing water, EF 300m of stagnant pools, no flow SITE CARD: pH meter has water damage unable to obtained reading |
+| 19223 | PRESPATOU CREEK | 2001-09-14 | 500 | 1.83 | 1.83 | 0.75 | 0.00 | Fines | Irregular Meanders | MORPHOLOGY: No residual pools located in the large cahnnel morphology, uniform depth |
+| 19279 | YAHWA CREEK | 1999-07-07 | 100 | 9.50 | 9.50 | 0.50 | 0.88 | Fines | Irregular, Wandering | CHANNEL: Stream channel is mapped incorrectly. Upstream pond does not exist and the channel flows through wetland and connects to lake at downstream end of the reach, further to the north that shown on the map. CHANNEL: Measurements estimated at OWB (Methods GE). MORPHOLOGY: Stream reach is largely beaver dam impounded OWB. Water flows over top of dams and through various channels to next OWB location. |
+| 19280 | INATI CREEK | 1999-07-12 | 300 | 4.05 | 3.02 | 8.00 | 0.34 | Cobble | Sinuous | CHANNEL: Downstream of cascade, gradient is approximately 20%. CHANNEL: There is no obstruction for fish, from the CV to start of Reach 2. SITE CARD: UTM u/s 10V.467750.6177630 (GIS). |
+| 19283 | MESILINKA RIVER | 1999-07-29 | 150 | 8.85 | 7.72 | 1.00 | 0.35 | Cobble | Irregular, Wandering | SITE CARD: Sampled the side channel of the Mesilinka River downstream of the pond. CHANNEL: All measurements are for the side channel only. SITE CARD: Sample site located on LP 92377 Reach 1, but it is really a side channel of the Mesilinka River. |
+| 19317 | OLE CREEK | 1999-07-16 | 200 | 10.95 | 7.78 | 3.67 | 0.28 | Boulders | Sinuous | SITE CARD: Upstream of falls on Reach 3, lack of fish in reach probably result of falls downstream of site. MORPHOLOGY: Extensive bars present. Stream must have very high discharge during snow melt. CHANNEL: Limited number of pools. Most slow water is behind boulders, resulting in low residual pool depths. |
+| 19321 | FAST CREEK | 1999-07-10 | 130 | 8.73 | 6.87 | 3.50 | 0.65 | Boulders | Sinuous | MORPHOLOGY: Mixture of bed material types, ranging from gravel to bedrock. COVER: Habitat seems more suitable for BT, rather than RB, due to the velocity and cover types (lack of LWD). |
+| 19322 | FAST CREEK | 1999-07-10 | 100 | 2.48 | 2.48 | 3.50 | 0.37 | Gravels | Irregular Meanders | SITE CARD: Sampled near upstream end of reach. LWD is more abundant in lower sections of the stream. |
+| 19328 | OSILINKA RIVER | 1999-08-01 | 300 | 14.03 | 13.90 | 0.15 | 1.45 | Gravels | Irregular Meanders | CHANNEL: All channel measurements are for the main channel of the river. Several side channels exist within the flood plain, but they are not included. CHANNEL: Pool depths measured using metre stick and some estimation because of depth. SITE CARD: pH meter malfunctioned. |
+| 19329 | OSILINKA RIVER | 1999-08-19 | 163 | 15.10 | 14.38 | 2.00 | 2.18 | Gravels | Irregular Meanders | SITE CARD: Upstream UTM 10.328148.6226616 CHANNEL: Channel width measurement of 27.8 m was taken at a widening of the river, where mid channel bar was located. |
+| 19333 | JIM MAY CREEK | 1999-07-31 | 160 | 5.07 | 4.65 | 6.67 | 0.32 | Boulders | Sinuous | MORPHOLOGY: Variety of substrates present, including gravel. Some areas with bedrock and steep banks. |
+| 23490 | CROCKER CREEK | 1999-09-18 | 600 | 11.60 | 10.90 | 5.75 | 1.02 | Cobble | Sinuous | SITE CARD: Some small canyons along the reach, no real barriers. Cobbles and boulders run the entire reach. Lower reach break moved d/s to below cascade/falls complex. Site was 600 m long, walked 3000 m of reach and found no significant changes. SITE CARD: Probable fall/barrier at bottom of this reach (ie., reach 2). See features and photos. SITE CARD: Some small canyons along the reach, no real barriers. Cobbles and boulders run the entire reach. Lower reach break moved d/s to below cascade/falls complex. Site was 600 m long, walked 3000 m of reach and found no significant changes. SITE CARD: Probable fall/barrier at bottom of this reach (ie., reach 2). See features and photos. SITE CARD: Some small canyons along the reach, no real barriers. Cobbles and boulders run the entire reach. Lower reach break moved d/s to below cascade/falls complex. Site was 600 m long, walked 3000 m of reach and found no significant changes. SITE CARD: Probable fall/barrier at bottom of this reach (ie., reach 2). See features and photos. SITE CARD: Some small canyons along the reach, no real barriers. Cobbles and boulders run the entire reach. Lower reach break moved d/s to below cascade/falls complex. Site was 600 m long, walked 3000 m of reach and found no significant changes. SITE CARD: Probable fall/barrier at bottom of this reach (ie., reach 2). See features and photos. |
+| 55194 | KLUSKUS CREEK | 1999-07-12 | 125 | 7.65 | 7.65 | 2.50 | 0.52 | Gravels | Irregular Meanders | MORPHOLOGY: Bed material consists of 60% cobble, 30% gravels and 10% boulders. CHANNEL: The flow stage was high at time of survey - full to top of banks and flooded over the top of the banks by 0.1 - 0.2 m in some portions of the site. COVER: Abundant sedge along the channel banks in the downstream portion of the site (near Kluskus Lake). SITE CARD: According to a local resident, rainbow trout are present here in the spring and then move upstream into next lake. Rainbow trout then return to this site in October. High summer water temperatures likely limit the use of this habitat by salmonids. |
+| 75073 | STELKUZ CREEK | 1997-08-16 | 230 | 10.15 | 10.15 | 0.50 | 2.71 | Fines | Irregular, Wandering | WATER: Only fines in channel, no subdom., D(cm), D95 measurements possible. D95 set to 0.1 due to FDIS requirements. CHANNEL: No riffle found, no residual depths possible, just pools depths. SITE CARD: Trout seen in stream. Slow flow, but lots of water. If gradient increases then probably gravels would be present. WATER: Flood sign: Dead sedges in OV. WATER: Only fines in channel, no subdom., D(cm), D95 measurements possible. D95 set to 0.1 due to FDIS requirements. CHANNEL: No riffle found, no residual depths possible, just pools depths. SITE CARD: Trout seen in stream. Slow flow, but lots of water. If gradient increases then probably gravels would be present. WATER: Flood sign: Dead sedges in OV. |
 
-PSCIS stream crossing assessments. {.table .chf-kable .table
+Stream inventory sample sites. {.table .chf-kable .table
 .table-condensed .table-responsive
 style="font-size: 11px; margin-left: auto; margin-right: auto;"}
 
@@ -189,9 +189,9 @@ row is split between the pages.](figures/paged-2.png)
 The table’s second page in the paged PDF: the header repeats, and no row
 is split between the pages.
 
-All 120 rows print, on 14 pages. The pages were built by
+All 120 rows print, on 11 pages. The pages were built by
 `data-raw/vignette_paged.R` in chef’s source repository, at commit
-58f87a8 on 2026-11-21, with pagedown 0.24. That script stops before
+f018c26 on 2026-12-03, with pagedown 0.25. That script stops before
 writing a page if any row is missing from the PDF or any row splits
 across pages.
 
@@ -207,7 +207,7 @@ three columns frozen while the rest scroll sideways. Given
 
 ``` r
 
-chf_lt(crossings, caption_text = "PSCIS stream crossing assessments, to filter and export.")
+chf_lt(sites, caption_text = "Stream inventory sample sites, to filter and export.")
 ```
 
 For a caption with a tip on how to see every column, write it with
@@ -220,15 +220,15 @@ in a chunk of its own and name the table’s chunk as its `label`.
 reads from the knit whether a chunk is rendering the paged PDF, the web
 book or a Shiny app, so a report needs no switch of its own. One chunk
 puts the print table in the paged PDF and the interactive table
-everywhere else, under one label, so `\@ref(tab:crossings)` refers to
+everywhere else, under one label, so `\@ref(tab:sites)` refers to
 whichever table the output shows:
 
 ```` markdown
-```{r crossings}
+```{r sites}
 if (chef::chf_output() == "paged") {
-  chef::chf_kable(crossings, caption_text = "PSCIS stream crossing assessments.")
+  chef::chf_kable(sites, caption_text = "Stream inventory sample sites.")
 } else {
-  chef::chf_lt(crossings, caption_text = "PSCIS stream crossing assessments.")
+  chef::chf_lt(sites, caption_text = "Stream inventory sample sites.")
 }
 ```
 ````
@@ -264,9 +264,9 @@ download takes every row the filters leave, not only the page on screen:
 
 library(shiny)
 
-ui <- fluidPage(chef::chf_lt_output("crossings"))
+ui <- fluidPage(chef::chf_lt_output("sites"))
 server <- function(input, output) {
-  output$crossings <- lt::render_lt(chef::chf_lt(crossings))
+  output$sites <- lt::render_lt(chef::chf_lt(sites))
 }
 shinyApp(ui, server)
 ```
@@ -301,5 +301,8 @@ Each limit is described in full in
 - A chunk with `cache = TRUE` read back from the cache brings no
   stylesheet or script, so its rows can split again.
 
-The crossings are from PSCIS on the BC Data Catalogue
-(`WHSE_FISH.PSCIS_ASSESSMENT_SVW`).
+The sample sites are from [Stream Inventory Sample
+Sites](https://catalogue.data.gov.bc.ca/dataset/stream-inventory-sample-sites)
+on the BC Data Catalogue (`WHSE_FISH.FISS_STREAM_SAMPLE_SITES_SP`), and
+contain information licensed under the Open Government Licence – British
+Columbia.

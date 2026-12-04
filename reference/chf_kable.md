@@ -272,114 +272,114 @@ which tells the outputs apart, and
 ## Examples
 
 ``` r
-f <- system.file("testdata", "pscis_assessments.csv", package = "chef")
-crossings <- utils::read.csv(f, check.names = FALSE)[1:5, c(1:4, 10)]
+f <- system.file("testdata", "fiss_sample_sites.csv", package = "chef")
+sites <- utils::read.csv(f, check.names = FALSE)[1:5, c(1:3, 5, 7)]
 
 # In a report chunk this prints the table; here, its HTML. Outside a knit the output
 # reads as the web book, so the table scrolls.
-chf_kable(crossings, caption_text = "Stream crossings assessed in 2019.")
+chf_kable(sites, caption_text = "Stream inventory sample sites.")
 #> <div style="border: 1px solid #ddd; padding: 0px; overflow-y: scroll; height:500px; overflow-x: scroll; width:100%; "><table class="chf-kable table table-condensed table-responsive" style="font-size: 11px; margin-left: auto; margin-right: auto;">
-#> <caption style="caption-side: top; font-size: initial !important;">Stream crossings assessed in 2019.</caption>
+#> <caption style="caption-side: top; font-size: initial !important;">Stream inventory sample sites.</caption>
 #>  <thead>
 #>   <tr>
-#>    <th style="text-align:right;position: sticky; top:0; background-color: #FFFFFF;"> STREAM_CROSSING_ID </th>
-#>    <th style="text-align:left;position: sticky; top:0; background-color: #FFFFFF;"> STREAM_NAME </th>
-#>    <th style="text-align:left;position: sticky; top:0; background-color: #FFFFFF;"> ROAD_NAME </th>
-#>    <th style="text-align:left;position: sticky; top:0; background-color: #FFFFFF;"> ASSESSMENT_DATE </th>
-#>    <th style="text-align:right;position: sticky; top:0; background-color: #FFFFFF;"> FINAL_SCORE </th>
+#>    <th style="text-align:right;position: sticky; top:0; background-color: #FFFFFF;"> STREAM_SAMPLE_SITE_ID </th>
+#>    <th style="text-align:left;position: sticky; top:0; background-color: #FFFFFF;"> GAZETTED_NAME </th>
+#>    <th style="text-align:left;position: sticky; top:0; background-color: #FFFFFF;"> SURVEY_DATE </th>
+#>    <th style="text-align:right;position: sticky; top:0; background-color: #FFFFFF;"> CHANNEL_WIDTH </th>
+#>    <th style="text-align:right;position: sticky; top:0; background-color: #FFFFFF;"> GRADIENT </th>
 #>   </tr>
 #>  </thead>
 #> <tbody>
 #>   <tr>
-#>    <td style="text-align:right;"> 197380 </td>
-#>    <td style="text-align:left;"> Daves Creek </td>
-#>    <td style="text-align:left;"> Adams FSR </td>
-#>    <td style="text-align:left;"> 2019-07-09 </td>
-#>    <td style="text-align:right;"> 36 </td>
+#>    <td style="text-align:right;"> 17305 </td>
+#>    <td style="text-align:left;"> PHILLIPS RIVER </td>
+#>    <td style="text-align:left;"> 2000-09-06 </td>
+#>    <td style="text-align:right;"> 18.07 </td>
+#>    <td style="text-align:right;"> 2.33 </td>
 #>   </tr>
 #>   <tr>
-#>    <td style="text-align:right;"> 197381 </td>
-#>    <td style="text-align:left;"> South Stratton Creek </td>
-#>    <td style="text-align:left;"> Adams FSR </td>
-#>    <td style="text-align:left;"> 2019-07-09 </td>
-#>    <td style="text-align:right;"> 31 </td>
+#>    <td style="text-align:right;"> 17306 </td>
+#>    <td style="text-align:left;"> PHILLIPS RIVER </td>
+#>    <td style="text-align:left;"> 2000-09-07 </td>
+#>    <td style="text-align:right;"> 13.60 </td>
+#>    <td style="text-align:right;"> 5.67 </td>
 #>   </tr>
 #>   <tr>
-#>    <td style="text-align:right;"> 197382 </td>
-#>    <td style="text-align:left;"> North Stratton Creek </td>
-#>    <td style="text-align:left;"> Adams FSR </td>
-#>    <td style="text-align:left;"> 2019-07-09 </td>
-#>    <td style="text-align:right;"> NA </td>
+#>    <td style="text-align:right;"> 17423 </td>
+#>    <td style="text-align:left;"> MALLARD CREEK </td>
+#>    <td style="text-align:left;"> 1998-08-22 </td>
+#>    <td style="text-align:right;"> 2.42 </td>
+#>    <td style="text-align:right;"> 10.75 </td>
 #>   </tr>
 #>   <tr>
-#>    <td style="text-align:right;"> 197383 </td>
-#>    <td style="text-align:left;"> Gollen Creek </td>
-#>    <td style="text-align:left;"> Adams FSR </td>
-#>    <td style="text-align:left;"> 2019-07-09 </td>
-#>    <td style="text-align:right;"> NA </td>
+#>    <td style="text-align:right;"> 17425 </td>
+#>    <td style="text-align:left;"> HOGRANCH CREEK </td>
+#>    <td style="text-align:left;"> 1998-08-18 </td>
+#>    <td style="text-align:right;"> 3.17 </td>
+#>    <td style="text-align:right;"> 4.75 </td>
 #>   </tr>
 #>   <tr>
-#>    <td style="text-align:right;"> 197384 </td>
-#>    <td style="text-align:left;"> Faulkner Creek </td>
-#>    <td style="text-align:left;"> Sunset Mammoth FSR </td>
-#>    <td style="text-align:left;"> 2019-07-10 </td>
-#>    <td style="text-align:right;"> NA </td>
+#>    <td style="text-align:right;"> 17426 </td>
+#>    <td style="text-align:left;"> HOGRANCH CREEK </td>
+#>    <td style="text-align:left;"> 1998-08-21 </td>
+#>    <td style="text-align:right;"> 7.70 </td>
+#>    <td style="text-align:right;"> 22.00 </td>
 #>   </tr>
 #> </tbody>
 #> </table></div>
 
 # A footnote, and no scroll box in any output:
-chf_kable(crossings, caption_text = "Stream crossings assessed in 2019.",
-          footnote_text = "From the PSCIS assessment form.", scroll = FALSE)
+chf_kable(sites, caption_text = "Stream inventory sample sites.",
+          footnote_text = "Channel width in m, gradient in percent.", scroll = FALSE)
 #> <table class="chf-kable table table-condensed table-responsive" style="font-size: 11px; margin-left: auto; margin-right: auto;border-bottom: 0;">
-#> <caption style="caption-side: top; font-size: initial !important;">Stream crossings assessed in 2019.</caption>
+#> <caption style="caption-side: top; font-size: initial !important;">Stream inventory sample sites.</caption>
 #>  <thead>
 #>   <tr>
-#>    <th style="text-align:right;"> STREAM_CROSSING_ID </th>
-#>    <th style="text-align:left;"> STREAM_NAME </th>
-#>    <th style="text-align:left;"> ROAD_NAME </th>
-#>    <th style="text-align:left;"> ASSESSMENT_DATE </th>
-#>    <th style="text-align:right;"> FINAL_SCORE </th>
+#>    <th style="text-align:right;"> STREAM_SAMPLE_SITE_ID </th>
+#>    <th style="text-align:left;"> GAZETTED_NAME </th>
+#>    <th style="text-align:left;"> SURVEY_DATE </th>
+#>    <th style="text-align:right;"> CHANNEL_WIDTH </th>
+#>    <th style="text-align:right;"> GRADIENT </th>
 #>   </tr>
 #>  </thead>
 #> <tbody>
 #>   <tr>
-#>    <td style="text-align:right;"> 197380 </td>
-#>    <td style="text-align:left;"> Daves Creek </td>
-#>    <td style="text-align:left;"> Adams FSR </td>
-#>    <td style="text-align:left;"> 2019-07-09 </td>
-#>    <td style="text-align:right;"> 36 </td>
+#>    <td style="text-align:right;"> 17305 </td>
+#>    <td style="text-align:left;"> PHILLIPS RIVER </td>
+#>    <td style="text-align:left;"> 2000-09-06 </td>
+#>    <td style="text-align:right;"> 18.07 </td>
+#>    <td style="text-align:right;"> 2.33 </td>
 #>   </tr>
 #>   <tr>
-#>    <td style="text-align:right;"> 197381 </td>
-#>    <td style="text-align:left;"> South Stratton Creek </td>
-#>    <td style="text-align:left;"> Adams FSR </td>
-#>    <td style="text-align:left;"> 2019-07-09 </td>
-#>    <td style="text-align:right;"> 31 </td>
+#>    <td style="text-align:right;"> 17306 </td>
+#>    <td style="text-align:left;"> PHILLIPS RIVER </td>
+#>    <td style="text-align:left;"> 2000-09-07 </td>
+#>    <td style="text-align:right;"> 13.60 </td>
+#>    <td style="text-align:right;"> 5.67 </td>
 #>   </tr>
 #>   <tr>
-#>    <td style="text-align:right;"> 197382 </td>
-#>    <td style="text-align:left;"> North Stratton Creek </td>
-#>    <td style="text-align:left;"> Adams FSR </td>
-#>    <td style="text-align:left;"> 2019-07-09 </td>
-#>    <td style="text-align:right;"> NA </td>
+#>    <td style="text-align:right;"> 17423 </td>
+#>    <td style="text-align:left;"> MALLARD CREEK </td>
+#>    <td style="text-align:left;"> 1998-08-22 </td>
+#>    <td style="text-align:right;"> 2.42 </td>
+#>    <td style="text-align:right;"> 10.75 </td>
 #>   </tr>
 #>   <tr>
-#>    <td style="text-align:right;"> 197383 </td>
-#>    <td style="text-align:left;"> Gollen Creek </td>
-#>    <td style="text-align:left;"> Adams FSR </td>
-#>    <td style="text-align:left;"> 2019-07-09 </td>
-#>    <td style="text-align:right;"> NA </td>
+#>    <td style="text-align:right;"> 17425 </td>
+#>    <td style="text-align:left;"> HOGRANCH CREEK </td>
+#>    <td style="text-align:left;"> 1998-08-18 </td>
+#>    <td style="text-align:right;"> 3.17 </td>
+#>    <td style="text-align:right;"> 4.75 </td>
 #>   </tr>
 #>   <tr>
-#>    <td style="text-align:right;"> 197384 </td>
-#>    <td style="text-align:left;"> Faulkner Creek </td>
-#>    <td style="text-align:left;"> Sunset Mammoth FSR </td>
-#>    <td style="text-align:left;"> 2019-07-10 </td>
-#>    <td style="text-align:right;"> NA </td>
+#>    <td style="text-align:right;"> 17426 </td>
+#>    <td style="text-align:left;"> HOGRANCH CREEK </td>
+#>    <td style="text-align:left;"> 1998-08-21 </td>
+#>    <td style="text-align:right;"> 7.70 </td>
+#>    <td style="text-align:right;"> 22.00 </td>
 #>   </tr>
 #> </tbody>
 #> <tfoot><tr><td style="padding: 0; " colspan="100%">
-#> <sup>*</sup> From the PSCIS assessment form.</td></tr></tfoot>
+#> <sup>*</sup> Channel width in m, gradient in percent.</td></tr></tfoot>
 #> </table>
 ```

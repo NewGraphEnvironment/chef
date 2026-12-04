@@ -1,5 +1,15 @@
 # Changelog
 
+## chef (development version)
+
+- The bundled example table is now 120 stream inventory sample sites
+  (`fiss_sample_sites.csv`, 11 columns, from the BC Data Catalogue under
+  the Open Government Licence – British Columbia), in place of the PSCIS
+  crossings (`pscis_assessments.csv`), which the catalogue lists as
+  Access Only. The examples, README and Get started article read it; the
+  tests keep the PSCIS table as a fixture of their own, since they check
+  chef’s estimates against browser measurements of those rows.
+
 ## chef 0.2.0
 
 - `chf_dt()` is replaced by

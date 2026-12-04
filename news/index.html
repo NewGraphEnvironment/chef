@@ -33,6 +33,10 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="chef-development-version">chef (development version)<a class="anchor" aria-label="anchor" href="#chef-development-version"></a></h2>
+<ul><li>The bundled example table is now 120 stream inventory sample sites (<code>fiss_sample_sites.csv</code>, 11 columns, from the BC Data Catalogue under the Open Government Licence – British Columbia), in place of the PSCIS crossings (<code>pscis_assessments.csv</code>), which the catalogue lists as Access Only. The examples, README and Get started article read it; the tests keep the PSCIS table as a fixture of their own, since they check chef’s estimates against browser measurements of those rows.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.0" id="chef-020">chef 0.2.0<a class="anchor" aria-label="anchor" href="#chef-020"></a></h2>
 <ul><li>
 <code>chf_dt()</code> is replaced by <code><a href="../reference/chf_lt.html">chf_lt()</a></code>, which builds the interactive table with <a href="https://github.com/yihui/lt" class="external-link">lt</a> instead of DT, now maintenance-only. Filters, the CSV download, frozen columns, the numbered caption and DT’s look (bold labels, ruled cells, shaded rows) carry over; the Excel button and dragging columns into another order are gone. In Shiny, use the new <code><a href="../reference/chf_lt_output.html">chf_lt_output()</a></code> with <code><a href="https://rdrr.io/pkg/lt/man/lt_output.html" class="external-link">lt::render_lt()</a></code>. lt is installed from GitHub until lt 0.6 is on CRAN.</li>
