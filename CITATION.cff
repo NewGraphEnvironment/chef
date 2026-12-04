@@ -1,14 +1,14 @@
-# --------------------------------------------
-# CITATION file created with {cffr} R package
+# ------------------------------------------------
+# CITATION.cff file created with {cffr} R package
 # See also: https://docs.ropensci.org/cffr/
-# --------------------------------------------
+# ------------------------------------------------
  
 cff-version: 1.2.0
 message: 'To cite package "chef" in publications use:'
 type: software
 license: MIT
 title: 'chef: Define a Table Once and Serve It to PDF, Web and Shiny'
-version: 0.3.0
+version: 0.3.1
 abstract: 'One table definition rendered to each place a report is read: the paged
   PDF, the web book and Shiny apps, with captions, column formats and interactive
   filtering and export where the output supports them. Under active development.'
@@ -26,7 +26,7 @@ preferred-citation:
     email: al@newgraphenvironment.com
     orcid: https://orcid.org/0000-0002-3495-2128
     affiliation: New Graph Environment Ltd.
-  version: 0.3.0
+  version: 0.3.1
   date-released: '2026-12-04'
   url: https://www.newgraphenvironment.com/chef/
   repository-code: https://github.com/NewGraphEnvironment/chef
