@@ -1,6 +1,6 @@
 Package: chef
 Title: Define a Table Once and Serve It to PDF, Web and Shiny
-Version: 0.3.0
+Version: 0.3.1
 Date: 2026-12-04
 Authors@R: c(
     person("Allan", "Irvine", , "al@newgraphenvironment.com", role = c("aut", "cre"),
