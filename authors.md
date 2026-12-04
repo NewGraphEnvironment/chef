@@ -11,16 +11,18 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/NewGraphEnvironment/chef/blob/v0.3.0/DESCRIPTION)
+[`inst/CITATION`](https://github.com/NewGraphEnvironment/chef/blob/main/inst/CITATION)
 
 Irvine A (2026). *chef: Define a Table Once and Serve It to PDF, Web and
-Shiny*. R package version 0.3.0,
+Shiny*. New Graph Environment Ltd. Version 0.3.0,
 <https://github.com/NewGraphEnvironment/chef>.
 
-    @Manual{,
+    @Manual{chef,
       title = {chef: Define a Table Once and Serve It to PDF, Web and Shiny},
       author = {Allan Irvine},
+      organization = {New Graph Environment Ltd.},
       year = {2026},
-      note = {R package version 0.3.0},
+      version = {0.3.0},
+      note = {Version 0.3.0},
       url = {https://github.com/NewGraphEnvironment/chef},
     }
