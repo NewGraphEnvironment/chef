@@ -11,10 +11,10 @@
 ## Citation
 
 Source:
-[`inst/CITATION`](https://github.com/NewGraphEnvironment/chef/blob/main/inst/CITATION)
+[`inst/CITATION`](https://github.com/NewGraphEnvironment/chef/blob/v0.3.1/inst/CITATION)
 
 Irvine A (2026). *chef: Define a Table Once and Serve It to PDF, Web and
-Shiny*. New Graph Environment Ltd. Version 0.3.0,
+Shiny*. New Graph Environment Ltd. Version 0.3.1,
 <https://github.com/NewGraphEnvironment/chef>.
 
     @Manual{chef,
@@ -22,7 +22,7 @@ Shiny*. New Graph Environment Ltd. Version 0.3.0,
       author = {Allan Irvine},
       organization = {New Graph Environment Ltd.},
       year = {2026},
-      version = {0.3.0},
-      note = {Version 0.3.0},
+      version = {0.3.1},
+      note = {Version 0.3.1},
       url = {https://github.com/NewGraphEnvironment/chef},
     }

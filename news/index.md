@@ -1,5 +1,12 @@
 # Changelog
 
+## chef 0.3.1
+
+- chef can now be cited: `citation("chef")` names New Graph Environment
+  Ltd. as publisher and gives the installed version, and the repository
+  carries a `CITATION.cff`, which GitHub shows as “Cite this
+  repository”.
+
 ## chef 0.3.0
 
 - The bundled example table is now 120 stream inventory sample sites
