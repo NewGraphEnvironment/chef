@@ -23,29 +23,29 @@ each output.
 
 ## What does a table look like on the web?
 
-The examples use 120 stream crossing assessments that ship with chef, from the Provincial
-Stream Crossing Information System (PSCIS). They make a long, wide table with long text,
-which is where tables break in print.
+The examples use 120 stream inventory sample sites that ship with chef, from the BC Data
+Catalogue: the channel measured at each site, and the surveyor's comments. They make a long,
+wide table with long text, which is where tables break in print.
 
-```{r crossings}
-f <- system.file("testdata", "pscis_assessments.csv", package = "chef")
-crossings <- utils::read.csv(f, na.strings = "", check.names = FALSE)
-names(crossings) <- gsub("_", " ", tolower(names(crossings)))
-dim(crossings)
+```{r sites}
+f <- system.file("testdata", "fiss_sample_sites.csv", package = "chef")
+sites <- utils::read.csv(f, na.strings = "", check.names = FALSE)
+names(sites) <- gsub("_", " ", tolower(names(sites)))
+dim(sites)
 ```
 
-```{r crossings-check, include = FALSE}
-stopifnot(nrow(crossings) == 120, ncol(crossings) == 13)
+```{r sites-check, include = FALSE}
+stopifnot(nrow(sites) == 120, ncol(sites) == 11)
 ```
 
-The table has 120 rows and 13 columns. `chf_kable()` builds it with
+The table has 120 rows and 11 columns. `chf_kable()` builds it with
 [kableExtra](https://cran.r-project.org/package=kableExtra) and takes its caption from
 `caption_text`. On a web page, like this one, the table sits in a scroll box. In a
 [bookdown](https://bookdown.org/yihui/bookdown/) web book the caption is numbered, and
 `\@ref(tab:` with the chunk's label refers to it.
 
 ```{r kable}
-chf_kable(crossings, caption_text = "PSCIS stream crossing assessments.")
+chf_kable(sites, caption_text = "Stream inventory sample sites.")
 ```
 
 ## What does the same table look like in the paged PDF?
@@ -57,10 +57,10 @@ each page. The figures below are the first two pages of that table, printed by
 
 ```{r paged-provenance, include = FALSE}
 prov <- read.dcf("figures/paged-provenance.dcf")
-stopifnot(prov[, "rows"] == nrow(crossings))
+stopifnot(prov[, "rows"] == nrow(sites), prov[, "cols"] == ncol(sites))
 table_pages <- as.integer(strsplit(prov[, "table_pages"], "-")[[1]])
 n_pages <- diff(table_pages) + 1
-stopifnot(n_pages == 14)
+stopifnot(n_pages == 11)
 ```
 
 ```{r paged-1, echo = FALSE, out.width = "100%", fig.cap = "The table's first page in the paged PDF, under its numbered caption."}
@@ -71,7 +71,7 @@ knitr::include_graphics("figures/paged-1.png")
 knitr::include_graphics("figures/paged-2.png")
 ```
 
-All `r nrow(crossings)` rows print, on `r n_pages` pages. The pages were built by
+All `r nrow(sites)` rows print, on `r n_pages` pages. The pages were built by
 `data-raw/vignette_paged.R` in chef's source repository, at commit
 `r substr(prov[, "commit"], 1, 7)` on `r prov[, "built"]`, with pagedown
 `r prov[, "pagedown"]`. That script stops before writing a page if any row is missing from
@@ -94,7 +94,7 @@ stopifnot(formals(chf_lt)$cols_freeze_left == 3)
 ```
 
 ```{r dt}
-chf_lt(crossings, caption_text = "PSCIS stream crossing assessments, to filter and export.")
+chf_lt(sites, caption_text = "Stream inventory sample sites, to filter and export.")
 ```
 
 For a caption with a tip on how to see every column, write it with `chf_caption()` in a chunk
@@ -104,15 +104,15 @@ of its own and name the table's chunk as its `label`.
 
 `chf_output()` reads from the knit whether a chunk is rendering the paged PDF, the web book or
 a Shiny app, so a report needs no switch of its own. One chunk puts the print table in the
-paged PDF and the interactive table everywhere else, under one label, so `\@ref(tab:crossings)`
+paged PDF and the interactive table everywhere else, under one label, so `\@ref(tab:sites)`
 refers to whichever table the output shows:
 
 ````markdown
-```{r crossings}`r ''`
+```{r sites}`r ''`
 if (chef::chf_output() == "paged") {
-  chef::chf_kable(crossings, caption_text = "PSCIS stream crossing assessments.")
+  chef::chf_kable(sites, caption_text = "Stream inventory sample sites.")
 } else {
-  chef::chf_lt(crossings, caption_text = "PSCIS stream crossing assessments.")
+  chef::chf_lt(sites, caption_text = "Stream inventory sample sites.")
 }
 ```
 ````
@@ -146,9 +146,9 @@ leave, not only the page on screen:
 ```{r shiny, eval = FALSE}
 library(shiny)
 
-ui <- fluidPage(chef::chf_lt_output("crossings"))
+ui <- fluidPage(chef::chf_lt_output("sites"))
 server <- function(input, output) {
-  output$crossings <- lt::render_lt(chef::chf_lt(crossings))
+  output$sites <- lt::render_lt(chef::chf_lt(sites))
 }
 shinyApp(ui, server)
 ```
@@ -176,4 +176,4 @@ Each limit is described in full in `?chf_kable`.
 - A chunk with `cache = TRUE` read back from the cache brings no stylesheet or script, so its
   rows can split again.
 
-The crossings are from PSCIS on the BC Data Catalogue (`WHSE_FISH.PSCIS_ASSESSMENT_SVW`).
+The sample sites are from [Stream Inventory Sample Sites](https://catalogue.data.gov.bc.ca/dataset/stream-inventory-sample-sites) on the BC Data Catalogue (`WHSE_FISH.FISS_STREAM_SAMPLE_SITES_SP`), and contain information licensed under the Open Government Licence – British Columbia.

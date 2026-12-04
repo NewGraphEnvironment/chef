@@ -3,7 +3,7 @@
 # Also whether chf_caption()'s default tip (written for DT: "click on one of the sort arrows
 # within column headers before scrolling to the right") still describes an lt table.
 #
-# The table is the first 40 rows of the bundled PSCIS test table, interactive as chef would build
+# The table is the first 40 rows of the PSCIS test table, interactive as chef would build
 # it: lt(auto_format = FALSE), lt_interactive(filter = "auto", pager, download as CSV), every
 # column centred with lt_align(), in a box 700 px wide so it scrolls sideways. Each page is saved
 # under OutDec "." and ",", loaded in headless Chrome, and read:
@@ -28,7 +28,7 @@
 # Writes research/table-engine/results_lt_gaps.csv, one row per OutDec, replacing the rows of an
 # earlier run with the same lt version.
 
-tab <- utils::read.csv("inst/testdata/pscis_assessments.csv", na.strings = "", check.names = FALSE,
+tab <- utils::read.csv("research/table-engine/table.csv", na.strings = "", check.names = FALSE,
                        encoding = "UTF-8")[1:40, ]
 names(tab) <- tolower(names(tab))
 tab$assessment_date <- as.Date(tab$assessment_date)

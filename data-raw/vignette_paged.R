@@ -1,6 +1,6 @@
 # The paged-PDF figures of the Get started article (vignettes/chef.Rmd) and the README.
 #
-# Prints the bundled 120 PSCIS crossings through chf_kable() in a paged book, with the
+# Prints the bundled 120 stream sample sites through chf_kable() in a paged book, with the
 # render recipe the package's print tests use (tests/testthat/helper-render.R: a letter page,
 # 30 mm margins, a 10 pt body, pagedown::chrome_print()), checks the PDF, and writes the
 # first pages of the table as PNGs:
@@ -19,6 +19,14 @@
 
 pages_out <- 2L    # table pages in the article's figure
 dpi <- 110         # a letter page 935 px wide: legible at a ~700 px column
+
+# The bundled example table, read from the source tree, with the names a report would print.
+read_fiss <- function() {
+  tab <- utils::read.csv("inst/testdata/fiss_sample_sites.csv", na.strings = "", check.names = FALSE,
+                         encoding = "UTF-8")
+  names(tab) <- gsub("_", " ", tolower(names(tab)))
+  tab
+}
 
 main <- function() {
   stopifnot(file.exists("DESCRIPTION"), file.exists("tests/testthat/helper-render.R"))
@@ -50,17 +58,21 @@ main <- function() {
   pkgload::load_all(".", quiet = TRUE)
   source("tests/testthat/helper-render.R", local = TRUE)
 
-  tab <- read_pscis()
-  pdf <- render_chf_kable(tab, "paged", env = environment())
+  # id_fiss and cols_text_fiss come from the helper; the table's build reads cols_text_fiss there too.
+  tab <- read_fiss()
+  stopifnot(all(c(id_fiss, cols_text_fiss) %in% names(tab)))
+  pdf <- render_chf_kable(tab, "paged", env = environment(),
+                          caption = "Stream inventory sample sites.",
+                          intro_text = "Table \\@ref(tab:pscis) lists the sites.")
 
   # Every row prints, and none splits: the two properties the figure shows.
   # Whole words of the PDF, not a substring search: an id inside a date or a comment would pass.
-  ids <- as.character(tab[["stream crossing id"]])
-  missing <- ids_missing(pdf, tab)
+  ids <- as.character(tab[[id_fiss]])
+  missing <- ids_missing(pdf, tab, id = id_fiss)
   if (length(missing)) {
     stop(length(missing), " row id(s) missing from the PDF: ", paste(missing, collapse = ", "))
   }
-  n_split <- rows_split(pdf, tab)
+  n_split <- rows_split(pdf, tab, id = id_fiss, cols_text = cols_text_fiss)
   if (n_split != 0L) stop(n_split, " page(s) carry part of a split row")
 
   # The table's first pages: those holding an id, from the first.
@@ -81,6 +93,7 @@ main <- function() {
     chef = as.character(utils::packageVersion("chef")),
     pagedown = as.character(utils::packageVersion("pagedown")),
     rows = nrow(tab),
+    cols = ncol(tab),
     pdf_pages = length(words),
     table_pages = paste(range(with_ids), collapse = "-")
   ), "vignettes/figures/paged-provenance.dcf")

@@ -1,3 +1,7 @@
+# chef (development version)
+
+* The bundled example table is now 120 stream inventory sample sites (`fiss_sample_sites.csv`, 11 columns, from the BC Data Catalogue under the Open Government Licence – British Columbia), in place of the PSCIS crossings (`pscis_assessments.csv`), which the catalogue lists as Access Only. The examples, README and Get started article read it; the tests keep the PSCIS table as a fixture of their own, since they check chef's estimates against browser measurements of those rows.
+
 # chef 0.2.0
 
 * `chf_dt()` is replaced by `chf_lt()`, which builds the interactive table with [lt](https://github.com/yihui/lt) instead of DT, now maintenance-only. Filters, the CSV download, frozen columns, the numbered caption and DT's look (bold labels, ruled cells, shaded rows) carry over; the Excel button and dragging columns into another order are gone. In Shiny, use the new `chf_lt_output()` with `lt::render_lt()`. lt is installed from GitHub until lt 0.6 is on CRAN.

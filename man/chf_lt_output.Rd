@@ -24,16 +24,16 @@ nothing frozen: \code{lt::render_lt()} carries a table's style rules to the page
 script, so the script has to come with the output.
 }
 \examples{
-f <- system.file("testdata", "pscis_assessments.csv", package = "chef")
-crossings <- utils::read.csv(f, check.names = FALSE)[, c(1:4, 10)]
+f <- system.file("testdata", "fiss_sample_sites.csv", package = "chef")
+sites <- utils::read.csv(f, check.names = FALSE)[, c(1:3, 5, 7)]
 
 if (requireNamespace("shiny", quietly = TRUE)) {
-  ui <- chf_lt_output("crossings")
+  ui <- chf_lt_output("sites")
 }
 
 if (interactive() && requireNamespace("shiny", quietly = TRUE)) {
   server <- function(input, output) {
-    output$crossings <- lt::render_lt(chf_lt(crossings))
+    output$sites <- lt::render_lt(chf_lt(sites))
   }
   shiny::shinyApp(shiny::fluidPage(ui), server)
 }

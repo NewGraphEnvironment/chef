@@ -95,7 +95,7 @@ f_out <- if (length(arg("out"))) arg("out") else
 k_arg <- arg("keep")
 if (length(k_arg) && !dir.exists(k_arg)) stop("keep= names no directory: ", k_arg)
 
-pscis <- utils::read.csv(file.path(dir_repo, "inst", "testdata", "pscis_assessments.csv"),
+pscis <- utils::read.csv(file.path(dir_repo, "research", "table-engine", "table.csv"),
                          na.strings = "", check.names = FALSE, encoding = "UTF-8")
 names(pscis) <- gsub("_", " ", tolower(names(pscis)))
 long <- pscis[["assessment comment"]][which.max(nchar(pscis[["assessment comment"]]))]

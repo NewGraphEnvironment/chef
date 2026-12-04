@@ -19,9 +19,9 @@ the same data becomes an interactive table that readers filter, sort and
 export. A report stops keeping a second copy of each table for each
 output.
 
-<img src="man/figures/README-paged.png" width="100%" alt="A page of a paged PDF holding a numbered table of stream crossing assessments, thirteen columns wide, its rows kept whole." />
+<img src="man/figures/README-paged.png" width="100%" alt="A page of a paged PDF holding a numbered table of stream inventory sample sites, eleven columns wide, its rows kept whole." />
 
-*The first page of a 120-row table of stream crossing assessments,
+*The first page of a 120-row table of stream inventory sample sites,
 printed by `chf_kable()` in a paged PDF.*
 
 ## Installation
@@ -39,21 +39,21 @@ pagedown 0.21 or later, and Chrome to print it.
 ## Example
 
 `chf_kable()` builds the print table, and in a report chunk prints it as
-the table; here, a few of the bundled crossings, with no scroll box:
+the table; here, a few of the bundled sample sites, with no scroll box:
 
 ``` r
 library(chef)
 
-f <- system.file("testdata", "pscis_assessments.csv", package = "chef")
-crossings <- utils::read.csv(f, check.names = FALSE)[1:3, c(1:4, 10)]
-chf_kable(crossings, caption_text = "Stream crossings assessed in 2019.", scroll = FALSE)
+f <- system.file("testdata", "fiss_sample_sites.csv", package = "chef")
+sites <- utils::read.csv(f, check.names = FALSE)[1:3, c(1:3, 5, 7)]
+chf_kable(sites, caption_text = "Stream inventory sample sites.", scroll = FALSE)
 ```
 
 <table class="chf-kable table table-condensed table-responsive" style="font-size: 11px; margin-left: auto; margin-right: auto;">
 
 <caption style="caption-side: top; font-size: initial !important;">
 
-Stream crossings assessed in 2019.
+Stream inventory sample sites.
 </caption>
 
 <thead>
@@ -62,27 +62,27 @@ Stream crossings assessed in 2019.
 
 <th style="text-align:right;">
 
-STREAM_CROSSING_ID
+STREAM_SAMPLE_SITE_ID
 </th>
 
 <th style="text-align:left;">
 
-STREAM_NAME
+GAZETTED_NAME
 </th>
 
 <th style="text-align:left;">
 
-ROAD_NAME
-</th>
-
-<th style="text-align:left;">
-
-ASSESSMENT_DATE
+SURVEY_DATE
 </th>
 
 <th style="text-align:right;">
 
-FINAL_SCORE
+CHANNEL_WIDTH
+</th>
+
+<th style="text-align:right;">
+
+GRADIENT
 </th>
 
 </tr>
@@ -95,27 +95,27 @@ FINAL_SCORE
 
 <td style="text-align:right;">
 
-197380
+17305
 </td>
 
 <td style="text-align:left;">
 
-Daves Creek
+PHILLIPS RIVER
 </td>
 
 <td style="text-align:left;">
 
-Adams FSR
-</td>
-
-<td style="text-align:left;">
-
-2019-07-09
+2000-09-06
 </td>
 
 <td style="text-align:right;">
 
-36
+18.07
+</td>
+
+<td style="text-align:right;">
+
+2.33
 </td>
 
 </tr>
@@ -124,27 +124,27 @@ Adams FSR
 
 <td style="text-align:right;">
 
-197381
+17306
 </td>
 
 <td style="text-align:left;">
 
-South Stratton Creek
+PHILLIPS RIVER
 </td>
 
 <td style="text-align:left;">
 
-Adams FSR
-</td>
-
-<td style="text-align:left;">
-
-2019-07-09
+2000-09-07
 </td>
 
 <td style="text-align:right;">
 
-31
+13.60
+</td>
+
+<td style="text-align:right;">
+
+5.67
 </td>
 
 </tr>
@@ -153,27 +153,27 @@ Adams FSR
 
 <td style="text-align:right;">
 
-197382
+17423
 </td>
 
 <td style="text-align:left;">
 
-North Stratton Creek
+MALLARD CREEK
 </td>
 
 <td style="text-align:left;">
 
-Adams FSR
-</td>
-
-<td style="text-align:left;">
-
-2019-07-09
+1998-08-22
 </td>
 
 <td style="text-align:right;">
 
-NA
+2.42
+</td>
+
+<td style="text-align:right;">
+
+10.75
 </td>
 
 </tr>
@@ -187,9 +187,9 @@ Shiny, so one chunk gives each output its table:
 
 ``` r
 if (chf_output() == "paged") {
-  chf_kable(crossings, caption_text = "Stream crossings assessed in 2019.")
+  chf_kable(sites, caption_text = "Stream inventory sample sites.")
 } else {
-  chf_lt(crossings, caption_text = "Stream crossings assessed in 2019.")
+  chf_lt(sites, caption_text = "Stream inventory sample sites.")
 }
 ```
 
@@ -205,9 +205,10 @@ if (chf_output() == "paged") {
 
 ## Data
 
-The bundled crossings are from the Provincial Stream Crossing
-Information System (PSCIS) on the [BC Data
-Catalogue](https://catalogue.data.gov.bc.ca/dataset/pscis-assessments).
+The bundled sample sites are from [Stream Inventory Sample
+Sites](https://catalogue.data.gov.bc.ca/dataset/stream-inventory-sample-sites)
+on the BC Data Catalogue, and contain information licensed under the
+Open Government Licence – British Columbia.
 
 ## License
 

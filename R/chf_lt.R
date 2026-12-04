@@ -78,19 +78,19 @@
 #' @importFrom xfun tojson
 #'
 #' @examples
-#' f <- system.file("testdata", "pscis_assessments.csv", package = "chef")
-#' crossings <- utils::read.csv(f, check.names = FALSE)[, c(1:4, 10)]
+#' f <- system.file("testdata", "fiss_sample_sites.csv", package = "chef")
+#' sites <- utils::read.csv(f, check.names = FALSE)[, c(1:3, 5, 7)]
 #'
 #' # In a report chunk this is the table; at the console it opens in the viewer.
-#' x <- chf_lt(crossings)
+#' x <- chf_lt(sites)
 #'
 #' # One frozen column, 25 rows to a page, and links in a cell shown as links:
-#' crossings$map <- "<a href='https://www.openstreetmap.org/'>map</a>"
-#' x <- chf_lt(crossings, cols_freeze_left = 1, page_length = 25) |>
+#' sites$map <- "<a href='https://www.openstreetmap.org/'>map</a>"
+#' x <- chf_lt(sites, cols_freeze_left = 1, page_length = 25) |>
 #'   lt::lt_html(~ map)
 #'
 #' # A caption bookdown numbers in a report; at the console it is lt's title.
-#' x <- chf_lt(crossings, caption_text = "Stream crossings assessed in 2019.")
+#' x <- chf_lt(sites, caption_text = "Stream inventory sample sites.")
 # xfun is imported for its version floor: lt writes the table's spec with xfun::tojson(), which
 # follows OutDec before xfun 0.63, so a comma session would write `1,25` into the JSON.
 chf_lt <- function(dat,

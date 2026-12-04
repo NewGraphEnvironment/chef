@@ -18,9 +18,10 @@ skip_without_print <- function() {
   skip_if(!nzchar(chrome), "Chrome is not available")
 }
 
-# The bundled 120-row test table, with the column names a report would print.
+# The 120-row PSCIS test table (fixtures/README.md), with the column names a report would print.
 read_pscis <- function() {
-  f <- system.file("testdata", "pscis_assessments.csv", package = "chef", mustWork = TRUE)
+  f <- testthat::test_path("fixtures", "pscis_assessments.csv")
+  stopifnot(file.exists(f))
   tab <- utils::read.csv(f, na.strings = "", check.names = FALSE, encoding = "UTF-8")
   names(tab) <- gsub("_", " ", tolower(names(tab)))
   tab
@@ -39,21 +40,24 @@ read_pscis <- function() {
 # on a warning from chf_kable.js unless `js = TRUE`, so a print whose premise is that the browser
 # finds nothing to mark keeps testing it; with `js = TRUE` they are on the PDF, `chef_js()`. `files`
 # are copied beside the book, for the stylesheet to reach (a font). The files live until the calling
-# test ends.
+# test ends. `caption` is the table's caption and `intro_text` the sentence that refers to it,
+# which the PSCIS tests match; data-raw/vignette_paged.R gives its own for the example table.
 render_chf_kable <- function(tab, fmt, print = TRUE, before = character(), toc = FALSE,
                              intro = TRUE, css = character(), kable_args = "", js = FALSE,
-                             files = character(), after = character(), env = parent.frame()) {
+                             files = character(), after = character(), env = parent.frame(),
+                             caption = "PSCIS stream crossing assessments.",
+                             intro_text = "Table \\@ref(tab:pscis) lists the crossings.") {
+  stopifnot(!grepl("'", caption, fixed = TRUE))
   d <- withr::local_tempdir("chef-kable-", .local_envir = env)
   stopifnot(all(file.copy(files, d)))
   saveRDS(tab, file.path(d, "tab.rds"))
   writeLines(c(
     "---", "title: probe", "site: bookdown::bookdown_site", "---", "",
     "# Results", "",
-    if (intro) c("Table \\@ref(tab:pscis) lists the crossings.", ""),
+    if (intro) c(intro_text, ""),
     before,
     "```{r pscis, echo = FALSE}",
-    paste0("chef::chf_kable(readRDS('tab.rds'), caption_text = 'PSCIS stream crossing assessments.'",
-           kable_args, ")"),
+    paste0("chef::chf_kable(readRDS('tab.rds'), caption_text = '", caption, "'", kable_args, ")"),
     "```", "",
     after,
     "After the table: Table \\@ref(tab:pscis) again."
@@ -218,17 +222,36 @@ output_text <- function(f) {
 # the last row on one table page (not to the next page's first row, not to the header)
 # print on the next page above its first id. On a page with no id the region ends at the
 # prose after the table ("After the table"). A count of ids cannot see this: without the
-# rule that keeps rows whole, #1's runs lost no id and split 10 rows.
-rows_split <- function(pdf, tab) {
-  ids <- as.character(tab[["stream crossing id"]])
-  cols_text <- c("stream name", "road name", "crossing type desc", "barrier result description",
-                 "habitat value desc", "assessment comment")
-  tokens <- function(x) {
-    t <- unlist(strsplit(tolower(x[!is.na(x)]), "[^a-z0-9]+"))
-    unique(t[nchar(t) >= 3])
-  }
-  row_tokens <- lapply(seq_len(nrow(tab)), function(i) tokens(unlist(tab[i, cols_text])))
-  header_tokens <- tokens(names(tab))
+# rule that keeps rows whole, #1's runs lost no id and split 10 rows. `id` names the id column and
+# `cols_text` the text columns; the defaults are the PSCIS table's.
+# A split is seen only through words of the earlier row that the next row and the header lack,
+# printed in the part of the row that moved. rows_split_blind() gives the rows with no such word
+# anywhere, whose split can never be seen; data-raw/testdata_fiss.R builds the example table with
+# none. A split that moves only words the next row shares still goes unseen (#89).
+cols_text_pscis <- c("stream name", "road name", "crossing type desc", "barrier result description",
+                     "habitat value desc", "assessment comment")
+# The example table's (inst/testdata/fiss_sample_sites.csv), for the data-raw scripts.
+id_fiss <- "stream sample site id"
+cols_text_fiss <- c("gazetted name", "dominant bed material", "channel pattern", "site comments")
+split_tokens <- function(x) {
+  t <- unlist(strsplit(tolower(x[!is.na(x)]), "[^a-z0-9]+"))
+  unique(t[nchar(t) >= 3])
+}
+rows_tokens <- function(tab, cols_text) {
+  lapply(seq_len(nrow(tab)), function(i) split_tokens(unlist(tab[i, cols_text])))
+}
+rows_split_blind <- function(tab, cols_text = cols_text_pscis) {
+  rt <- rows_tokens(tab, cols_text)
+  ht <- split_tokens(names(tab))
+  # The last row is followed by no row, so only the header can hide it, as in rows_split().
+  nxt <- function(i) if (i < length(rt)) rt[[i + 1L]] else character()
+  which(vapply(seq_along(rt), function(i) length(setdiff(rt[[i]], c(nxt(i), ht))) == 0L, TRUE))
+}
+rows_split <- function(pdf, tab, id = "stream crossing id", cols_text = cols_text_pscis) {
+  ids <- as.character(tab[[id]])
+  tokens <- split_tokens
+  row_tokens <- rows_tokens(tab, cols_text)
+  header_tokens <- split_tokens(names(tab))
   margin_pt <- 30 / 25.4 * 72
   words <- pdftools::pdf_data(pdf)
   id_x <- unlist(lapply(words, function(w) w$x[w$text %in% ids]))
@@ -265,8 +288,8 @@ rows_split <- function(pdf, tab) {
 # How many times each crossing id of `tab` prints in the id column of the PDF (a comment can quote
 # an id, far right of that column), and the pages that hold one. A row printed twice shows here;
 # ids_missing() cannot see it.
-ids_printed <- function(pdf, tab) {
-  ids <- as.character(tab[["stream crossing id"]])
+ids_printed <- function(pdf, tab, id = "stream crossing id") {
+  ids <- as.character(tab[[id]])
   words <- pdftools::pdf_data(pdf)
   left <- min(unlist(lapply(words, function(w) w$x[w$text %in% ids]))) + 80
   in_col <- lapply(words, function(w) w$text[w$text %in% ids & w$x <= left])
@@ -274,9 +297,9 @@ ids_printed <- function(pdf, tab) {
 }
 
 # The crossing ids of `tab` that are not words of the PDF.
-ids_missing <- function(pdf, tab) {
+ids_missing <- function(pdf, tab, id = "stream crossing id") {
   words <- unlist(lapply(pdftools::pdf_data(pdf), `[[`, "text"))
-  setdiff(as.character(tab[["stream crossing id"]]), words)
+  setdiff(as.character(tab[[id]]), words)
 }
 
 # A test that drives a page in headless Chrome through chromote.
