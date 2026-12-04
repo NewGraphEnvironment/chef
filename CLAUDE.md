@@ -68,7 +68,7 @@ work (#82).
 
 **Branches:** `main` is the integration branch: cut each issue's branch from `origin/main` and
 open its PR into `main`; `/gh-pr-merge` cuts each release, closing keywords close their issues at
-the merge, and R CMD check runs on each PR and on each push to `main`. No `CITATION.cff` yet.
+the merge, and R CMD check runs on each PR and on each push to `main`. `CITATION.cff` is regenerated from `DESCRIPTION` by `.github/workflows/update-citation-cff.yaml` (flows) on a push to `main`; `inst/CITATION` reads `DESCRIPTION` too.
 
 <!-- BEGIN SOUL CONVENTIONS — DO NOT EDIT BELOW THIS LINE -->
 
