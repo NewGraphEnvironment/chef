@@ -74,3 +74,12 @@ mandate; the merge stays with me.
 - A caller who passed its own `tip_text` and relied on the old `tip_flag = TRUE` now gets no tip; the NEWS bullet says so
 - Commit: this one
 - Next: Phase 2 (#82)
+
+## Phase 2, 2026-12-15 (#82)
+
+- Member re-check: `FREE #82`. Probe written and run; verdict drop (no frozen columns under `as_is: true`)
+- The probe builds both variants from a scratch copy itself, reads two widths, and refuses to write unless today's page draws, filters and freezes and the script-less page does none
+- `CLAUDE.md`, `research/table-functions.md` and #82's body record it; `README.md` and the vignette say nothing about site numbering, so are unchanged
+- `devtools::test()`: failed 0, errors 0, skipped 1, passed 937, 13 warnings all in `test-chf_kable.R` (untouched); `pkgdown::check_pkgdown()` clean
+- Commit: this one
+- Next: Phase 3 (#84)

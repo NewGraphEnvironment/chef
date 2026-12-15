@@ -17,6 +17,15 @@ The move's umbrella, #86 (batches 11–13, issues #81, #82, #84); each issue's o
 - **Exploratory as_is build** (scratch copy of the package at `origin/main`, the package installed into a scratch library, `pkgdown::build_article("chef", new_process = FALSE)` with `pkgdown: as_is: true` added to the vignette's YAML, pkgdown 2.2.0, bookdown 0.48, lt 0.5.32, chromote 0.5.1): the build exited 0 and wrote `articles/chef.html` through pkgdown's own template (`--template pkgdown-rmd-template…`), so the site navbar is kept. In headless Chrome (6 s wait): `nav.navbar` present; captions "Table 1: Stream inventory sample sites." and "Table 2: Stream inventory sample sites, …"; 3 `<table>` elements, bodies of 120 and 10 rows; 11 `position: sticky` cells; `chf_lt-0.3.1` and `chef-kable-0.3.1` dependency directories beside the page. **Not measured:** that filters work (my selector found 0 controls and is not a measurement), which cells are frozen (11 sticky cells is one column of 1 header and 10 body rows, so the page's width may freeze one column, not three), and a control page. The 0 for `.chf-frozen` came from a selector that may not match where the script puts the class. Phase 2 measures these. The article has two captioned tables (the `chf_kable()` chunk and the `chf_lt()` chunk), not three lt tables as first written; the `sites` chunk at `vignettes/chef.Rmd:111` is inside a markdown fence.
 - The shared R library holds chef 0.1.0 (stale): a pkgdown build from it would render the article with the wrong chef. The exploratory build used a scratch library.
 
+## Phase 2 measurements (#82, 2026-12-15)
+
+`research/table-engine/probe_pkgdown_as_is.R` → `results_pkgdown_as_is.csv`.
+
+- **Verdict: drop `as_is`.** It numbers both captions and lt still draws and filters, but no column freezes: the page loads none of chef's or kableExtra's CSS and scripts (0 tags against 6).
+- **Why:** pkgdown 2.2.0's `BS5/templates/content-article.html` wraps `$header-includes$` in `{{^as_is}}`, and pandoc puts every `knit_meta` dependency's tags there. `?build_articles` documents the limit ("must work without any additional CSS or JSS files"), so no upstream report.
+- **The parked reading of "11 sticky cells" was wrong:** with no `chf_lt.js` on the page they were lt's own sticky header cells, one per column, not one frozen column.
+- **On the site the table is its own scroll box**, not lt's wrapper (pkgdown's CSS), and at 1200 px it fits, so the probe reads each page at 700 px too and scrolls whichever element overflows.
+
 ## Errors Encountered
 
 | Error | Resolution |

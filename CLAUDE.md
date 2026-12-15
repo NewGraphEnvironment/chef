@@ -61,10 +61,12 @@ specificity, outside lt's `@scope`, so a page's own colours win; why, in `resear
 Pages serves the `gh-pages` branch, which the organisation's domain serves at
 https://www.newgraphenvironment.com/chef/; flows removes `CLAUDE.md` before the build and deploys
 with `clean: true`. The README installs from `main`. The site prints the Get started article's
-captions unnumbered: pkgdown renders articles through its own format, and `pkgdown: as_is:
-true`, which would number them, drops every htmlwidget's scripts, so DT's `chf_dt()` drew nothing
-(#44); the installed vignette numbers them. `chf_lt()` is not an htmlwidget, so `as_is` may now
-work (#82).
+captions unnumbered: pkgdown renders articles through its own format. `pkgdown: as_is: true` would
+number them, but pkgdown's article template then leaves out pandoc's `header-includes`, where the
+tags for knitr's `knit_meta` dependencies go: chef's and kableExtra's CSS and scripts never reach
+the page, so `chf_lt()` draws and filters but freezes no column (measured 2026-12-15, #82,
+`research/table-engine/probe_pkgdown_as_is.R`); DT's `chf_dt()` drew nothing under it (#44). The
+installed vignette numbers the captions.
 
 **Branches:** `main` is the integration branch: cut each issue's branch from `origin/main` and
 open its PR into `main`; `/gh-pr-merge` cuts each release, closing keywords close their issues at
