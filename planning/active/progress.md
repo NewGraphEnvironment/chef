@@ -10,11 +10,11 @@
 ### Resume
 
 ```
-Continue chef#86 from its parked PWF baseline. Repo ~/Projects/repo/chef, branch `86-backlog-move-10-after-lt-caption-tip-pkg`,
+Continue chef#86 from its parked PWF baseline. Repo <chef checkout>, branch `86-backlog-move-10-after-lt-caption-tip-pkg`,
 parked 2026-12-15 by `/planning-init chef#86 park review`, branched from origin/main at 9b00b56.
 Run these in order, and stop at the first that fails; each failure means what it says:
 
-cd ~/Projects/repo/chef && git fetch -q origin
+cd <chef checkout> && git fetch -q origin
 git worktree list | grep -F '[86-backlog-move-10-after-lt-caption-tip-pkg]' || echo none   # a path printed: that tree holds the branch; cd to it and skip the checkout
 git branch --show-current; git status --porcelain --untracked-files=no   # another branch with changes, or one another session may be on: do not check out here; git worktree add ../chef-86 86-backlog-move-10-after-lt-caption-tip-pkg and cd there
 git checkout 86-backlog-move-10-after-lt-caption-tip-pkg   # fails: the branch is not on origin
@@ -86,7 +86,7 @@ mandate; the merge stays with me.
 
 ## Phase 3, 2026-12-15 (#84)
 
-- Member re-check: `FREE #84`. Rewritten in place: 3,023 words to 2,629, `research_check.sh` `OK`
+- Member re-check: `FREE #84`. Rewritten in place: 3,023 words to 2,637 (after review round 1's fixes), `research_check.sh` `OK`
 - Results table and headings unchanged; `research/README.md` row updated; citations and sibling links resolve
 - Commit: this one
 - Next: Phase 4 (branch review, issue bodies, archive, PR)

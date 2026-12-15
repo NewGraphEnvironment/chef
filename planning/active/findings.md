@@ -23,12 +23,12 @@ The move's umbrella, #86 (batches 11–13, issues #81, #82, #84); each issue's o
 
 - **Verdict: drop `as_is`.** It numbers both captions and lt still draws and filters, but no column freezes: the page loads none of chef's or kableExtra's CSS and scripts (0 tags against 6).
 - **Why:** pkgdown 2.2.0's `BS5/templates/content-article.html` wraps `$header-includes$` in `{{^as_is}}`, and pandoc puts every `knit_meta` dependency's tags there. `?build_articles` documents the limit ("must work without any additional CSS or JSS files"), so no upstream report.
-- **The parked reading of "11 sticky cells" was wrong:** with no `chf_lt.js` on the page they were lt's own sticky header cells, one per column, not one frozen column.
+- **The parked reading of "11 sticky cells" was wrong:** they are the `chf_kable()` table's 11 header cells, made sticky inline by kableExtra's `scroll_box()`, not a frozen column. lt sticks its own header on the `thead`, so only chef's script makes sticky cells in the lt table (counted by table on both built pages).
 - **On the site the table is its own scroll box**, not lt's wrapper (pkgdown's CSS), and at 1200 px it fits, so the probe reads each page at 700 px too and scrolls whichever element overflows.
 
 ## Phase 3 measurements (#84, 2026-12-15)
 
-`research_check.sh` on `research/table-engine.md`: 3,023 words (`FLAG words`) before, 2,629 (`OK`) after, under the 2,900 target.
+`research_check.sh` on `research/table-engine.md`: 3,023 words (`FLAG words`) before, 2,637 (`OK`) after, under the 2,900 target.
 
 | section | before | after |
 |---|---|---|
@@ -37,7 +37,7 @@ The move's umbrella, #86 (batches 11–13, issues #81, #82, #84); each issue's o
 | What was rendered | 290 | 251 |
 | Results (prose) | 227 | 209 |
 | Why each engine | 263 | 259 |
-| lt as the engine, with its subsections | 1,492 | 1,241 |
+| lt as the engine, with its subsections | 1,492 | 1,249 |
 | Limits | 285 | 225 |
 
 Rows exclude heading words, which add 47 to each side of the checker's totals. The results table and every heading are byte-identical. The invocation lists left "Limits" because each row of `results.csv` carries its configuration and `run_utc`.

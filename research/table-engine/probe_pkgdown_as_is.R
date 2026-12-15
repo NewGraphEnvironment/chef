@@ -15,7 +15,8 @@
 #   pager_menu         the rows-per-page menu
 #   filter_total       rows kept after typing `query` into the "gazetted name" filter
 #   filter_expected    rows of the data whose name contains `query`, ignoring case, in R
-#   sticky_head        sticky header cells in the lt table (lt's own header sticks to the top)
+#   sticky_head        sticky header cells in the lt table: chef's frozen columns only, since lt
+#                      sticks its header as a whole, on the thead
 #   sticky_body        sticky body cells in the lt table (only chef's frozen columns make any)
 #   frozen_cols        columns of the first body row that are sticky and did not move when the
 #                      table's box was scrolled fully right (0-based, space separated)
@@ -41,7 +42,10 @@ stopifnot(expected > 0, expected < nrow(sites))
 
 run <- function(command, args, log, ...) {
   status <- system2(command, args, stdout = log, stderr = log, ...)
-  if (status != 0) stop(command, " failed; see ", log, call. = FALSE)
+  # The log's end, not its path: without a build-dir the file goes when R exits.
+  if (status != 0) {
+    stop(command, " failed:\n", paste(utils::tail(readLines(log), 30), collapse = "\n"), call. = FALSE)
+  }
 }
 
 lib <- file.path(d, "rlib")
@@ -195,4 +199,5 @@ stopifnot(
 )
 out <- file.path("research", "table-engine", "results_pkgdown_as_is.csv")
 utils::write.csv(res, out, row.names = FALSE)
-cat("wrote", nrow(res), "rows to", out, "\nbuilt pages and screenshots under", d, "\n")
+cat("wrote", nrow(res), "rows to", out, "\n")
+if (length(args)) cat("built pages and screenshots under", d, "\n")
