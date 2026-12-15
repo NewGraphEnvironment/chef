@@ -26,6 +26,22 @@ The move's umbrella, #86 (batches 11–13, issues #81, #82, #84); each issue's o
 - **The parked reading of "11 sticky cells" was wrong:** with no `chf_lt.js` on the page they were lt's own sticky header cells, one per column, not one frozen column.
 - **On the site the table is its own scroll box**, not lt's wrapper (pkgdown's CSS), and at 1200 px it fits, so the probe reads each page at 700 px too and scrolls whichever element overflows.
 
+## Phase 3 measurements (#84, 2026-12-15)
+
+`research_check.sh` on `research/table-engine.md`: 3,023 words (`FLAG words`) before, 2,629 (`OK`) after, under the 2,900 target.
+
+| section | before | after |
+|---|---|---|
+| title and Verified line | 138 | 131 |
+| The answer | 281 | 266 |
+| What was rendered | 290 | 251 |
+| Results (prose) | 227 | 209 |
+| Why each engine | 263 | 259 |
+| lt as the engine, with its subsections | 1,492 | 1,241 |
+| Limits | 285 | 225 |
+
+The results table and every heading are byte-identical. The invocation lists left "Limits" because each row of `results.csv` carries its configuration and `run_utc`.
+
 ## Errors Encountered
 
 | Error | Resolution |

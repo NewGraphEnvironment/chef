@@ -83,3 +83,10 @@ mandate; the merge stays with me.
 - `devtools::test()`: failed 0, errors 0, skipped 1, passed 937, 13 warnings all in `test-chf_kable.R` (untouched); `pkgdown::check_pkgdown()` clean
 - Commit: this one
 - Next: Phase 3 (#84)
+
+## Phase 3, 2026-12-15 (#84)
+
+- Member re-check: `FREE #84`. Rewritten in place: 3,023 words to 2,629, `research_check.sh` `OK`
+- Results table and headings unchanged; `research/README.md` row updated; citations and sibling links resolve
+- Commit: this one
+- Next: Phase 4 (branch review, issue bodies, archive, PR)
