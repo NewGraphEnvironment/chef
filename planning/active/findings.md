@@ -40,7 +40,7 @@ The move's umbrella, #86 (batches 11–13, issues #81, #82, #84); each issue's o
 | lt as the engine, with its subsections | 1,492 | 1,241 |
 | Limits | 285 | 225 |
 
-The results table and every heading are byte-identical. The invocation lists left "Limits" because each row of `results.csv` carries its configuration and `run_utc`.
+Rows exclude heading words, which add 47 to each side of the checker's totals. The results table and every heading are byte-identical. The invocation lists left "Limits" because each row of `results.csv` carries its configuration and `run_utc`.
 
 ## Errors Encountered
 
