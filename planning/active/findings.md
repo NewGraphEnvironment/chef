@@ -28,7 +28,7 @@ The move's umbrella, #86 (batches 11–13, issues #81, #82, #84); each issue's o
 
 ## Phase 3 measurements (#84, 2026-12-15)
 
-`research_check.sh` on `research/table-engine.md`: 3,023 words (`FLAG words`) before, 2,637 (`OK`) after, under the 2,900 target.
+`research_check.sh` on `research/table-engine.md`: 3,023 words (`FLAG words`) before, 2,639 (`OK`) after, under the 2,900 target.
 
 | section | before | after |
 |---|---|---|
@@ -37,7 +37,7 @@ The move's umbrella, #86 (batches 11–13, issues #81, #82, #84); each issue's o
 | What was rendered | 290 | 251 |
 | Results (prose) | 227 | 209 |
 | Why each engine | 263 | 259 |
-| lt as the engine, with its subsections | 1,492 | 1,249 |
+| lt as the engine, with its subsections | 1,492 | 1,251 |
 | Limits | 285 | 225 |
 
 Rows exclude heading words, which add 47 to each side of the checker's totals. The results table and every heading are byte-identical. The invocation lists left "Limits" because each row of `results.csv` carries its configuration and `run_utc`.
