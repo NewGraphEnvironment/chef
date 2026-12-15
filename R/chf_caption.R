@@ -33,9 +33,12 @@
 #'   book: gate its chunk with `eval = chef::chf_output() != "paged"`.
 #'
 #' @param caption_text The caption, as one string of HTML.
-#' @param tip_flag `TRUE` to add `tip_text` after the caption.
-#' @param tip_text A note added after the caption, as one string of HTML. The default tells
-#'   the reader how to see every column of a wide interactive table.
+#' @param tip_flag `TRUE` to add `tip_text` after the caption. `FALSE`, the default, writes the
+#'   caption alone, and `tip_text` is not read.
+#' @param tip_text A note added after the caption when `tip_flag` is `TRUE`, as one string of
+#'   HTML. The default describes a [chf_lt()] table with its default frozen columns: it scrolls
+#'   sideways and its first columns stay in place. For a table drawn with `cols_freeze_left = 0`
+#'   no column stays, so give your own `tip_text`.
 #' @param label The label bookdown numbers the caption by, without `tab:`, made of ASCII
 #'   letters, digits and `-`. Defaults to the current chunk's label.
 #'
@@ -47,18 +50,14 @@
 #' # In a report chunk the label comes from the chunk; at the console it is given.
 #' chf_caption("Stream crossings assessed in 2019.", label = "crossings")
 #'
-#' # A caption for the table drawn in the chunk labelled "crossings", with no tip:
+#' # A caption for the table drawn in the chunk labelled "crossings", with the tip:
 #' #   ```{r crossings-cap}
-#' #   chef::chf_caption("Stream crossings assessed in 2019.", tip_flag = FALSE,
+#' #   chef::chf_caption("Stream crossings assessed in 2019.", tip_flag = TRUE,
 #' #                     label = "crossings")
 #' #   ```
 chf_caption <- function(caption_text,
-                        tip_flag = TRUE,
-                        tip_text = paste(
-                          " <b>NOTE: To view all columns in the table - please click on",
-                          "one of the sort arrows within column headers before scrolling",
-                          "to the right.</b>"
-                        ),
+                        tip_flag = FALSE,
+                        tip_text = " <b>NOTE: The table scrolls sideways; its first columns stay in place.</b>",
                         label = knitr::opts_current$get("label")) {
   if (!is.null(knitr::opts_knit$get("quarto.version"))) {
     stop(

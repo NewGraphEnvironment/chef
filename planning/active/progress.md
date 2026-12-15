@@ -66,3 +66,11 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1, 2026-12-15 (#81)
+
+- Member re-check: `FREE #81`. Tests rewritten first and red on the old default (4 failures), then `tip_flag = FALSE` and the new `tip_text`
+- `devtools::test()`: FAIL 0, SKIP 1, PASS 937; `lintr` on `R/chf_caption.R`: 0 lints, as on `origin/main`; `pkgdown::check_pkgdown()` clean
+- A caller who passed its own `tip_text` and relied on the old `tip_flag = TRUE` now gets no tip; the NEWS bullet says so
+- Commit: this one
+- Next: Phase 2 (#82)
