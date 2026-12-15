@@ -56,10 +56,10 @@ No pane to approve this plan (a coordinator-dispatched park, drafted 2026-12-15)
 
 ## Phase 4: check, archive, PR
 
-- [ ] `/code-check` once over the branch (`/code-check branch`), three rounds at least; fixes land as follow-up commits.
-- [ ] Re-read the issue bodies (#81, #82, #84) and #86 against what landed, and edit them (`gh issue edit --body-file`, no corrective comments): #81's second bullet ("either change reaches reports") now says the forwarder's explicit tip arguments decide it; #82's "`_pkgdown.yml` and the `CLAUDE.md` paragraph" says the setting lives in the vignette's YAML; #17's forwarder line says it passes `tip_flag` and `tip_text` only when the caller gave them (a forwarder writing `tip_flag = tip_flag, tip_text = tip_text` from the staticimports copy's defaults pins the old tip against chef's new default; the forwarder is move 4's, #56, and not written yet).
-- [ ] Re-read `origin/main` before the PR (`git fetch`, `git log HEAD..origin/main`, `git diff origin/main -- DESCRIPTION NEWS.md`), merging it in if it moved.
-- [ ] `/planning-archive`, then `/gh-pr-push`: the PR body carries `Closes #81`, `Closes #82` (or, if the verdict was to keep unnumbered, a body that says so and still closes it: #82's "done when" allows either outcome), `Closes #84`, `Closes #86`, `Bump: minor`, and the report line "tip default off" for the owner.
+- [x] `/code-check` once over the branch (`/code-check branch`), three rounds at least; fixes land as follow-up commits.
+- [x] Re-read the issue bodies (#81, #82, #84) and #86 against what landed, and edit them (`gh issue edit --body-file`, no corrective comments): #81's second bullet ("either change reaches reports") now says the forwarder's explicit tip arguments decide it; #82's "`_pkgdown.yml` and the `CLAUDE.md` paragraph" says the setting lives in the vignette's YAML; #17's forwarder line says it passes `tip_flag` and `tip_text` only when the caller gave them (a forwarder writing `tip_flag = tip_flag, tip_text = tip_text` from the staticimports copy's defaults pins the old tip against chef's new default; the forwarder is move 4's, #56, and not written yet).
+- [x] Re-read `origin/main` before the PR (`git fetch`, `git log HEAD..origin/main`, `git diff origin/main -- DESCRIPTION NEWS.md`), merging it in if it moved.
+- [x] `/planning-archive`, then `/gh-pr-push`: the PR body carries `Closes #81`, `Closes #82` (or, if the verdict was to keep unnumbered, a body that says so and still closes it: #82's "done when" allows either outcome), `Closes #84`, `Closes #86`, `Bump: minor`, and the report line "tip default off" for the owner.
 
 ## Owed at the end (reported, done after merge)
 
@@ -67,9 +67,9 @@ No pane to approve this plan (a coordinator-dispatched park, drafted 2026-12-15)
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (once over the branch)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
-- [ ] `research_check.sh` OK on `research/table-engine.md`, or its length explained
-- [ ] The as_is probe's script-less control fails every criterion it should (no table, no filter, no frozen cells), and its unnumbered control reads no "Table N:"
+- [x] Tests pass
+- [x] `/code-check` clean (once over the branch)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
+- [x] `research_check.sh` OK on `research/table-engine.md`, or its length explained
+- [x] The as_is probe's script-less control fails every criterion it should (no table, no filter, no frozen cells), and its unnumbered control reads no "Table N:"

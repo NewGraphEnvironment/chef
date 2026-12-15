@@ -90,3 +90,10 @@ mandate; the merge stays with me.
 - Results table and headings unchanged; `research/README.md` row updated; citations and sibling links resolve
 - Commit: this one
 - Next: Phase 4 (branch review, issue bodies, archive, PR)
+
+## Phase 4, 2026-12-15
+
+- `/code-check branch`: 4 rounds, ended by enumeration (`review-verdict.md`, reviewed 67d55dc); no finding was inside a previous round's fix
+- Issue bodies edited: #81, #84, #86, and #17's forwarder line (tip arguments passed only when its caller gave them); #82's was edited in Phase 2
+- `origin/main` had not moved before the PR
+- Next: archive, push, PR; after merge, tick move 10 in `planning/backlog.md` if the merge does not
