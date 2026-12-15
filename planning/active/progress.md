@@ -86,7 +86,7 @@ mandate; the merge stays with me.
 
 ## Phase 3, 2026-12-15 (#84)
 
-- Member re-check: `FREE #84`. Rewritten in place: 3,023 words to 2,639 (after the review rounds' fixes), `research_check.sh` `OK`
+- Member re-check: `FREE #84`. Rewritten in place: 3,023 words to 2,672 (after the review rounds' fixes), `research_check.sh` `OK`
 - Results table and headings unchanged; `research/README.md` row updated; citations and sibling links resolve
 - Commit: this one
 - Next: Phase 4 (branch review, issue bodies, archive, PR)

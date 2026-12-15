@@ -28,7 +28,7 @@ The move's umbrella, #86 (batches 11–13, issues #81, #82, #84); each issue's o
 
 ## Phase 3 measurements (#84, 2026-12-15)
 
-`research_check.sh` on `research/table-engine.md`: 3,023 words (`FLAG words`) before, 2,639 (`OK`) after, under the 2,900 target.
+`research_check.sh` on `research/table-engine.md`: 3,023 words (`FLAG words`) before, 2,672 (`OK`) after, under the 2,900 target.
 
 | section | before | after |
 |---|---|---|
@@ -37,10 +37,12 @@ The move's umbrella, #86 (batches 11–13, issues #81, #82, #84); each issue's o
 | What was rendered | 290 | 251 |
 | Results (prose) | 227 | 209 |
 | Why each engine | 263 | 259 |
-| lt as the engine, with its subsections | 1,492 | 1,251 |
-| Limits | 285 | 225 |
+| lt as the engine, with its subsections | 1,492 | 1,282 |
+| Limits | 285 | 227 |
 
 Rows exclude heading words, which add 47 to each side of the checker's totals. The results table and every heading are byte-identical. The invocation lists left "Limits" because each row of `results.csv` carries its configuration and `run_utc`.
+
+**Review enumeration (the merged-sentence mechanism).** Rounds 3 and 4 each found a qualifier (who, where measured, which version) that came to cover more, or was lost, where the rewrite merged sentences. After round 4 every sentence of the file that differs from `origin/main`'s (66) was compared with its source, and every old sentence mostly absent from the new file was accounted for; four more were found and fixed beyond the round's three and the lt intro it noted.
 
 ## Errors Encountered
 
