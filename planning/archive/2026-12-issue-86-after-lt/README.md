@@ -8,6 +8,8 @@ Backlog move 10 settled the three follow-ups `chf_lt()` left (#81, #82, #84). `c
 - `research/table-engine.md`: 3,023 words to 2,672 (`research_check.sh`, `FLAG words` to `OK`).
 - Wrong turns: the "11 sticky cells" of the planning-time build were read first as one frozen column, then as lt's header cells; counted by table they are the `chf_kable()` table's header, made sticky by kableExtra's `scroll_box()`. On the site the table is its own scroll box, not lt's wrapper, and at 1200 px it does not scroll at all, so a first "did not move" reading proved nothing.
 
+- CI after the PR opened: one `chf_lt()` browser test failed that the branch had not touched. `yihui/lt` had moved from `35b7bc1` to `c7f300d`, whose standalone page has no body padding, so the box is 32 px wider (overflow 209 to 177 px on macOS) and on Linux scrolled under the 100 px the test demanded. `main` passed on the old commit and would have failed on its next run. The test now compares each cell's move with the box's `scrollLeft`.
+
 ## Evidence
 
 `research/table-engine/probe_pkgdown_as_is.R` and `results_pkgdown_as_is.csv`.
