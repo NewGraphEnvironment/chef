@@ -17,6 +17,7 @@ No plan gate in this pane: a coordinator dispatched this park, so these are the 
 - **Move 11's model is `opus`**: multi-file code with real design choices (the detection rule, and a stored-data gate on the bundled example table).
 - **The `## Order` table gains the `headless` column**, as the sweep's current shape has it: `likely` for an open row whose gate is `—` (row 13), `—` for every other row. Row 9 already carries seven cells, its sixth (`—`) read as its `headless` cell, and is left unchanged.
 - **The file's header sentence on splits is brought to the sweep's current wording** (a split may be recorded by number in provenance places, which `backlog_moves.sh unplaced` reads), since the file's old sentence says a split is left out of the file entirely.
+- **Decision 1, #68 (Going public): b**, answered by the owner at the plan gate on 2026-12-17 (#92's body): close it; the owner will delete the old revisions without the issue as a reminder. So the closure comment ends with the b sentence, edit 6 writes the `## Closed and transferred` line, the build ticks #68's boxes, and the PR closes #68.
 - **The Plan review's findings** (`review-plan.md`) are folded in: batch 14's Touches gained the files a re-pick of the example table rewrites; the band measurement goes to move 11's own findings; the #68 closure gained a step that ticks its boxes, a three-way decision and exact comment wording; the six edits are now given word for word; and the validation gained a cell count over the `## Order` table.
 
 ## The report
@@ -126,19 +127,12 @@ Each edit word for word, so a build on any machine writes the same file (the dra
 
 6. With decision 1 at a or b, a last line under `## Closed and transferred`: "- #68: closed 2026-12-15 on the owner's word, done: every ask on its two lists holds (released, README, registry row rendered public, written public-safe, issues, PRs and commit messages scanned, pkgdown from `gh-pages`, `scaffold` deleted, chef public and on none of the private-name lists, move 4 open); deleting the old revisions is the owner's." With decision 1 at c, a last line under `## Singles` instead: "- #68: done but for deleting the old revisions, the owner's; closes on the owner's word (model: —)."
 
-## Open decisions
-
-1. #68 (Going public), which you filed: every ask on its two lists holds today except deleting the old revisions, which only you can confirm. What happens to it in this sweep?
-   a. Close it: the old revisions are already deleted
-   b. Close it: you will delete the old revisions without the issue as a reminder
-   c. Keep it open as a single until you confirm the old revisions are deleted
-
 ## Phase 1: Write and land the pass
 
-- [ ] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to `$GD/backlog_frozen.txt` every time, replacing whatever file is there, and refuse when that section is missing or empty
-- [ ] `/backlog-sweep` step 5 (the re-list against the frozen set, then the six edits above, with decision 1's answer), then step 6 (one umbrella body drafted after the go; the public scan over the file and the body)
-- [ ] Step 7: file the move 11 umbrella from the body above, write its number into the Moves row, the Order row and the carry line, run the tick check and `lanes`; with decision 1 at a or b, tick every unticked box in #68's body (`gh issue view 68 --json body -q .body` to a file, `- [ ]` to `- [x]`, `gh issue edit 68 --body-file`), then post the closure comment above on #68 without closing it (the PR body closes it at the merge)
-- [ ] Step 8 on this branch, never the default branch
+- [x] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to `$GD/backlog_frozen.txt` every time, replacing whatever file is there, and refuse when that section is missing or empty
+- [x] `/backlog-sweep` step 5 (the re-list against the frozen set, then the six edits above, with decision 1's answer), then step 6 (one umbrella body drafted after the go; the public scan over the file and the body)
+- [x] Step 7: file the move 11 umbrella from the body above, write its number into the Moves row, the Order row and the carry line, run the tick check and `lanes`; with decision 1 at a or b, tick every unticked box in #68's body (`gh issue view 68 --json body -q .body` to a file, `- [ ]` to `- [x]`, `gh issue edit 68 --body-file`), then post the closure comment above on #68 without closing it (the PR body closes it at the merge)
+- [x] Step 8 on this branch, never the default branch
 - [ ] `/code-check` after the last edit to `planning/backlog.md`
 - [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #92` and, with decision 1 at a or b, `Closes #68`, outside any code span
 
