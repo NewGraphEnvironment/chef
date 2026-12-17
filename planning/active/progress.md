@@ -19,6 +19,19 @@
 - Commits: this one
 - Next: Phase 3, the staticimports issue
 
+## Phase 3, 2026-12-17
+
+- Completed: searched staticimports' open issues and pull requests (no pull request; the one on link text, #16, is the neighbour, and the filed issue refs it); verified the `my_tab_caption()` forwarder with its warning and `chef` check in a real bookdown render; scanned the local report repos for `my_tab_caption()` labels (79 calls, 46 files, all labels ASCII letters, digits and `-`, none in a `.qmd`); filed [staticimports#23](https://github.com/NewGraphEnvironment/staticimports/issues/23) against `inst/staticexports/ng_reporting.R` on the fork's default branch `ng`; edited #17's body (the tip default, the call counts, the dropped DT features, the filed issue linked, the last box reworded to decision 8)
+- Commits: this one
+- Next: Phase 4
+
+## Phase 4, 2026-12-17
+
+- Completed: both filed issues linked in #56's body under the batch, and its stale gate bullet on fpr#129 corrected; `NEWS.md` unchanged (no chef behaviour changed); `planning/backlog.md` left to `/gh-pr-merge` step 9c
+- Validation: both filed issues read back from GitHub: no private repo, host, report or client name; every bare `#N` is that repo's own issue, every chef reference written in full
+- Commits: this one
+- Next: `/code-check branch`, `/planning-archive`, `/gh-pr-push`
+
 ### Resume into a fresh session
 
 ### Resume

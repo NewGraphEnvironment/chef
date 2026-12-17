@@ -33,18 +33,18 @@ No pane gate: this plan was drafted by an unattended reviewed park, so the decis
 
 ## Phase 3: File the staticimports issue (#17)
 
-- [ ] File in `NewGraphEnvironment/staticimports`, against `inst/staticexports/ng_reporting.R`: the Phase 1 mapping (`escape`, `col_align`, `page_length = -1`, `caption`, `style_input`, DT pipes), the verified `my_tab_caption()` snippet, what a report sees (a chunk label holding `_`, `.`, `/` or a non-ASCII letter stops; a Quarto knit stops; the return is an lt table: Shiny moves to `chef::chf_lt_output()` and `lt::render_lt()`; no Excel button or column dragging), the warning text, mechanism and `requireNamespace()` check (decisions 1 to 3), `Suggests: chef` with tests, and acceptance as decision 8.
-- [ ] Search staticimports' open issues and pull requests for forwarders and `my_dt_table` first (one open issue at the park, on link text in exports).
-- [ ] Tick #17's boxes for chef public, `chf_caption()` merged and issue filed, reword the last as decision 8, and link the filed issue.
+- [x] File in `NewGraphEnvironment/staticimports`, against `inst/staticexports/ng_reporting.R`: the Phase 1 mapping (`escape`, `col_align`, `page_length = -1`, `caption`, `style_input`, DT pipes), the verified `my_tab_caption()` snippet, what a report sees (a chunk label holding `_`, `.`, `/` or a non-ASCII letter stops; a Quarto knit stops; the return is an lt table: Shiny moves to `chef::chf_lt_output()` and `lt::render_lt()`; no Excel button or column dragging), the warning text, mechanism and `requireNamespace()` check (decisions 1 to 3), `Suggests: chef` with tests, and acceptance as decision 8.
+- [x] Search staticimports' open issues and pull requests for forwarders and `my_dt_table` first (one open issue at the park, on link text in exports).
+- [x] Tick #17's boxes for chef public, `chf_caption()` merged and issue filed, reword the last as decision 8, and link the filed issue.
 
 ## Phase 4: Close the move in this repo
 
-- [ ] Both filed issues are linked in #56's body under the batch; `planning/backlog.md`'s move 4 is left to `/gh-pr-merge` step 9c.
-- [ ] `NEWS.md` is unchanged: no behaviour of chef changes.
+- [x] Both filed issues are linked in #56's body under the batch; `planning/backlog.md`'s move 4 is left to `/gh-pr-merge` step 9c.
+- [x] `NEWS.md` is unchanged: no behaviour of chef changes.
 
 ## Validation
 
-- [ ] Each filed issue was read back with `gh issue view`: no private repo, host, report or client name, and no bare `#N` (each chef reference in full)
-- [ ] The Phase 1 probe's results are in `findings.md`, with the chef version they ran against
-- [ ] PWF checkboxes match landed work
+- [x] Each filed issue was read back with `gh issue view`: no private repo, host, report or client name, and no bare `#N` (each chef reference in full)
+- [x] The Phase 1 probe's results are in `findings.md`, with the chef version they ran against
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
