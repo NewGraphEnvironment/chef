@@ -10,9 +10,11 @@
 
 **Verified:** 2026-12-01 against 8 open issues · **Produced by:** a read of the two open issues the file did not place (#76, #78) and their bodies · `research_check.sh`: no file flagged · #76's premise is #75's measurements (`research/table-engine.md`, "lt as the engine")
 
+**Verified:** 2026-12-15 against 14 open issues · **Produced by:** a read of the two open issues the file did not place (#89, and #68, left open in ticked batch 10) and their comments, and the four singles again · #68's asks checked against `origin/main`, GitHub and the conventions repo's `origin/main` (chef public, its registry row rendered public, on none of the private-name lists, move 4 open) · #89's premise read on `origin/main` (`rows_split()` unchanged) · lt on CRAN still 0.5, so #80 still waits · `research_check.sh`: `research/table-engine.md` flagged at 3,023 words, already #84, in move 10 · the sweep's own issue, #92
+
 How to use this file: `/backlog-sweep` writes it. Take the first move in **Moves** that is not
 ticked and not **waiting**; `/planning-init <umbrella>` plans it, one phase per batch, one PR.
-When the plan finds that a batch, or one of its members, is more than one PR's work, it carries the first piece and files each other piece as its own issue, naming the move it was split from, and leaves it out of this file: the next `/backlog-sweep` reads an issue the file does not name as unplaced, and folds it into a move other than the one it was split from.
+When the plan finds that a batch, or one of its members, is more than one PR's work, it carries the first piece and files each other piece as its own issue, naming the move it was split from, and places it nowhere in this file. The split may be recorded by number only in a `**Verified:**` paragraph, the move's state cell, its batch's carry line or an `## Order` table's `gate` cell, which `backlog_moves.sh unplaced` reads as provenance: the next `/backlog-sweep` reads the issue as unplaced, and folds it into a move other than the one it was split from.
 `/gh-pr-merge` step 9c ticks the move on merge, and opens a move `**waiting** on PR #N` (this
 repo's PR, and no other condition) when that PR merges; `/compact-prep` names the next, skipping a
 move whose `waits on` names a move not yet ticked. A plan that defers one of its batches sets that
@@ -36,26 +38,28 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 8 | #79 | 9: chf_dt() on lt (1 issue) | done: https://github.com/NewGraphEnvironment/chef/pull/83 | A | — | opus |
 | - [x] 9 | #85 | 10: go public (1 issue) | done: https://github.com/NewGraphEnvironment/chef/pull/87 | A | — | sonnet |
 | - [x] 10 | #86 | 11, 12, 13: after lt: caption tip, pkgdown as_is, table-engine research (3 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/93 | A | 9 | sonnet |
+| - [ ] 11 | #94 | 14: a row-split check that sees any moved line (1 issue) | open | B | — | opus |
 
 No tracks.
 
 ## Order
 
-| # | tracking | batch | issues | gate | why here |
-|---|---|---|---:|---|---|
-| 1 | #53 | Published docs: #43, #44 | 2 | the site serves publicly while the repo is private; build the PDF figures after PR #52 | the article is reviewed on the site; one `_pkgdown.yml` and `DESCRIPTION` edit and one deploy chain |
-| 2 | #54 | Column widths: #41, #50 | 2 | how a wrapped table's columns get a floor; skip or stop for `col_width_min` on edge tables | one floor-under-each-column remedy and one wrapped-table print test |
-| 3 | #55 | Fit from the browser's layout: #48, #40, #45, #51 | 4 | #48's two decisions; close #45 as superseded once PR #52 merges; whether the handler settles #51 | one paged.js measurement is the remedy all four name |
-| 4 | #56 | Forwarders once public: #15, #17 | 2 | the shared warning text and `Remotes:` pin; fpr's open forwarder and `getOption()` work | one event releases both, one forwarder pattern |
-| 5 | #63 | Captions on any page: #60, #62 | 2 | a stylesheet rule or an inline style for `chf_caption()`'s width; whether chef places DT's own caption outside bookdown | two caption rules in the stylesheet every knit loads, one Bootstrap 5 render test, and the article's interim rule out |
-| 6 | #63 | Test data licence line: #58 | 1 | none: decided 2026-11-21, keep the table with no NOTICE | one sentence, carried by move 5's PR |
-| 7 | #70 | How paged.js lays a table out across a page: #66, #38 | 2 | #66: which bound a row is measured against; #38: chef's or pagedown's (a plain `knitr::kable()` table decides) | one print probe through chef's handler that reads each row's page back, and one set of print tests |
-| 8 | #71 | Consolidate the table-engine research: #64 | 1 | split into topic files or one file rewritten; the paths that cite it | revised once, after move 6 changes what it says about the handler |
+| # | tracking | batch | issues | gate | headless | why here |
+|---|---|---|---:|---|---|---|
+| 1 | #53 | Published docs: #43, #44 | 2 | the site serves publicly while the repo is private; build the PDF figures after PR #52 | — | the article is reviewed on the site; one `_pkgdown.yml` and `DESCRIPTION` edit and one deploy chain |
+| 2 | #54 | Column widths: #41, #50 | 2 | how a wrapped table's columns get a floor; skip or stop for `col_width_min` on edge tables | — | one floor-under-each-column remedy and one wrapped-table print test |
+| 3 | #55 | Fit from the browser's layout: #48, #40, #45, #51 | 4 | #48's two decisions; close #45 as superseded once PR #52 merges; whether the handler settles #51 | — | one paged.js measurement is the remedy all four name |
+| 4 | #56 | Forwarders once public: #15, #17 | 2 | the shared warning text and `Remotes:` pin; fpr's open forwarder and `getOption()` work | — | one event releases both, one forwarder pattern |
+| 5 | #63 | Captions on any page: #60, #62 | 2 | a stylesheet rule or an inline style for `chf_caption()`'s width; whether chef places DT's own caption outside bookdown | — | two caption rules in the stylesheet every knit loads, one Bootstrap 5 render test, and the article's interim rule out |
+| 6 | #63 | Test data licence line: #58 | 1 | none: decided 2026-11-21, keep the table with no NOTICE | — | one sentence, carried by move 5's PR |
+| 7 | #70 | How paged.js lays a table out across a page: #66, #38 | 2 | #66: which bound a row is measured against; #38: chef's or pagedown's (a plain `knitr::kable()` table decides) | — | one print probe through chef's handler that reads each row's page back, and one set of print tests |
+| 8 | #71 | Consolidate the table-engine research: #64 | 1 | split into topic files or one file rewritten; the paths that cite it | — | revised once, after move 6 changes what it says about the handler |
 | 9 | #79 | chf_dt() on lt: #76 | 1 | keep the name `chf_dt()` or rename with a forwarder; what `...` (passed to `DT::datatable()` today) becomes; how chef's frozen-column script and stylesheet reach a Shiny app | — | DT is maintenance-only; before forwarders and outside users depend on `...` reaching DT |
-| 10 | #85 | Go public: #68 | 1 | none left: decided 2026-11-23; the visibility flip and deleting old revisions stay the owner's | the last housekeeping before the flip, which ends the Actions minutes a private repo spends and releases move 4 |
-| 11 | #86 | chf_caption()'s tip after lt: #81 | 1 | a tip true for lt, or `tip_flag = FALSE` by default | one argument default, read through the staticimports forwarder too |
-| 12 | #86 | pkgdown as_is: #82 | 1 | keep the site's captions unnumbered if `as_is: true` drops lt's table | one `_pkgdown.yml` change, checked on the built page |
-| 13 | #86 | Consolidate the table-engine research again: #84 | 1 | — | the lt sections grew it past the line again after move 7 |
+| 10 | #85 | Go public: #68 | 1 | none left: decided 2026-11-23; the visibility flip and deleting old revisions stay the owner's | — | the last housekeeping before the flip, which ends the Actions minutes a private repo spends and releases move 4 |
+| 11 | #86 | chf_caption()'s tip after lt: #81 | 1 | a tip true for lt, or `tip_flag = FALSE` by default | — | one argument default, read through the staticimports forwarder too |
+| 12 | #86 | pkgdown as_is: #82 | 1 | keep the site's captions unnumbered if `as_is: true` drops lt's table | — | one `_pkgdown.yml` change, checked on the built page |
+| 13 | #86 | Consolidate the table-engine research again: #84 | 1 | — | likely | the lt sections grew it past the line again after move 7 |
+| 14 | #94 | A row-split check that sees any moved line: #89 | 1 | whether `rows_split_blind()` stays as the example table's pick filter (dropping it re-picks and changes the bundled `inst/testdata/fiss_sample_sites.csv`); what the band above a page's first id holds on the print tests' PDFs | — | one helper every print test, the paged figures and the example table's build read |
 
 ### 1. Published docs
 
@@ -161,6 +165,14 @@ No tracks.
 
 #84: `research/table-engine.md` is at 3,023 words, past `research_check.sh`'s line again after move 7's consolidation, the lt sections added by #75 and #79 the growth.
 
+### 14. A row-split check that sees any moved line
+
+- [ ] Carried by move 11, #94
+
+**Touches:** `tests/testthat/helper-render.R`, `tests/testthat/test-chf_kable.R`, `data-raw/testdata_fiss.R`, `data-raw/vignette_paged.R`, `research/table-engine/probe_caption_low.R`; only if the example table's pick changes, `inst/testdata/fiss_sample_sites.csv`, `inst/testdata/README.md`, `vignettes/figures/paged-1.png`, `vignettes/figures/paged-2.png`, `vignettes/figures/paged-provenance.dcf` and `man/figures/README-paged.png`
+
+#89: `rows_split()` sees a split only through words of the earlier row that the next row and the header lack, printed in the part of the row that moved, so a split that moves only words the next row shares (the example table's "WATER: conductivity <10ms" endings) or only header words is not counted, and the print tests and the paged figures' build would pass it. The issue's direction: count a split whenever any token prints above a table page's first id, below the top margin, that is not a header token. First measure, on the print tests' PDFs, that only the repeated header prints in that band, and on a page with no id that the region still ends at the prose after the table; the measurement goes in the move's own findings, not `research/table-engine.md`, which move 10 edits. `research/table-engine/check_outputs.R` keeps its copy of the old rule (#78's file). Gate: whether `rows_split_blind()` stays as the pick filter in `data-raw/testdata_fiss.R`; dropping it re-picks the example table from a live catalogue read, which changes the bundled table, its README's retrieval date and the paged figures. `probe_caption_low.R` calls `rows_split()` with its defaults, so it is edited only if the signature changes.
+
 ## Singles
 
 - #80: drop `Remotes: yihui/lt` once lt 0.6 is on CRAN; waits on that release, outside this repo (model: sonnet).
@@ -172,3 +184,4 @@ No tracks.
 
 - #46: closed, merged in PR #52.
 - #45: closed 2026-11-21, superseded by #46 (merged in PR #52: chef sets the table's line height, so a report's body line height no longer reaches it) and #48 (the browser measures the line height the document sets). Move 3 carries the rest of its batch.
+- #68: closes on the owner's word of 2026-12-17 when this pass's pull request merges, done: every ask on its two lists holds (released, README, registry row rendered public, written public-safe, issues, PRs and commit messages scanned, pkgdown from `gh-pages`, `scaffold` deleted, chef public and on none of the private-name lists, move 4 open); deleting the old revisions is the owner's.

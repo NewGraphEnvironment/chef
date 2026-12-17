@@ -1,0 +1,5 @@
+## Outcome
+
+The 2026-12-15 backlog sweep, built on the owner's go of 2026-12-17. `planning/backlog.md` places all 14 open issues again: #89 became move 11 (umbrella #94, batch 14, a row-split check that sees any moved line, model `opus`). The `## Order` table gained the `headless` column, and the header's split sentence now has the sweep's current wording. #68 (Going public) closes at this PR's merge. The owner chose decision 1 b, so deleting the old revisions stays with the owner. The build ticked #68's boxes and posted its closing comment. `lanes` reads every pair of open moves FREE (4, 10, 11), and the next move is #56. One lesson came out of the code check: a `#N` written into a placing section of the backlog places that issue. Rewording the #68 line to name #92 made `unplaced` stop reporting the sweep's own issue. The fix kept every number out of that line, and the round closed on an enumeration of the 18 added lines that name an issue.
+
+Closed by: the pull request for branch 92-backlog-sweep-2026-12-15
