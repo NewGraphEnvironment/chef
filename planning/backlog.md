@@ -37,7 +37,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 7 | #71 | 8: consolidate the table-engine research (1 issue) | done: https://github.com/NewGraphEnvironment/chef/pull/73 | A | 6 | sonnet |
 | - [x] 8 | #79 | 9: chf_dt() on lt (1 issue) | done: https://github.com/NewGraphEnvironment/chef/pull/83 | A | — | opus |
 | - [x] 9 | #85 | 10: go public (1 issue) | done: https://github.com/NewGraphEnvironment/chef/pull/87 | A | — | sonnet |
-| - [ ] 10 | #86 | 11, 12, 13: after lt: caption tip, pkgdown as_is, table-engine research (3 issues) | open | A | 9 | sonnet |
+| - [x] 10 | #86 | 11, 12, 13: after lt: caption tip, pkgdown as_is, table-engine research (3 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/93 | A | 9 | sonnet |
 | - [ ] 11 | #94 | 14: a row-split check that sees any moved line (1 issue) | open | B | — | opus |
 
 No tracks.
@@ -143,7 +143,7 @@ No tracks.
 
 ### 11. chf_caption()'s tip after lt
 
-- [ ] Carried by move 10, #86
+- [x] Carried by move 10, #86 (merged in https://github.com/NewGraphEnvironment/chef/pull/93)
 
 **Touches:** `R/chf_caption.R`, `man/chf_caption.Rd`, `tests/testthat/test-chf_caption.R`
 
@@ -151,7 +151,7 @@ No tracks.
 
 ### 12. pkgdown as_is
 
-- [ ] Carried by move 10, #86
+- [x] Carried by move 10, #86 (merged in https://github.com/NewGraphEnvironment/chef/pull/93)
 
 **Touches:** `_pkgdown.yml`, `vignettes/chef.Rmd`, `CLAUDE.md`
 
@@ -159,7 +159,7 @@ No tracks.
 
 ### 13. Consolidate the table-engine research again
 
-- [ ] Carried by move 10, #86
+- [x] Carried by move 10, #86 (merged in https://github.com/NewGraphEnvironment/chef/pull/93)
 
 **Touches:** `research/table-engine.md`, `research/README.md`
 
