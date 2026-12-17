@@ -423,9 +423,13 @@ test_that("without chef's script the table freezes nothing, and no column covers
   expect_true(e0$scrolls)
   b$js("document.querySelector('.lt-wrap[data-chf-freeze]').scrollLeft = 300")
   b$wait("document.querySelector('.lt-wrap[data-chf-freeze]').scrollLeft > 0")
+  scrolled <- b$js("document.querySelector('.lt-wrap[data-chf-freeze]').scrollLeft")
   e1 <- b$js(edges_js(3))
-  # Every column scrolled, the first three with the rest, still side by side.
-  expect_true(all(unlist(e1$body) - unlist(e0$body) < -100), info = paste(unlist(e1$body), collapse = " "))
+  # Every column scrolled, the first three with the rest, still side by side. Each by the whole
+  # scroll, not a set distance: how far the box can scroll follows the font and lt's page padding.
+  expect_gt(scrolled, 20)
+  expect_true(all(abs(unlist(e1$body) - unlist(e0$body) + scrolled) < 1),
+              info = paste(scrolled, "scrolled; cells at", paste(unlist(e1$body), collapse = " ")))
   expect_true(all(abs(unlist(e1$gaps)) < 1), info = paste(unlist(e1$gaps), collapse = " "))
 })
 
