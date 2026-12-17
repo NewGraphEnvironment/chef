@@ -5,7 +5,15 @@
 - Explored and drafted the phases; no plan gate in this pane: parked for the coordinator's plan gate
 - Created branch `56-backlog-move-4-forwarders-from-fpr-and-s` off origin/main
 - Scaffolded PWF baseline from issue #56 with the drafted phases
-- Next: parked 2026-12-17; paste the block under ### Resume into a fresh session
+- Next: parked 2026-12-17; paste the block under ## Phase 1, 2026-12-17
+
+- Completed: members check (`FREE #15`, `FREE #17`); read #15, #17, fpr#141, fpr#129, fpr#96, fpr#30, fpr#71 and staticimports#16; probed chef 0.3.1 from a fresh install (`chf_kable()`, `chf_lt()` mapping, `chf_caption()`); real bookdown (`html_document2`, gitbook, paged) renders; a two-chapter warn-once build; headless Chrome check of `lt_html` cells and the CSV download; scan of local report repos for `my_dt_table()`; `pak::pkg_deps()` dry run on fpr with chef in `Imports` and `Remotes`
+- Corrected the plan: decision 5 (`booktabs` repeats do not error; only `scroll` does) and decision 6 (the indented caption is numbered; no snippet change)
+- Findings: `findings.md`, "Phase 1 probes"
+- Commits: this one
+- Next: Phase 2, file the fpr issue
+
+### Resume into a fresh session
 
 ### Resume
 
