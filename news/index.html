@@ -29,9 +29,14 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/NewGraphEnvironment/chef/blob/v0.3.1/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/NewGraphEnvironment/chef/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="chef-development-version">chef (development version)<a class="anchor" aria-label="anchor" href="#chef-development-version"></a></h2>
+<ul><li>
+<code><a href="../reference/chf_caption.html">chf_caption()</a></code> adds no tip by default (<code>tip_flag = FALSE</code>): the old one told readers to click a sort arrow before scrolling, which a <code><a href="../reference/chf_lt.html">chf_lt()</a></code> table does not need. chef supplies no tip text either (<code>tip_text = NULL</code>): a report that wants a note passes it as <code>tip_text</code> and sets <code>tip_flag = TRUE</code>, and <code>tip_flag = TRUE</code> with no <code>tip_text</code> stops with an error.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.1" id="chef-031">chef 0.3.1<a class="anchor" aria-label="anchor" href="#chef-031"></a></h2>
 <ul><li>chef can now be cited: <code>citation("chef")</code> names New Graph Environment Ltd. as publisher and gives the installed version, and the repository carries a <code>CITATION.cff</code>, which GitHub shows as “Cite this repository”.</li>

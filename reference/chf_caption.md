@@ -12,9 +12,8 @@ with the label added.
 ``` r
 chf_caption(
   caption_text,
-  tip_flag = TRUE,
-  tip_text = paste(" <b>NOTE: To view all columns in the table - please click on",
-    "one of the sort arrows within column headers before scrolling", "to the right.</b>"),
+  tip_flag = FALSE,
+  tip_text = NULL,
   label = knitr::opts_current$get("label")
 )
 ```
@@ -27,12 +26,15 @@ chf_caption(
 
 - tip_flag:
 
-  `TRUE` to add `tip_text` after the caption.
+  `TRUE` to add `tip_text` after the caption. `FALSE`, the default,
+  writes the caption alone, and `tip_text` is not read.
 
 - tip_text:
 
-  A note added after the caption, as one string of HTML. The default
-  tells the reader how to see every column of a wide interactive table.
+  A note added after the caption when `tip_flag` is `TRUE`, as one
+  string of HTML. It follows the caption with nothing between, so start
+  it with a space. chef supplies no note: with `tip_flag = TRUE` and no
+  `tip_text`, `chf_caption()` stops with an error.
 
 - label:
 
@@ -93,12 +95,12 @@ which takes `caption_text` and writes this caption itself.
 # In a report chunk the label comes from the chunk; at the console it is given.
 chf_caption("Stream crossings assessed in 2019.", label = "crossings")
 #> <table style="width: 100%;">
-#>   <caption>(#tab:crossings)Stream crossings assessed in 2019. <b>NOTE: To view all columns in the table - please click on one of the sort arrows within column headers before scrolling to the right.</b></caption>
+#>   <caption>(#tab:crossings)Stream crossings assessed in 2019.</caption>
 #> </table>
 
-# A caption for the table drawn in the chunk labelled "crossings", with no tip:
+# A caption for the table drawn in the chunk labelled "crossings", with a note:
 #   ```{r crossings-cap}
-#   chef::chf_caption("Stream crossings assessed in 2019.", tip_flag = FALSE,
-#                     label = "crossings")
+#   chef::chf_caption("Stream crossings assessed in 2019.", tip_flag = TRUE,
+#                     tip_text = " Culverts only.", label = "crossings")
 #   ```
 ```

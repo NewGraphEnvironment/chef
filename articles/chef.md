@@ -210,9 +210,9 @@ three columns frozen while the rest scroll sideways. Given
 chf_lt(sites, caption_text = "Stream inventory sample sites, to filter and export.")
 ```
 
-For a caption with a tip on how to see every column, write it with
-[`chf_caption()`](https://www.newgraphenvironment.com/chef/reference/chf_caption.md)
-in a chunk of its own and name the table’s chunk as its `label`.
+For a caption with a note after it, write it with
+`chf_caption(tip_flag = TRUE, tip_text = )` in a chunk of its own and
+name the table’s chunk as its `label`.
 
 ## How does a report choose a table for each output?
 
