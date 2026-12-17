@@ -1,3 +1,7 @@
+# chef 0.4.0
+
+* `chf_caption()` adds no tip by default (`tip_flag = FALSE`): the old one told readers to click a sort arrow before scrolling, which a `chf_lt()` table does not need. chef supplies no tip text either (`tip_text = NULL`): a report that wants a note passes it as `tip_text` and sets `tip_flag = TRUE`, and `tip_flag = TRUE` with no `tip_text` stops with an error.
+
 # chef 0.3.1
 
 * chef can now be cited: `citation("chef")` names New Graph Environment Ltd. as publisher and gives the installed version, and the repository carries a `CITATION.cff`, which GitHub shows as "Cite this repository".

@@ -6,19 +6,20 @@
 \usage{
 chf_caption(
   caption_text,
-  tip_flag = TRUE,
-  tip_text = paste(" <b>NOTE: To view all columns in the table - please click on",
-    "one of the sort arrows within column headers before scrolling", "to the right.</b>"),
+  tip_flag = FALSE,
+  tip_text = NULL,
   label = knitr::opts_current$get("label")
 )
 }
 \arguments{
 \item{caption_text}{The caption, as one string of HTML.}
 
-\item{tip_flag}{\code{TRUE} to add \code{tip_text} after the caption.}
+\item{tip_flag}{\code{TRUE} to add \code{tip_text} after the caption. \code{FALSE}, the default, writes the
+caption alone, and \code{tip_text} is not read.}
 
-\item{tip_text}{A note added after the caption, as one string of HTML. The default tells
-the reader how to see every column of a wide interactive table.}
+\item{tip_text}{A note added after the caption when \code{tip_flag} is \code{TRUE}, as one string of
+HTML. It follows the caption with nothing between, so start it with a space. chef supplies
+no note: with \code{tip_flag = TRUE} and no \code{tip_text}, \code{chf_caption()} stops with an error.}
 
 \item{label}{The label bookdown numbers the caption by, without \verb{tab:}, made of ASCII
 letters, digits and \code{-}. Defaults to the current chunk's label.}
@@ -65,10 +66,10 @@ book: gate its chunk with \code{eval = chef::chf_output() != "paged"}.
 # In a report chunk the label comes from the chunk; at the console it is given.
 chf_caption("Stream crossings assessed in 2019.", label = "crossings")
 
-# A caption for the table drawn in the chunk labelled "crossings", with no tip:
+# A caption for the table drawn in the chunk labelled "crossings", with a note:
 #   ```{r crossings-cap}
-#   chef::chf_caption("Stream crossings assessed in 2019.", tip_flag = FALSE,
-#                     label = "crossings")
+#   chef::chf_caption("Stream crossings assessed in 2019.", tip_flag = TRUE,
+#                     tip_text = " Culverts only.", label = "crossings")
 #   ```
 }
 \seealso{

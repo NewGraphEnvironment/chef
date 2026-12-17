@@ -1,22 +1,19 @@
-tip <- paste0(
-  " <b>NOTE: To view all columns in the table - please click on one of the sort arrows ",
-  "within column headers before scrolling to the right.</b>"
-)
-
 # The caption's HTML, one line, as bookdown reads it.
 cap_html <- function(x) gsub("\\s*\n\\s*", "", as.character(x))
 
 test_that("the arguments are my_tab_caption()'s, with the label added", {
   expect_identical(names(formals(chf_caption)), c("caption_text", "tip_flag", "tip_text", "label"))
-  expect_identical(eval(formals(chf_caption)$tip_text), tip)
+  expect_false(formals(chf_caption)$tip_flag)
+  # chef supplies no tip of its own.
+  expect_null(eval(formals(chf_caption)$tip_text))
 })
 
-test_that("the caption carries the label bookdown numbers, the text and the tip", {
+test_that("by default the caption carries the label bookdown numbers and the text alone", {
   x <- chf_caption("Crossings.", label = "crossings")
   expect_s3_class(x, "shiny.tag")
   expect_identical(
     cap_html(x),
-    paste0("<table style=\"width: 100%;\"><caption>(#tab:crossings)Crossings.", tip, "</caption></table>")
+    "<table style=\"width: 100%;\"><caption>(#tab:crossings)Crossings.</caption></table>"
   )
 })
 
@@ -29,13 +26,10 @@ test_that("the caption's table takes the width of its container", {
   expect_identical(x$attribs$style, "width: 100%;")
 })
 
-test_that("tip_flag = FALSE drops the tip, and tip_text replaces it", {
+test_that("tip_flag = TRUE adds tip_text after the text, and stops when there is none", {
+  expect_error(chf_caption("Crossings.", tip_flag = TRUE, label = "crossings"), "pass the note as `tip_text`")
   expect_identical(
-    cap_html(chf_caption("Crossings.", tip_flag = FALSE, label = "crossings")),
-    "<table style=\"width: 100%;\"><caption>(#tab:crossings)Crossings.</caption></table>"
-  )
-  expect_identical(
-    cap_html(chf_caption("Crossings.", tip_text = " Sort to scroll.", label = "crossings")),
+    cap_html(chf_caption("Crossings.", tip_flag = TRUE, tip_text = " Sort to scroll.", label = "crossings")),
     "<table style=\"width: 100%;\"><caption>(#tab:crossings)Crossings. Sort to scroll.</caption></table>"
   )
 })
@@ -81,7 +75,7 @@ test_that("caption_text, tip_flag and tip_text must each be one value", {
   for (bad in list(NA, "yes", c(TRUE, FALSE), 1)) {
     expect_error(chf_caption("x", tip_flag = bad, label = "x"), "tip_flag", info = deparse(bad))
   }
-  expect_error(chf_caption("x", tip_text = NA_character_, label = "x"), "tip_text")
+  expect_error(chf_caption("x", tip_flag = TRUE, tip_text = NA_character_, label = "x"), "tip_text")
   # With no tip, its text is not read.
   expect_no_error(chf_caption("x", tip_flag = FALSE, tip_text = NULL, label = "x"))
 })
