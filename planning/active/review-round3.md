@@ -80,7 +80,7 @@ Source: the two scans, re-run, then re-run on live lines only (a line starting w
 
 ### (d) Private-reference scan
 
-Patterns used (extended regex, case sensitive, run per file with `grep -c`, then `-o` for the hits): local absolute paths (a user home directory, the local checkout root, the session scratch and temp roots), person and account names, email addresses, the names of private repos and of the convention and skill names they carry (including `planning-init`, `gh-pr-`, `backlog-sweep`, `code-check`, `agent-operations`, `<workflow>`, `PWF`), host and tunnel words, credential words, report-title place names (14), and the repo-name stems of the local report repos (`fish_passage_`, `_reporting`, `restoration_`, `stac_*_bc`, `water-temp`, `new_graphiti`, `proposal_`).
+Patterns used (extended regex, case sensitive, run per file with `grep -c`, then `-o` for the hits): local absolute paths (a user home directory, the local checkout root, the session scratch and temp roots), person and account names, email addresses, the names of private repos and of the convention and skill names they carry (including `planning-init`, `gh-pr-`, `backlog-sweep`, `code-check`, `agent-operations`, `<workflow>`, `PWF`), host and tunnel words, credential words, report-title place names (14), and the repo-name stems of the local repos.
 
 | file | lines hit | what the hits are | verdict |
 |---|---|---|---|

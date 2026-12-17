@@ -21,7 +21,7 @@
 
 ## Phase 3, 2026-12-17
 
-- Completed: searched staticimports' open issues and pull requests (no pull request; the one on link text, #16, is the neighbour, and the filed issue refs it); verified the `my_tab_caption()` forwarder with its warning and `chef` check in a real bookdown render; scanned the local repos for `my_tab_caption()` labels (72 live calls in 34 files after rounds 1 and 3's corrections; all labels ASCII letters, digits and `-`, none in a `.qmd`); filed [staticimports#23](https://github.com/NewGraphEnvironment/staticimports/issues/23) against `inst/staticexports/ng_reporting.R` on the fork's default branch `ng`; edited #17's body (the tip default, the call counts, the dropped DT features, the filed issue linked, the last box reworded to decision 8)
+- Completed: searched staticimports' open issues and pull requests (no pull request; the one on link text, #16, is the neighbour, and the filed issue refs it); verified the `my_tab_caption()` forwarder with its warning and `chef` check in a real bookdown render; scanned the local repos for `my_tab_caption()` labels (72 call sites in 34 files, comments left out, after rounds 1 and 3's corrections; all labels ASCII letters, digits and `-`, none in a `.qmd`); filed [staticimports#23](https://github.com/NewGraphEnvironment/staticimports/issues/23) against `inst/staticexports/ng_reporting.R` on the fork's default branch `ng`; edited #17's body (the tip default, the call counts, the dropped DT features, the filed issue linked, the last box reworded to decision 8)
 - Commits: this one
 - Next: Phase 4
 
