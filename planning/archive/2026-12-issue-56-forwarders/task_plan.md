@@ -47,4 +47,4 @@ No pane gate: this plan was drafted by an unattended reviewed park, so the decis
 - [x] Each filed issue was read back with `gh issue view`: no private repo, host, report or client name, and no bare `#N` (each chef reference in full)
 - [x] The Phase 1 probe's results are in `findings.md`, with the chef version they ran against
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
