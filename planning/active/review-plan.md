@@ -17,6 +17,11 @@ A Plan agent read the plan against the issues and the code in chef, fpr and stat
 - **Ordering, folded:** read fpr's deprecating-forwarder issue before drafting either issue (decision 1); probe from a fresh install, recording chef's version (Phase 1).
 - **Acceptance, folded:** #15 and #17's last "Done when" box asks more than filing; reworded in each body (decision 8). The validation step gains a real bookdown render and a scan for private names.
 
+## Corrections after Phase 1 (2026-12-17)
+
+- The "Gap, confirmed by source" item on `booktabs = TRUE`: wrong. `knitr::kable()` has no `booktabs` formal, so a repeat in `...` does not error, in fpr or in chef (re-run in Phase 1, `findings.md`). Only `scroll`, a real formal, errors when a caller repeats it. The memo function's `booktabs = TRUE` is redundant, not broken.
+- The Blocker on the indented `<caption>`: not a defect. A real bookdown render numbered it and resolved `\@ref()` in `html_document2`, gitbook and paged output.
+
 ## Files the plan names
 
 planning/active/task_plan.md
