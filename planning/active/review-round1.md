@@ -19,7 +19,7 @@
   - **Rule:** none
 - **[severity: fragile]** fpr_143.md:67 — "The other global defaults it lists (`photo_width`, `my_site`, ...)": fpr#129's body lists `font_set` and `photo_width` and says "(need full audit)"; `my_site` is not in it (it is a default in fpr's table functions, not in #129).
   - **Rule:** code-check.md "Verification that reads its own output"
-- **[severity: fragile]** task_plan.md:21, findings.md:14, progress.md:84 — the Phase 1 box and two notes name a script in a private repo (`$T/skills/_shared/members_check.sh`, located through a helper of that repo) and an "owner's promotion" of a private convention (task_plan.md:7); progress.md:40-88 carries a local checkout path and a coordinator-session resume block. The branch is public and the owner's rule is that planning files carry no private-repo references. (chef's synced `CLAUDE.md` already names that repo in general terms; a script path and its use are further than that.)
+- **[severity: fragile]** task_plan.md:21, findings.md:14, progress.md:84 — the Phase 1 box and two notes named a script and a convention in a private repo, and a coordinator-session resume block sat in progress.md; the branch is public and the owner's rule is that planning files carry no private-repo references (this finding names them by kind only).
   - **Rule:** none
 
 index, diff and changed files read from file
