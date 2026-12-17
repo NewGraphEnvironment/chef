@@ -1,6 +1,6 @@
 # Changelog
 
-## chef (development version)
+## chef 0.4.0
 
 - [`chf_caption()`](https://www.newgraphenvironment.com/chef/reference/chf_caption.md)
   adds no tip by default (`tip_flag = FALSE`): the old one told readers
