@@ -13,6 +13,12 @@
 - Commits: this one
 - Next: Phase 2, file the fpr issue
 
+## Phase 2, 2026-12-17
+
+- Completed: filed [fpr#143](https://github.com/NewGraphEnvironment/fpr/issues/143), `fpr_kable()` forwards to `chef::chf_kable()` (the tested forwarder, the warning and its once-per-session mechanism, `Imports`/`Remotes`, the `font` and `scroll` rules, fpr's own callers, tests; closes fpr#30, refs fpr#129, may close fpr#96, fpr#71 is chef#12); edited #15's body (the wrong gloss of fpr#96 corrected, boxes ticked, the last reworded to decision 8, the filed issue linked)
+- Commits: this one
+- Next: Phase 3, the staticimports issue
+
 ### Resume into a fresh session
 
 ### Resume

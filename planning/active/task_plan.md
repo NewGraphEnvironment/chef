@@ -28,8 +28,8 @@ No pane gate: this plan was drafted by an unattended reviewed park, so the decis
 
 ## Phase 2: File the fpr issue (#15)
 
-- [ ] File in `NewGraphEnvironment/fpr`: `fpr_kable()` forwards to `chef::chf_kable()`. Body (public, no private reference, no report or repo names from fpr's issues): the warning text and mechanism (decisions 1, 2), `Imports`/`Remotes` (3), `font` and `scroll` (4), the internal callers and their four fixes (5), tests (an option restored by hand: fpr has no withr; a report call runs through unchanged and warns once), and acceptance: a call in a report runs through unchanged. Closes only what Phase 1 showed it closes; "Refs" for the global-defaults issue; fpr's List of Tables issue is a limit of every engine, now chef's `NewGraphEnvironment/chef#12`.
-- [ ] Tick #15's boxes for chef public and issue filed, reword the last as decision 8, and link the filed issue.
+- [x] File in `NewGraphEnvironment/fpr`: `fpr_kable()` forwards to `chef::chf_kable()`. Body (public, no private reference, no report or repo names from fpr's issues): the warning text and mechanism (decisions 1, 2), `Imports`/`Remotes` (3), `font` and `scroll` (4), the internal callers and their four fixes (5), tests (an option restored by hand: fpr has no withr; a report call runs through unchanged and warns once), and acceptance: a call in a report runs through unchanged. Closes only what Phase 1 showed it closes; "Refs" for the global-defaults issue; fpr's List of Tables issue is a limit of every engine, now chef's `NewGraphEnvironment/chef#12`.
+- [x] Tick #15's boxes for chef public and issue filed, reword the last as decision 8, and link the filed issue.
 
 ## Phase 3: File the staticimports issue (#17)
 
