@@ -141,6 +141,6 @@ Each edit word for word, so a build on any machine writes the same file (the dra
 - [x] Tests pass (no package code changes; the PR's R CMD check runs as on any PR)
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
 How each change is proved: `backlog_moves.sh unplaced` against the frozen set prints nothing but #92 (step 5's coverage check); the tick check ticks every open move cleanly on a copy (step 7); `lanes` prints `FREE` for every pair of open moves; `backlog_moves.sh list` reads move 11's row with seven cells and model `opus`; every row of the `## Order` table has seven cells, counted with code spans masked (`awk '/^## Order/{f=1;next} f && /^## /{exit} f && /^\|/{l=$0; gsub(/`[^`]*`/,"X",l); print gsub(/\|/,"|",l)-1}' planning/backlog.md | sort -u` prints only `7`); the public scan prints `SCAN: clean` over the file and the umbrella body (step 6); the umbrella's members table reads back through `members_check.sh --list` as #89 under batch 14; with decision 1 at a or b, #68's body holds no `- [ ]` line before the comment is posted.
