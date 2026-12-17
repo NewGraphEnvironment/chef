@@ -133,14 +133,14 @@ Each edit word for word, so a build on any machine writes the same file (the dra
 - [x] `/backlog-sweep` step 5 (the re-list against the frozen set, then the six edits above, with decision 1's answer), then step 6 (one umbrella body drafted after the go; the public scan over the file and the body)
 - [x] Step 7: file the move 11 umbrella from the body above, write its number into the Moves row, the Order row and the carry line, run the tick check and `lanes`; with decision 1 at a or b, tick every unticked box in #68's body (`gh issue view 68 --json body -q .body` to a file, `- [ ]` to `- [x]`, `gh issue edit 68 --body-file`), then post the closure comment above on #68 without closing it (the PR body closes it at the merge)
 - [x] Step 8 on this branch, never the default branch
-- [ ] `/code-check` after the last edit to `planning/backlog.md`
+- [x] `/code-check` after the last edit to `planning/backlog.md`
 - [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #92` and, with decision 1 at a or b, `Closes #68`, outside any code span
 
 ## Validation
 
-- [ ] Tests pass (no package code changes; the PR's R CMD check runs as on any PR)
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] Tests pass (no package code changes; the PR's R CMD check runs as on any PR)
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 How each change is proved: `backlog_moves.sh unplaced` against the frozen set prints nothing but #92 (step 5's coverage check); the tick check ticks every open move cleanly on a copy (step 7); `lanes` prints `FREE` for every pair of open moves; `backlog_moves.sh list` reads move 11's row with seven cells and model `opus`; every row of the `## Order` table has seven cells, counted with code spans masked (`awk '/^## Order/{f=1;next} f && /^## /{exit} f && /^\|/{l=$0; gsub(/`[^`]*`/,"X",l); print gsub(/\|/,"|",l)-1}' planning/backlog.md | sort -u` prints only `7`); the public scan prints `SCAN: clean` over the file and the umbrella body (step 6); the umbrella's members table reads back through `members_check.sh --list` as #89 under batch 14; with decision 1 at a or b, #68's body holds no `- [ ]` line before the comment is posted.
