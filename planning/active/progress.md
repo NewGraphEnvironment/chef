@@ -7,6 +7,11 @@
 - Scaffolded PWF baseline from issue #92 with the drafted phases
 - Next: parked 2026-12-15; paste the block under ### Resume into a fresh session
 
+## Phase 1, 2026-12-17
+- Completed: resumed (nothing moved on main since the park); decision 1 read from #92's body (b); steps 0 and 5 to 8 of `/backlog-sweep`: the six edits, coverage (all 14 frozen placed), public scan clean, move 11's umbrella filed as #94, tick, lanes (all FREE) and model checks, #68's boxes ticked and its closure comment posted
+- Commits: 36554ef (the pass), e9234c2 (code-check round 1)
+- Next: `/code-check branch` rounds, `/planning-archive`, `/gh-pr-push`
+
 ### Resume
 
 ```

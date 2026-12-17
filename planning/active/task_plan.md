@@ -24,7 +24,7 @@ No plan gate in this pane: a coordinator dispatched this park, so these are the 
 
 ### Proposed closures
 
-- **#68 Going public**, as done. The owner filed it, so it closes only on the owner's word (`## Open decisions`, 1). Its asks, each against `origin/main`, GitHub and the conventions repo's `origin/main` on 2026-12-15:
+- **#68 Going public**, as done. The owner filed it, so it closes only on the owner's word (decision 1, answered b on 2026-12-17). Its asks, each against `origin/main`, GitHub and the conventions repo's `origin/main` on 2026-12-15:
   - a tagged release and a GitHub release: done (v0.1.0 to v0.3.1)
   - a README a stranger can start from: done (ticked in the body)
   - a registry row with public visibility: done (the conventions repo's rendered README lists chef as `public`)
@@ -125,7 +125,7 @@ Each edit word for word, so a build on any machine writes the same file (the dra
    #89: `rows_split()` sees a split only through words of the earlier row that the next row and the header lack, printed in the part of the row that moved, so a split that moves only words the next row shares (the example table's "WATER: conductivity <10ms" endings) or only header words is not counted, and the print tests and the paged figures' build would pass it. The issue's direction: count a split whenever any token prints above a table page's first id, below the top margin, that is not a header token. First measure, on the print tests' PDFs, that only the repeated header prints in that band, and on a page with no id that the region still ends at the prose after the table; the measurement goes in the move's own findings, not `research/table-engine.md`, which move 10 edits. `research/table-engine/check_outputs.R` keeps its copy of the old rule (#78's file). Gate: whether `rows_split_blind()` stays as the pick filter in `data-raw/testdata_fiss.R`; dropping it re-picks the example table from a live catalogue read, which changes the bundled table, its README's retrieval date and the paged figures. `probe_caption_low.R` calls `rows_split()` with its defaults, so it is edited only if the signature changes.
    ```
 
-6. With decision 1 at a or b, a last line under `## Closed and transferred`: "- #68: closes on the owner's word of 2026-12-17 when the pull request for #92 merges, done: every ask on its two lists holds (released, README, registry row rendered public, written public-safe, issues, PRs and commit messages scanned, pkgdown from `gh-pages`, `scaffold` deleted, chef public and on none of the private-name lists, move 4 open); deleting the old revisions is the owner's." With decision 1 at c, a last line under `## Singles` instead: "- #68: done but for deleting the old revisions, the owner's; closes on the owner's word (model: —)."
+6. With decision 1 at a or b, a last line under `## Closed and transferred`: "- #68: closes on the owner's word of 2026-12-17 when this pass's pull request merges, done: every ask on its two lists holds (released, README, registry row rendered public, written public-safe, issues, PRs and commit messages scanned, pkgdown from `gh-pages`, `scaffold` deleted, chef public and on none of the private-name lists, move 4 open); deleting the old revisions is the owner's." With decision 1 at c, a last line under `## Singles` instead: "- #68: done but for deleting the old revisions, the owner's; closes on the owner's word (model: —)."
 
 ## Phase 1: Write and land the pass
 
