@@ -10,11 +10,11 @@
 ### Resume
 
 ```
-Continue chef#92 from its parked PWF baseline. Repo ~/Projects/repo/chef, branch `92-backlog-sweep-2026-12-15`,
+Continue chef#92 from its parked PWF baseline. Repo chef, branch `92-backlog-sweep-2026-12-15`,
 parked 2026-12-15 by `/planning-init chef#92 park review`, branched from origin/main at 9b00b56.
 Run these in order, and stop at the first that fails; each failure means what it says:
 
-cd ~/Projects/repo/chef && git fetch -q origin
+cd <chef checkout> && git fetch -q origin
 git worktree list | grep -F '[92-backlog-sweep-2026-12-15]' || echo none   # a path printed: that tree holds the branch; cd to it and skip the checkout
 git branch --show-current; git status --porcelain --untracked-files=no   # another branch with changes, or one another session may be on: do not check out here; git worktree add ../chef-92 92-backlog-sweep-2026-12-15 and cd there
 git checkout 92-backlog-sweep-2026-12-15   # fails: the branch is not on origin
