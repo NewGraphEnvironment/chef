@@ -2,12 +2,12 @@
 
 ## Session 2026-12-17
 
-- Explored and drafted the phases; no plan gate in this pane: parked for the coordinator's plan gate
+- Explored and drafted the phases; no plan gate in this pane: parked for the plan gate
 - Created branch `56-backlog-move-4-forwarders-from-fpr-and-s` off origin/main
 - Scaffolded PWF baseline from issue #56 with the drafted phases
 - Next: parked 2026-12-17; paste the block under ## Phase 1, 2026-12-17
 
-- Completed: batch members check (`FREE #15`, `FREE #17`); read #15, #17, fpr#141, fpr#129, fpr#96, fpr#30, fpr#71 and staticimports#16; probed chef 0.3.1 from a fresh install (`chf_kable()`, `chf_lt()` mapping, `chf_caption()`); real bookdown (`html_document2`, gitbook, paged) renders; a two-chapter warn-once build; headless Chrome check of `lt_html` cells and the CSV download; scan of local report repos for `my_dt_table()`; `pak::pkg_deps()` dry run on fpr with chef in `Imports` and `Remotes`
+- Completed: batch members check (`FREE #15`, `FREE #17`); read #15, #17, fpr#141, fpr#129, fpr#96, fpr#30, fpr#71 and staticimports#16; probed chef 0.3.1 from a fresh install (`chf_kable()`, `chf_lt()` mapping, `chf_caption()`); real bookdown (`html_document2`, gitbook, paged) renders; a two-chapter warn-once build; headless Chrome check of `lt_html` cells and the CSV download; scan of the local repos that call `my_dt_table()`; `pak::pkg_deps()` dry run on fpr with chef in `Imports` and `Remotes`
 - Corrected the plan: decision 5 (`booktabs` repeats do not error; only `scroll` does) and decision 6 (the indented caption is numbered; no snippet change)
 - Findings: `findings.md`, "Phase 1 probes"
 - Commits: this one
@@ -21,7 +21,7 @@
 
 ## Phase 3, 2026-12-17
 
-- Completed: searched staticimports' open issues and pull requests (no pull request; the one on link text, #16, is the neighbour, and the filed issue refs it); verified the `my_tab_caption()` forwarder with its warning and `chef` check in a real bookdown render; scanned the local report repos for `my_tab_caption()` labels (73 calls in 35 files after round 1's correction; all labels ASCII letters, digits and `-`, none in a `.qmd`); filed [staticimports#23](https://github.com/NewGraphEnvironment/staticimports/issues/23) against `inst/staticexports/ng_reporting.R` on the fork's default branch `ng`; edited #17's body (the tip default, the call counts, the dropped DT features, the filed issue linked, the last box reworded to decision 8)
+- Completed: searched staticimports' open issues and pull requests (no pull request; the one on link text, #16, is the neighbour, and the filed issue refs it); verified the `my_tab_caption()` forwarder with its warning and `chef` check in a real bookdown render; scanned the local repos for `my_tab_caption()` labels (72 live calls in 34 files after rounds 1 and 3's corrections; all labels ASCII letters, digits and `-`, none in a `.qmd`); filed [staticimports#23](https://github.com/NewGraphEnvironment/staticimports/issues/23) against `inst/staticexports/ng_reporting.R` on the fork's default branch `ng`; edited #17's body (the tip default, the call counts, the dropped DT features, the filed issue linked, the last box reworded to decision 8)
 - Commits: this one
 - Next: Phase 4
 
