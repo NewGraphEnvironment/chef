@@ -1,12 +1,11 @@
-tip <- " <b>NOTE: The table scrolls sideways; its first columns stay in place.</b>"
-
 # The caption's HTML, one line, as bookdown reads it.
 cap_html <- function(x) gsub("\\s*\n\\s*", "", as.character(x))
 
 test_that("the arguments are my_tab_caption()'s, with the label added", {
   expect_identical(names(formals(chf_caption)), c("caption_text", "tip_flag", "tip_text", "label"))
   expect_false(formals(chf_caption)$tip_flag)
-  expect_identical(eval(formals(chf_caption)$tip_text), tip)
+  # chef supplies no tip of its own.
+  expect_null(eval(formals(chf_caption)$tip_text))
 })
 
 test_that("by default the caption carries the label bookdown numbers and the text alone", {
@@ -27,11 +26,8 @@ test_that("the caption's table takes the width of its container", {
   expect_identical(x$attribs$style, "width: 100%;")
 })
 
-test_that("tip_flag = TRUE adds the tip after the text, and tip_text replaces it", {
-  expect_identical(
-    cap_html(chf_caption("Crossings.", tip_flag = TRUE, label = "crossings")),
-    paste0("<table style=\"width: 100%;\"><caption>(#tab:crossings)Crossings.", tip, "</caption></table>")
-  )
+test_that("tip_flag = TRUE adds tip_text after the text, and stops when there is none", {
+  expect_error(chf_caption("Crossings.", tip_flag = TRUE, label = "crossings"), "pass the note as `tip_text`")
   expect_identical(
     cap_html(chf_caption("Crossings.", tip_flag = TRUE, tip_text = " Sort to scroll.", label = "crossings")),
     "<table style=\"width: 100%;\"><caption>(#tab:crossings)Crossings. Sort to scroll.</caption></table>"

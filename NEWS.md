@@ -1,6 +1,6 @@
 # chef (development version)
 
-* `chf_caption()` adds no tip by default (`tip_flag = FALSE`): the old one told readers to click a sort arrow before scrolling, which a `chf_lt()` table does not need. The default `tip_text` now says that the table scrolls sideways and its first columns stay in place. A report that wants a tip, one it passes as `tip_text` included, sets `tip_flag = TRUE`.
+* `chf_caption()` adds no tip by default (`tip_flag = FALSE`): the old one told readers to click a sort arrow before scrolling, which a `chf_lt()` table does not need. chef supplies no tip text either (`tip_text = NULL`): a report that wants a note passes it as `tip_text` and sets `tip_flag = TRUE`, and `tip_flag = TRUE` with no `tip_text` stops with an error.
 
 # chef 0.3.1
 
