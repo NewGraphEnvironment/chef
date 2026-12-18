@@ -1,3 +1,7 @@
+# chef (development version)
+
+* `citation("chef")` and `CITATION.cff` now give chef's Zenodo DOI, `10.5281/zenodo.24839797`, which resolves to the latest release (#99).
+
 # chef 0.4.1
 
 * The test helper `rows_split()`, which refuses a printed PDF in which a table row splits across pages, now sees a split whichever words it moves: it balances the printed characters from each page boundary to the end of the table (#89). No exported function changes.

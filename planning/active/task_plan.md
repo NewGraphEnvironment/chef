@@ -26,12 +26,12 @@ No plan gate in this pane: parked for the coordinator's plan gate. Nothing is le
 
 ## Phase 2: Batch 16, Config/DOI (#99)
 
-- [ ] Before building: `bash "$T/skills/_shared/members_check.sh" NewGraphEnvironment/chef 100 <branch> --batch 16`
-- [ ] `DESCRIPTION`: add `Config/DOI: 10.5281/zenodo.24839797` on the line just before `Config/testthat/edition: 3`. Leave `Version` and `Date` alone: a release rewrites them.
-- [ ] `NEWS.md`: open a `# chef (development version)` heading above `# chef 0.4.1` (the release that landed after the park), with one bullet: `citation("chef")` and `CITATION.cff` carry chef's Zenodo concept DOI, which resolves to the latest release. Say it in terms of what a reader gets, not the field.
-- [ ] Prove `inst/CITATION` reads it: install the branch into a scratch library (`R CMD INSTALL --library=<tmp> .`) and read `citation("chef", lib.loc = <tmp>)`; its `doi` must be `10.5281/zenodo.24839797`, and `toBibtex()` must print it. Also run the same install from `origin/main` and show `doi` absent, so the check can fail.
-- [ ] `read.dcf("DESCRIPTION", "Config/DOI")` returns the DOI with no trailing space (the citation workflow reads it with `read.dcf()`).
-- [ ] `CITATION.cff` is not edited: the citation workflow rewrites it from `DESCRIPTION` on the merge. After the merge, check it carries `doi` (owed below).
+- [x] Before building: `bash "$T/skills/_shared/members_check.sh" NewGraphEnvironment/chef 100 <branch> --batch 16`
+- [x] `DESCRIPTION`: add `Config/DOI: 10.5281/zenodo.24839797` on the line just before `Config/testthat/edition: 3`. Leave `Version` and `Date` alone: a release rewrites them.
+- [x] `NEWS.md`: open a `# chef (development version)` heading above `# chef 0.4.1` (the release that landed after the park), with one bullet: `citation("chef")` and `CITATION.cff` carry chef's Zenodo concept DOI, which resolves to the latest release. Say it in terms of what a reader gets, not the field.
+- [x] Prove `inst/CITATION` reads it: install the branch into a scratch library (`R CMD INSTALL --library=<tmp> .`) and read `citation("chef", lib.loc = <tmp>)`; its `doi` must be `10.5281/zenodo.24839797`, and `toBibtex()` must print it. Also run the same install from `origin/main` and show `doi` absent, so the check can fail.
+- [x] `read.dcf("DESCRIPTION", "Config/DOI")` returns the DOI with no trailing space (the citation workflow reads it with `read.dcf()`).
+- [x] `CITATION.cff` is not edited: the citation workflow rewrites it from `DESCRIPTION` on the merge. After the merge, check it carries `doi` (owed below).
 
 ## Owed at the end (reported, done after merge)
 
