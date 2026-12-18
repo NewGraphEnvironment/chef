@@ -4,11 +4,12 @@
 # ------------------------------------------------
  
 cff-version: 1.2.0
-message: 'To cite package "chef" in publications use:'
+message: If you use chef, please cite it by its DOI, 10.5281/zenodo.24839797.
 type: software
 license: MIT
 title: 'chef: Define a Table Once and Serve It to PDF, Web and Shiny'
-version: 0.4.1
+version: 0.4.2
+doi: 10.5281/zenodo.24839797
 abstract: 'One table definition rendered to each place a report is read: the paged
   PDF, the web book and Shiny apps, with captions, column formats and interactive
   filtering and export where the output supports them. Under active development.'
@@ -26,11 +27,12 @@ preferred-citation:
     email: al@newgraphenvironment.com
     orcid: https://orcid.org/0000-0002-3495-2128
     affiliation: New Graph Environment Ltd.
-  version: 0.4.1
+  version: 0.4.2
   date-released: '2026-12-18'
   url: https://www.newgraphenvironment.com/chef/
   repository-code: https://github.com/NewGraphEnvironment/chef
   license: MIT
+  doi: 10.5281/zenodo.24839797
   type: software
   publisher:
     name: New Graph Environment Ltd.
