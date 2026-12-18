@@ -40,8 +40,8 @@ No plan gate in this pane: parked for the coordinator's plan gate. Nothing is le
 ## Validation
 
 - [x] Tests pass (`devtools::test()`; no R code changes, so the count is the one on `origin/main`)
-- [ ] `/code-check` clean (once over the branch, `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] `/code-check` clean (once over the branch, `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 - [ ] `R CMD check` passes on the PR (a new `Config/DOI` field is a valid DESCRIPTION field)
 - [ ] The PR body carries `Bump: patch` on its own line

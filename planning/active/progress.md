@@ -20,7 +20,8 @@
 - Zenodo re-read: concept 10.5281/zenodo.24839797 now resolves to v0.4.1
 - `devtools::test()` with `NOT_CRAN=true`: 1017 expectations, 0 failed, 0 errors, 1 skipped, 13 warnings
 - `/code-check branch`: rounds 1 and 2 each found the sentence listing which closed issues and PRs cite the old section short or wrong, so it was cut to name none (`task_plan.md` decision, `review-plan.md` finding 5)
-- Next: `/code-check branch`, archive, PR
+- Round 3 listed the changed claims and checked each against its source: clean (`review-round3.md`, `review-verdict.md`)
+- Next: archive, PR
 
 ### Resume
 
