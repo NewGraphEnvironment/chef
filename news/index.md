@@ -1,5 +1,14 @@
 # Changelog
 
+## chef 0.4.1
+
+- The test helper `rows_split()`, which refuses a printed PDF in which a
+  table row splits across pages, now sees a split whichever words it
+  moves: it balances the printed characters from each page boundary to
+  the end of the table
+  ([\#89](https://github.com/NewGraphEnvironment/chef/issues/89)). No
+  exported function changes.
+
 ## chef 0.4.0
 
 - [`chf_caption()`](https://www.newgraphenvironment.com/chef/reference/chf_caption.md)
