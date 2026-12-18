@@ -41,7 +41,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 9 | #85 | 10: go public (1 issue) | done: https://github.com/NewGraphEnvironment/chef/pull/87 | A | — | sonnet |
 | - [x] 10 | #86 | 11, 12, 13: after lt: caption tip, pkgdown as_is, table-engine research (3 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/93 | A | 9 | sonnet |
 | - [x] 11 | #94 | 14: a row-split check that sees any moved line (1 issue) | done: https://github.com/NewGraphEnvironment/chef/pull/102 | B | — | opus |
-| - [ ] 12 | #100 | 15, 16: Typst pointers, Config/DOI (2 issues) | open | C | — | sonnet |
+| - [x] 12 | #100 | 15, 16: Typst pointers, Config/DOI (2 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/104 | C | — | sonnet |
 
 No tracks.
 
@@ -180,7 +180,7 @@ No tracks.
 
 ### 15. Typst pointers
 
-- [ ] Carried by move 12, #100
+- [x] Carried by move 12, #100 (merged in https://github.com/NewGraphEnvironment/chef/pull/104)
 
 **Touches:** `CLAUDE.md`; the bodies of #12 and #36, edited on GitHub
 
@@ -188,7 +188,7 @@ No tracks.
 
 ### 16. Config/DOI
 
-- [ ] Carried by move 12, #100
+- [x] Carried by move 12, #100 (merged in https://github.com/NewGraphEnvironment/chef/pull/104)
 
 **Touches:** `DESCRIPTION`, `NEWS.md` (a bullet under the development heading); `CITATION.cff` is rewritten by the citation workflow on the merge, not by the build
 
