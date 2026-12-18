@@ -72,3 +72,4 @@ mandate; the merge stays with me.
 - Checks: coverage all 9 placed (#98 exempt); every open move ticks on a copy; `FREE 11 12`; model cells in the rubric; no move waits on a PR; `next` names move 11 (#94).
 - Next: `/code-check branch`, `/planning-archive`, `/gh-pr-push`.
 - `/code-check` round 1: two findings, both fixed. Batch 15 sent all three pointers to one heading; `CLAUDE.md`, #12 and #36 now each go to the part of `research/table-quarto-typst.md` that holds what they cite, in `planning/backlog.md` and #100's body (the report and draft in the plan files keep the wording as agreed). The resume block's path uses a placeholder.
+- `/code-check` rounds 2 and 3: clean, so the loop ended at three rounds with no defect found inside a fix (`review-verdict.md`). Round 3 checked the nine instructions and claims of batches 15 and 16 against their targets.

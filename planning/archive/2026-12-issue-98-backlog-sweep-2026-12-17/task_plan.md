@@ -98,14 +98,14 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 - [x] `git fetch -q origin && git merge origin/main` (move 11's tick edits the Moves row and section 14's carry line, beside which this pass appends), then `/backlog-sweep` step 5 (re-list against the frozen set, then append `findings.md`'s `## Draft of the append` to `planning/backlog.md`, applying each `GO-CLOSED` and leaving each `GO-NEW` for the next pass; the coverage check with `SWEEP_ISSUE=98`), then step 6 (draft move 12's umbrella body from this file to `$GD/umbrella_12.md` after the go stamp, `UMBRELLAS=1`, and scan)
 - [x] Step 7: file move 12's umbrella with the title and body above, its batch 15 gate line written from the owner's answer to open decision 1 (the Plan review already ran at the park: `review-plan.md`); write its number in place of #900 in the Moves row, the two `## Order` rows and the two carry lines; run the tick check, the lanes and the model check. No closure to comment on
 - [x] Step 8 on this branch, never the default branch: `prwaits`/`unwait`, then commit `Backlog pass: 1 moves, 2 batches, 0 closures`; no answer ledger (not soul)
-- [ ] `/code-check` after the last edit to `planning/backlog.md`
-- [ ] `/planning-archive`, `git fetch -q origin && git merge origin/main` again, then `/gh-pr-push`, the PR body carrying `Closes #98` outside any code span (no agreed closures); no version bump (`planning/` only)
+- [x] `/code-check` after the last edit to `planning/backlog.md`
+- [x] `/planning-archive`, `git fetch -q origin && git merge origin/main` again, then `/gh-pr-push`, the PR body carrying `Closes #98` outside any code span (no agreed closures); no version bump (`planning/` only)
 
 ## Validation
 
-- [ ] Tests pass (no package file changes: the PR's R CMD check run)
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [ ] Tests pass (no package file changes: the PR's R CMD check run, read on the PR after this archive)
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved: step 5's coverage check prints `COVERAGE: all 9 frozen issues placed` (with #98 exempt); step 6's scan prints `SCAN: clean`; step 7's tick check prints `TICK: every open move ticks cleanly on a copy`; `backlog_moves.sh lanes` prints `FREE 11 12`; `backlog_moves.sh next` names move 11.
