@@ -12,6 +12,8 @@
 
 **Verified:** 2026-12-15 against 14 open issues · **Produced by:** a read of the two open issues the file did not place (#89, and #68, left open in ticked batch 10) and their comments, and the four singles again · #68's asks checked against `origin/main`, GitHub and the conventions repo's `origin/main` (chef public, its registry row rendered public, on none of the private-name lists, move 4 open) · #89's premise read on `origin/main` (`rows_split()` unchanged) · lt on CRAN still 0.5, so #80 still waits · `research_check.sh`: `research/table-engine.md` flagged at 3,023 words, already #84, in move 10 · the sweep's own issue, #92
 
+**Verified:** 2026-12-17 against 9 open issues · **Produced by:** a read of the two open issues the file did not place (#96, #99) and their comments, and the singles' activity since the last pass (none) · #96's premise read on `origin/main`: `CLAUDE.md` still sends the reader to a "Quarto with Typst" section of `research/table-engine.md`, which now only links `research/table-quarto-typst.md`, and #12's and #36's bodies cite the same section · #99's premise read on `origin/main`: `DESCRIPTION` has no `Config/DOI`, while `inst/CITATION` and the shared citation workflow already read it · lt on CRAN still 0.5, so #80 still waits · `research_check.sh`: no file flagged · open issues and pull requests searched in the conventions repo and the shared workflows repo for `Config/DOI`: the coordinator's allowlist work gives chef a release row with a DOI, decided by the owner on 2026-12-17 · the sweep's own issue, #98
+
 How to use this file: `/backlog-sweep` writes it. Take the first move in **Moves** that is not
 ticked and not **waiting**; `/planning-init <umbrella>` plans it, one phase per batch, one PR.
 When the plan finds that a batch, or one of its members, is more than one PR's work, it carries the first piece and files each other piece as its own issue, naming the move it was split from, and places it nowhere in this file. The split may be recorded by number only in a `**Verified:**` paragraph, the move's state cell, its batch's carry line or an `## Order` table's `gate` cell, which `backlog_moves.sh unplaced` reads as provenance: the next `/backlog-sweep` reads the issue as unplaced, and folds it into a move other than the one it was split from.
@@ -39,6 +41,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 9 | #85 | 10: go public (1 issue) | done: https://github.com/NewGraphEnvironment/chef/pull/87 | A | — | sonnet |
 | - [x] 10 | #86 | 11, 12, 13: after lt: caption tip, pkgdown as_is, table-engine research (3 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/93 | A | 9 | sonnet |
 | - [ ] 11 | #94 | 14: a row-split check that sees any moved line (1 issue) | open | B | — | opus |
+| - [ ] 12 | #100 | 15, 16: Typst pointers, Config/DOI (2 issues) | open | C | — | sonnet |
 
 No tracks.
 
@@ -60,6 +63,8 @@ No tracks.
 | 12 | #86 | pkgdown as_is: #82 | 1 | keep the site's captions unnumbered if `as_is: true` drops lt's table | — | one `_pkgdown.yml` change, checked on the built page |
 | 13 | #86 | Consolidate the table-engine research again: #84 | 1 | — | likely | the lt sections grew it past the line again after move 7 |
 | 14 | #94 | A row-split check that sees any moved line: #89 | 1 | whether `rows_split_blind()` stays as the example table's pick filter (dropping it re-picks and changes the bundled `inst/testdata/fiss_sample_sites.csv`); what the band above a page's first id holds on the print tests' PDFs | — | one helper every print test, the paged figures and the example table's build read |
+| 15 | #100 | Typst pointers: #96 | 1 | none left: decided 2026-12-18, `CLAUDE.md`'s "Names are proposed in that file" is fixed too, pointing at `research/table-functions.md` | — | one `CLAUDE.md` sentence, in move 12's PR, and two issue bodies edited on GitHub point at a section that moved |
+| 16 | #100 | Config/DOI: #99 | 1 | — | likely | one `DESCRIPTION` field that `inst/CITATION`, the citation workflow and the release gate already read |
 
 ### 1. Published docs
 
@@ -172,6 +177,22 @@ No tracks.
 **Touches:** `tests/testthat/helper-render.R`, `tests/testthat/test-chf_kable.R`, `data-raw/testdata_fiss.R`, `data-raw/vignette_paged.R`, `research/table-engine/probe_caption_low.R`; only if the example table's pick changes, `inst/testdata/fiss_sample_sites.csv`, `inst/testdata/README.md`, `vignettes/figures/paged-1.png`, `vignettes/figures/paged-2.png`, `vignettes/figures/paged-provenance.dcf` and `man/figures/README-paged.png`
 
 #89: `rows_split()` sees a split only through words of the earlier row that the next row and the header lack, printed in the part of the row that moved, so a split that moves only words the next row shares (the example table's "WATER: conductivity <10ms" endings) or only header words is not counted, and the print tests and the paged figures' build would pass it. The issue's direction: count a split whenever any token prints above a table page's first id, below the top margin, that is not a header token. First measure, on the print tests' PDFs, that only the repeated header prints in that band, and on a page with no id that the region still ends at the prose after the table; the measurement goes in the move's own findings, not `research/table-engine.md`, which move 10 edits. `research/table-engine/check_outputs.R` keeps its copy of the old rule (#78's file). Gate: whether `rows_split_blind()` stays as the pick filter in `data-raw/testdata_fiss.R`; dropping it re-picks the example table from a live catalogue read, which changes the bundled table, its README's retrieval date and the paged figures. `probe_caption_low.R` calls `rows_split()` with its defaults, so it is edited only if the signature changes.
+
+### 15. Typst pointers
+
+- [ ] Carried by move 12, #100
+
+**Touches:** `CLAUDE.md`; the bodies of #12 and #36, edited on GitHub
+
+#96: the Quarto with Typst findings moved to `research/table-quarto-typst.md` when move 7 split the table-engine research, and three pointers still name a "Quarto with Typst" section of `research/table-engine.md`: `CLAUDE.md`'s engine paragraph, #12's body and #36's body. Each is pointed at `research/table-quarto-typst.md`, "What chef would supply to print through Typst". The `CLAUDE.md` sentence changes in the PR; the two bodies are edited on GitHub before it merges, and the build checks both. The same paragraph's "Names are proposed in that file" no longer resolves either: decided 2026-12-18, it is reworded in the same PR to point at `research/table-functions.md`. No gate left.
+
+### 16. Config/DOI
+
+- [ ] Carried by move 12, #100
+
+**Touches:** `DESCRIPTION`, `NEWS.md` (a bullet under the development heading); `CITATION.cff` is rewritten by the citation workflow on the merge, not by the build
+
+#99: add `Config/DOI` with chef's Zenodo concept DOI (the one that resolves to the latest version), read from chef's Zenodo record, as the sibling packages carry theirs, just before `Config/testthat/edition` (away from the `Version` and `Date` lines a release rewrites). `inst/CITATION` already reads the field and the citation workflow already writes `doi` from it, so nothing else changes in this repo. No gate: the owner decided on 2026-12-17 that chef's coordinator release row carries the DOI, so a release cut after this field lands passes the release gate once that row is in.
 
 ## Singles
 

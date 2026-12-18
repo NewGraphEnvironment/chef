@@ -64,3 +64,10 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1, 2026-12-18 (UTC)
+
+- Resumed: nothing the plan names moved on `origin/main` since the park; decision 1 answered a on the issue.
+- Re-list at the go: 9 open against 9 frozen, no difference. The pass appended to `planning/backlog.md`; scan clean; move 12's umbrella filed as #100.
+- Checks: coverage all 9 placed (#98 exempt); every open move ticks on a copy; `FREE 11 12`; model cells in the rubric; no move waits on a PR; `next` names move 11 (#94).
+- Next: `/code-check branch`, `/planning-archive`, `/gh-pr-push`.
