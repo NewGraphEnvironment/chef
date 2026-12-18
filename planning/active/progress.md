@@ -81,6 +81,11 @@ mandate; the merge stays with me.
 
 - Completed: the pick rule lives in `data-raw/testdata_fiss.R`, which no longer sources the test helper. The script was not run (it reads the live catalogue): it parses, the moved rule finds no row on the committed CSV and finds a repeated row planted in it, and the CSV is unchanged
 - `data-raw/vignette_paged.R` ran to its end at d145818 (120 rows, PDF pages 3 to 13 of 13): all three PNGs byte-identical, so the provenance file was restored
-- lintr: no lint on the touched files, on main or on the branch
+- lintr: no lint on the touched files, on main or on the branch (`.lintr` leaves `data-raw/` out, so this says nothing of its two scripts)
 - Commits: 49ace6a (Phase 1), d145818
 - Next: `/code-check branch`, archive, PR
+
+## Validation, 2026-12-18
+
+- The full suite passes on macOS (one skip, a Linux-only test)
+- `/code-check branch`: four rounds, two findings, one, two and none. None was in what the check returns: a suppressed failure message, and comments that said more than the code does. Round 4 moved text across page boundaries at 432 heights on the stored prints: every cut through a row was seen

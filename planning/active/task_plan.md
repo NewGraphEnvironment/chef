@@ -29,7 +29,7 @@ choices below are mechanism, decided by the planning session on 2026-12-17 from 
    probe does need an edit (review finding 2): two of its cases hit the new stops, outside its
    `tryCatch()`, and one stop would lose a whole run.
 5. **The result is the number of page boundaries that do not balance, plus 1 if the first table
-   page does not**, 0 only when every row prints whole. It is not a count of split rows: text a
+   page does not**, 0 only when each row's text prints on one page. It is not a count of split rows: text a
    split row loses is missing at every earlier boundary too. Every caller compares it with 0, except the probe, which records it.
 
 6. **The example table keeps its current 120 sites** (open decision 1, answered a by the owner on
@@ -80,10 +80,10 @@ choices below are mechanism, decided by the planning session on 2026-12-17 from 
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] Tests pass
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [ ] CI's Linux run reads 0 on the unsplit prints: its fonts differ from macOS's, and this rule compares every character. The new print tests are not among the run's skips
-- [ ] PWF checkboxes match landed work
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 How each change is proved: the doctored-words tests fail on the current `rows_split()` and pass on the new one; the real split print reads above 0 and the unsplit ones 0, locally and on CI; the figures' script runs to its end on the example table; lintr adds nothing to the touched files.
