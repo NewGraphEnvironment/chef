@@ -1,0 +1,5 @@
+## Outcome
+
+The 2026-12-17 backlog sweep, built on the owner's go of 2026-12-18 (UTC). `planning/backlog.md` places all 9 open issues again: #96 (three pointers to a "Quarto with Typst" section that moved) and #99 (the Zenodo concept DOI in `DESCRIPTION`) became move 12 (umbrella #100, batches 15 and 16, model `sonnet`). Nothing closes but this sweep's own issue. The owner answered decision 1 a: batch 15 also rewords `CLAUDE.md`'s "Names are proposed in that file" to point at `research/table-functions.md`. `lanes` prints `FREE 11 12`, and the next move is still #94. One lesson came out of the code check: the report sent all three pointers to one heading, checked against what only `CLAUDE.md` cites, while #12 cites the book's empty list of tables and #36 the verdict in the file's opening. When one instruction covers several sources, check it against each of them. `planning/backlog.md` and #100 carry the corrected targets; the report and draft kept here do not.
+
+Closed by: the pull request for branch 98-backlog-sweep-2026-12-17
