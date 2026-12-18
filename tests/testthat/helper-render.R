@@ -217,25 +217,8 @@ output_text <- function(f) {
   gsub("[\\s ]+", " ", paste(txt, collapse = " "), perl = TRUE)
 }
 
-cols_text_pscis <- c("stream name", "road name", "crossing type desc", "barrier result description",
-                     "habitat value desc", "assessment comment")
-# The example table's (inst/testdata/fiss_sample_sites.csv), for the data-raw scripts.
+# The id column of the example table (inst/testdata/fiss_sample_sites.csv), for data-raw/vignette_paged.R.
 id_fiss <- "stream sample site id"
-cols_text_fiss <- c("gazetted name", "dominant bed material", "channel pattern", "site comments")
-split_tokens <- function(x) {
-  t <- unlist(strsplit(tolower(x[!is.na(x)]), "[^a-z0-9]+"))
-  unique(t[nchar(t) >= 3])
-}
-rows_tokens <- function(tab, cols_text) {
-  lapply(seq_len(nrow(tab)), function(i) split_tokens(unlist(tab[i, cols_text])))
-}
-rows_split_blind <- function(tab, cols_text = cols_text_pscis) {
-  rt <- rows_tokens(tab, cols_text)
-  ht <- split_tokens(names(tab))
-  # The last row is followed by no row, so only the header can hide it, as in rows_split().
-  nxt <- function(i) if (i < length(rt)) rt[[i + 1L]] else character()
-  which(vapply(seq_along(rt), function(i) length(setdiff(rt[[i]], c(nxt(i), ht))) == 0L, TRUE))
-}
 
 # Text as the balance in rows_split() compares it: one string, the same whether it was read from
 # the table or from the PDF. NFKC comes first: pandoc puts a no-break space after an abbreviation

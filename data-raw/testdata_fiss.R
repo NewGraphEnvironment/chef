@@ -17,8 +17,6 @@
 dst <- "inst/testdata/fiss_sample_sites.csv"
 stopifnot(file.exists("DESCRIPTION"), dir.exists(dirname(dst)))
 pkgload::load_all(".", quiet = TRUE)
-# rows_split_blind() and cols_text_fiss, which the figures' split check also reads.
-source("tests/testthat/helper-render.R", local = TRUE)
 
 cols_keep <- c(
   "STREAM_SAMPLE_SITE_ID", "GAZETTED_NAME", "SURVEY_DATE", "SURVEYED_LENGTH", "CHANNEL_WIDTH",
@@ -56,7 +54,7 @@ keep[is.na(keep)] <- FALSE
 x <- raw[keep, cols_keep]
 x <- x[order(x$STREAM_SAMPLE_SITE_ID), ]
 
-# The names a report prints, which the figures' split check reads (data-raw/vignette_paged.R).
+# The names a report prints.
 shown_names <- function(t) {
   names(t) <- gsub("_", " ", tolower(names(t)))
   t
@@ -64,10 +62,7 @@ shown_names <- function(t) {
 
 # Long cells: the shortest comment at or over 600 characters, the median of those, and the
 # longest up to 1,500, about the PSCIS table's longest (1,495), so its row fits a page at 9 px.
-# The rest: the first sites by id with a comment under 600 characters. A row with no word of its
-# own beyond the next row's and the header's would hide any split of it from the figures' check
-# (rows_split_blind()), so such a row leaves the pool and the pick is made again. A split that
-# moves only shared words is still unseen (#89).
+# The rest: the first sites by id with a comment under 600 characters.
 pick <- function(x) {
   n_char <- nchar(x$SITE_COMMENTS)
   long <- which(n_char >= 600 & n_char <= 1500)
@@ -79,9 +74,26 @@ pick <- function(x) {
   rownames(t) <- NULL
   t
 }
+
+# The committed table was picked without rows that have no word of their own beyond the next row's
+# and the header's: the figures' split check then read words, and could not see such a row split. It
+# left out one site, 18597. The check reads every character since #89 and needs no such rule, which
+# stays because without it a run would pick another table.
+cols_text_fiss <- c("gazetted name", "dominant bed material", "channel pattern", "site comments")
+split_tokens <- function(x) {
+  t <- unlist(strsplit(tolower(x[!is.na(x)]), "[^a-z0-9]+"))
+  unique(t[nchar(t) >= 3])
+}
+rows_split_blind <- function(tab, cols_text = cols_text_fiss) {
+  rt <- lapply(seq_len(nrow(tab)), function(i) split_tokens(unlist(tab[i, cols_text])))
+  ht <- split_tokens(names(tab))
+  # The last row is followed by no row, so only the header can hide it.
+  nxt <- function(i) if (i < length(rt)) rt[[i + 1L]] else character()
+  which(vapply(seq_along(rt), function(i) length(setdiff(rt[[i]], c(nxt(i), ht))) == 0L, TRUE))
+}
 repeat {
   tab <- pick(x)
-  blind <- rows_split_blind(shown_names(tab), cols_text_fiss)
+  blind <- rows_split_blind(shown_names(tab))
   if (!length(blind)) break
   x <- x[!x$STREAM_SAMPLE_SITE_ID %in% tab$STREAM_SAMPLE_SITE_ID[blind], ]
 }
@@ -96,7 +108,7 @@ shown <- shown_names(utils::read.csv(tmp, na.strings = "", check.names = FALSE, 
 stopifnot(
   nrow(shown) == 120, ncol(shown) == 11, !anyNA(shown),
   sum(nchar(shown[["site comments"]]) >= 600) == 3,
-  !length(rows_split_blind(shown, cols_text_fiss))
+  !length(rows_split_blind(shown))
 )
 width <- function(font) chf_kable_width(knitr::kable(shown, format = "html"), font)[["page"]]
 stopifnot(width(9) < 589, width(12) > 589)

@@ -66,12 +66,12 @@ choices below are mechanism, decided by the planning session on 2026-12-17 from 
 
 ## Phase 2: Batch 14, the builds that read it
 
-- [ ] Before building: the same member re-check as Phase 1's first line, with the same stop.
-- [ ] Decision 6:
+- [x] Before building: the same member re-check as Phase 1's first line, with the same stop.
+- [x] Decision 6:
   - move `rows_split_blind()`, `rows_tokens()`, `split_tokens()` and `cols_text_fiss` from the helper into `data-raw/testdata_fiss.R`, with `cols_text_fiss` as the default column set; drop its `source()` of the helper and the comment above it; remove `cols_text_pscis` if nothing reads it;
   - reword the comments on `shown_names()` and above `pick()`: the filter records how the committed table was picked, and the check no longer needs it;
   - **do not run the script**: it reads the live catalogue and overwrites the committed CSV. Check that it parses, that the moved `rows_split_blind()` returns nothing on the committed CSV, and that `git diff` shows the CSV unchanged.
-- [ ] No `#89` left as an open limit: `git grep -n "#89" -- R tests data-raw vignettes research` is read line by line.
+- [x] No `#89` left as an open limit: `git grep -n "#89" -- R tests data-raw vignettes research` is read line by line.
 - [ ] Commit everything first, the planning files included (the script refuses any tracked change), then run `Rscript data-raw/vignette_paged.R`. The PNGs come out byte-identical (compare with `cmp`) and the provenance file is restored, since the figures did not change; if a PNG differs, find out why before committing it.
 
 ## Owed at the end (reported, done after merge)
