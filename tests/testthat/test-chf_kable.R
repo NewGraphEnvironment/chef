@@ -1163,8 +1163,9 @@ split_as <- function(pdf, tab, words) {
   suppressMessages(rows_split(pdf, tab))
 }
 
-# A split can move any part of a row, so each case moves or adds one line, at every page boundary,
-# and none asks which words the rows share (#89).
+# A split can move any part of a row, whichever words the rows share (#89), so a line is moved to the
+# next page, or a word added there, at every page boundary; then a line skips a page, and the first
+# page loses one.
 test_that("rows_split() sees any line of a row that prints on another page", {
   skip_without_print()
   tab <- read_pscis()

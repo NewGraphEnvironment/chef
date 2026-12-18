@@ -221,9 +221,10 @@ output_text <- function(f) {
 id_fiss <- "stream sample site id"
 
 # Text as the balance in rows_split() compares it: one string, the same whether it was read from
-# the table or from the PDF. NFKC comes first: pandoc puts a no-break space after an abbreviation
-# ("e.g."), a font can print "fi" as one glyph, and an ellipsis is three dots. Then pandoc's curly
-# quotes and dashes go back to what was typed, and white space goes, since a cell wraps anywhere.
+# the table or from the PDF. NFKC writes out an "fi" the font printed as one glyph, and an ellipsis
+# as three dots. Pandoc's curly quotes and dashes go back to what was typed. White space goes last,
+# the no-break space pandoc puts after "e.g." included: a cell wraps anywhere, and NFKC can write a
+# space of its own.
 text_fold <- function(x) {
   x <- stringi::stri_trans_nfkc(paste(x, collapse = " "))
   x <- stringi::stri_replace_all_fixed(
@@ -233,8 +234,8 @@ text_fold <- function(x) {
   stringi::stri_replace_all_regex(x, "\\p{White_Space}", "")
 }
 
-# Whether any row of `tab` splits across the pages of the PDF `pdf`: 0 only when every row prints
-# whole on one page. From each page boundary to the end of the table, the characters printed must be
+# Whether any row of `tab` splits across the pages of the PDF `pdf`: 0 only when each row's text
+# prints on one page (a row cut where it is blank moves no text, and does not show). From each page boundary to the end of the table, the characters printed must be
 # one header a page and the rows whose ids come after the boundary; a row that splits leaves some of
 # its text on the wrong side. The first table page is balanced too: some height on it has below it
 # exactly the header and its rows. So a split shows whichever words it moves, also ones the next row

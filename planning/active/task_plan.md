@@ -17,7 +17,7 @@ choices below are mechanism, decided by the planning session on 2026-12-17 from 
    table's. The rule would report a split on every page.
 2. **The rule built instead balances characters.** From each page boundary to the table's end, the
    printed characters must equal one header per page plus the rows whose ids come after the
-   boundary. Any difference is a split. It reads no positions inside the band and does not depend
+   boundary. A difference is a split, bar the text Phase 1's comment names (a footnote, Markdown in a cell). It reads no positions inside the band and does not depend
    on what rows share. Measured: 0 characters off at all 24 boundaries of the three unsplit prints;
    23 of 23 planted one-line splits seen, where the current rule sees 17, and 23 of 23 for a lone
    header word and for a lone digit, where the current rule sees none.
@@ -52,7 +52,7 @@ choices below are mechanism, decided by the planning session on 2026-12-17 from 
 - [x] One real split: the PSCIS table printed with `.chf-kable tr { break-inside: auto !important; }` (`js = TRUE`) reads above 0. This is the positive control that does not depend on the doctored words.
 - [x] Rewrite `rows_split(pdf, tab, id)` in `tests/testthat/helper-render.R` from the prototype in `findings.md`, with these differences:
   - Expected text is the cells of `knitr::kable(tab, format = "html")` with no `row.names`, the call `chf_kable()` makes; a subset of a table prints a row-name column, and `row.names = FALSE` would flag it whole.
-  - Both sides go through one small function, in this order: `stringi::stri_trans_nfkc()`; curly quotes to straight ones, an en dash to `--`, an em dash to `---`; then white space removed. NFKC first, because pandoc writes a no-break space after "e.g." and Perl's `\s` does not match it. NFKC also opens a font's ligatures (Linux fonts, on CI) and turns an ellipsis into `...`.
+  - Both sides go through one small function, in this order: `stringi::stri_trans_nfkc()`; curly quotes to straight ones, an en dash to `--`, an em dash to `---`; then white space removed. The white-space step matches Unicode's white space, so the no-break space pandoc writes after "e.g." goes too. NFKC opens a font's ligatures (Linux fonts, on CI) and turns an ellipsis into `...`.
   - Only words between the top and bottom margins count, so the page number is out.
   - Loop over the boundaries only when the table's last page is after its first. On any page holding "After the table:", the first page included, cut the words there.
   - The first page balances when some height on it has below it exactly the header and its rows.
