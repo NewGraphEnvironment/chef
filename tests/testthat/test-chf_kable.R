@@ -1157,6 +1157,107 @@ test_that("the 120-row table prints to the paged PDF with every row and a number
   expect_no_match(txt, "text block", fixed = TRUE)
 })
 
+# rows_split() on the words `words` in place of the PDF's own: a split that Chrome did not print.
+split_as <- function(pdf, tab, words) {
+  local_mocked_bindings(pdf_data = function(...) words, .package = "pdftools")
+  suppressMessages(rows_split(pdf, tab))
+}
+
+# A split can move any part of a row, whichever words the rows share (#89), so a line is moved to the
+# next page, or a word added there, at every page boundary; then a line skips a page, and the first
+# page loses one.
+test_that("rows_split() sees any line of a row that prints on another page", {
+  skip_without_print()
+  tab <- read_pscis()
+  pdf <- render_chf_kable(tab, "paged")
+  words <- pdftools::pdf_data(pdf)
+  expect_identical(rows_split(pdf, tab), 0L)
+
+  pages <- ids_printed(pdf, tab)$pages
+  expect_identical(pages, seq(min(pages), max(pages)))
+  expect_gt(length(pages), 2)
+  ids <- as.character(tab[["stream crossing id"]])
+  left <- min(unlist(lapply(words, function(w) w$x[w$text %in% ids]))) + 80
+  margin <- 30 / 25.4 * 72
+  # The last line a page prints of the table, above the page number.
+  last_line <- function(p) words[[p]]$y == max(words[[p]]$y[words[[p]]$y < 792 - margin])
+  drop_last <- function(w, p) {
+    w[[p]] <- w[[p]][!last_line(p), ]
+    w
+  }
+  # `line` printed just above the first id of page `q`.
+  add_above <- function(w, q, line) {
+    line$y <- min(w[[q]]$y[w[[q]]$text %in% ids & w[[q]]$x <= left]) - 1L
+    w[[q]] <- rbind(w[[q]], line)
+    w
+  }
+  a_word <- function(text) {
+    line <- words[[pages[1]]][1, ]
+    line$text <- text
+    line
+  }
+  expect_true(any(grepl("width", names(tab))))
+  for (q in pages[-1]) {
+    at <- paste("page", q)
+    moved <- words[[q - 1]][last_line(q - 1), ]
+    expect_gt(split_as(pdf, tab, add_above(drop_last(words, q - 1), q, moved)), 0, label = paste("a moved line,", at))
+    expect_gt(split_as(pdf, tab, add_above(words, q, a_word("width"))), 0, label = paste("a header word,", at))
+    expect_gt(split_as(pdf, tab, add_above(words, q, a_word("7"))), 0, label = paste("a digit,", at))
+  }
+  # A line that skips a page: it prints two pages on, and the page between is whole.
+  for (q in pages[-c(1, length(pages))]) {
+    moved <- words[[q - 1]][last_line(q - 1), ]
+    expect_gt(split_as(pdf, tab, add_above(drop_last(words, q - 1), q + 1, moved)), 0,
+              label = paste("a line moved past page", q))
+  }
+  # A line of the first page printed nowhere: only that page's own balance sees it.
+  expect_identical(split_as(pdf, tab, drop_last(words, pages[1])), 1L)
+
+  # With nothing to balance from it stops: 0 would read as no split.
+  without <- function(x) {
+    lapply(words, function(w) {
+      w$text[w$text %in% x] <- "x"
+      w
+    })
+  }
+  expect_error(split_as(pdf, tab, without(ids)), "no id of the table")
+  expect_error(split_as(pdf, tab, without("After")), "After the table")
+})
+
+test_that("rows_split() balances a table that ends on its first page", {
+  skip_without_print()
+  tab <- read_pscis()[1:5, ]
+  pdf <- render_chf_kable(tab, "paged")
+  words <- pdftools::pdf_data(pdf)
+  p <- ids_printed(pdf, tab)$pages
+  expect_length(p, 1)
+  expect_identical(rows_split(pdf, tab), 0L)
+  # Its last line, above the closing sentence on the same page, printed nowhere.
+  w <- words[[p]]
+  end <- w$y[w$text == "After"]
+  expect_length(end, 1)
+  words[[p]] <- w[w$y != max(w$y[w$y < end]), ]
+  expect_identical(split_as(pdf, tab, words), 1L)
+})
+
+# The positive control that Chrome prints: rows allowed to break, over chef's rule that keeps them
+# whole.
+test_that("rows_split() sees rows that split in a printed PDF", {
+  skip_without_print()
+  tab <- read_pscis()
+  pdf <- render_chf_kable(tab, "paged", js = TRUE,
+                          css = ".chf-kable tr { break-inside: auto !important; }")
+  expect_gt(suppressMessages(rows_split(pdf, tab)), 0)
+})
+
+# What pandoc or a font changes between the table and the PDF. Neither test table holds a quote, a
+# dash or an ellipsis, so no print test reaches these.
+test_that("text_fold() reads a cell and its print as the same text", {
+  expect_identical(text_fold("\u201cA\u201d \u2018b\u2019 2\u20133 c\u2014d\u2026 e.g.\u00a0f \ufb01sh"),
+                   "\"A\"'b'2--3c---d...e.g.ffish")
+  expect_identical(text_fold(c("\"A\" 'b'", "2--3\nc---d... e.g. f fish")), "\"A\"'b'2--3c---d...e.g.ffish")
+})
+
 # Chrome on Linux writes scratch directories (com.google.Chrome.*) into $TMPDIR, and
 # chrome_print() kills it before it can remove them. R CMD check points $TMPDIR at the
 # directory it then reports as detritus (#16). The test gives the render a $TMPDIR of its
