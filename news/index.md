@@ -1,5 +1,11 @@
 # Changelog
 
+## chef (development version)
+
+- `citation("chef")` and `CITATION.cff` now give chef’s Zenodo DOI,
+  `10.5281/zenodo.24839797`, which resolves to the latest release
+  ([\#99](https://github.com/NewGraphEnvironment/chef/issues/99)).
+
 ## chef 0.4.1
 
 - The test helper `rows_split()`, which refuses a printed PDF in which a

@@ -14,8 +14,9 @@ Source:
 [`inst/CITATION`](https://github.com/NewGraphEnvironment/chef/blob/main/inst/CITATION)
 
 Irvine A (2026). *chef: Define a Table Once and Serve It to PDF, Web and
-Shiny*. New Graph Environment Ltd. Version 0.4.1,
-<https://github.com/NewGraphEnvironment/chef>.
+Shiny*. New Graph Environment Ltd.
+[doi:10.5281/zenodo.24839797](https://doi.org/10.5281/zenodo.24839797).
+Version 0.4.1, <https://github.com/NewGraphEnvironment/chef>.
 
     @Manual{chef,
       title = {chef: Define a Table Once and Serve It to PDF, Web and Shiny},
@@ -25,4 +26,5 @@ Shiny*. New Graph Environment Ltd. Version 0.4.1,
       version = {0.4.1},
       note = {Version 0.4.1},
       url = {https://github.com/NewGraphEnvironment/chef},
+      doi = {10.5281/zenodo.24839797},
     }
