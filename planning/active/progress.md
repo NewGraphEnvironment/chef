@@ -7,6 +7,12 @@
 - Scaffolded PWF baseline from issue #100 with the drafted phases
 - Next: parked 2026-12-18; paste the block under ### Resume (appended at the park) into a fresh session
 
+## Phase 1, 2026-12-18
+- Resumed from the park. Merged origin/main (release 0.4.1: `DESCRIPTION`, `NEWS.md`, `planning/backlog.md` moved); plan corrected for the `NEWS.md` heading
+- `CLAUDE.md`'s two pointers reworded; #12's and #36's bodies edited on GitHub
+- A script over the two bodies read from GitHub reported 2 missing "Quarto with Typst" headings before the edit and 0 after; `CLAUDE.md`'s two old sentences count 1 then 0 above the conventions marker
+- Next: Phase 2, `Config/DOI`
+
 ### Resume
 
 ```

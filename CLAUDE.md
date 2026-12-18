@@ -41,9 +41,11 @@ page's overflow, it moves a table alone where the headings that would move with 
 page is), gives a first row that fits there only without the rows after it the page to itself,
 where paged.js would loop until the print timed out or end the PDF (#66). That step asks what
 would print, never why the row is off the page: three readings of the reason were each wrong. chef's stylesheet sets the cell and caption padding the estimate assumes,
-above kableExtra's Bootstrap rules (#51). Names are proposed in that file and settled one issue per function. A second print
+above kableExtra's Bootstrap rules (#51). The names were settled one issue per function, in
+[`research/table-functions.md`](research/table-functions.md). A second print
 renderer, Quarto with Typst, comes after pagedown (#4); what chef must supply for it, a row taller
-than a page among them, is in the same file, "Quarto with Typst".
+than a page among them, is in
+[`research/table-quarto-typst.md`](research/table-quarto-typst.md), "What chef would supply to print through Typst".
 
 **chef's stylesheet and paged.js script reach a document only through `chf_kable()` in a knit**
 (`knitr::knit_meta_add()` in `chf_kable()`), never a Shiny app or a page with only `chf_lt()` or
