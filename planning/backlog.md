@@ -184,7 +184,7 @@ No tracks.
 
 **Touches:** `CLAUDE.md`; the bodies of #12 and #36, edited on GitHub
 
-#96: the Quarto with Typst findings moved to `research/table-quarto-typst.md` when move 7 split the table-engine research, and three pointers still name a "Quarto with Typst" section of `research/table-engine.md`: `CLAUDE.md`'s engine paragraph, #12's body and #36's body. Each is pointed at `research/table-quarto-typst.md`, "What chef would supply to print through Typst". The `CLAUDE.md` sentence changes in the PR; the two bodies are edited on GitHub before it merges, and the build checks both. The same paragraph's "Names are proposed in that file" no longer resolves either: decided 2026-12-18, it is reworded in the same PR to point at `research/table-functions.md`. No gate left.
+#96: the Quarto with Typst findings moved to `research/table-quarto-typst.md` when move 7 split the table-engine research, and three pointers still name a "Quarto with Typst" section of `research/table-engine.md`: `CLAUDE.md`'s engine paragraph, #12's body and #36's body. Each is pointed at the part of `research/table-quarto-typst.md` that holds what it cites: `CLAUDE.md` at "What chef would supply to print through Typst", #12 (the book's empty list of tables) at "The book", and #36 (the verdict that Typst becomes the second print renderer) at the file, whose opening states it. The `CLAUDE.md` sentence changes in the PR; the two bodies are edited on GitHub before it merges, and the build checks both. The same paragraph's "Names are proposed in that file" no longer resolves either: decided 2026-12-18, it is reworded in the same PR to point at `research/table-functions.md`. No gate left.
 
 ### 16. Config/DOI
 

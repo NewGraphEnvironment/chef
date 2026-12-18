@@ -10,11 +10,11 @@
 ### Resume
 
 ```
-Continue chef#98 from its parked PWF baseline. Repo ~/Projects/repo/chef, branch `98-backlog-sweep-2026-12-17`,
+Continue chef#98 from its parked PWF baseline. Repo chef, branch `98-backlog-sweep-2026-12-17`,
 parked 2026-12-17 by `/planning-init chef#98 park review`, branched from origin/main at afe1a55.
 Run these in order, and stop at the first that fails; each failure means what it says:
 
-cd ~/Projects/repo/chef && git fetch -q origin
+cd <chef checkout> && git fetch -q origin
 git worktree list | grep -F '[98-backlog-sweep-2026-12-17]' || echo none   # a path printed: that tree holds the branch; cd to it and skip the checkout
 git branch --show-current; git status --porcelain --untracked-files=no   # another branch with changes, or one another session may be on: do not check out here; git worktree add ../chef-98 98-backlog-sweep-2026-12-17 and cd there
 git checkout 98-backlog-sweep-2026-12-17   # fails: the branch is not on origin
@@ -71,3 +71,4 @@ mandate; the merge stays with me.
 - Re-list at the go: 9 open against 9 frozen, no difference. The pass appended to `planning/backlog.md`; scan clean; move 12's umbrella filed as #100.
 - Checks: coverage all 9 placed (#98 exempt); every open move ticks on a copy; `FREE 11 12`; model cells in the rubric; no move waits on a PR; `next` names move 11 (#94).
 - Next: `/code-check branch`, `/planning-archive`, `/gh-pr-push`.
+- `/code-check` round 1: two findings, both fixed. Batch 15 sent all three pointers to one heading; `CLAUDE.md`, #12 and #36 now each go to the part of `research/table-quarto-typst.md` that holds what they cite, in `planning/backlog.md` and #100's body (the report and draft in the plan files keep the wording as agreed). The resume block's path uses a placeholder.
