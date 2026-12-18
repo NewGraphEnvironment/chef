@@ -26,6 +26,7 @@ Suggests:
     shiny,
     testthat (>= 3.2.0),
     withr
+Config/DOI: 10.5281/zenodo.24839797
 Config/testthat/edition: 3
 VignetteBuilder: knitr
 Imports: 
