@@ -11,7 +11,7 @@ No plan gate in this pane: parked for the coordinator's plan gate. Nothing is le
 - Decided 2026-12-18 (the sweep's answer): `CLAUDE.md`'s "Names are proposed in that file" is reworded too, pointing at `research/table-functions.md`, where the function names are (in the table-functions file, "The functions as built").
 - Decided 2026-12-17 (the owner): chef's release row in the coordinator carries the DOI, so a release cut after `Config/DOI` lands passes the release gate once that row is in. Nothing to build here for that.
 - Decided in the plan: the DOI is the **concept** DOI, `10.5281/zenodo.24839797`, which resolves to the latest version. Read 2026-12-18: Zenodo's API lists record 25333097 (v0.4.0, supplement to the repository's `v0.4.0` tag, creator Irvine, Allan) with `conceptdoi` 10.5281/zenodo.24839797, and `https://doi.org/10.5281/zenodo.24839797` answers 302 to that record. The version DOI 10.5281/zenodo.25333097 is not used: it names one release.
-- Decided in the plan (review): closed issues #3, #4 and #7 and the PRs that closed them cite the same dead pointer (#7 also cites a heading, "The function names this leads to", that no longer exists in `research/`). They are history and stay as written; the PR body says so. #96 names three pointers, and these are not among them.
+- Decided in the plan (review): closed issues #3 and #4 and PRs #5 and #37 cite the same dead pointer, and closed issue #7 cites a different missing heading, "The function names this leads to". They are history and stay as written; the PR body says so. #96 names three pointers, and these are not among them.
 - Decided in the plan: `planning/backlog.md` is not edited: `/gh-pr-merge` ticks move 12 on the merge.
 - Decided in the plan: `Bump: patch` (a pointer fix and one metadata field; no function changes).
 
@@ -39,7 +39,7 @@ No plan gate in this pane: parked for the coordinator's plan gate. Nothing is le
 
 ## Validation
 
-- [ ] Tests pass (`devtools::test()`; no R code changes, so the count is the one on `origin/main`)
+- [x] Tests pass (`devtools::test()`; no R code changes, so the count is the one on `origin/main`)
 - [ ] `/code-check` clean (once over the branch, `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
