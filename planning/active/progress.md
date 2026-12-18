@@ -76,3 +76,11 @@ mandate; the merge stays with me.
 - With rows allowed to break: PSCIS 13 (old 9), the example table 12 (old 9). Unsplit prints: 0 on both, the low table and a five-row table
 - A print of quotes, dashes, an ellipsis, abbreviations, fractions, a URL and `<`, `>`, `&` in cells balances; emphasis, math, code and a backslash do not, as the helper's comment says
 - Next: Phase 2
+
+## Phase 2, 2026-12-18
+
+- Completed: the pick rule lives in `data-raw/testdata_fiss.R`, which no longer sources the test helper. The script was not run (it reads the live catalogue): it parses, the moved rule finds no row on the committed CSV and finds a repeated row planted in it, and the CSV is unchanged
+- `data-raw/vignette_paged.R` ran to its end at d145818 (120 rows, PDF pages 3 to 13 of 13): all three PNGs byte-identical, so the provenance file was restored
+- lintr: no lint on the touched files, on main or on the branch
+- Commits: 49ace6a (Phase 1), d145818
+- Next: `/code-check branch`, archive, PR

@@ -72,7 +72,7 @@ choices below are mechanism, decided by the planning session on 2026-12-17 from 
   - reword the comments on `shown_names()` and above `pick()`: the filter records how the committed table was picked, and the check no longer needs it;
   - **do not run the script**: it reads the live catalogue and overwrites the committed CSV. Check that it parses, that the moved `rows_split_blind()` returns nothing on the committed CSV, and that `git diff` shows the CSV unchanged.
 - [x] No `#89` left as an open limit: `git grep -n "#89" -- R tests data-raw vignettes research` is read line by line.
-- [ ] Commit everything first, the planning files included (the script refuses any tracked change), then run `Rscript data-raw/vignette_paged.R`. The PNGs come out byte-identical (compare with `cmp`) and the provenance file is restored, since the figures did not change; if a PNG differs, find out why before committing it.
+- [x] Commit everything first, the planning files included (the script refuses any tracked change), then run `Rscript data-raw/vignette_paged.R`. The PNGs come out byte-identical (compare with `cmp`) and the provenance file is restored, since the figures did not change; if a PNG differs, find out why before committing it.
 
 ## Owed at the end (reported, done after merge)
 
