@@ -36,9 +36,10 @@
 # nothing but the running head and number, the page count and the print time.
 #
 # The committed results' rows_split is from the rule before #89, which counted pages holding words
-# that only the row before them has. Today's counts the page boundaries whose text does not balance:
-# it reads above 0 for the footnote case, whose note prints between the table and the closing
-# sentence, and NA where no id or no closing sentence prints.
+# that only the row before them has. Today's counts the page boundaries whose text does not balance,
+# plus 1 if the table's first page does not: it reads above 0 for the footnote case, whose note
+# prints between the table and the closing sentence, and NA where no id or no closing sentence
+# prints.
 #
 # Run only while nothing else on the machine prints through Chrome.
 #
