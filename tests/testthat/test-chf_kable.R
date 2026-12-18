@@ -1170,7 +1170,7 @@ test_that("rows_split() sees any line of a row that prints on another page", {
   tab <- read_pscis()
   pdf <- render_chf_kable(tab, "paged")
   words <- pdftools::pdf_data(pdf)
-  expect_identical(split_as(pdf, tab, words), 0L)
+  expect_identical(rows_split(pdf, tab), 0L)
 
   pages <- ids_printed(pdf, tab)$pages
   expect_identical(pages, seq(min(pages), max(pages)))
@@ -1203,7 +1203,7 @@ test_that("rows_split() sees any line of a row that prints on another page", {
     expect_gt(split_as(pdf, tab, add_above(words, q, a_word("width"))), 0, label = paste("a header word,", at))
     expect_gt(split_as(pdf, tab, add_above(words, q, a_word("7"))), 0, label = paste("a digit,", at))
   }
-  # Two splits whose text cancels on the page between them, which a count page by page would miss.
+  # A line that skips a page: it prints two pages on, and the page between is whole.
   for (q in pages[-c(1, length(pages))]) {
     moved <- words[[q - 1]][last_line(q - 1), ]
     expect_gt(split_as(pdf, tab, add_above(drop_last(words, q - 1), q + 1, moved)), 0,
@@ -1230,7 +1230,7 @@ test_that("rows_split() balances a table that ends on its first page", {
   words <- pdftools::pdf_data(pdf)
   p <- ids_printed(pdf, tab)$pages
   expect_length(p, 1)
-  expect_identical(split_as(pdf, tab, words), 0L)
+  expect_identical(rows_split(pdf, tab), 0L)
   # Its last line, above the closing sentence on the same page, printed nowhere.
   w <- words[[p]]
   end <- w$y[w$text == "After"]

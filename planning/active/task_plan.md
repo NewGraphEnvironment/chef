@@ -44,7 +44,7 @@ choices below are mechanism, decided by the planning session on 2026-12-17 from 
   - the page's last printed line moved to just above the next page's first id;
   - a header word ("width") added just above the next page's first id;
   - a lone digit added there;
-  - a line removed from the foot of page q - 1 and added above the first id of page q + 1, with page q untouched: the text of two splits that cancel on page q, which a page-by-page count would miss (for each page q with a table page on both sides);
+  - a line removed from the foot of page q - 1 and added above the first id of page q + 1, with page q untouched (for each page q with a table page on both sides);
   - the first table page's last line removed, printed nowhere. This one needs decision 3's first-page balance, which the prototype does not hold.
 - [x] Run those tests against the current rule before rewriting it, and record in `progress.md` which boundaries it misses (17 of 23 moved lines seen, no added word or digit, on macOS). Do not assert the old rule's misses.
 - [x] A table that fits one page, from a print of five rows (not the first page of the long print: `kable()` sets a column's decimals over the whole table, so a subset's cells differ): reads 0, and above 0 with a line removed. The prototype errors here (its loop counts backwards).
