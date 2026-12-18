@@ -40,7 +40,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 8 | #79 | 9: chf_dt() on lt (1 issue) | done: https://github.com/NewGraphEnvironment/chef/pull/83 | A | — | opus |
 | - [x] 9 | #85 | 10: go public (1 issue) | done: https://github.com/NewGraphEnvironment/chef/pull/87 | A | — | sonnet |
 | - [x] 10 | #86 | 11, 12, 13: after lt: caption tip, pkgdown as_is, table-engine research (3 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/93 | A | 9 | sonnet |
-| - [ ] 11 | #94 | 14: a row-split check that sees any moved line (1 issue) | open | B | — | opus |
+| - [x] 11 | #94 | 14: a row-split check that sees any moved line (1 issue) | done: https://github.com/NewGraphEnvironment/chef/pull/102 | B | — | opus |
 | - [ ] 12 | #100 | 15, 16: Typst pointers, Config/DOI (2 issues) | open | C | — | sonnet |
 
 No tracks.
@@ -172,7 +172,7 @@ No tracks.
 
 ### 14. A row-split check that sees any moved line
 
-- [ ] Carried by move 11, #94
+- [x] Carried by move 11, #94 (merged in https://github.com/NewGraphEnvironment/chef/pull/102)
 
 **Touches:** `tests/testthat/helper-render.R`, `tests/testthat/test-chf_kable.R`, `data-raw/testdata_fiss.R`, `data-raw/vignette_paged.R`, `research/table-engine/probe_caption_low.R`; only if the example table's pick changes, `inst/testdata/fiss_sample_sites.csv`, `inst/testdata/README.md`, `vignettes/figures/paged-1.png`, `vignettes/figures/paged-2.png`, `vignettes/figures/paged-provenance.dcf` and `man/figures/README-paged.png`
 

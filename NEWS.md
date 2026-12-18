@@ -1,3 +1,7 @@
+# chef 0.4.1
+
+* The test helper `rows_split()`, which refuses a printed PDF in which a table row splits across pages, now sees a split whichever words it moves: it balances the printed characters from each page boundary to the end of the table (#89). No exported function changes.
+
 # chef 0.4.0
 
 * `chf_caption()` adds no tip by default (`tip_flag = FALSE`): the old one told readers to click a sort arrow before scrolling, which a `chf_lt()` table does not need. chef supplies no tip text either (`tip_text = NULL`): a report that wants a note passes it as `tip_text` and sets `tip_flag = TRUE`, and `tip_flag = TRUE` with no `tip_text` stops with an error.
