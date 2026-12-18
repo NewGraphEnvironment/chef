@@ -217,17 +217,6 @@ output_text <- function(f) {
   gsub("[\\s ]+", " ", paste(txt, collapse = " "), perl = TRUE)
 }
 
-# Pages of the PDF that carry part of the table row before them, ported from #1's
-# research/table-engine/check_outputs.R. A row is split when words that belong only to
-# the last row on one table page (not to the next page's first row, not to the header)
-# print on the next page above its first id. On a page with no id the region ends at the
-# prose after the table ("After the table"). A count of ids cannot see this: without the
-# rule that keeps rows whole, #1's runs lost no id and split 10 rows. `id` names the id column and
-# `cols_text` the text columns; the defaults are the PSCIS table's.
-# A split is seen only through words of the earlier row that the next row and the header lack,
-# printed in the part of the row that moved. rows_split_blind() gives the rows with no such word
-# anywhere, whose split can never be seen; data-raw/testdata_fiss.R builds the example table with
-# none. A split that moves only words the next row shares still goes unseen (#89).
 cols_text_pscis <- c("stream name", "road name", "crossing type desc", "barrier result description",
                      "habitat value desc", "assessment comment")
 # The example table's (inst/testdata/fiss_sample_sites.csv), for the data-raw scripts.
@@ -247,42 +236,92 @@ rows_split_blind <- function(tab, cols_text = cols_text_pscis) {
   nxt <- function(i) if (i < length(rt)) rt[[i + 1L]] else character()
   which(vapply(seq_along(rt), function(i) length(setdiff(rt[[i]], c(nxt(i), ht))) == 0L, TRUE))
 }
-rows_split <- function(pdf, tab, id = "stream crossing id", cols_text = cols_text_pscis) {
+
+# Text as the balance in rows_split() compares it: one string, the same whether it was read from
+# the table or from the PDF. NFKC comes first: pandoc puts a no-break space after an abbreviation
+# ("e.g."), a font can print "fi" as one glyph, and an ellipsis is three dots. Then pandoc's curly
+# quotes and dashes go back to what was typed, and white space goes, since a cell wraps anywhere.
+text_fold <- function(x) {
+  x <- stringi::stri_trans_nfkc(paste(x, collapse = " "))
+  x <- stringi::stri_replace_all_fixed(
+    x, c("\u2018", "\u2019", "\u201c", "\u201d", "\u2013", "\u2014"),
+    c("'", "'", "\"", "\"", "--", "---"), vectorize_all = FALSE
+  )
+  stringi::stri_replace_all_regex(x, "\\p{White_Space}", "")
+}
+
+# Whether any row of `tab` splits across the pages of the PDF `pdf`: 0 only when every row prints
+# whole on one page. From each page boundary to the end of the table, the characters printed must be
+# one header a page and the rows whose ids come after the boundary; a row that splits leaves some of
+# its text on the wrong side. The first table page is balanced too: some height on it has below it
+# exactly the header and its rows. So a split shows whichever words it moves, also ones the next row
+# or the header has (#89), and no position inside a row is read: cells are centred, so a whole row
+# prints its own upper lines above its id. `id` names the id column; the default is the PSCIS table's.
+#
+# The number is how many page boundaries do not balance, plus 1 if the first page does not. It is
+# not a count of split rows: text a split row lost is missing at every earlier boundary too. A
+# message names each one and the characters that differ. An id that did not print is counted, its row
+# being off the balance, not stopped on: a row that splits can lose its id.
+#
+# Every cell is compared as knitr::kable(tab) writes it, so these read as a split though no row did:
+# text between the last row and the closing sentence "After the table:" (a footnote, or `after` in
+# render_chf_kable()), Markdown in a cell (emphasis, code, math, a backslash), and `digits`,
+# `col.names` or `escape` passed through `kable_args`.
+rows_split <- function(pdf, tab, id = "stream crossing id") {
   ids <- as.character(tab[[id]])
-  tokens <- split_tokens
-  row_tokens <- rows_tokens(tab, cols_text)
-  header_tokens <- split_tokens(names(tab))
+  html <- xml2::read_html(as.character(knitr::kable(tab, format = "html")))
+  cells <- function(x) text_fold(xml2::xml_text(xml2::xml_find_all(x, ".//th|.//td")))
+  header <- cells(xml2::xml_find_first(html, "//thead"))
+  rows <- vapply(xml2::xml_find_all(html, "//tbody/tr"), cells, "")
+
   margin_pt <- 30 / 25.4 * 72
-  words <- pdftools::pdf_data(pdf)
+  height <- pdftools::pdf_pagesize(pdf)$height
+  words <- Map(function(w, h) w[w$y > margin_pt & w$y < h - margin_pt, ],
+               pdftools::pdf_data(pdf), height)
   id_x <- unlist(lapply(words, function(w) w$x[w$text %in% ids]))
+  if (!length(id_x)) stop("rows_split(): no id of the table prints in the PDF")
   left_col <- min(id_x) + 80   # comments can quote ids; they sit far right of this
-  in_col <- function(w) w$text %in% ids & w$x <= left_col
-  table_pages <- which(vapply(words, function(w) any(in_col(w)), TRUE))
-  q_from <- min(table_pages) + 1
-  q_to <- min(max(table_pages) + 1, length(words))
-  prev_page <- min(table_pages)
-  n <- 0L
-  for (q in if (q_from <= q_to) q_from:q_to else integer()) {
-    w0 <- words[[prev_page]]
-    h0 <- in_col(w0)
-    prev_row <- match(w0$text[h0][which.max(w0$y[h0])], ids)
-    w <- words[[q]]
-    h <- in_col(w)
-    first_row <- NA_integer_
-    if (any(h)) {
-      y1 <- min(w$y[h])
-      first_row <- match(w$text[h][which.min(w$y[h])], ids)
-    } else {
-      after <- w$y[w$text == "After"]
-      y1 <- if (length(after)) min(after) else Inf
+  on_page <- lapply(words, function(w) match(w$text[w$text %in% ids & w$x <= left_col], ids))
+  first <- which(lengths(on_page) > 0)[1]
+
+  # The table ends at the closing sentence, on the last page that holds it.
+  closing <- vapply(words, function(w) {
+    n <- nrow(w)
+    i <- which(w$text == "After" & c(w$text[-1], "")[seq_len(n)] == "the" &
+                 c(w$text[-(1:2)], "", "")[seq_len(n)] == "table:")
+    if (length(i)) as.numeric(w$y[i[1]]) else NA_real_
+  }, 1)
+  if (all(is.na(closing))) stop("rows_split(): \"After the table:\" does not print in the PDF")
+  last <- max(which(!is.na(closing)))
+  words[[last]] <- words[[last]][words[[last]]$y < closing[[last]], ]
+
+  printed <- vapply(words, function(w) text_fold(w$text), "")
+  chars <- unique(unlist(strsplit(c(header, rows, printed), "")))
+  count <- function(x) tabulate(match(unlist(strsplit(x, "")), chars), length(chars))
+  off <- function(d, where) {
+    if (any(d != 0)) {
+      said <- function(k) if (any(k > 0)) paste0(chars[k > 0], " x", k[k > 0], collapse = ", ") else "none"
+      message("rows_split(): ", where, " does not balance; printed and not expected: ", said(d),
+              "; expected and not printed: ", said(-d))
     }
-    only_prev <- setdiff(row_tokens[[prev_row]],
-                         c(if (!is.na(first_row)) row_tokens[[first_row]], header_tokens))
-    above <- tokens(w$text[w$y > margin_pt & w$y < y1])
-    if (any(only_prev %in% above)) n <- n + 1L
-    if (q %in% table_pages) prev_page <- q
+    any(d != 0)
   }
-  n
+
+  # The last row with its id printed on page `page` or before it: the rows after it belong below.
+  last_row <- function(page) max(unlist(on_page[seq_len(page)]))
+  n <- 0L
+  for (q in if (last > first) (first + 1):last) {
+    rest <- printed[q:last]
+    expected <- count(c(rep(header, sum(nzchar(rest))), rows[seq_along(rows) > last_row(q - 1)]))
+    n <- n + off(count(rest) - expected, paste("the table from page", q))
+  }
+
+  # A table that ends on its first page has every row on it, whichever ids printed.
+  expected <- count(c(header, rows[seq_len(if (last > first) last_row(first) else length(rows))]))
+  w <- words[[first]]
+  below <- lapply(unique(w$y), function(y) count(text_fold(w$text[w$y >= y])) - expected)
+  size <- vapply(below, function(d) sum(abs(d)), 1)
+  n + off(below[[which.min(size)]], paste0("the table's first page (", first, "), at its closest height,"))
 }
 
 # How many times each crossing id of `tab` prints in the id column of the PDF (a comment can quote

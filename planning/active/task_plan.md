@@ -32,53 +32,47 @@ choices below are mechanism, decided by the planning session on 2026-12-17 from 
    page does not**, 0 only when every row prints whole. It is not a count of split rows: text a
    split row loses is missing at every earlier boundary too. Every caller compares it with 0, except the probe, which records it.
 
-## Open decisions
-
-1. Does the example table keep its current 120 sites, or is it picked again? The build left out one site whose split the old check could not see; the new check needs no such rule.
-   a. Keep the current table, and move the rule into `data-raw/testdata_fiss.R` as the record of how it was picked. Nothing a user sees changes. (recommended)
-   b. Drop the rule and pick again from today's catalogue. This changes the bundled table, its retrieval date, the two paged figures and the README figure.
+6. **The example table keeps its current 120 sites** (open decision 1, answered a by the owner on
+   the issue, 2026-12-18). The rule that left one site out moves into `data-raw/testdata_fiss.R`, as
+   the record of how the table was picked. Nothing a user sees changes.
 
 ## Phase 1: Batch 14, the check (#89)
 
-This phase does not wait on open decision 1; in Phase 2 only the example table's and the figures' items do.
-
-- [ ] Before building: `bash "$T/skills/_shared/members_check.sh" origin 94 94-backlog-move-11-a-row-split-check-that-s --batch 14` (`$T` is the helper tree `soul_published_tree` gives). On a non-zero exit or any line but `FREE`, build nothing of this batch: write the line under `## Open decisions` and stop.
-- [ ] Edit #89's body: replace "A direction" with the measured finding (centred cells put the first row's own words in the band) and the character balance.
-- [ ] Tests first, in `tests/testthat/test-chf_kable.R`. Print the PSCIS table once, then replace `pdftools::pdf_data()` with its doctored words (`local_mocked_bindings(.package = "pdftools")`). The undoctored print reads 0; each case below reads above 0, at every page boundary in a loop, since Linux breaks pages elsewhere than macOS:
+- [x] Before building: `bash "$T/skills/_shared/members_check.sh" origin 94 94-backlog-move-11-a-row-split-check-that-s --batch 14` (`$T` is the helper tree `soul_published_tree` gives). On a non-zero exit or any line but `FREE`, build nothing of this batch: write the line under `## Open decisions` and stop.
+- [x] Edit #89's body: replace "A direction" with the measured finding (centred cells put the first row's own words in the band) and the character balance.
+- [x] Tests first, in `tests/testthat/test-chf_kable.R`. Print the PSCIS table once, then replace `pdftools::pdf_data()` with its doctored words (`local_mocked_bindings(.package = "pdftools")`). The undoctored print reads 0; each case below reads above 0, at every page boundary in a loop, since Linux breaks pages elsewhere than macOS:
   - the page's last printed line moved to just above the next page's first id;
   - a header word ("width") added just above the next page's first id;
   - a lone digit added there;
   - a line removed from the foot of page q - 1 and added above the first id of page q + 1, with page q untouched: the text of two splits that cancel on page q, which a page-by-page count would miss (for each page q with a table page on both sides);
   - the first table page's last line removed, printed nowhere. This one needs decision 3's first-page balance, which the prototype does not hold.
-- [ ] Run those tests against the current rule before rewriting it, and record in `progress.md` which boundaries it misses (17 of 23 moved lines seen, no added word or digit, on macOS). Do not assert the old rule's misses.
-- [ ] A table that fits one page, from doctored words with the heading, caption and "After the table:" on the same page: reads 0, and above 0 with a line removed. The prototype errors here (its loop counts backwards).
-- [ ] Two `expect_error()` cases on doctored words: no id in the id column, and no "After the table:".
-- [ ] One real split: the PSCIS table printed with `.chf-kable tr { break-inside: auto !important; }` (`js = TRUE`) reads above 0. This is the positive control that does not depend on the doctored words.
-- [ ] Rewrite `rows_split(pdf, tab, id)` in `tests/testthat/helper-render.R` from the prototype in `findings.md`, with these differences:
+- [x] Run those tests against the current rule before rewriting it, and record in `progress.md` which boundaries it misses (17 of 23 moved lines seen, no added word or digit, on macOS). Do not assert the old rule's misses.
+- [x] A table that fits one page, from a print of five rows (not the first page of the long print: `kable()` sets a column's decimals over the whole table, so a subset's cells differ): reads 0, and above 0 with a line removed. The prototype errors here (its loop counts backwards).
+- [x] Two `expect_error()` cases on doctored words: no id in the id column, and no "After the table:".
+- [x] One real split: the PSCIS table printed with `.chf-kable tr { break-inside: auto !important; }` (`js = TRUE`) reads above 0. This is the positive control that does not depend on the doctored words.
+- [x] Rewrite `rows_split(pdf, tab, id)` in `tests/testthat/helper-render.R` from the prototype in `findings.md`, with these differences:
   - Expected text is the cells of `knitr::kable(tab, format = "html")` with no `row.names`, the call `chf_kable()` makes; a subset of a table prints a row-name column, and `row.names = FALSE` would flag it whole.
   - Both sides go through one small function, in this order: `stringi::stri_trans_nfkc()`; curly quotes to straight ones, an en dash to `--`, an em dash to `---`; then white space removed. NFKC first, because pandoc writes a no-break space after "e.g." and Perl's `\s` does not match it. NFKC also opens a font's ligatures (Linux fonts, on CI) and turns an ellipsis into `...`.
   - Only words between the top and bottom margins count, so the page number is out.
   - Loop over the boundaries only when the table's last page is after its first. On any page holding "After the table:", the first page included, cut the words there.
   - The first page balances when some height on it has below it exactly the header and its rows.
   - Return a plain integer (the tests use `expect_identical(..., 0L)`). Where something does not balance, `message()` the page pair and the characters that differ, so a failure on CI can be read.
-- [ ] Stop with a message, never return 0, when no id at all prints in the id column or "After the table:" is absent. **A single missing id is counted, not stopped on:** a split row can lose its id (two do in the example table's print with rows allowed to break), and its text stays in the expected side, so the balance is off.
-- [ ] A test of the folding function that needs no browser: quotes, `--`, `---`, `...`, "e.g." with a no-break space, and a ligature. Neither test table holds any of these but the abbreviations, so no print test reaches them.
-- [ ] Rewrite the comment above `rows_split()`: what it counts, what the number means (decision 5), and what it would read as a difference though no row split: text between the table's last row and "After the table:" (a footnote, `after =`), Markdown emphasis in a cell, and `digits`, `col.names` or `escape` passed through `kable_args`.
-- [ ] Both existing `rows_split()` expectations still read 0 (the 120-row print and the low table).
-- [ ] `data-raw/vignette_paged.R`, in the same commit as the signature: drop `cols_text` from the call, drop `cols_text_fiss` from the `stopifnot()` and its comment (keep `id_fiss`), and word the stop message for what the number now means.
-- [ ] `research/table-engine/probe_caption_low.R`: `rows_split = tryCatch(rows_split(pdf, tab), error = function(e) NA_integer_)`, and a comment by "rows split" saying the committed results used the old rule and that the footnote case reads above 0 under this one.
+- [x] Stop with a message, never return 0, when no id at all prints in the id column or "After the table:" is absent. **A single missing id is counted, not stopped on:** a split row can lose its id (two do in the example table's print with rows allowed to break), and its text stays in the expected side, so the balance is off.
+- [x] A test of the folding function that needs no browser: quotes, `--`, `---`, `...`, "e.g." with a no-break space, and a ligature. Neither test table holds any of these but the abbreviations, so no print test reaches them.
+- [x] Rewrite the comment above `rows_split()`: what it counts, what the number means (decision 5), and what it would read as a difference though no row split: text between the table's last row and "After the table:" (a footnote, `after =`), Markdown emphasis in a cell, and `digits`, `col.names` or `escape` passed through `kable_args`.
+- [x] Both existing `rows_split()` expectations still read 0 (the 120-row print and the low table).
+- [x] `data-raw/vignette_paged.R`, in the same commit as the signature: drop `cols_text` from the call, drop `cols_text_fiss` from the `stopifnot()` and its comment (keep `id_fiss`), and word the stop message for what the number now means.
+- [x] `research/table-engine/probe_caption_low.R`: `rows_split = tryCatch(rows_split(pdf, tab), error = function(e) NA_integer_)`, and a comment by "rows split" saying the committed results used the old rule and that the footnote case reads above 0 under this one.
 
 ## Phase 2: Batch 14, the builds that read it
 
 - [ ] Before building: the same member re-check as Phase 1's first line, with the same stop.
-- [ ] Open decision 1, as answered. On a:
+- [ ] Decision 6:
   - move `rows_split_blind()`, `rows_tokens()`, `split_tokens()` and `cols_text_fiss` from the helper into `data-raw/testdata_fiss.R`, with `cols_text_fiss` as the default column set; drop its `source()` of the helper and the comment above it; remove `cols_text_pscis` if nothing reads it;
   - reword the comments on `shown_names()` and above `pick()`: the filter records how the committed table was picked, and the check no longer needs it;
   - **do not run the script**: it reads the live catalogue and overwrites the committed CSV. Check that it parses, that the moved `rows_split_blind()` returns nothing on the committed CSV, and that `git diff` shows the CSV unchanged.
-
-  On b: delete them, run the script, and update `inst/testdata/README.md`, the figures and any prose or test that states the table's values.
 - [ ] No `#89` left as an open limit: `git grep -n "#89" -- R tests data-raw vignettes research` is read line by line.
-- [ ] Commit everything first, the planning files included (the script refuses any tracked change), then run `Rscript data-raw/vignette_paged.R`. On a, the PNGs come out byte-identical (compare with `cmp`) and the provenance file is restored, since the figures did not change; if a PNG differs, find out why before committing it.
+- [ ] Commit everything first, the planning files included (the script refuses any tracked change), then run `Rscript data-raw/vignette_paged.R`. The PNGs come out byte-identical (compare with `cmp`) and the provenance file is restored, since the figures did not change; if a PNG differs, find out why before committing it.
 
 ## Owed at the end (reported, done after merge)
 

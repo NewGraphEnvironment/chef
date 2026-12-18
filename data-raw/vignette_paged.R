@@ -58,9 +58,9 @@ main <- function() {
   pkgload::load_all(".", quiet = TRUE)
   source("tests/testthat/helper-render.R", local = TRUE)
 
-  # id_fiss and cols_text_fiss come from the helper; the table's build reads cols_text_fiss there too.
+  # id_fiss comes from the helper.
   tab <- read_fiss()
-  stopifnot(all(c(id_fiss, cols_text_fiss) %in% names(tab)))
+  stopifnot(id_fiss %in% names(tab))
   pdf <- render_chf_kable(tab, "paged", env = environment(),
                           caption = "Stream inventory sample sites.",
                           intro_text = "Table \\@ref(tab:pscis) lists the sites.")
@@ -72,8 +72,9 @@ main <- function() {
   if (length(missing)) {
     stop(length(missing), " row id(s) missing from the PDF: ", paste(missing, collapse = ", "))
   }
-  n_split <- rows_split(pdf, tab, id = id_fiss, cols_text = cols_text_fiss)
-  if (n_split != 0L) stop(n_split, " page(s) carry part of a split row")
+  if (rows_split(pdf, tab, id = id_fiss) != 0L) {
+    stop("a row splits across pages: the messages above name the pages whose text does not balance")
+  }
 
   # The table's first pages: those holding an id, from the first.
   words <- pdftools::pdf_data(pdf)

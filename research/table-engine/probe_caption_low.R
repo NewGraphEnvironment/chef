@@ -35,6 +35,11 @@
 # rows_split()), whether "again" (the cross-reference after the table) printed, pages holding
 # nothing but the running head and number, the page count and the print time.
 #
+# The committed results' rows_split is from the rule before #89, which counted pages holding words
+# that only the row before them has. Today's counts the page boundaries whose text does not balance:
+# it reads above 0 for the footnote case, whose note prints between the table and the closing
+# sentence, and NA where no id or no closing sentence prints.
+#
 # Run only while nothing else on the machine prints through Chrome.
 #
 # Usage, from the repo root:
@@ -219,7 +224,8 @@ print_one <- function(cand, before, case) {
       end_page = if (is.na(at)) NA_integer_ else page_of("tallend"),
       heading_page = if (isTRUE(cs$heading)) page_of("Headingmarker") else NA_integer_,
       ids_missing = sum(id_count == 0), ids_twice = sum(id_count > 1),
-      rows_split = rows_split(pdf, tab), again = any(grepl("again", pages_text, fixed = TRUE)),
+      rows_split = tryCatch(rows_split(pdf, tab), error = function(e) NA_integer_),
+      again = any(grepl("again", pages_text, fixed = TRUE)),
       blank_pages = blank, pages = length(pages_text)
     )
   } else {

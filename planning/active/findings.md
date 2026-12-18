@@ -116,3 +116,4 @@ The stale-package check lists nothing this work loads: chef itself is loaded fro
 | Error | Resolution |
 |-------|------------|
 | The prototype on a one-page table: "result would be too long a vector" | Loop only when the table's last page is after its first (plan review, finding 3) |
+| A row subset of the PSCIS table does not balance against the long print's first page | `kable()` sets decimals per column over the whole table (1.00 against 1.0); the one-page test prints its own five rows |

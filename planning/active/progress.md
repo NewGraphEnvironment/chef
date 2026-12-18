@@ -67,3 +67,12 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1, 2026-12-18
+
+- Resumed: `origin/main` merged (only `planning/backlog.md`'s move 4 had moved), decision 1 read from the issue (a), #89 free
+- Completed: `rows_split()` balances characters; `text_fold()`; four tests of the check; its callers; #89's body
+- The old rule on the new tests' cases, against the new (stored macOS prints): a moved line 8 of 13 PSCIS boundaries and 9 of 10 of the example table's, the new rule all 23; a lone "width" or "7" 0 of 23, the new rule 23; a line moved past a page 3 of 21, the new rule 21; the first page's last line lost 0 of 2, the new rule 2
+- With rows allowed to break: PSCIS 13 (old 9), the example table 12 (old 9). Unsplit prints: 0 on both, the low table and a five-row table
+- A print of quotes, dashes, an ellipsis, abbreviations, fractions, a URL and `<`, `>`, `&` in cells balances; emphasis, math, code and a backslash do not, as the helper's comment says
+- Next: Phase 2
