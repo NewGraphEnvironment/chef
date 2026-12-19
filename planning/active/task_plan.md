@@ -122,7 +122,7 @@ public repo: the file and the umbrella bodies will be scanned before writing (pr
 - [ ] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to `$GD/backlog_frozen.txt` every time, replacing whatever file is there (an earlier run's set must not stand), and refuse when that section is missing or empty
 - [ ] `git fetch -q origin && git merge origin/main`, then `/backlog-sweep` step 5 (re-list against the frozen set, then apply `findings.md`'s `## Draft of the append` to `planning/backlog.md`, applying each `GO-CLOSED` and leaving each `GO-NEW` for the next pass; the coverage check with `SWEEP_ISSUE=105`), then step 6 (draft both umbrella bodies from this file to `$GD/umbrella_13.md` and `$GD/umbrella_14.md` after the go stamp, `UMBRELLAS=2`, and scan)
 - [ ] Step 7: file both umbrellas with the titles and bodies above (the Plan review already ran at the park: `review-plan.md`); write their numbers in place of #9013 and #9014 in the Moves rows, the two `## Order` rows and the two carry lines; run the tick check, the lanes and the model check. No closure to comment on
-- [ ] Step 8 on this branch, never the default branch: `prwaits`/`unwait`, then commit `Backlog pass: 2 moves, 2 batches, 0 closures`; no answer ledger (not soul)
+- [ ] Step 8 on this branch, never the default branch: `prwaits`/`unwait`, then commit `Backlog pass: 2 moves, 2 batches, 0 closures`; no answer ledger (this repo keeps none)
 - [ ] `/code-check` after the last edit to `planning/backlog.md`
 - [ ] `/planning-archive`, `git fetch -q origin && git merge origin/main` again, then `/gh-pr-push`, the PR body carrying `Closes #105` outside any code span (no agreed closures); no version bump (`planning/` only)
 
