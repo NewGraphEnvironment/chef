@@ -123,14 +123,14 @@ public repo: the file and the umbrella bodies will be scanned before writing (pr
 - [x] `git fetch -q origin && git merge origin/main`, then `/backlog-sweep` step 5 (re-list against the frozen set, then apply `findings.md`'s `## Draft of the append` to `planning/backlog.md`, applying each `GO-CLOSED` and leaving each `GO-NEW` for the next pass; the coverage check with `SWEEP_ISSUE=105`), then step 6 (draft both umbrella bodies from this file to `$GD/umbrella_13.md` and `$GD/umbrella_14.md` after the go stamp, `UMBRELLAS=2`, and scan)
 - [x] Step 7: file both umbrellas with the titles and bodies above (the Plan review already ran at the park: `review-plan.md`); write their numbers in place of #9013 and #9014 in the Moves rows, the two `## Order` rows and the two carry lines; run the tick check, the lanes and the model check. No closure to comment on
 - [x] Step 8 on this branch, never the default branch: `prwaits`/`unwait`, then commit `Backlog pass: 2 moves, 2 batches, 0 closures`; no answer ledger (this repo keeps none)
-- [ ] `/code-check` after the last edit to `planning/backlog.md`
-- [ ] `/planning-archive`, `git fetch -q origin && git merge origin/main` again, then `/gh-pr-push`, the PR body carrying `Closes #105` outside any code span (no agreed closures); no version bump (`planning/` only)
+- [x] `/code-check` after the last edit to `planning/backlog.md`
+- [x] `/planning-archive`, `git fetch -q origin && git merge origin/main` again, then `/gh-pr-push`, the PR body carrying `Closes #105` outside any code span (no agreed closures); no version bump (`planning/` only)
 
 ## Validation
 
-- [ ] Tests pass (no package file changes: the PR's R CMD check run)
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [ ] Tests pass (no package file changes: the PR's R CMD check run, read on the PR after this archive)
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved: step 5's coverage check prints `COVERAGE: all 6 frozen issues placed` (with #105 exempt); step 6's scan prints `SCAN: clean`; step 7's tick check prints `TICK: every open move ticks cleanly on a copy`; `backlog_moves.sh lanes` prints `FREE 13 14`; `backlog_moves.sh next` names move 13.

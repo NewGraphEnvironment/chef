@@ -78,3 +78,10 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1, 2026-12-20
+
+- Completed: nothing had moved on `origin/main` since the park, and the re-list matched the frozen set (6 of 6). The draft was applied to `planning/backlog.md`; the umbrellas were filed as #106 (move 13) and #107 (move 14) in place of the stand-ins #9013 and #9014. Coverage, scan, tick and model checks passed; `lanes` prints `FREE 13 14`, `next` names #106.
+- `/code-check branch`, 3 rounds. Round 1 (3 findings, fixed in the file and both umbrella bodies): the proof named for #103 passed on the unfixed probe, the two fixes of batch 18 do not share a setup, and batch 17 had no need to wait on Posit Package Manager. Round 2 clean, with one imprecise cause corrected (a missing Quarto install drops no rows). Round 3 clean.
+- Commits: 394969c, e2a118a, 90539eb
+- Next: archive, PR; the merge stays with the owner
