@@ -10,11 +10,11 @@
 ### Resume
 
 ```
-Continue chef#107 from its parked PWF baseline. Repo ~/Projects/repo/chef, branch `107-backlog-move-14-the-research-harness-s-r`,
+Continue chef#107 from its parked PWF baseline. Repo: a chef checkout, branch `107-backlog-move-14-the-research-harness-s-r`,
 parked 2026-12-22 by `/planning-init chef#107 park review`, branched from origin/main at 8843a39.
 Run these in order, and stop at the first that fails; each failure means what it says:
 
-cd ~/Projects/repo/chef && git fetch -q origin
+cd <chef checkout> && git fetch -q origin
 git worktree list | grep -F '[107-backlog-move-14-the-research-harness-s-r]' || echo none   # a path printed: that tree holds the branch; cd to it and skip the checkout
 git branch --show-current; git status --porcelain --untracked-files=no   # another branch with changes, or one another session may be on: do not check out here; git worktree add ../chef-107 107-backlog-move-14-the-research-harness-s-r and cd there
 git checkout 107-backlog-move-14-the-research-harness-s-r   # fails: the branch is not on origin
@@ -29,7 +29,7 @@ Then read planning/active/task_plan.md, findings.md, progress.md and review-plan
 The gate decisions, the measurements and the Plan-agent review are already folded in:
 do not re-plan and do not re-ask them.
 The Plan review ran before the park: do not run it again at this resume. This replaces
-the review planning.md item 3 runs beside Phase 1 (item 3 of "The Workflow" in soul's
+the review planning.md item 3 runs beside Phase 1 (item 3 of "The Workflow" in the shared
 conventions/planning.md, which a CLAUDE.md carries only as an index). Check only what moved: each file a
 git diff line above printed changed on origin/main since the park, so re-read it against
 the phase that edits it and correct the plan where the code moved.

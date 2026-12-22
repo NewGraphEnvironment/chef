@@ -7,7 +7,7 @@ The one owner fork is the plan's open decision (the six unchecked PDFs); the rev
 
 ## Findings and verdicts
 
-1. Gap, folded: `T` for the member check needs `soul_shared.sh` sourced first.
+1. Gap, folded: the member check needs its helper library loaded first.
 2. Gap, folded: the scratch proofs must copy the edited folder; `git archive HEAD` would test the old script.
 3. Gap, folded: the changed-value comparison must handle NA (web rows and wrapped-id rows are full of it).
 4. Assumption, folded: `write_row()` re-sorts after it merges (`run_engines.R`), so only its keep idea applies.

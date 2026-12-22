@@ -17,7 +17,7 @@ No plan gate in the planning session: these are its mechanism decisions (2026-12
 
 ## Phase 1: Batch 18, the research harness's result files
 
-- [x] Before building: source soul's `skills/_shared/soul_shared.sh`, set `T=$(soul_published_tree <soul checkout> --offline-falls-back-to-head)`, then `bash "$T/skills/_shared/members_check.sh" origin 107 107-backlog-move-14-the-research-harness-s-r --batch 18`. On a non-zero exit or any line but `FREE`, build nothing of this batch: write the line under `## Open decisions` and stop. (Review: `T` needs the source first.) Ran 2026-12-22: `FREE #78`, `FREE #103`.
+- [x] Before building: run the batch member check for batch 18 on this branch. On a non-zero exit or any line but `FREE`, build nothing of this batch: write the line under `## Open decisions` and stop. Ran 2026-12-22: `FREE #78`, `FREE #103`.
 
 ### #78: `research/table-engine/check_outputs.R`
 
@@ -46,4 +46,4 @@ No plan gate in the planning session: these are its mechanism decisions (2026-12
 - [x] Tests pass (no package code changes; the runs above are the checks)
 - [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
