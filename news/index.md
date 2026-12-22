@@ -1,5 +1,10 @@
 # Changelog
 
+## chef (development version)
+
+- chef now installs lt from CRAN instead of GitHub, and needs lt 1.0 or
+  later ([\#80](https://github.com/NewGraphEnvironment/chef/issues/80)).
+
 ## chef 0.4.2
 
 - `citation("chef")` and `CITATION.cff` now give chef’s Zenodo DOI,
