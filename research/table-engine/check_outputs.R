@@ -1,5 +1,5 @@
 # Mechanical checks on the rendered outputs (chef#1). Reads out/*.pdf and
-# out/web/*.html written by run_engines.R and writes checks.csv.
+# out/web/*.html written by run_engines.R and writes their rows into checks.csv.
 #
 # Per PDF:
 #   ids_missing     table rows whose crossing id is not in the PDF (truncation, fpr#96)
@@ -44,7 +44,16 @@
 # caption_num is unchanged: Typst's List of Tables prints its entry with no colon
 # ("Table 1 PSCIS ..."), so the colon form matches the caption alone (measured on
 # out/typst/q_gt_c9_brk_keep.pdf, 1.8.25).
-# checks.csv keeps #1's runs only, computed as before.
+# checks.csv holds run_engines.R's runs only, computed as before.
+#
+# A run writes the rows of the files it read and keeps the rest (chef#78), since a row
+# whose input is not on this machine (the web pages are gitignored) cannot be checked
+# again. Rows are matched on `file`: a re-read row is replaced where it stands, a file
+# with no row is added at the end, and a re-read value that changed is written and
+# listed, to be read before the result file is committed. No run removes a row: delete
+# it by hand, and while its input is still there the next run adds it back. A result
+# file is not written where its columns differ from the run's or a `file` repeats, or
+# where the run read nothing for it.
 #
 # Usage, from the repo root:
 #   Rscript research/table-engine/check_outputs.R
@@ -246,15 +255,40 @@ check_overprint <- function(f) {
   data.frame(ids_stacked = stacked, words_overlap = overlap)
 }
 
+# Read and written as text, so a kept row comes through byte for byte; `file`, the first
+# column, is the only one quoted.
+write_checks <- function(new, f) {
+  if (is.null(new)) {
+    cat(basename(f), ": nothing read, left as it is\n", sep = "")
+    return(invisible())
+  }
+  new[] <- lapply(new, as.character)
+  old <- if (file.exists(f)) utils::read.csv(f, colClasses = "character", check.names = FALSE) else new[0, ]
+  if (!identical(names(old), names(new))) stop(basename(f), ": its columns differ from this run's; not written")
+  if (anyDuplicated(old$file) || anyDuplicated(new$file)) stop(basename(f), ": a `file` repeats; not written")
+  k <- match(new$file, old$file)
+  seen <- !is.na(k)
+  was <- as.matrix(old[k[seen], ])
+  now <- as.matrix(new[seen, ])
+  changed <- which(is.na(was) != is.na(now) | (!is.na(was) & !is.na(now) & was != now), arr.ind = TRUE)
+  old[k[seen], ] <- new[seen, ]
+  out <- rbind(old, new[!seen, ])
+  utils::write.csv(out, f, row.names = FALSE, na = "NA", quote = 1)
+  cat(sprintf("%s: %d rows re-read, %d added, %d kept unread; %d values changed\n", basename(f),
+              sum(seen), sum(!seen), nrow(old) - sum(seen), nrow(changed)))
+  if (nrow(changed)) {
+    print(data.frame(file = now[changed[, 1], "file"], column = colnames(now)[changed[, 2]],
+                     old = was[changed], new = now[changed]), row.names = FALSE)
+  }
+}
+
 pdfs <- sort(list.files(file.path(dir_eng, "out"), "\\.pdf$", full.names = TRUE))
 webs <- sort(list.files(file.path(dir_eng, "out", "web"), "\\.html$", full.names = TRUE))
 webs <- webs[!grepl("_paged\\.html$", webs) & !startsWith(basename(webs), "q_")]
 res <- do.call(rbind, c(lapply(pdfs, check_pdf), lapply(webs, check_web)))
-utils::write.csv(res, file.path(dir_eng, "checks.csv"), row.names = FALSE, na = "NA")
-print(res, row.names = FALSE)
 
-# radix: the order, and so checks_quarto.csv, does not depend on the locale. #1's lists
-# above keep the locale order checks.csv was written in.
+# radix: the order new rows are added to checks_quarto.csv does not depend on the locale.
+# The lists above keep the locale order checks.csv was first written in.
 pdfs_q <- sort(list.files(file.path(dir_eng, "out", "typst"), "\\.pdf$", full.names = TRUE), method = "radix")
 webs_q <- sort(list.files(file.path(dir_eng, "out", "web"), "^q_.*\\.html$", full.names = TRUE), method = "radix")
 res_q <- do.call(rbind, c(
@@ -267,7 +301,9 @@ res_q <- do.call(rbind, c(
                                    ids_stacked = NA_integer_,
                                    words_overlap = NA_integer_))
 ))
-if (!is.null(res_q)) {
-  utils::write.csv(res_q, file.path(dir_eng, "checks_quarto.csv"), row.names = FALSE, na = "NA")
-  print(res_q, row.names = FALSE)
-}
+
+# Written last, so what each write kept and changed ends the output.
+if (!is.null(res)) print(res, row.names = FALSE)
+if (!is.null(res_q)) print(res_q, row.names = FALSE)
+write_checks(res, file.path(dir_eng, "checks.csv"))
+write_checks(res_q, file.path(dir_eng, "checks_quarto.csv"))
