@@ -14,6 +14,8 @@
 
 **Verified:** 2026-12-17 against 9 open issues · **Produced by:** a read of the two open issues the file did not place (#96, #99) and their comments, and the singles' activity since the last pass (none) · #96's premise read on `origin/main`: `CLAUDE.md` still sends the reader to a "Quarto with Typst" section of `research/table-engine.md`, which now only links `research/table-quarto-typst.md`, and #12's and #36's bodies cite the same section · #99's premise read on `origin/main`: `DESCRIPTION` has no `Config/DOI`, while `inst/CITATION` and the shared citation workflow already read it · lt on CRAN still 0.5, so #80 still waits · `research_check.sh`: no file flagged · open issues and pull requests searched in the conventions repo and the shared workflows repo for `Config/DOI`: the coordinator's allowlist work gives chef a release row with a DOI, decided by the owner on 2026-12-17 · the sweep's own issue, #98
 
+**Verified:** 2026-12-19 against 6 open issues · **Produced by:** a read of the open issue the file did not place (#103) and its comments, and the singles' activity since the last pass (none but move 12's edits to two bodies) · #103's premise read on `origin/main`: `probe_caption_low.R` sets `again` from any "again" in the pages' text, and its own prose holds "against"; `again` is TRUE in all 49 rows of `results_caption_low.csv` · #78's premise read on `origin/main`: `check_outputs.R` still rewrites `checks.csv` and `checks_quarto.csv` whole from the files on disk, and six committed kableExtra PDFs still have no row · lt 1.0 published on CRAN on 2026-12-19, so #80 waits no longer, and it leaves the singles with #78 · `research_check.sh`: no file flagged · open issues and pull requests searched in the fpr and staticimports repos and across the organisation for lt: both repos' open forwarder issues say chef installs lt from GitHub, a sentence the lt move makes stale · Posit Package Manager, which the shared check workflow installs from beside CRAN, served lt 0.5 on 2026-12-19 and lists lt 1.0 on 2026-12-20 · the sweep's own issue, #105
+
 How to use this file: `/backlog-sweep` writes it. Take the first move in **Moves** that is not
 ticked and not **waiting**; `/planning-init <umbrella>` plans it, one phase per batch, one PR.
 When the plan finds that a batch, or one of its members, is more than one PR's work, it carries the first piece and files each other piece as its own issue, naming the move it was split from, and places it nowhere in this file. The split may be recorded by number only in a `**Verified:**` paragraph, the move's state cell, its batch's carry line or an `## Order` table's `gate` cell, which `backlog_moves.sh unplaced` reads as provenance: the next `/backlog-sweep` reads the issue as unplaced, and folds it into a move other than the one it was split from.
@@ -42,6 +44,8 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 10 | #86 | 11, 12, 13: after lt: caption tip, pkgdown as_is, table-engine research (3 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/93 | A | 9 | sonnet |
 | - [x] 11 | #94 | 14: a row-split check that sees any moved line (1 issue) | done: https://github.com/NewGraphEnvironment/chef/pull/102 | B | — | opus |
 | - [x] 12 | #100 | 15, 16: Typst pointers, Config/DOI (2 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/104 | C | — | sonnet |
+| - [ ] 13 | #106 | 17: lt from CRAN (1 issue) | open: start here | A | — | sonnet |
+| - [ ] 14 | #107 | 18: the research harness's result files (2 issues) | open | B | — | sonnet |
 
 No tracks.
 
@@ -65,6 +69,8 @@ No tracks.
 | 14 | #94 | A row-split check that sees any moved line: #89 | 1 | whether `rows_split_blind()` stays as the example table's pick filter (dropping it re-picks and changes the bundled `inst/testdata/fiss_sample_sites.csv`); what the band above a page's first id holds on the print tests' PDFs | — | one helper every print test, the paged figures and the example table's build read |
 | 15 | #100 | Typst pointers: #96 | 1 | none left: decided 2026-12-18, `CLAUDE.md`'s "Names are proposed in that file" is fixed too, pointing at `research/table-functions.md` | — | one `CLAUDE.md` sentence, in move 12's PR, and two issue bodies edited on GitHub point at a section that moved |
 | 16 | #100 | Config/DOI: #99 | 1 | — | likely | one `DESCRIPTION` field that `inst/CITATION`, the citation workflow and the release gate already read |
+| 17 | #106 | lt from CRAN: #80 | 1 | — | likely | lt 1.0 is on CRAN, and lt's GitHub head, which chef's checks install, has moved on to the next version |
+| 18 | #107 | The research harness's result files: #78, #103 | 2 | #78: whether the six kableExtra PDFs from #10, committed but never checked, get rows in `checks.csv` | — | two one-script fixes in the research harness, read by no package code: one plan, PR and review for both |
 
 ### 1. Published docs
 
@@ -194,11 +200,25 @@ No tracks.
 
 #99: add `Config/DOI` with chef's Zenodo concept DOI (the one that resolves to the latest version), read from chef's Zenodo record, as the sibling packages carry theirs, just before `Config/testthat/edition` (away from the `Version` and `Date` lines a release rewrites). `inst/CITATION` already reads the field and the citation workflow already writes `doi` from it, so nothing else changes in this repo. No gate: the owner decided on 2026-12-17 that chef's coordinator release row carries the DOI, so a release cut after this field lands passes the release gate once that row is in.
 
+### 17. lt from CRAN
+
+- [ ] Carried by move 13, #106
+
+**Touches:** `DESCRIPTION`, `NEWS.md`, `research/table-functions.md`; the bodies of the fpr and staticimports forwarder issues, edited on GitHub
+
+lt 1.0, on CRAN since 2026-12-19, carries what `chf_lt()` uses (`filter = "auto"`, the `@scope` rules of `lt_css()`, a pager size of `Inf`, `download = list(formats = "csv")`). `DESCRIPTION` drops `Remotes: yihui/lt` and raises the floor to `lt (>= 1.0)`; `xfun (>= 0.63)` stays, since lt 1.0 itself requires 0.64. `NEWS.md`, which opens with the 0.4.2 release, gains a development heading and a bullet saying lt now installs from CRAN. `research/table-functions.md`'s Imports line, which says lt comes from `Remotes: yihui/lt` until lt 0.6 is on CRAN, is brought up to date. The fpr and staticimports forwarder issues each say chef installs lt from GitHub; both bodies are edited on GitHub before the PR merges, worded true on both sides of the merge, and the build checks both. Posit Package Manager, which the shared check workflow installs from beside CRAN, lists lt 1.0 as of 2026-12-20, so nothing waits before the push. Done when the PR's `R CMD check` passes with lt from CRAN and `pak::pkg_deps()` on the branch resolves lt 1.0 from CRAN, so the README's install line still works. `CITATION.cff` is rewritten by the citation workflow on the merge, not by the build. No gate. Members: #80.
+
+### 18. The research harness's result files
+
+- [ ] Carried by move 14, #107
+
+**Touches:** `research/table-engine/check_outputs.R`, `research/table-engine/probe_caption_low.R`; `research/table-engine/checks.csv` and `research/table-engine/checks_quarto.csv` only if a run is committed
+
+`check_outputs.R` rewrites `checks.csv` and `checks_quarto.csv` from the files on disk, so a run on a machine without the gitignored web pages drops their rows. It merges by the `file` column instead (unique in both files), keeping every row whose input it did not read this run, as `run_engines.R`'s `write_row()` keeps the rows it did not write, and keeping the file's row order. Proved by a run in a fresh worktree, which has no web pages: the 98 web rows of `checks.csv` and the 13 of `checks_quarto.csv` stay, and any re-read row whose values change is reported, not committed silently. `probe_typst_columns.R` loads `check_outputs.R`'s functions by cutting its source at the first line starting `pdfs <- sort`, so that line stays the start of the file loop. `probe_caption_low.R`'s `again` column also matches "against" in the probe's own prose; it matches the closing sentence instead, as `rows_split()` in the test helper finds "After the table:", proved by one subset run to a temporary file, `none before=3 cases=row1_tall_unmarked,row1`: `again` reads FALSE for `row1_tall_unmarked`, where the closing sentence does not print (TRUE before the fix), and TRUE for `row1`, where it does. That run prints through Chrome, so nothing else on the machine prints through it meanwhile (the full probe is not re-run, since no page in the research reads `again`, in this file's results or the two sibling results files that carry it). Gate: whether the six kableExtra PDFs from #10, committed but never checked, get rows in `checks.csv`; under a merge by key a run adds them unless the code leaves them out on purpose, and six rows added can be removed later. Members: #78, #103.
+
 ## Singles
 
-- #80: drop `Remotes: yihui/lt` once lt 0.6 is on CRAN; waits on that release, outside this repo (model: sonnet).
 - #12: the List of Tables lists no `chf_kable()` table. A feature of its own (chef writes the list, or a Lua filter); no other issue shares its cost.
-- #78: the research harness's `check_outputs.R` drops committed rows whose inputs are missing; a one-script fix with no shared cost (model: sonnet).
 - #36: send three upstream reports drafted in our quarto-cli and orange-book forks. Each post needs the owner's word, and each waits on a re-run of its reprex on the latest Quarto pre-release.
 
 ## Closed and transferred
