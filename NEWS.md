@@ -1,3 +1,7 @@
+# chef (development version)
+
+* chef now installs lt from CRAN instead of GitHub, and needs lt 1.0 or later (#80).
+
 # chef 0.4.2
 
 * `citation("chef")` and `CITATION.cff` now give chef's Zenodo DOI, `10.5281/zenodo.24839797`, which resolves to the latest release (#99).
