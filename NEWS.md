@@ -1,4 +1,4 @@
-# chef (development version)
+# chef 0.4.3
 
 * chef now installs lt from CRAN instead of GitHub, and needs lt 1.0 or later (#80).
 
