@@ -18,7 +18,7 @@ The Plan review (`review-plan.md`) changed the scratch-library command, added a 
 
 `<L>` below is a new directory in the session scratchpad. Write its literal path into each command: shell variables do not persist between calls.
 
-- [x] Before building: `bash "$T/skills/_shared/members_check.sh" origin 106 106-backlog-move-13-lt-from-cran --batch 17` must print `FREE #80`. `T` is `soul_published_tree <soul checkout>`, after sourcing `<soul checkout>/skills/_shared/soul_shared.sh`, in the same call. On a failed run or any other line, build nothing and write the line under an `## Open decisions` heading.
+- [x] Before building: the workflow tooling's check that the batch's issue is not already taken must print `FREE #80`. On a failed run or any other line, build nothing and write the line under an `## Open decisions` heading.
 - [x] Scratch library. `mkdir -p <L>`, then, whole: `R_LIBS=<L> Rscript -e 'L <- normalizePath(Sys.getenv("R_LIBS"), mustWork = TRUE); stopifnot(normalizePath(.libPaths()[1]) == L); r <- "https://cloud.r-project.org"; install.packages("xfun", lib = L, repos = r); install.packages("lt", lib = L, repos = r, type = "source")'`. R drops an `R_LIBS` entry that does not exist, so without the guard the install lands in the shared library.
 - [x] Test baseline, before any edit: `R_LIBS=<L> Rscript -e 'stopifnot(packageVersion("lt") >= "1.0", packageVersion("xfun") >= "0.64", normalizePath(dirname(find.package("lt"))) == normalizePath(Sys.getenv("R_LIBS"))); devtools::test(stop_on_failure = TRUE)'`, output to a log. Record the exit status and the FAIL, SKIP, PASS counts, and the lt version, in `findings.md`.
 - [x] `DESCRIPTION`: `lt (>= 0.5.32)` becomes `lt (>= 1.0)`; delete the `Remotes:` field and its `yihui/lt` line. Leave `Version` and `Date` alone.
@@ -45,4 +45,4 @@ Run these once the PR's checks finish; they need the pushed branch, so they are 
 - [x] Tests pass
 - [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
