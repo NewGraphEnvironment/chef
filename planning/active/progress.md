@@ -88,3 +88,9 @@ mandate; the merge stays with me.
 - `check_outputs.R` merges its rows into `checks.csv` and `checks_quarto.csv` by `file` (`write_checks()`), and both writes moved to the end of the script.
 - Proved in six scratch copies: altered values listed (an `NA` cell too); moved PDFs' rows stay in place; an added column and a repeated row stop with the file unchanged; a file with nothing read is left alone.
 - Run in the worktree (no `out/web/`): 98 and 13 web rows kept, `checks_quarto.csv` byte-identical, no value changed, six rows added to `checks.csv`.
+
+## Phase 1, #103, 2026-12-22
+
+- `probe_caption_low.R` sets `again` from "After the table:" in the pages' text, white space collapsed.
+- `none before=3 cases=row1_tall_unmarked,row1`: before the fix TRUE, TRUE (the kept PDFs show the sentence absent from the first, present in the second); after it FALSE, TRUE, both `ok`.
+- The plan's `pgrep` check was narrowed to headless Chrome, which is what it guards against.

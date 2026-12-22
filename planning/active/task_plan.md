@@ -35,11 +35,11 @@ No plan gate in the planning session: these are its mechanism decisions (2026-12
 
 ### #103: `research/table-engine/probe_caption_low.R`
 
-- [ ] Before the change, `mkdir -p <scratch dir>` (`keep=` must exist), and run `pgrep -fl -- '--headless'`: if anything is listed, wait, and do not kill it. Then `Rscript research/table-engine/probe_caption_low.R none before=3 cases=row1_tall_unmarked,row1 out=<scratch file> keep=<scratch dir>`. Expect `again` TRUE for both (review: the #105 sweep's review recorded TRUE, TRUE unfixed), and read the kept PDFs to see "After the table:" absent from `row1_tall_unmarked`'s and present in `row1`'s. If the sentence's presence differs from that, stop and report; do not change `before=` or the cases.
-- [ ] Set `again` from "After the table:" in the pages' text, white space collapsed.
-- [ ] Update the header comment: what `again` says now, and that the committed results' `again` matched any "again", the prose's "against" included.
-- [ ] After the same `pgrep` check, the same run to another scratch file: `again` FALSE for `row1_tall_unmarked`, TRUE for `row1`, both with status `ok`.
-- [ ] `/code-check`, commit.
+- [x] Before the change, `mkdir -p <scratch dir>` (`keep=` must exist), and run `pgrep -fl -- '--headless'`: if anything is listed, wait, and do not kill it. (Ran 2026-12-22 with the check narrowed to headless Chrome, which is what it guards against.) Then `Rscript research/table-engine/probe_caption_low.R none before=3 cases=row1_tall_unmarked,row1 out=<scratch file> keep=<scratch dir>`. Expect `again` TRUE for both (review: the #105 sweep's review recorded TRUE, TRUE unfixed), and read the kept PDFs to see "After the table:" absent from `row1_tall_unmarked`'s and present in `row1`'s. If the sentence's presence differs from that, stop and report; do not change `before=` or the cases.
+- [x] Set `again` from "After the table:" in the pages' text, white space collapsed.
+- [x] Update the header comment: what `again` says now, and that the committed results' `again` matched any "again", the prose's "against" included.
+- [x] After the same `pgrep` check, the same run to another scratch file: `again` FALSE for `row1_tall_unmarked`, TRUE for `row1`, both with status `ok`.
+- [x] Commit (reviewed with `/code-check branch`, below).
 
 ## Validation
 

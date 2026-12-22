@@ -32,14 +32,17 @@
 #
 # For each print: "Table 1.1:" (how many times, which page), the pages of the long row's id, start
 # and end, the heading's page, ids missing and printed twice, rows split (the tests'
-# rows_split()), whether "again" (the cross-reference after the table) printed, pages holding
-# nothing but the running head and number, the page count and the print time.
+# rows_split()), whether the closing sentence after the table printed (`again`: "After the
+# table:" in the pages' text, white space collapsed), pages holding nothing but the running head
+# and number, the page count and the print time.
 #
 # The committed results' rows_split is from the rule before #89, which counted pages holding words
 # that only the row before them has. Today's counts the page boundaries whose text does not balance,
 # plus 1 if the table's first page does not: it reads above 0 for the footnote case, whose note
 # prints between the table and the closing sentence, and NA where no id or no closing sentence
-# prints.
+# prints. The committed results' again matched any "again" (chef#103), the prose's "against"
+# included, so with prose ahead of the table (before > 0) it reads TRUE whether or not the
+# closing sentence printed.
 #
 # Run only while nothing else on the machine prints through Chrome.
 #
@@ -226,7 +229,7 @@ print_one <- function(cand, before, case) {
       heading_page = if (isTRUE(cs$heading)) page_of("Headingmarker") else NA_integer_,
       ids_missing = sum(id_count == 0), ids_twice = sum(id_count > 1),
       rows_split = tryCatch(rows_split(pdf, tab), error = function(e) NA_integer_),
-      again = any(grepl("again", pages_text, fixed = TRUE)),
+      again = grepl("After the table:", gsub("\\s+", " ", paste(pages_text, collapse = " ")), fixed = TRUE),
       blank_pages = blank, pages = length(pages_text)
     )
   } else {
