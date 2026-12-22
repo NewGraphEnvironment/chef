@@ -27,7 +27,7 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 
 ## Read while planning, 2026-12-21
 
-- **CI has already run lt 1.0's code.** `R CMD check` on `main` at 8843a39 (run 50951804950) installed lt 1.0.1 (`github::yihui/lt@9067a5c`): `FAIL 0 | WARN 13 | SKIP 3 | PASS 992`. `gh api repos/yihui/lt/compare/5b2ce67...HEAD` (5b2ce67 is "CRAN release v1.0"): one commit ahead, touching `DESCRIPTION` (+1 -1) and `NEWS.md` (+3).
+- **CI has already run lt 1.0's R code.** `R CMD check` on `main` at 8843a39 (run 50951804950) installed lt 1.0.1 (`github::yihui/lt@9067a5c`): `FAIL 0 | WARN 13 | SKIP 3 | PASS 992`. `gh api repos/yihui/lt/compare/5b2ce67...HEAD` (5b2ce67 is "CRAN release v1.0"): one commit ahead, touching `DESCRIPTION` (+1 -1) and `NEWS.md` (+3). Its JavaScript and CSS differ on CRAN, which ships them minified (`www/lt-interactive.js` is 28,480 bytes from CRAN, 77,951 at 5b2ce67, read 2026-12-22), so CI had not run CRAN's assets; the local test runs below did.
 - **Baseline resolution from `main`** (`pak::pkg_deps("NewGraphEnvironment/chef")`, CRAN-only repos): lt 1.0.1 from GitHub (`yihui/lt@9067a5c`), xfun 0.64 from CRAN.
 - **CRAN and Posit Package Manager** (noble) both list lt 1.0, which imports `xfun (>= 0.64)`; xfun 0.64 is on both.
 - **An install made before this change** can hold lt 0.5.32, below the new floor, so local tests take lt from a scratch library.
