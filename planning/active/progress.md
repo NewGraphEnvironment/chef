@@ -78,3 +78,13 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2026-12-22
+
+- Resumed: nothing moved on main since the park; the plan-gate answer (decision 1: (a), add the six rows) recorded from the issue.
+
+## Phase 1, #78, 2026-12-22
+
+- `check_outputs.R` merges its rows into `checks.csv` and `checks_quarto.csv` by `file` (`write_checks()`), and both writes moved to the end of the script.
+- Proved in six scratch copies: altered values listed (an `NA` cell too); moved PDFs' rows stay in place; an added column and a repeated row stop with the file unchanged; a file with nothing read is left alone.
+- Run in the worktree (no `out/web/`): 98 and 13 web rows kept, `checks_quarto.csv` byte-identical, no value changed, six rows added to `checks.csv`.

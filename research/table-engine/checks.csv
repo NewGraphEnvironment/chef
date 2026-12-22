@@ -165,3 +165,9 @@
 "web/lt_visible_f9_rowavoid.html",NA,NA,NA,NA,NA,NA,NA,FALSE,TRUE,NA
 "web/lt_visible_f9_rowavoid_pad1.html",NA,NA,NA,NA,NA,NA,NA,FALSE,TRUE,NA
 "web/lt_visible_pad1.html",NA,NA,NA,NA,NA,NA,NA,FALSE,TRUE,NA
+"kableExtra_c10.pdf",24,0,FALSE,18,18,12,0,TRUE,TRUE,FALSE
+"kableExtra_cut300_c10.pdf",20,0,FALSE,16,16,9,0,TRUE,TRUE,FALSE
+"kableExtra_cut300_f10_c12.pdf",18,1,FALSE,13,13,7,0,TRUE,TRUE,FALSE
+"kableExtra_cut300_f11_c11.pdf",18,0,FALSE,13,13,10,0,TRUE,TRUE,FALSE
+"kableExtra_f10_c12.pdf",22,2,FALSE,16,16,11,0,TRUE,TRUE,FALSE
+"kableExtra_f11_c11.pdf",22,0,FALSE,16,16,14,0,TRUE,TRUE,FALSE
