@@ -94,3 +94,8 @@ mandate; the merge stays with me.
 - `probe_caption_low.R` sets `again` from "After the table:" in the pages' text, white space collapsed.
 - `none before=3 cases=row1_tall_unmarked,row1`: before the fix TRUE, TRUE (the kept PDFs show the sentence absent from the first, present in the second); after it FALSE, TRUE, both `ok`.
 - The plan's `pgrep` check was narrowed to headless Chrome, which is what it guards against.
+
+## Review, 2026-12-22
+
+- `/code-check branch`: three rounds; one finding in round 1 (planning text, reworded), rounds 2 and 3 clean; no defect in either script or in `checks.csv`.
+- Round 3 noted: the runners delete an output before rendering, so after a failed render the checker keeps that file's earlier row, counted only as "kept unread"; the failure is in the runner's own results file.

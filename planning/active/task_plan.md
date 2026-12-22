@@ -43,7 +43,7 @@ No plan gate in the planning session: these are its mechanism decisions (2026-12
 
 ## Validation
 
-- [ ] Tests pass (no package code changes; the runs above are the checks)
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] Tests pass (no package code changes; the runs above are the checks)
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
