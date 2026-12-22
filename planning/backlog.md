@@ -45,7 +45,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 11 | #94 | 14: a row-split check that sees any moved line (1 issue) | done: https://github.com/NewGraphEnvironment/chef/pull/102 | B | — | opus |
 | - [x] 12 | #100 | 15, 16: Typst pointers, Config/DOI (2 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/104 | C | — | sonnet |
 | - [x] 13 | #106 | 17: lt from CRAN (1 issue) | done: https://github.com/NewGraphEnvironment/chef/pull/109 | A | — | sonnet |
-| - [ ] 14 | #107 | 18: the research harness's result files (2 issues) | open | B | — | sonnet |
+| - [x] 14 | #107 | 18: the research harness's result files (2 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/110 | B | — | sonnet |
 
 No tracks.
 
@@ -210,7 +210,7 @@ lt 1.0, on CRAN since 2026-12-19, carries what `chf_lt()` uses (`filter = "auto"
 
 ### 18. The research harness's result files
 
-- [ ] Carried by move 14, #107
+- [x] Carried by move 14, #107 (merged in https://github.com/NewGraphEnvironment/chef/pull/110)
 
 **Touches:** `research/table-engine/check_outputs.R`, `research/table-engine/probe_caption_low.R`; `research/table-engine/checks.csv` and `research/table-engine/checks_quarto.csv` only if a run is committed
 
