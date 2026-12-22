@@ -44,7 +44,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 10 | #86 | 11, 12, 13: after lt: caption tip, pkgdown as_is, table-engine research (3 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/93 | A | 9 | sonnet |
 | - [x] 11 | #94 | 14: a row-split check that sees any moved line (1 issue) | done: https://github.com/NewGraphEnvironment/chef/pull/102 | B | — | opus |
 | - [x] 12 | #100 | 15, 16: Typst pointers, Config/DOI (2 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/104 | C | — | sonnet |
-| - [ ] 13 | #106 | 17: lt from CRAN (1 issue) | open: start here | A | — | sonnet |
+| - [x] 13 | #106 | 17: lt from CRAN (1 issue) | done: https://github.com/NewGraphEnvironment/chef/pull/109 | A | — | sonnet |
 | - [ ] 14 | #107 | 18: the research harness's result files (2 issues) | open | B | — | sonnet |
 
 No tracks.
@@ -202,7 +202,7 @@ No tracks.
 
 ### 17. lt from CRAN
 
-- [ ] Carried by move 13, #106
+- [x] Carried by move 13, #106 (merged in https://github.com/NewGraphEnvironment/chef/pull/109)
 
 **Touches:** `DESCRIPTION`, `NEWS.md`, `research/table-functions.md`; the bodies of the fpr and staticimports forwarder issues, edited on GitHub
 
