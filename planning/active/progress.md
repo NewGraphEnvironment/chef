@@ -76,3 +76,10 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1, 2026-12-22
+
+- Members check read `FREE #80`; no plan file had moved on main since the park.
+- Completed: `DESCRIPTION` takes `lt (>= 1.0)` from CRAN, NEWS bullet, the research file's Imports bullet, and the lt sentences in the fpr and staticimports forwarder issue bodies (re-fetched and compared).
+- Tests with lt 1.0: the same counts before and after. `pak::pkg_deps("local::.")` resolves lt 1.0 from CRAN.
+- Next: `/code-check branch`, archive, PR.

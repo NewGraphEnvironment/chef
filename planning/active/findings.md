@@ -38,3 +38,7 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 
 - R drops an `R_LIBS` entry that does not exist: `.libPaths()[1]` is then the user library.
 - pak (`pkgdepends::installedok_remote_cran`) keeps an installed CRAN package only when its version is identical to the locked one, so a cached lt 1.0.1 from GitHub does not satisfy a locked 1.0.
+
+## Test baseline, 2026-12-22
+
+- Before any edit, at e037f8b, with lt 1.0 and xfun 0.64 from CRAN in a scratch library: `devtools::test(stop_on_failure = TRUE)` exit 0, `FAIL 0 | WARN 13 | SKIP 1 | PASS 1003`. CI's counts on `main` (`SKIP 3 | PASS 992`) differ because the skips depend on the machine.

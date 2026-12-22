@@ -33,10 +33,8 @@ Imports:
     htmltools,
     kableExtra,
     knitr,
-    lt (>= 0.5.32),
+    lt (>= 1.0),
     stringi,
     utils,
     xfun (>= 0.63),
     xml2
-Remotes: 
-    yihui/lt
