@@ -83,3 +83,4 @@ mandate; the merge stays with me.
 - Completed: `DESCRIPTION` takes `lt (>= 1.0)` from CRAN, NEWS bullet, the research file's Imports bullet, and the lt sentences in the fpr and staticimports forwarder issue bodies (re-fetched and compared).
 - Tests with lt 1.0: the same counts before and after. `pak::pkg_deps("local::.")` resolves lt 1.0 from CRAN.
 - Next: `/code-check branch`, archive, PR.
+- `/code-check branch`: three rounds, all clean (`review-round1.md` to `review-round3.md`). It ran over the branch after the Phase 1 commit, not on the staged diff before it.

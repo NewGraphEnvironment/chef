@@ -29,7 +29,7 @@ The Plan review (`review-plan.md`) changed the scratch-library command, added a 
 - [x] Forwarder issue in the fpr repo (public). Find it with `gh issue list --repo NewGraphEnvironment/fpr --state open --search "chef in:title"`. Save its body to a scratchpad file first (`gh issue view <N> --repo NewGraphEnvironment/fpr --json body -q .body`). Under "How fpr reaches chef", replace the sentences on where lt comes from, and the advice to list `Remotes: yihui/lt` in a report, with: "chef imports lt. lt 1.0, on CRAN since 2026-12-19, is the first CRAN release chef can use. A chef whose `DESCRIPTION` reads `Remotes: yihui/lt` has `pak` install lt from GitHub; one without that field takes lt 1.0 or later from CRAN (`NewGraphEnvironment/chef#80`). A report does not need to list `yihui/lt` for either." Keep the dated 2026-12-17 `pak::pkg_deps()` result as it is. Apply with `gh issue edit <N> --repo NewGraphEnvironment/fpr --body-file <new file>`.
 - [x] The same for the forwarder issue in the staticimports repo (public), under "How a report reaches chef". Its sentence "`pak` resolved both from one `Remotes:` line (checked on a dependency dry run)" has no date: date it 2026-12-17.
 - [x] Re-fetch both bodies and `diff --strip-trailing-cr` each against its saved copy: only the lt sentences changed.
-- [ ] `/code-check` on the diff, then commit with the boxes ticked.
+- [x] `/code-check` on the diff, then commit with the boxes ticked.
 
 ## After the PR opens (before reporting)
 
@@ -42,7 +42,7 @@ Run these once the PR's checks finish; they need the pushed branch, so they are 
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] Tests pass
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
