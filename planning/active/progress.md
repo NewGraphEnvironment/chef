@@ -86,3 +86,4 @@ mandate; the merge stays with me.
 - Step 6: `DRAFTS: 1`, `SCAN: clean`
 - Step 7: filed the umbrella as #113 and wrote it in place of #9015 (3 places); `TICK: every open move ticks cleanly on a copy` (`TICKED move 15 (#113): batches 19`); `lanes` prints nothing, rc 0; model check clean; `next` names `/planning-init #113`
 - Step 8: `prwaits` lists nothing; committed the pass
+- `/code-check branch`: 6 rounds. Round 1 clean; round 2 corrected which lt table writes the icon stylesheet (the first interactive one); round 3 replaced a computed-style browser check that reads the same whether an icon loads; round 4 (two findings inside round 3's fix) cut the Done-when back to verified claims, dropped gate option (a)'s unbacked clause and left an already-encoded URL alone; round 5 enumerated 86 claims and narrowed section 19's attribution to #111; round 6 clean. #113's body edited after rounds 2, 3 and 4. Verdict: enumeration, reviewed deffd20
