@@ -49,3 +49,7 @@ The changes the build makes to `planning/backlog.md`, as lines added to `origin/
 ## Correction (code-check round 2, 2026-12-23)
 
 The measurement above (first print 5, second 0) printed two `chf_lt()` tables, both interactive, so it could not tell "the first lt table" from "the first interactive lt table". Re-measured with lt 1.0 and chef 0.4.3, each case a fresh knit: a bare `lt::lt()` table printed first holds 0 icon URLs and the `chf_lt()` table after it 5; an `lt::lt_interactive()` table printed first holds the 5 and the `chf_lt()` table after it 0. lt writes `lt-interactive.css`, the stylesheet holding the icons, with the first interactive lt table a knit prints, whole whatever that table's controls. Batch 19's section, #113's body and this plan's copy of it now say the rewrite covers a page unless an `lt::lt_interactive()` table prints before its first `chf_lt()` one.
+
+## Correction (code-check round 3, 2026-12-23)
+
+The Done-when's browser check, the filter button's computed `mask-image` being a `url(...)`, passes on an icon that does not draw: in headless Chrome a div masked with a data URL whose SVG root is misspelt computes `mask-image: url("data:image/svg+xml,%3Csvgx ...")`, while loading that same URL as an `Image()` fails. The check also read one of the five icons; three of them are `background` images, not masks. Batch 19's section, #113's Done-when and this plan's copy now ask that each of the five icons' computed URL load as an image with a non-zero `naturalWidth`, and that the test decode each encoded URL back to lt's original SVG.
