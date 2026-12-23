@@ -93,7 +93,7 @@ public repo: the file and the umbrella bodies will be scanned before writing (pr
 
 - [ ] Tests pass (no package file changes: the PR's R CMD check run)
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved: step 5's coverage check prints `COVERAGE: all 4 frozen issues placed` (with #112 exempt); step 6's scan prints `SCAN: clean`; step 7's tick check prints `TICK: every open move ticks cleanly on a copy`; the backlog parser's `lanes` prints no `CLASH` or `UNKNOWN`; the backlog parser's `next` names move 15.
