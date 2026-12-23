@@ -82,10 +82,10 @@ public repo: the file and the umbrella bodies will be scanned before writing (pr
 
 ## Phase 1: Write the pass
 
-- [ ] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to `$GD/backlog_frozen.txt` every time, replacing whatever file is there (an earlier run's set must not stand), and refuse when that section is missing or empty
-- [ ] `git fetch -q origin && git merge origin/main`, then `/backlog-sweep` step 5 (re-list against the frozen set, then apply `findings.md`'s `## Draft of the append` to `planning/backlog.md`, applying each `GO-CLOSED` and leaving each `GO-NEW` for the next pass; the coverage check with `SWEEP_ISSUE=112`), then step 6 (draft the umbrella body from this file to `$GD/umbrella_15.md` after the go stamp, `UMBRELLAS=1`, and scan)
-- [ ] Step 7: file the umbrella with the title and body above (the Plan review already ran at the park: `review-plan.md`); write its number in place of #9015 in the Moves row, the `## Order` row and the carry line; run the tick check, the lanes and the model check. No closure to comment on
-- [ ] Step 8 on this branch, never the default branch: `prwaits`/`unwait`, then commit `Backlog pass: 1 moves, 1 batches, 0 closures`; no answer ledger (this repo keeps none)
+- [x] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to `$GD/backlog_frozen.txt` every time, replacing whatever file is there (an earlier run's set must not stand), and refuse when that section is missing or empty
+- [x] `git fetch -q origin && git merge origin/main`, then `/backlog-sweep` step 5 (re-list against the frozen set, then apply `findings.md`'s `## Draft of the append` to `planning/backlog.md`, applying each `GO-CLOSED` and leaving each `GO-NEW` for the next pass; the coverage check with `SWEEP_ISSUE=112`), then step 6 (draft the umbrella body from this file to `$GD/umbrella_15.md` after the go stamp, `UMBRELLAS=1`, and scan)
+- [x] Step 7: file the umbrella with the title and body above (the Plan review already ran at the park: `review-plan.md`); write its number in place of #9015 in the Moves row, the `## Order` row and the carry line; run the tick check, the lanes and the model check. No closure to comment on
+- [x] Step 8 on this branch, never the default branch: `prwaits`/`unwait`, then commit `Backlog pass: 1 moves, 1 batches, 0 closures`; no answer ledger (this repo keeps none)
 - [ ] `/code-check` after the last edit to `planning/backlog.md`
 - [ ] `/planning-archive`, `git fetch -q origin && git merge origin/main` again, then `/gh-pr-push`, the PR body carrying `Closes #112` outside any code span (no agreed closures); no version bump (`planning/` only)
 

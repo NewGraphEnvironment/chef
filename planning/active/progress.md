@@ -77,3 +77,12 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2026-12-22 (resume; UTC 2026-12-23)
+
+- Resumed: nothing moved on `origin/main` since the park (469304e); #112 holds no answered decisions and the plan none open
+- Step 0: chef public; frozen set written from `findings.md` (#12, #36, #111, #112)
+- Step 5: re-list 4 open against 4 frozen, no `GO-CLOSED`, `GO-NEW` or `GO-MERGED`; the parked draft matched `findings.md`'s diff byte for byte and was applied; `COVERAGE: all 4 frozen issues placed` (#112 exempt)
+- Step 6: `DRAFTS: 1`, `SCAN: clean`
+- Step 7: filed the umbrella as #113 and wrote it in place of #9015 (3 places); `TICK: every open move ticks cleanly on a copy` (`TICKED move 15 (#113): batches 19`); `lanes` prints nothing, rc 0; model check clean; `next` names `/planning-init #113`
+- Step 8: `prwaits` lists nothing; committed the pass
