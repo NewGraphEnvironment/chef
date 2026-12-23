@@ -57,3 +57,7 @@ The Done-when's browser check, the filter button's computed `mask-image` being a
 ## Correction (code-check round 4, 2026-12-23)
 
 Round 3's Done-when was short of its source again, so it was cut back to what is verified rather than reworded a third time. It named five icon elements, while the issue's reprex draws only some of lt's five icon rules (round 4 measured it drawing no disabled funnel and, with `chf_lt()`'s single download format, no menu button); and it asked that each encoded URL decode back to lt's original SVG, which the prescribed quoting (`'` for `"`) cannot do. It now asks that each icon the reprex draws load as an image, and that a fresh-knit test find lt's five icon URLs with none unencoded. Gate option (a) no longer says the rewrite does nothing once lt ships encoded icons: built as first written, it would encode an encoded `%3C` again. The Touches line now leaves a URL lt has already encoded alone.
+
+## Correction (code-check round 5, 2026-12-23)
+
+Batch 19's section credited #111 with two asks its body does not make: #111 asks to keep the printed object's attributes because `regmatches<-` drops its class, and names neither `knit_meta` nor `research/table-functions.md`. The section now gives those two as the batch's own. Round 5 enumerated 76 claims in the 12 added backlog lines and #113's body and 10 copies in this plan; this was its one finding.
