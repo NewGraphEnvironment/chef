@@ -12,7 +12,7 @@ None.
 ## Gap
 
 1. Batch 19's Touches lacks `research/table-functions.md`, which records what `chf_lt()`'s `knit_print()` writes. **Folded**: probed (the file's `chf_lt()` and caption paragraphs describe `knit_print()`); added to the Touches line in the draft, the findings diff, the report and the umbrella body.
-2. The "draft report to lt in our own records" named no place. **Folded**: probed (`gh repo view` finds no lt fork in the organisation); the gate now keeps it as an `upstream-draft` issue in soul, as the conventions say when there is no fork.
+2. The "draft report to lt in our own records" named no place. **Folded**: probed (`gh repo view` finds no lt fork in the organisation); the gate now keeps it as an `upstream-draft` issue in the conventions repo, as the conventions say when there is no fork.
 3. `NEWS.md` has no development heading after the 0.4.3 release. **Folded**: probed (`head NEWS.md` opens `# chef 0.4.3`); the Touches line says a new development heading.
 4. `man/` and `tests/testthat/helper-render.R` need no edit. **Accepted**: nothing changed.
 
