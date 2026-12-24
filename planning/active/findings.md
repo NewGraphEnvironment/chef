@@ -43,7 +43,8 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
   `lt::lt_interactive()` table printed first: the `chf_lt()` output carries none.
 - `htmltools::tagList()` of a `chf_lt()` table does not knit_print at all (it errors), so it is no
   other route to a page.
-- lt's GitHub head is still its 1.0 release (2026-12-19).
+- lt's GitHub head is one commit past its 1.0 release (2026-12-19), a version bump to 1.0.1 that
+  touches only `DESCRIPTION` and `NEWS.md`.
 
 ## Build, 2026-12-23 (same versions)
 

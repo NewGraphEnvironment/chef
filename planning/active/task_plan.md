@@ -44,7 +44,8 @@ rules that out, and skip the Validation items about code (review).
       `c("knit_asis", "html")` and its `knit_meta`. After another `restore()`, the same holds when
       a bare `lt::lt()` table printed first.
       (2) Two `chf_lt()` prints in one fresh state: the second carries no stylesheet, and is not
-      `NA` and still holds `lt-wrap` (review: a replace with nothing to match returns no string).
+      `NA` and still holds its spec, `data-chf-freeze`, not the `lt-wrap` first planned (review: a
+      replace with nothing to match returns no string).
       (3) `chf_lt_icons()` on crafted strings, with the exact expected output: one URL holding a
       raw `<`, `\"`, `'`, `%23`, a lowercase `%2f`, a raw `#` and a lone `%`; a second, already
       encoded, with no raw `<` but a raw `#`, unchanged. A URL with no raw `<` is skipped whole, so
