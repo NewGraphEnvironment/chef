@@ -15,7 +15,7 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 
 **Done when:** the issue's reprex, rendered self-contained and not, draws each icon it shows in both pages, checked in a browser by loading that icon's computed URL as an image, since a computed `url(...)` reads the same whether its SVG loads or not; and a test that starts from a fresh knit, restoring knitr's options as the existing render tests do, shows the returned output holds lt's five icon URLs, none of them unencoded, and keeps its class and `knit_meta`.
 
-**Decided at the gate:** (a) chef rewrites the icon URLs in its own knit output: self-contained pages show the icons from chef's next release, and the rewrite can be dropped once lt ships encoded icons; or (b) chef changes nothing: self-contained pages, the installed Get started vignette among them, show grey squares until an lt release fixes it. Either way the finding is kept as an `upstream-draft` issue in soul, since there is no fork of lt; posting a report to lt is the owner's word.
+**Decided at the gate:** (a) chef rewrites the icon URLs in its own knit output: self-contained pages show the icons from chef's next release, and the rewrite can be dropped once lt ships encoded icons; or (b) chef changes nothing: self-contained pages, the installed Get started vignette among them, show grey squares until an lt release fixes it. Either way the finding is kept as an `upstream-draft` issue on our side, since there is no fork of lt; posting a report to lt is the owner's word.
 
 | issue | title |
 |---|---|
@@ -62,7 +62,7 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 - A `cache = TRUE` chunk rendered with the installed 0.4.3 and again from the branch computes no icon
   URL: the cached output is replayed, as NEWS says.
 - lt alone, self-contained: 6 icon elements and 0 computed `url()`s (6 when not self-contained).
-  Kept as an `upstream-draft` issue in soul; nothing posted to lt.
+  Kept as an `upstream-draft` issue on our side; nothing posted to lt.
 - The broken search icon is not a grey square, as #111 and the plan had it: installed 0.4.3,
   self-contained, draws the download and funnel buttons as grey squares and leaves the search box
   with no icon (computed `background-image: none`; screenshot of the open filter read by eye).

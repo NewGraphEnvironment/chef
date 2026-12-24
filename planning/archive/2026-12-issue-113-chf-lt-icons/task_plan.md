@@ -26,12 +26,12 @@ Mechanism, decided by the planning session on 2026-12-23.
   pandoc leaves it alone, so it needs nothing. Other spellings (`;utf8,`, `url( "`) are not
   matched (review).
 - **It assigns into the output (`out[] <- chf_lt_icons(out)`)**, which keeps its class, `lang` and `knit_meta`.
-- **Nothing is posted to lt.** The finding is kept as an `upstream-draft` issue in soul.
+- **Nothing is posted to lt.** The finding is kept as an `upstream-draft` issue on our side.
 
 ## Phase 1: batch 19, chf_lt() icons in a self-contained page (#111)
 
 If the owner answers (b): change nothing in `R/`, `tests/`, `man/` or `NEWS.md`. Do the re-check
-and file the soul issue, record the finding in `research/table-functions.md` unless the answer
+and file that issue, record the finding in `research/table-functions.md` unless the answer
 rules that out, and skip the Validation items about code (review).
 
 - [x] Before building: the backlog's members re-check for batch 19, as /planning-init step 4 gives it
@@ -79,16 +79,16 @@ rules that out, and skip the Validation items about code (review).
       output until its cache is cleared (review). Update the file's Verified and Issues line.
 - [x] `NEWS.md`: a `# chef (development version)` heading above 0.4.3 and one bullet, which says to
       clear the cache of any cached `chf_lt()` chunk.
-- [x] File the finding as an `upstream-draft` issue in soul (there is no fork of lt): reprex,
+- [x] File the finding as an `upstream-draft` issue on our side (there is no fork of lt): reprex,
       versions (lt 1.0, rmarkdown 2.32, pandoc 3.9.0.2), the file holding the URLs, that it does not
       block, and that Claude Code helped. Post nothing to lt.
 
 ## Validation
 
 - [x] Tests pass (`devtools::test()`)
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 - [x] The issue's reprex, rendered self-contained and not, draws each icon it shows, checked in
       headless Chrome by loading the computed URL as an image; a screenshot of the self-contained
       page read by eye. The installed chef is also 0.4.3, so run `devtools::load_all()` and then
