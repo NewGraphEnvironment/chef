@@ -333,15 +333,16 @@ skip_without_chromote <- function() {
   skip_if(is.null(chrome) || !nzchar(chrome), "Chrome is not available")
 }
 
-# Knit `chunk_lines` into one R Markdown page (rmarkdown::html_document, self-contained), with
-# `tab` saved beside it as tab.rds, and return the HTML file. The files live until the calling test
-# ends.
-render_page <- function(tab, chunk_lines, env = parent.frame()) {
+# Knit `chunk_lines` into one R Markdown page (rmarkdown::html_document, self-contained unless
+# `self_contained = FALSE`), with `tab` saved beside it as tab.rds, and return the HTML file. The
+# files live until the calling test ends.
+render_page <- function(tab, chunk_lines, env = parent.frame(), self_contained = TRUE) {
   d <- withr::local_tempdir("chef-page-", .local_envir = env)
   saveRDS(tab, file.path(d, "tab.rds"))
   writeLines(c("---", "title: probe", "---", "", chunk_lines), file.path(d, "page.Rmd"))
   withr::with_dir(d, rmarkdown::render(
-    "page.Rmd", output_format = rmarkdown::html_document(), quiet = TRUE, envir = new.env()
+    "page.Rmd", output_format = rmarkdown::html_document(self_contained = self_contained),
+    quiet = TRUE, envir = new.env()
   ))
 }
 

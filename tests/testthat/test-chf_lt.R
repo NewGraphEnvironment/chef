@@ -236,6 +236,121 @@ test_that("an lt verb piped onto the table keeps it chef's", {
   expect_s3_class(x, "chf_lt")
 })
 
+# The SVG icon URLs written `url("data:image/svg+xml,...")` in the CSS of `x`, and what each
+# one holds between the comma and the closing quote.
+icon_urls <- function(x) {
+  stringi::stri_extract_all_regex(
+    x, "url\\(\"data:image/svg\\+xml,[^\"\\\\]*(?:\\\\.[^\"\\\\]*)*\"\\)", omit_no_match = TRUE
+  )[[1]]
+}
+icon_body <- function(u) substring(u, nchar("url(\"data:image/svg+xml,") + 1, nchar(u) - 2)
+
+# Start as a new document would, with none of lt's "already written" marks an earlier print left
+# in knitr's options, and put the options back when the test ends.
+local_fresh_knit <- function(env = parent.frame()) {
+  old <- knitr::opts_knit$get()
+  withr::defer(knitr::opts_knit$restore(old), envir = env)
+  knitr::opts_knit$restore()
+}
+
+# pandoc's self-contained step reads a raw `<svg>` as HTML and rewrites its quotes (#111).
+test_that("printed in a knit, lt's icon URLs are percent-encoded and hold the SVG lt wrote", {
+  css <- system.file("www", "lt-interactive.css", package = "lt", mustWork = TRUE)
+  # As the browser reads lt's CSS string, its `\"` is a quote.
+  svg <- gsub("\\\"", "\"", icon_body(icon_urls(
+    paste(readLines(css, warn = FALSE), collapse = "\n")
+  )), fixed = TRUE)
+  expect_length(svg, 5)
+  for (bare_first in c(FALSE, TRUE)) {
+    local_fresh_knit()
+    # A bare lt table prints no interactive stylesheet, so chef's table still writes it.
+    if (bare_first) knitr::knit_print(lt::lt(crossings()))
+    out <- knitr::knit_print(chf_lt(crossings()))
+    info <- paste("bare lt table first:", bare_first)
+    body <- icon_body(icon_urls(out))
+    expect_length(body, 5)
+    expect_no_match(body, "<", fixed = TRUE, info = info)
+    expect_identical(utils::URLdecode(body), svg, info = info)
+    for (s in utils::URLdecode(body)) expect_no_error(xml2::read_xml(s))
+    expect_s3_class(out, c("knit_asis", "html"), exact = TRUE)
+    expect_true("chf_lt" %in% vapply(attr(out, "knit_meta"),
+                                     function(d) if (is.null(d$name)) "" else d$name, ""),
+                info = info)
+  }
+})
+
+test_that("a second table in a knit, which carries no stylesheet, prints as before", {
+  local_fresh_knit()
+  first <- knitr::knit_print(chf_lt(crossings()))
+  second <- knitr::knit_print(chf_lt(crossings()))
+  expect_length(icon_urls(first), 5)
+  expect_length(icon_urls(second), 0)
+  # Still the table: lt's script holds its spec, and builds the box in the browser.
+  expect_false(is.na(second))
+  expect_match(second, "data-chf-freeze", fixed = TRUE)
+})
+
+test_that("an icon URL with a raw < is encoded whole, and one without is left alone", {
+  raw <- paste0(
+    "url(\"data:image/svg+xml,<svg a=\\\"1\\\" b='2' fill=\\\"%23fff\\\" c=\\\"%2f\\\" ",
+    "d=\\\"#abc\\\" e=\\\"50%\\\"></svg>\")"
+  )
+  encoded <- paste0(
+    "url(\"data:image/svg+xml,%3Csvg a=%221%22 b='2' fill=%22%23fff%22 c=%22%2f%22 ",
+    "d=%22%23abc%22 e=%2250%25%22%3E%3C/svg%3E\")"
+  )
+  done <- "url(\"data:image/svg+xml,%3Csvg fill=%22#fff%22%3E%3C/svg%3E\")"
+  css <- function(a, b) paste0("<style>a { mask: ", a, "; } b { background: ", b, "; }</style>")
+  expect_identical(chf_lt_icons(css(raw, done)), css(encoded, done))
+  # The same URL twice, and nothing to encode.
+  expect_identical(chf_lt_icons(css(raw, raw)), css(encoded, encoded))
+  expect_identical(chf_lt_icons(css(done, done)), css(done, done))
+  expect_identical(chf_lt_icons("<p>no icons</p>"), "<p>no icons</p>")
+  # A long URL, two million characters and ten thousand escaped quotes, does not run the
+  # regular expression out of stack.
+  long <- paste0("url(\"data:image/svg+xml,<svg>", strrep("a", 2e6), strrep("\\\"", 1e4),
+                 "</svg>\")")
+  expect_no_match(chf_lt_icons(long), "<", fixed = TRUE)
+})
+
+# Whether each icon a chf_lt() table draws in the browser loads as an image. A computed
+# `url(...)` reads the same whether its SVG loads or not, so each is loaded to find out.
+icons_load_js <- paste0(
+  "Promise.all([['input.lti-search', 'backgroundImage'], ['button.lti-download', 'backgroundImage'],",
+  "  ['button.lti-funnel:not(.lti-off)', 'maskImage']].map(function(p) {",
+  "  var e = document.querySelector('.lt-wrap ' + p[0]);",
+  "  if (!e) return {icon: p[0], url: false, loads: false};",
+  "  var m = /url\\(\"((?:[^\"\\\\]|\\\\.)*)\"\\)/.exec(window.getComputedStyle(e)[p[1]]);",
+  "  if (!m) return {icon: p[0], url: false, loads: false};",
+  "  return new Promise(function(done) {",
+  "    var i = new Image();",
+  "    i.onload = function() { done({icon: p[0], url: true, loads: true}); };",
+  "    i.onerror = function() { done({icon: p[0], url: true, loads: false}); };",
+  "    i.src = m[1].replace(/\\\\\"/g, '\"');",
+  "  });",
+  "}))"
+)
+
+test_that("a self-contained page draws the table's icons, as a page that is not does", {
+  skip_without_chromote()
+  tab <- data.frame(a = 1:30, b = "x")
+  for (self_contained in c(TRUE, FALSE)) {
+    html <- render_page(tab, c("```{r a, echo = FALSE}", "chef::chf_lt(readRDS('tab.rds'))", "```"),
+                        self_contained = self_contained)
+    b <- local_browser(html)
+    info <- paste("self_contained =", self_contained)
+    expect_true(b$wait("!!document.querySelector('.lt-wrap button.lti-funnel')"), info = info)
+    icons <- b$session$Runtime$evaluate(icons_load_js, awaitPromise = TRUE, returnByValue = TRUE)
+    icons <- icons$result$value
+    expect_length(icons, 3)
+    # In the broken page the browser computes no URL at all, so both are asserted.
+    for (i in icons) {
+      expect_true(i$url, info = paste(info, i$icon, "has a url()"))
+      expect_true(i$loads, info = paste(info, i$icon, "loads"))
+    }
+  }
+})
+
 test_that("in a web book a chf_lt() caption is numbered, both cross-references resolve, and the script is linked once", {
   skip_without_render()
   html <- render_web_book(crossings(), c(

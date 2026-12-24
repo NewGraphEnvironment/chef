@@ -49,6 +49,9 @@
 #'   the first `cols_freeze_left` data columns; with two or more such group columns, the group
 #'   columns scroll away. A frozen column counts the columns on show, not one hidden through
 #'   lt's column menu.
+#' * lt writes the stylesheet holding its icons once a document, with the first interactive lt
+#'   table. If a table made with `lt::lt_interactive()` prints before the first `chf_lt()` table,
+#'   the icons stay broken in a self-contained page.
 #' * A frozen cell takes its row's colour, and a row with none takes the colour behind the
 #'   table, so what scrolls under it stays hidden. A row colour that is partly transparent lets
 #'   it show through, a gradient or image behind the table shows in the rows as one colour, and
@@ -182,6 +185,8 @@ knit_print.chf_lt <- function(x, ...) {
   cap <- attr(x, "chf_caption")
   attr(x, "chf_caption") <- NULL
   out <- NextMethod()
+  # Into `out`, which keeps its class and `knit_meta`.
+  out[] <- chf_lt_icons(out)
   meta <- attr(out, "knit_meta")
   if (!is.null(cap)) {
     # bookdown numbers a caption only on a line of HTML that starts `<caption`, which lt's own
@@ -197,6 +202,32 @@ knit_print.chf_lt <- function(x, ...) {
   }
   attr(out, "knit_meta") <- meta
   out
+}
+
+# lt writes its icons into its stylesheet as unencoded SVG, `url("data:image/svg+xml,<svg ...")`.
+# pandoc's self-contained step reads those tags as HTML and rewrites their quotes, so the URL stops
+# parsing and the icon is lost: a grey square for a button, nothing in a search box (#111). In each
+# such URL of the string `x` that holds a raw `<`, percent-encode what pandoc or the URL would
+# misread. A URL with no raw `<` is already encoded, and is left alone. This can go once lt ships
+# encoded icons.
+chf_lt_icons <- function(x) {
+  # The pattern is unrolled: as `(?:[^"\\]|\\.)*` it overflows ICU's stack on a long URL.
+  urls <- stringi::stri_extract_all_regex(
+    x, "url\\(\"data:image/svg\\+xml,[^\"\\\\]*(?:\\\\.[^\"\\\\]*)*\"\\)", omit_no_match = TRUE
+  )[[1]]
+  urls <- urls[grepl("<", urls, fixed = TRUE)]
+  # stringi stops on a replacement with nothing to replace.
+  if (!length(urls)) {
+    return(x)
+  }
+  # `%` first, so the ones written next are not encoded again. One before two hex digits is an
+  # escape the author wrote, such as `%23` for a colour, and stays.
+  new <- stringi::stri_replace_all_regex(urls, "%(?![0-9A-Fa-f]{2})", "%25")
+  # The quotes, `\"` inside the CSS string, as `%22`, which reads back as the SVG lt wrote.
+  new <- stringi::stri_replace_all_fixed(
+    new, c("\\\"", "<", ">", "#"), c("%22", "%3C", "%3E", "%23"), vectorize_all = FALSE
+  )
+  stringi::stri_replace_all_fixed(x, urls, new, vectorize_all = FALSE)
 }
 
 # Freeze the first `k` columns. The wrapper is marked for chef's script, which decides in the
