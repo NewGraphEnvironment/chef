@@ -62,3 +62,6 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
   URL: the cached output is replayed, as NEWS says.
 - lt alone, self-contained: 6 icon elements and 0 computed `url()`s (6 when not self-contained).
   Kept as an `upstream-draft` issue in soul; nothing posted to lt.
+- The broken search icon is not a grey square, as #111 and the plan had it: installed 0.4.3,
+  self-contained, draws the download and funnel buttons as grey squares and leaves the search box
+  with no icon (computed `background-image: none`; screenshot of the open filter read by eye).

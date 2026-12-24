@@ -2,7 +2,8 @@
 
 lt 1.0 writes its control icons into the table's inline stylesheet as unencoded SVG data URLs. In
 a page rendered with `self_contained: true`, pandoc's embedding step reads the `<svg>` tags as HTML
-and rewrites their quotes, so each URL stops parsing and each icon draws as a grey square. The
+and rewrites their quotes, so each URL stops parsing: the filter and download icons draw as grey squares and the search box
+has no icon. The
 move's one member is #111.
 
 ## Decided at the gate
@@ -68,7 +69,7 @@ rules that out, and skip the Validation items about code (review).
       `stri_replace_all_fixed(vectorize_all = FALSE)`.
 - [x] Roxygen "Limits" gains a bullet: the icons' stylesheet is written once a document, by the
       first interactive lt table, so if a table made with `lt::lt_interactive()` prints before the
-      first `chf_lt()` table, the icons stay grey squares in a self-contained page. Then
+      first `chf_lt()` table, the icons stay broken in a self-contained page. Then
       `devtools::document()` (updates `man/chf_lt.Rd`).
 - [x] `research/table-functions.md`, under `chf_lt()`: what pandoc does to the URLs, which outputs
       it affects, the encoding and why `%22`, the limit above, and that the rewrite can go once lt

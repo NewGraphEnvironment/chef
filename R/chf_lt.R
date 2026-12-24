@@ -51,7 +51,7 @@
 #'   lt's column menu.
 #' * lt writes the stylesheet holding its icons once a document, with the first interactive lt
 #'   table. If a table made with `lt::lt_interactive()` prints before the first `chf_lt()` table,
-#'   the icons stay grey squares in a self-contained page.
+#'   the icons stay broken in a self-contained page.
 #' * A frozen cell takes its row's colour, and a row with none takes the colour behind the
 #'   table, so what scrolls under it stays hidden. A row colour that is partly transparent lets
 #'   it show through, a gradient or image behind the table shows in the rows as one colour, and
@@ -206,9 +206,10 @@ knit_print.chf_lt <- function(x, ...) {
 
 # lt writes its icons into its stylesheet as unencoded SVG, `url("data:image/svg+xml,<svg ...")`.
 # pandoc's self-contained step reads those tags as HTML and rewrites their quotes, so the URL stops
-# parsing and the icon draws as a grey square (#111). In each such URL of the string `x` that holds
-# a raw `<`, percent-encode what pandoc or the URL would misread. A URL with no raw `<` is already
-# encoded, and is left alone. This can go once lt ships encoded icons.
+# parsing and the icon is lost: a grey square for a button, nothing in a search box (#111). In each
+# such URL of the string `x` that holds a raw `<`, percent-encode what pandoc or the URL would
+# misread. A URL with no raw `<` is already encoded, and is left alone. This can go once lt ships
+# encoded icons.
 chf_lt_icons <- function(x) {
   # The pattern is unrolled: as `(?:[^"\\]|\\.)*` it overflows ICU's stack on a long URL.
   urls <- stringi::stri_extract_all_regex(

@@ -1,6 +1,6 @@
 # chef (development version)
 
-* A `chf_lt()` table in a self-contained page (`rmarkdown::html_document`, `bookdown::html_document2`, the installed Get started vignette) now draws its filter, search and download icons, which showed as grey squares (#111). If you cache a chunk that prints a `chf_lt()` table, clear its cache, or it replays the old output.
+* A `chf_lt()` table in a self-contained page (`rmarkdown::html_document`, `bookdown::html_document2`, the installed Get started vignette) now draws its filter, search and download icons (#111). Before, the filter and download icons showed as grey squares and the search box had no icon. If you cache a chunk that prints a `chf_lt()` table, clear its cache, or it replays the old output.
 
 # chef 0.4.3
 
