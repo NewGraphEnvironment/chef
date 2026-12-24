@@ -53,7 +53,7 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
   spec (`data-chf-freeze`) and not `NA` instead.
 - The unrolled pattern's limit is the number of escapes, not the length: it matched 1e7 plain
   characters and 1e5 escaped quotes, and overflowed at 5e5 escaped quotes. A possessive form of it
-  overflowed on 2e6 plain characters. lt's icons hold about 20 each, so the plan's form stays. The
+  overflowed on 2e6 plain characters. lt's five icons hold 6 to 18 each, so the plan's form stays. The
   test uses 2e6 characters and 1e4 quotes, on which the alternation form overflows.
 - Branch renders, icons loaded as images in headless Chrome: the reprex self-contained and not,
   `bookdown::html_document2`, `bookdown::gitbook` and `vignettes/chef.Rmd` load the download, funnel
