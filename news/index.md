@@ -1,5 +1,20 @@
 # Changelog
 
+## chef (development version)
+
+- A
+  [`chf_lt()`](https://www.newgraphenvironment.com/chef/reference/chf_lt.md)
+  table in a self-contained page
+  ([`rmarkdown::html_document`](https://pkgs.rstudio.com/rmarkdown/reference/html_document.html),
+  [`bookdown::html_document2`](https://pkgs.rstudio.com/bookdown/reference/html_document2.html),
+  the installed Get started vignette) now draws its filter, search and
+  download icons
+  ([\#111](https://github.com/NewGraphEnvironment/chef/issues/111)).
+  Before, the filter and download icons showed as grey squares and the
+  search box had no icon. If you cache a chunk that prints a
+  [`chf_lt()`](https://www.newgraphenvironment.com/chef/reference/chf_lt.md)
+  table, clear its cache, or it replays the old output.
+
 ## chef 0.4.3
 
 - chef now installs lt from CRAN instead of GitHub, and needs lt 1.0 or

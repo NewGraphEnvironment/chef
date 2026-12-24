@@ -145,6 +145,12 @@ Limits:
   the group columns scroll away. A frozen column counts the columns on
   show, not one hidden through lt's column menu.
 
+- lt writes the stylesheet holding its icons once a document, with the
+  first interactive lt table. If a table made with
+  [`lt::lt_interactive()`](https://rdrr.io/pkg/lt/man/lt_interactive.html)
+  prints before the first `chf_lt()` table, the icons stay broken in a
+  self-contained page.
+
 - A frozen cell takes its row's colour, and a row with none takes the
   colour behind the table, so what scrolls under it stays hidden. A row
   colour that is partly transparent lets it show through, a gradient or
