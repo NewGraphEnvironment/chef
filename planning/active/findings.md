@@ -44,3 +44,21 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 - `htmltools::tagList()` of a `chf_lt()` table does not knit_print at all (it errors), so it is no
   other route to a page.
 - lt's GitHub head is still its 1.0 release (2026-12-19).
+
+## Build, 2026-12-23 (same versions)
+
+- Gate: the owner answered (a) in #113, 2026-12-24 UTC. Members re-check for batch 19: `FREE #111`.
+- The plan's two-table test expected the second table's output to hold `lt-wrap`. It does not, before
+  or after the change: lt's script builds the wrapper in the browser. The test asserts the table's
+  spec (`data-chf-freeze`) and not `NA` instead.
+- The unrolled pattern's limit is the number of escapes, not the length: it matched 1e7 plain
+  characters and 1e5 escaped quotes, and overflowed at 5e5 escaped quotes. A possessive form of it
+  overflowed on 2e6 plain characters. lt's icons hold about 20 each, so the plan's form stays. The
+  test uses 2e6 characters and 1e4 quotes, on which the alternation form overflows.
+- Branch renders, icons loaded as images in headless Chrome: the reprex self-contained and not,
+  `bookdown::html_document2`, `bookdown::gitbook` and `vignettes/chef.Rmd` load the download, funnel
+  and search icons; none broken.
+- A `cache = TRUE` chunk rendered with the installed 0.4.3 and again from the branch computes no icon
+  URL: the cached output is replayed, as NEWS says.
+- lt alone, self-contained: 6 icon elements and 0 computed `url()`s (6 when not self-contained).
+  Kept as an `upstream-draft` issue in soul; nothing posted to lt.

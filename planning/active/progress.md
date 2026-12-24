@@ -77,3 +77,11 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1, built 2026-12-23
+
+- Resumed from the parked baseline; no plan file had moved on main.
+- Tests failed on the unchanged code (self-contained page: no icon URL), then passed with
+  `chf_lt_icons()`.
+- Suite: 198 tests, 0 failed, 0 errors, 1 skipped (a paged print temp-directory test in
+  `test-chf_kable.R`). `lintr::lint_package()`: 0 on main and on the branch.
