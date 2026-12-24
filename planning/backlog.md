@@ -48,7 +48,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 12 | #100 | 15, 16: Typst pointers, Config/DOI (2 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/104 | C | — | sonnet |
 | - [x] 13 | #106 | 17: lt from CRAN (1 issue) | done: https://github.com/NewGraphEnvironment/chef/pull/109 | A | — | sonnet |
 | - [x] 14 | #107 | 18: the research harness's result files (2 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/110 | B | — | sonnet |
-| - [ ] 15 | #113 | 19: chf_lt() icons in a self-contained page (1 issue) | open: start here | A | — | sonnet |
+| - [x] 15 | #113 | 19: chf_lt() icons in a self-contained page (1 issue) | done: https://github.com/NewGraphEnvironment/chef/pull/117 | A | — | sonnet |
 
 No tracks.
 
@@ -222,7 +222,7 @@ lt 1.0, on CRAN since 2026-12-19, carries what `chf_lt()` uses (`filter = "auto"
 
 ### 19. chf_lt() icons in a self-contained page
 
-- [ ] Carried by move 15, #113
+- [x] Carried by move 15, #113 (merged in https://github.com/NewGraphEnvironment/chef/pull/117)
 
 **Touches:** `R/chf_lt.R`, `tests/testthat/test-chf_lt.R`, `research/table-functions.md`, `NEWS.md`
 
