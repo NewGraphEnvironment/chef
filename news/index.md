@@ -1,6 +1,6 @@
 # Changelog
 
-## chef (development version)
+## chef 0.4.4
 
 - A
   [`chf_lt()`](https://www.newgraphenvironment.com/chef/reference/chf_lt.md)
