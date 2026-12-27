@@ -8,7 +8,7 @@
 - code-check-spatial.md: no heading read; nothing spatial.
 - index, diff and changed files read from file.
 
-## What was checked against HEAD (004c725)
+## What was checked against HEAD (004c725, now c07e7ca after a rewording of the branch history)
 
 - Every backticked path in the two new Touches lines exists: `inst/chf_lt/chf_lt.css`, `inst/chf_lt/chf_lt.js`, `R/chf_lt.R`, `man/chf_lt.Rd`, `tests/testthat/test-chf_lt.R`, `tests/testthat/helper-render.R`, `research/table-functions.md`, `NEWS.md`, `DESCRIPTION`.
 - Table shape: the new Moves row has 7 cells, its batches cell opens `20, 21:`; both new `## Order` rows have 7 cells and no `|` inside a cell; both sections open with `- [ ] Carried by move 16, #120` and a `**Touches:**` line. A Touches line ending in prose after its paths (batch 21) has precedent in batches 16 and 18.
