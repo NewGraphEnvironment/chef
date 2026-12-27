@@ -119,13 +119,13 @@ public repo: the file and the umbrella bodies will be scanned before writing (pr
 - [x] `git fetch -q origin && git merge origin/main`, then `/backlog-sweep` step 5 (re-list against the frozen set, then apply `findings.md`'s `## Draft of the append` to `planning/backlog.md`, applying each `GO-CLOSED` and leaving each `GO-NEW` for the next pass; the coverage check with `SWEEP_ISSUE=118`), then step 6 (draft the umbrella body from this file to `$GD/umbrella_16.md` after the go stamp, `UMBRELLAS=1`, and scan)
 - [x] Step 7: file the umbrella with the title and head above and batch sections generated from the file (the Plan review already ran at the park: `review-plan.md`); write its number in place of #9016 in the Moves row, both `## Order` rows and both carry lines; run the tick check, the lanes and the model check. No closure to comment on
 - [x] Step 8 on this branch, never the default branch: `prwaits`/`unwait`, then commit `Backlog pass: 1 moves, 2 batches, 0 closures`; no answer ledger (this repo keeps none)
-- [ ] `/code-check` after the last edit to `planning/backlog.md`
+- [x] `/code-check` after the last edit to `planning/backlog.md`
 - [ ] `/planning-archive`, `git fetch -q origin && git merge origin/main` again, then `/gh-pr-push`, the PR body carrying `Closes #118` outside any code span (no agreed closures); no version bump (`planning/` only)
 
 ## Validation
 
 - [ ] Tests pass (no package file changes: the PR's R CMD check run)
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
