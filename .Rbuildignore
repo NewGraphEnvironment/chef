@@ -17,3 +17,5 @@
 ^doc$
 ^Meta$
 ^README\.Rmd$
+^\.pre-commit-config\.yaml$
+^\.gitleaks\.toml$
