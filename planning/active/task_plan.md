@@ -10,7 +10,7 @@ Sweep: 1 moves, 2 batches, 0 closures, 4/5 placed
 
 No plan gate in this pane: the plan was drafted for the coordinator's plan gate, which passes a sweep plan that counts 0 closures like any clean plan. Umbrella filed as #120 (2026-12-27), in place of the stand-in #9016. Mechanism decided while drafting (2026-12-25, the planning session):
 
-- #115 and #116 (both filed 2026-12-24, since the last pass) share one new move (move 16), as two batches (20 for #116, 21 for #115): every earlier move is ticked, so they can join no open move, and as singles nothing would start them. They go in one move, not two, because both edit `tests/testthat/test-chf_lt.R`, `R/chf_lt.R`, `research/table-functions.md` and `NEWS.md`, and both are proved by one browser check of a `chf_lt()` page with a filter open: two moves would clash on four files and pay for that check twice.
+- #115 and #116 (both filed 2026-12-24, since the last pass) share one new move (move 16), as two batches (20 for #116, 21 for #115): every earlier move is ticked, so they can join no open move, and as singles nothing would start them. They go in one move, not two, because both edit `tests/testthat/test-chf_lt.R`, `R/chf_lt.R`, `research/table-functions.md` and `NEWS.md`, and both are proved by one browser check of a `chf_lt()` page with a filter open: two moves would clash on those files and pay for that check twice. (After the Plan review both Touches lines also name `man/chf_lt.Rd`, five files in all; batch 20 edits `R/chf_lt.R` and `man/chf_lt.Rd` only if a rule moves into `lt_css()` or the documentation gains a limit.)
 - Two batches, not one: the remedies share nothing (a stylesheet rule for #116; for #115 a choice between lt and a script of chef's own), and batch 21 carries a gate batch 20 does not.
 - Batch 21's gate (chef leaves the filters to lt, or reads the cells' text in its own script) is left to move 16's own plan, as batch 19's was: it decides how that move is built, not where the issue sits. Posting anything to lt stays the owner's word. Batch 20's choice between the issue's two remedies is mechanism, for the move's plan, so its gate is `—` and its `headless` cell `likely`.
 - Model `opus` for move 16 (the rubric's default, multi-file code with real design choices: which box scrolls decides where the frozen columns stick, and batch 21 reads lt's head before choosing).
@@ -64,7 +64,9 @@ None: the repo has no open pull request (0 compared).
 
 None: the research check flags no file.
 
-### Umbrella for move 16, as step 7 will file it
+### Umbrella for move 16, as drafted for the report
+
+Filed as #120 with this title and this body's head (the If-we-do-it line, the pointer and the split sentence); its batch sections were generated from `planning/backlog.md` (the backlog parser's `umbrella 16`), so they carry the file's wording: a `**Waits on:**` line, the `## Order` row's why-here, the Touches paths without the bracketed notes, and each batch's prose, Done-when and gate as the file's section states them (corrected in code-check round 2: section 21 gained its Done-when, and section 20's article check names the frozen case only).
 
 Title: `Backlog move 16: chf_lt() filters on a pkgdown page and over HTML cells`
 
@@ -115,7 +117,7 @@ public repo: the file and the umbrella bodies will be scanned before writing (pr
 
 - [x] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to `$GD/backlog_frozen.txt` every time, replacing whatever file is there (an earlier run's set must not stand), and refuse when that section is missing or empty
 - [x] `git fetch -q origin && git merge origin/main`, then `/backlog-sweep` step 5 (re-list against the frozen set, then apply `findings.md`'s `## Draft of the append` to `planning/backlog.md`, applying each `GO-CLOSED` and leaving each `GO-NEW` for the next pass; the coverage check with `SWEEP_ISSUE=118`), then step 6 (draft the umbrella body from this file to `$GD/umbrella_16.md` after the go stamp, `UMBRELLAS=1`, and scan)
-- [x] Step 7: file the umbrella with the title and body above (the Plan review already ran at the park: `review-plan.md`); write its number in place of #9016 in the Moves row, both `## Order` rows and both carry lines; run the tick check, the lanes and the model check. No closure to comment on
+- [x] Step 7: file the umbrella with the title and head above and batch sections generated from the file (the Plan review already ran at the park: `review-plan.md`); write its number in place of #9016 in the Moves row, both `## Order` rows and both carry lines; run the tick check, the lanes and the model check. No closure to comment on
 - [x] Step 8 on this branch, never the default branch: `prwaits`/`unwait`, then commit `Backlog pass: 1 moves, 2 batches, 0 closures`; no answer ledger (this repo keeps none)
 - [ ] `/code-check` after the last edit to `planning/backlog.md`
 - [ ] `/planning-archive`, `git fetch -q origin && git merge origin/main` again, then `/gh-pr-push`, the PR body carrying `Closes #118` outside any code span (no agreed closures); no version bump (`planning/` only)
