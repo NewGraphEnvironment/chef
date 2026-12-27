@@ -282,11 +282,11 @@ chf_kable(sites, caption_text = "Stream inventory sample sites.")
 #> <caption style="caption-side: top; font-size: initial !important;">Stream inventory sample sites.</caption>
 #>  <thead>
 #>   <tr>
-#>    <th style="text-align:right;position: sticky; top:0; background-color: #FFFFFF;"> STREAM_SAMPLE_SITE_ID </th>
-#>    <th style="text-align:left;position: sticky; top:0; background-color: #FFFFFF;"> GAZETTED_NAME </th>
-#>    <th style="text-align:left;position: sticky; top:0; background-color: #FFFFFF;"> SURVEY_DATE </th>
-#>    <th style="text-align:right;position: sticky; top:0; background-color: #FFFFFF;"> CHANNEL_WIDTH </th>
-#>    <th style="text-align:right;position: sticky; top:0; background-color: #FFFFFF;"> GRADIENT </th>
+#>    <th scope="col" style="text-align:right;position: sticky; top:0; background-color: #FFFFFF;"> STREAM_SAMPLE_SITE_ID </th>
+#>    <th scope="col" style="text-align:left;position: sticky; top:0; background-color: #FFFFFF;"> GAZETTED_NAME </th>
+#>    <th scope="col" style="text-align:left;position: sticky; top:0; background-color: #FFFFFF;"> SURVEY_DATE </th>
+#>    <th scope="col" style="text-align:right;position: sticky; top:0; background-color: #FFFFFF;"> CHANNEL_WIDTH </th>
+#>    <th scope="col" style="text-align:right;position: sticky; top:0; background-color: #FFFFFF;"> GRADIENT </th>
 #>   </tr>
 #>  </thead>
 #> <tbody>
@@ -335,11 +335,11 @@ chf_kable(sites, caption_text = "Stream inventory sample sites.",
 #> <caption style="caption-side: top; font-size: initial !important;">Stream inventory sample sites.</caption>
 #>  <thead>
 #>   <tr>
-#>    <th style="text-align:right;"> STREAM_SAMPLE_SITE_ID </th>
-#>    <th style="text-align:left;"> GAZETTED_NAME </th>
-#>    <th style="text-align:left;"> SURVEY_DATE </th>
-#>    <th style="text-align:right;"> CHANNEL_WIDTH </th>
-#>    <th style="text-align:right;"> GRADIENT </th>
+#>    <th scope="col" style="text-align:right;"> STREAM_SAMPLE_SITE_ID </th>
+#>    <th scope="col" style="text-align:left;"> GAZETTED_NAME </th>
+#>    <th scope="col" style="text-align:left;"> SURVEY_DATE </th>
+#>    <th scope="col" style="text-align:right;"> CHANNEL_WIDTH </th>
+#>    <th scope="col" style="text-align:right;"> GRADIENT </th>
 #>   </tr>
 #>  </thead>
 #> <tbody>
