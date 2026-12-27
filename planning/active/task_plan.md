@@ -66,7 +66,7 @@ None: the research check flags no file.
 
 ### Umbrella for move 16, as drafted for the report
 
-Filed as #120 with this title and this body's head (the If-we-do-it line, the pointer and the split sentence); its batch sections were generated from `planning/backlog.md` (the backlog parser's `umbrella 16`), so they carry the file's wording: a `**Waits on:**` line, the `## Order` row's why-here, the Touches paths without the bracketed notes, and each batch's prose, Done-when and gate as the file's section states them (corrected in code-check round 2: section 21 gained its Done-when, and section 20's article check names the frozen case only).
+Filed as #120 with this title and this body's head (the If-we-do-it line, the pointer and the split sentence); the generator added a `**Waits on:**` line to that head, and its batch sections were generated from `planning/backlog.md` (the backlog parser's `umbrella 16`), so they carry the file's wording: the `## Order` row's why-here, the Touches paths without the bracketed notes, and each batch's prose, Done-when and gate as the file's section states them (corrected in code-check rounds 2 and 3: section 21 gained its Done-when, and section 20's article check names the frozen case only and a local `pkgdown::build_article()` run after installing the branch, not the PR's pkgdown job, which publishes no page).
 
 Title: `Backlog move 16: chf_lt() filters on a pkgdown page and over HTML cells`
 
