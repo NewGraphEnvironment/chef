@@ -89,3 +89,10 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2026-12-27 (build)
+
+- Resumed the parked branch; merged origin/main (a pre-commit hook and a CLAUDE.md sync; no plan file moved, so the plan stood). Issue #118 holds no answers subsection and the plan no open decisions.
+- Step 0: frozen set rewritten from `findings.md` (#12, #36, #115, #116, #118). Step 5's go, against the park's base e57c6bd: 5 open against 5 frozen, no closure, no new issue, no edit, no claim (`PASS-MOVE: move 16`). Draft applied; `COVERAGE: all 5 frozen issues placed`.
+- Step 6: umbrella body drafted from the file (the backlog parser's `umbrella 16`) under the head the report showed; `SCAN: clean`.
+- Step 7: umbrella filed as #120; its number written in the Moves row, both `## Order` rows and both carry lines. `TICK: every open move ticks cleanly on a copy`; `lanes` prints nothing (rc 0); the model check passes; `next` names `/planning-init #120`; `umbrellacheck 16` finds #120's body agrees with the file. No closures, no PR waits.

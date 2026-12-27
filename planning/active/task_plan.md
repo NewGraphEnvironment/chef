@@ -8,7 +8,7 @@ Sweep: 1 moves, 2 batches, 0 closures, 4/5 placed
 
 ## Decided at the gate
 
-No plan gate in this pane: the plan was drafted for the coordinator's plan gate, which passes a sweep plan that counts 0 closures like any clean plan. Mechanism decided while drafting (2026-12-25, the planning session):
+No plan gate in this pane: the plan was drafted for the coordinator's plan gate, which passes a sweep plan that counts 0 closures like any clean plan. Umbrella filed as #120 (2026-12-27), in place of the stand-in #9016. Mechanism decided while drafting (2026-12-25, the planning session):
 
 - #115 and #116 (both filed 2026-12-24, since the last pass) share one new move (move 16), as two batches (20 for #116, 21 for #115): every earlier move is ticked, so they can join no open move, and as singles nothing would start them. They go in one move, not two, because both edit `tests/testthat/test-chf_lt.R`, `R/chf_lt.R`, `research/table-functions.md` and `NEWS.md`, and both are proved by one browser check of a `chf_lt()` page with a filter open: two moves would clash on four files and pay for that check twice.
 - Two batches, not one: the remedies share nothing (a stylesheet rule for #116; for #115 a choice between lt and a script of chef's own), and batch 21 carries a gate batch 20 does not.
@@ -113,10 +113,10 @@ public repo: the file and the umbrella bodies will be scanned before writing (pr
 
 ## Phase 1: Write the pass
 
-- [ ] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to `$GD/backlog_frozen.txt` every time, replacing whatever file is there (an earlier run's set must not stand), and refuse when that section is missing or empty
-- [ ] `git fetch -q origin && git merge origin/main`, then `/backlog-sweep` step 5 (re-list against the frozen set, then apply `findings.md`'s `## Draft of the append` to `planning/backlog.md`, applying each `GO-CLOSED` and leaving each `GO-NEW` for the next pass; the coverage check with `SWEEP_ISSUE=118`), then step 6 (draft the umbrella body from this file to `$GD/umbrella_16.md` after the go stamp, `UMBRELLAS=1`, and scan)
-- [ ] Step 7: file the umbrella with the title and body above (the Plan review already ran at the park: `review-plan.md`); write its number in place of #9016 in the Moves row, both `## Order` rows and both carry lines; run the tick check, the lanes and the model check. No closure to comment on
-- [ ] Step 8 on this branch, never the default branch: `prwaits`/`unwait`, then commit `Backlog pass: 1 moves, 2 batches, 0 closures`; no answer ledger (this repo keeps none)
+- [x] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to `$GD/backlog_frozen.txt` every time, replacing whatever file is there (an earlier run's set must not stand), and refuse when that section is missing or empty
+- [x] `git fetch -q origin && git merge origin/main`, then `/backlog-sweep` step 5 (re-list against the frozen set, then apply `findings.md`'s `## Draft of the append` to `planning/backlog.md`, applying each `GO-CLOSED` and leaving each `GO-NEW` for the next pass; the coverage check with `SWEEP_ISSUE=118`), then step 6 (draft the umbrella body from this file to `$GD/umbrella_16.md` after the go stamp, `UMBRELLAS=1`, and scan)
+- [x] Step 7: file the umbrella with the title and body above (the Plan review already ran at the park: `review-plan.md`); write its number in place of #9016 in the Moves row, both `## Order` rows and both carry lines; run the tick check, the lanes and the model check. No closure to comment on
+- [x] Step 8 on this branch, never the default branch: `prwaits`/`unwait`, then commit `Backlog pass: 1 moves, 2 batches, 0 closures`; no answer ledger (this repo keeps none)
 - [ ] `/code-check` after the last edit to `planning/backlog.md`
 - [ ] `/planning-archive`, `git fetch -q origin && git merge origin/main` again, then `/gh-pr-push`, the PR body carrying `Closes #118` outside any code span (no agreed closures); no version bump (`planning/` only)
 
