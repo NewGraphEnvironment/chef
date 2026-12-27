@@ -117,7 +117,7 @@ Index, diff and changed files read from file.
 | 94 | same as 52 | held |
 | 95 | table header | not a claim |
 | 96 | #115 title | held |
-| 97 | soul `coordinator_gate.sh` sweep branch (0 closures and clean counts) | held |
+| 97 | soul's coordinator gate, its sweep branch (0 closures and clean counts) | held |
 | 98 | #120 created 2026-12-27T15:24Z | held |
 | 99 | record | not a claim |
 | 100 | #115/#116 created 2026-12-24; backlog.md:39-53 all ticked | held (changed by round 2) |
