@@ -23,8 +23,8 @@
 //   `min-height` reaches the box's bottom, and the box is shifted sideways into the wrapper's
 //   width; both are measured when the box opens, whenever it changes size, and whenever the
 //   table is redrawn or a label cell changes size, which moves its cell. The height is given
-//   back when no box is open, but after the press that closed one ends: lt closes a box on
-//   `pointerdown`, and the page moving up under the pointer would have the click land on
+//   back when no box is open, but after the press that closed one ends with its click: lt closes a
+//   box on `pointerdown`, and the page moving up under the pointer would have the click land on
 //   something else. A box of a detail table nested in a row is left to that table.
 //
 // The cells are marked again when lt redraws the table (paging, filtering, sorting replace the
@@ -107,7 +107,7 @@
     if (!(k >= 0)) return;
     tbl._chfFreeze = true;
     var watched = [], pendingMark = false, pendingBg = false, mq = null;
-    var shown = [], pendingRoom = false, pressed = false;
+    var shown = [], pendingRoom = false, pressed = false, noClick = 0;
 
     // The row group cells and the data cells of a row; null for a row of one wide cell. A cell
     // not on show (a column hidden through lt's column menu) is no column.
@@ -153,6 +153,8 @@
       document.removeEventListener("pointerdown", onDown, true);
       document.removeEventListener("pointerup", onUp, true);
       document.removeEventListener("pointercancel", onUp, true);
+      document.removeEventListener("click", pressOver, true);
+      clearTimeout(noClick);
       return true;
     }
 
@@ -287,10 +289,21 @@
       requestAnimationFrame(function () { pendingRoom = false; room(); });
     }
     function onDown() { pressed = true; }
-    // After the press's click, which follows pointerup in the same task.
-    function onUp() {
+    // The press is over once its click has been sent: a mouse sends it in the task that sends
+    // pointerup, a touch screen later, as an event of its own. A press that ends in no click (a
+    // touch that turned into a scroll, which cancels it; another button) lets it go a second on.
+    function onUp(e) {
       if (!pressed) return;
+      if (e.type === "pointercancel") return pressOver();
+      document.addEventListener("click", pressOver, true);
+      clearTimeout(noClick);
+      noClick = setTimeout(pressOver, 1000);
+    }
+    function pressOver() {
+      document.removeEventListener("click", pressOver, true);
+      clearTimeout(noClick);
       pressed = false;
+      // After the click has reached what it was sent to.
       setTimeout(room, 0);
     }
 

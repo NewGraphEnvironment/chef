@@ -1152,6 +1152,42 @@ test_that("a press below the table, box open over no rows, reaches what it press
   expect_identical(b$thrown(), character())
 })
 
+# A touch screen sends a tap's click after the touch has ended, as an event of its own, not in the
+# task that sends pointerup as a mouse does (code check, round 2).
+test_that("a tap below the table on a touch screen, box open over no rows, reaches what it tapped", {
+  skip_without_chromote()
+  b <- local_browser(filter_page(3), width = 375)
+  expect_true(b$wait(paste0(wrap_js, ".classList.contains('chf-frozen')")))
+  Sys.sleep(0.5)
+  b$session$Emulation$setTouchEmulationEnabled(enabled = TRUE, maxTouchPoints = 1L)
+  link_js <- paste0(
+    "(function() { var r = document.getElementById('below').getBoundingClientRect();",
+    "  return {x: r.left + r.width / 2, y: r.top + r.height / 2, lh: r.height}; })()"
+  )
+  tap <- function(at) {
+    b$session$Input$dispatchTouchEvent(type = "touchStart", touchPoints = list(list(x = at$x, y = at$y)))
+    b$session$Input$dispatchTouchEvent(type = "touchEnd", touchPoints = list())
+  }
+  expect_true(b$js(open_filter_js("BARRIER_RESULT_DESCRIPTION")))
+  expect_true(b$js(untick_js))
+  expect_true(b$wait(no_rows_js))
+  b$js("document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}))")
+  Sys.sleep(0.3)
+  at0 <- b$js(link_js)
+  # Control: with no box open the tap reaches the link.
+  tap(at0)
+  expect_true(b$wait("window.chfHit === 1"), info = "control")
+  expect_true(b$js(open_filter_js("CROSSING_TYPE_DESC")))
+  Sys.sleep(0.3)
+  at1 <- b$js(link_js)
+  expect_gt(at1$y - at0$y, at1$lh)
+  tap(at1)
+  expect_true(b$wait("window.chfHit === 2"), info = "the tap reached the link")
+  expect_true(b$wait(paste0("!", open_box_js)))
+  expect_true(b$wait(paste0(wrap_js, ".style.minHeight === ''")), info = "height back")
+  expect_identical(b$thrown(), character())
+})
+
 test_that("lt's column menu, in the same header, opens whole over no rows", {
   skip_without_chromote()
   html <- filter_page(3, pipe = " |> lt::lt_interactive(search = FALSE, filter = 'auto', pager = 10, hide = NA)")
