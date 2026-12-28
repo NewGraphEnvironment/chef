@@ -9,6 +9,7 @@
 
 - Resumed from the park: `origin/main` had moved only `CLAUDE.md`'s synced conventions (merged in); the owner's answer to the open decision, (a), read from #120's body and recorded; batches 20 and 21 re-check `FREE`
 - Phase 1 (#116): browser tests first, failing on `main`'s code; the stylesheet rules and the script's room for an open box; each part shown load-bearing; the Get started article checked through pkgdown against the installed branch; limits, research, `CLAUDE.md` and NEWS written
+- Phase 2 (#115), answer (a): CRAN still lt 1.0, so the floor stays; the reprex read again in Chrome; the help page's limit and a runnable recipe, with a browser test of it; the upstream-draft filed in soul; #122 filed for raising the lt floor, placed in no batch
 
 ### Resume into a fresh session
 

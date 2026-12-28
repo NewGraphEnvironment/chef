@@ -44,17 +44,17 @@ No one approved this plan in the session that wrote it; the coordinator's plan g
 
 Written for (a); items that differ under (b) say so, and under (b) the documented limit names only what is left.
 
-- [ ] Before building: the backlog's members re-check for batch 21, as /planning-init step 4 gives it
-- [ ] Read the owner's answer to the open decision, then check CRAN for a new lt. If a release with the export fix is there, raise the floor in `DESCRIPTION` to it and drop the CSV from the documented limits; if not, leave the floor and say the CSV carries the tags under lt 1.0
-- [ ] Read the issue's reprex once in a browser against the lt the PR requires (`id`, `what` with `<code>a</code>` and a link, piped to `lt::lt_html(~ what)`): the checklist's labels, a typed filter's count for a word only in a tag, and the CSV's text. It goes in `research/table-functions.md`, not in a test: an lt release that fixes it should not turn chef's tests red
-- [ ] The permanent browser test
-  - [ ] Under (a) it covers the documented recipe: the checklist reads `a` and `b`, unticking one leaves the other's 6 rows, the other column still has its filter, and chef's pager and CSV button are still there
-  - [ ] Under (b) it asserts that the checklist and a typed filter read `a` and `b`, not the tags, and the work moves to `inst/chf_lt/chf_lt.js`
-- [ ] `R/chf_lt.R`: a limit naming each part lt reads from the source (the checklist, a typed filter, the CSV under lt 1.0), and the recipe for giving a column's checklist its words, with what it costs (no typed filter on that column). Piping `lt::lt_interactive()` a second time replaces chef's settings, so the recipe repeats `search`, `pager` and `download`, and its filter is `list("auto", what = list(type = "checklist", box = FALSE, choices = c(...)))`: without the unnamed `"auto"` every other column loses its filter. Write it as a runnable example. Then `devtools::document()`
-- [ ] Under (a): file the `upstream-draft` issue in the conventions repo, with the reprex, both lt versions, the lines, and that it blocks nothing. Search that repo first for one already filed. Post nothing to lt
-- [ ] If no lt release with the export fix is on CRAN: file a chef issue naming move 16 for raising the floor and dropping the CSV limit, and place it nowhere in `planning/backlog.md`. This PR closes #115, so nothing else would carry it
-- [ ] `research/table-functions.md`: what each lt version reads in the checklist, the typed filter and the CSV, dated, and which answer was built
-- [ ] `NEWS.md`: a bullet under the same heading
+- [x] Before building: the backlog's members re-check for batch 21, as /planning-init step 4 gives it
+- [x] Read the owner's answer to the open decision, then check CRAN for a new lt. If a release with the export fix is there, raise the floor in `DESCRIPTION` to it and drop the CSV from the documented limits; if not, leave the floor and say the CSV carries the tags under lt 1.0
+- [x] Read the issue's reprex once in a browser against the lt the PR requires (`id`, `what` with `<code>a</code>` and a link, piped to `lt::lt_html(~ what)`): the checklist's labels, a typed filter's count for a word only in a tag, and the CSV's text. It goes in `research/table-functions.md`, not in a test: an lt release that fixes it should not turn chef's tests red
+- [x] The permanent browser test
+  - [x] Under (a) it covers the documented recipe: the checklist reads `a` and `b`, unticking one leaves the other's 6 rows, the other column still has its filter, and chef's pager and CSV button are still there
+  - [-] Under (b) it asserts that the checklist and a typed filter read `a` and `b`, not the tags, and the work moves to `inst/chf_lt/chf_lt.js` (not built: the answer was (a))
+- [x] `R/chf_lt.R`: a limit naming each part lt reads from the source (the checklist, a typed filter, the CSV under lt 1.0), and the recipe for giving a column's checklist its words, with what it costs (no typed filter on that column). Piping `lt::lt_interactive()` a second time replaces chef's settings, so the recipe repeats `search`, `pager` and `download`, and its filter is `list("auto", what = list(type = "checklist", box = FALSE, choices = c(...)))`: without the unnamed `"auto"` every other column loses its filter. Write it as a runnable example. Then `devtools::document()`
+- [x] Under (a): file the `upstream-draft` issue in the conventions repo (filed 2026-12-28), with the reprex, both lt versions, the lines, and that it blocks nothing. Search that repo first for one already filed. Post nothing to lt
+- [x] If no lt release with the export fix is on CRAN (CRAN had lt 1.0 on 2026-12-28): file a chef issue (#122) naming move 16 for raising the floor and dropping the CSV limit, and place it nowhere in `planning/backlog.md`. This PR closes #115, so nothing else would carry it
+- [x] `research/table-functions.md`: what each lt version reads in the checklist, the typed filter and the CSV, dated, and which answer was built
+- [x] `NEWS.md`: a bullet under the same heading
 
 ## Validation
 

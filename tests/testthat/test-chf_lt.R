@@ -1216,3 +1216,55 @@ test_that("on a narrow screen a wide box lt turns to its cell's right edge is mo
   expect_identical(b$js(hit_js), 25L)
   expect_identical(b$thrown(), character())
 })
+
+# #115: lt filters a column shown as HTML by its cells' source. The help page's last example names
+# the checklist's choices by the words the cells show; this is that example, read in a browser.
+test_that("the help page's recipe gives an HTML column a checklist of its words, and keeps chef's settings", {
+  skip_without_chromote()
+  d <- data.frame(id = 1:12, what = rep(c("<code>a</code>", "<a href='https://example.com'>b</a>"), 6))
+  html <- render_page(d, c(
+    "```{r crossings, echo = FALSE}",
+    "chef::chf_lt(readRDS('tab.rds')) |>",
+    "  lt::lt_html(~ what) |>",
+    "  lt::lt_interactive(",
+    "    search = FALSE,",
+    "    pager = c(10, 5, 25, 50, Inf),",
+    "    download = list(formats = 'csv'),",
+    "    filter = list('auto', what = list(",
+    "      type = 'checklist',",
+    "      box = FALSE,",
+    "      choices = c(a = '<code>a</code>', b = \"<a href='https://example.com'>b</a>\")",
+    "    ))",
+    "  )",
+    "```"
+  ))
+  b <- local_browser(html)
+  expect_true(b$wait(paste0(wrap_js, " && ", wrap_js, ".classList.contains('chf-frozen')")))
+  head_cell <- function(col) {
+    sprintf(paste0(
+      "Array.from(%s.querySelector('.lt-table').tHead.rows[%s.querySelector('.lt-table').tHead.rows.length - 1]",
+      ".cells).find(function(c) { var l = c.querySelector('.lti-label'); return l && l.textContent === '%s'; })"
+    ), wrap_js, wrap_js, col)
+  }
+  expect_true(b$js(open_filter_js("what")))
+  expect_identical(unlist(b$js(paste0(
+    "Array.from(", head_cell("what"), ".querySelectorAll('.lti-check')).map(function(l) { return l.textContent; })"
+  ))), c("a", "b"))
+  # No typed condition on that column, whose source it would read; the other column keeps its
+  # filter, and chef's pager and CSV button are there.
+  expect_false(b$js(paste0("!!", head_cell("what"), ".querySelector('.lti-pop-panel input.lti-search')")))
+  expect_true(b$js(paste0("!!", head_cell("id"), ".querySelector('.lti-funnel')")))
+  expect_true(b$js(paste0("!!", wrap_js, ".querySelector('.lti-pager')")))
+  expect_true(b$js(paste0("!!", wrap_js, ".querySelector('.lti-download')")))
+  # Unticking a leaves the six rows of b.
+  b$js(paste0(
+    "(function() { var i = ", head_cell("what"), ".querySelector('.lti-check input');",
+    "  i.checked = false; i.dispatchEvent(new Event('change', {bubbles: true})); })()"
+  ))
+  expect_true(b$wait(paste0(wrap_js, ".querySelector('.lti-pos').textContent.indexOf('/ 6 (12)') > 0")))
+  expect_identical(unique(unlist(b$js(paste0(
+    "Array.from(", wrap_js, ".querySelectorAll('tbody tr')).map(function(r) { return r.cells[1].textContent; })"
+  )))), "b")
+  expect_identical(b$thrown(), character())
+})
+
