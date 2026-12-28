@@ -13,13 +13,7 @@ No one approved this plan in the session that wrote it; the coordinator's plan g
 - **The wrapper gives its extra height back only after a press ends.** lt closes a box on `pointerdown`; giving the height back at once moves the page under the pointer, and a click on a link just below the table missed it (measured in the review of this plan: the link moved 235 px).
 - **No change to `lt_css()` rules or to `chf_lt()`'s arguments.** The rules sit in `inst/chf_lt/chf_lt.css` and the measuring in `inst/chf_lt/chf_lt.js`, which reach a knit and `chf_lt_output()` alike.
 - **#115, the export half waits for a release.** lt's development version (1.0.3) writes an HTML column's cells to the CSV as text; lt 1.0 is still the CRAN release, so `DESCRIPTION` keeps `lt (>= 1.0)` in this PR.
-
-## Open decisions
-
-1. **What should a reader see in the filter of a column shown as HTML?** Today the checklist lists the tags (`<a href='https://example.com'>b</a>`, not `b`), and a word that is only in a tag matches. lt's development version does the same, measured 2026-12-27. The CSV reads as text from lt's next release under either answer.
-   - (a) Recommended: chef leaves the filters to lt and documents it. Readers still see tags unless the report names the words itself, through a filter setting lt already has; the help page shows how (measured to work: the checklist then reads `a` and `b`). That suits a column with few different values, and it takes away the typed filter on that column. A column with many different links, such as a column of issue numbers, would get a long checklist, or keep a typed filter that matches the tags. The finding is written up as a draft report to lt, kept in our own repo; nothing is posted. Can become (b) later at no cost.
-   - (b) chef's script makes the checklist and the typed filter read the words. Every report gets it with no work, for columns with many different links too, but the script reaches into how lt builds its filters, which an lt update can break without a warning. Can be removed once lt does it; nothing is deleted or published by it beyond chef's next release.
-   If not answered: the build does (a).
+- **#115, the filters of a column shown as HTML: (a), answered at the plan gate 2026-12-28 (issue body).** chef leaves the filters to lt and documents it, with a recipe that names a column's checklist choices; the finding is kept as an `upstream-draft` issue in the conventions repo, nothing posted to lt.
 
 ## Phase 1: Batch 20, a filter box on a pkgdown page (#116)
 
