@@ -1181,7 +1181,9 @@ test_that("on a narrow screen a wide box lt turns to its cell's right edge is mo
   tab <- filter_tab()
   outcome <- rep(c("Barrier, fix it in the next work season", "Passable, so no work is needed here",
                    "Potential barrier, to assess it again"), 4)
-  tab <- cbind(tab[1:4], outcome = outcome, tab[-(1:4)])
+  # Before it, a column as wide as its cells' one long word, which narrows when no row is left,
+  # moving the cell under an open box.
+  tab <- cbind(tab[1:4], code = strrep("W", 30), outcome = outcome, tab[-(1:4)])
   b <- local_browser(filter_page(3, tab = tab), width = 375)
   expect_true(b$wait(paste0(wrap_js, ".classList.contains('chf-frozen')")))
   Sys.sleep(0.5)
@@ -1214,6 +1216,14 @@ test_that("on a narrow screen a wide box lt turns to its cell's right edge is mo
   expect_lt(c1$right - c1$box, c1$left - 20)
   expect_gt(c1$right, c1$left + 60)
   expect_identical(b$js(hit_js), 25L)
+  # Emptied from inside, the rows redraw and the columns are laid out again, so the cell moves
+  # under the open box, which is measured again.
+  expect_true(b$js(untick_js))
+  expect_true(b$wait(no_rows_js))
+  Sys.sleep(0.3)
+  expect_gt(abs(b$js(cell_js)$cl - c1$cl), 20)
+  b$wait(paste0(hit_js, " === 25"), timeout = 2)
+  expect_identical(b$js(hit_js), 25L, info = "emptied")
   expect_identical(b$thrown(), character())
 })
 

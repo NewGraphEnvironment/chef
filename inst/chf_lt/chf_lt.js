@@ -21,7 +21,8 @@
 //   it: the wrapper scrolls sideways (`overflow-x: auto`), so it cuts whatever passes its bottom,
 //   as a box does once a filter leaves few rows (chef#116). While a box is open the wrapper's
 //   `min-height` reaches the box's bottom, and the box is shifted sideways into the wrapper's
-//   width; both are measured when the box opens and whenever it changes size. The height is given
+//   width; both are measured when the box opens, whenever it changes size, and whenever the
+//   table is redrawn or a label cell changes size, which moves its cell. The height is given
 //   back when no box is open, but after the press that closed one ends: lt closes a box on
 //   `pointerdown`, and the page moving up under the pointer would have the click land on
 //   something else. A box of a detail table nested in a row is left to that table.
@@ -226,7 +227,13 @@
     function scheduleMark() {
       if (pendingMark) return;
       pendingMark = true;
-      requestAnimationFrame(function () { pendingMark = false; markAll(); });
+      requestAnimationFrame(function () {
+        pendingMark = false;
+        markAll();
+        // A redraw lays the columns out again, which can move an open box's cell sideways or the
+        // header's height without changing the box's own size.
+        if (shown.length) room();
+      });
     }
     // The boxes open in this table's own header: a filter box (`.lti-pop-panel`, in a header cell or
     // a chip above the table) or a menu (`.lti-menu`: the columns, the download formats).
