@@ -1195,6 +1195,27 @@ test_that("a second press soon after one with no click, and a press never releas
   expect_true(b$wait("window.chfHit === 1"), info = "the second press reached the link")
   expect_true(b$wait(paste0(wrap_js, ".style.minHeight === ''")), info = "height back after the second press")
 
+  # A Shift held through a click on the link, as for a new window: its repeated keydown is no end
+  # of the press (code check, round 4).
+  expect_true(b$js(open_filter_js("CROSSING_TYPE_DESC")))
+  Sys.sleep(0.3)
+  at2 <- b$js(link_js)
+  shift <- function(type, repeat_ = FALSE) {
+    b$session$Input$dispatchKeyEvent(type = type, key = "Shift", code = "ShiftLeft",
+                                     windowsVirtualKeyCode = 16L, modifiers = 8L, autoRepeat = repeat_)
+  }
+  shift("rawKeyDown")
+  b$session$Input$dispatchMouseEvent(type = "mouseMoved", x = at2$x, y = at2$y, modifiers = 8L)
+  b$session$Input$dispatchMouseEvent(type = "mousePressed", x = at2$x, y = at2$y, button = "left",
+                                     clickCount = 1L, modifiers = 8L)
+  shift("rawKeyDown", TRUE)
+  Sys.sleep(0.2)
+  b$session$Input$dispatchMouseEvent(type = "mouseReleased", x = at2$x, y = at2$y, button = "left",
+                                     clickCount = 1L, modifiers = 8L)
+  shift("keyUp")
+  expect_true(b$wait("window.chfHit === 2"), info = "a click with Shift held reached the link")
+  expect_true(b$wait(paste0(wrap_js, ".style.minHeight === ''")), info = "height back after it")
+
   # A press never released: closed with Escape, the height goes back.
   expect_true(b$js(open_filter_js("CROSSING_TYPE_DESC")))
   Sys.sleep(0.3)

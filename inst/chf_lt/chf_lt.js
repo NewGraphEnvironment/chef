@@ -294,7 +294,8 @@
     // with no click: cancelled (a touch that turned into a scroll), in a native menu
     // (contextmenu, which can take the release too), or with another button, which lets it go a
     // second after the release. Whatever was expected, a key, or a mouse moving with no button
-    // held, says no press is under way. Each press starts afresh, so an earlier press's second
+    // held, says no press is under way; not a key held through the press (a modifier, as for
+    // Shift-click, or a key's repeat). Each press starts afresh, so an earlier press's second
     // does not end it.
     function onDown() {
       clearTimeout(noClick);
@@ -308,8 +309,9 @@
     function onMove(e) {
       if (pressed && e.pointerType === "mouse" && e.buttons === 0) pressOver();
     }
-    function pressOver() {
+    function pressOver(e) {
       if (!pressed) return;
+      if (e && e.type === "keydown" && (e.repeat || /^(Shift|Control|Alt|Meta)$/.test(e.key))) return;
       clearTimeout(noClick);
       pressed = false;
       // After the click, or the key, has reached what it was sent to.
