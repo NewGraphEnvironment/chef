@@ -108,6 +108,7 @@
     tbl._chfFreeze = true;
     var watched = [], pendingMark = false, pendingBg = false, mq = null;
     var shown = [], pendingRoom = false, pressed = false, noClick = 0;
+    var pressEnds = ["click", "pointercancel", "contextmenu", "keydown"];
 
     // The row group cells and the data cells of a row; null for a row of one wide cell. A cell
     // not on show (a column hidden through lt's column menu) is no column.
@@ -152,8 +153,8 @@
       boxRo.disconnect();
       document.removeEventListener("pointerdown", onDown, true);
       document.removeEventListener("pointerup", onUp, true);
-      document.removeEventListener("pointercancel", onUp, true);
-      document.removeEventListener("click", pressOver, true);
+      document.removeEventListener("pointermove", onMove, true);
+      for (var q = 0; q < pressEnds.length; q++) document.removeEventListener(pressEnds[q], pressOver, true);
       clearTimeout(noClick);
       return true;
     }
@@ -288,22 +289,30 @@
       pendingRoom = true;
       requestAnimationFrame(function () { pendingRoom = false; room(); });
     }
-    function onDown() { pressed = true; }
-    // The press is over once its click has been sent: a mouse sends it in the task that sends
-    // pointerup, a touch screen later, as an event of its own. A press that ends in no click (a
-    // touch that turned into a scroll, which cancels it; another button) lets it go a second on.
-    function onUp(e) {
+    // A press is under way from pointerdown until its click has been sent: a mouse sends it in the
+    // task that sends pointerup, a touch screen later, as an event of its own. A press can also end
+    // with no click: cancelled (a touch that turned into a scroll), in a native menu
+    // (contextmenu, which can take the release too), or with another button, which lets it go a
+    // second after the release. Whatever was expected, a key, or a mouse moving with no button
+    // held, says no press is under way. Each press starts afresh, so an earlier press's second
+    // does not end it.
+    function onDown() {
+      clearTimeout(noClick);
+      pressed = true;
+    }
+    function onUp() {
       if (!pressed) return;
-      if (e.type === "pointercancel") return pressOver();
-      document.addEventListener("click", pressOver, true);
       clearTimeout(noClick);
       noClick = setTimeout(pressOver, 1000);
     }
+    function onMove(e) {
+      if (pressed && e.pointerType === "mouse" && e.buttons === 0) pressOver();
+    }
     function pressOver() {
-      document.removeEventListener("click", pressOver, true);
+      if (!pressed) return;
       clearTimeout(noClick);
       pressed = false;
-      // After the click has reached what it was sent to.
+      // After the click, or the key, has reached what it was sent to.
       setTimeout(room, 0);
     }
 
@@ -354,7 +363,8 @@
     pops.observe(wrap, { attributes: true, attributeFilter: ["hidden"], subtree: true });
     document.addEventListener("pointerdown", onDown, true);
     document.addEventListener("pointerup", onUp, true);
-    document.addEventListener("pointercancel", onUp, true);
+    document.addEventListener("pointermove", onMove, true);
+    for (var q = 0; q < pressEnds.length; q++) document.addEventListener(pressEnds[q], pressOver, true);
     updateBg();
     markAll();
   }

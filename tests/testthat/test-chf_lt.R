@@ -1152,6 +1152,62 @@ test_that("a press below the table, box open over no rows, reaches what it press
   expect_identical(b$thrown(), character())
 })
 
+# A press that ends in no click (here the middle button) lets the height go a second on; a press
+# starting before then is a press of its own. And a press whose release never comes (a native menu
+# can take it) ends with the next key or mouse move (code check, round 3).
+test_that("a second press soon after one with no click, and a press never released, give the height back right", {
+  skip_without_chromote()
+  b <- local_browser(filter_page(3))
+  expect_true(b$wait(paste0(wrap_js, ".classList.contains('chf-frozen')")))
+  Sys.sleep(0.5)
+  link_js <- paste0(
+    "(function() { var r = document.getElementById('below').getBoundingClientRect();",
+    "  return {x: r.left + r.width / 2, y: r.top + r.height / 2, lh: r.height}; })()"
+  )
+  box_js <- paste0(
+    "(function() { var r = ", open_box_js, ".getBoundingClientRect();",
+    "  return {x: r.left + r.width / 2, y: r.top + 8}; })()"
+  )
+  mouse <- function(type, at, button = "left") {
+    b$session$Input$dispatchMouseEvent(type = type, x = at$x, y = at$y, button = button, clickCount = 1L)
+  }
+  expect_true(b$js(open_filter_js("BARRIER_RESULT_DESCRIPTION")))
+  expect_true(b$js(untick_js))
+  expect_true(b$wait(no_rows_js))
+  b$js("document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}))")
+  Sys.sleep(0.3)
+  at0 <- b$js(link_js)
+  expect_true(b$js(open_filter_js("CROSSING_TYPE_DESC")))
+  Sys.sleep(0.3)
+  at1 <- b$js(link_js)
+  expect_gt(at1$y - at0$y, at1$lh)
+  # A middle-button press inside the box, which sends no click, then a press on the link 0.85 s
+  # on, held 0.4 s: past the first press's second.
+  inside <- b$js(box_js)
+  mouse("mouseMoved", inside)
+  mouse("mousePressed", inside, "middle")
+  mouse("mouseReleased", inside, "middle")
+  Sys.sleep(0.85)
+  mouse("mouseMoved", at1)
+  mouse("mousePressed", at1)
+  Sys.sleep(0.4)
+  mouse("mouseReleased", at1)
+  expect_true(b$wait("window.chfHit === 1"), info = "the second press reached the link")
+  expect_true(b$wait(paste0(wrap_js, ".style.minHeight === ''")), info = "height back after the second press")
+
+  # A press never released: closed with Escape, the height goes back.
+  expect_true(b$js(open_filter_js("CROSSING_TYPE_DESC")))
+  Sys.sleep(0.3)
+  far <- list(x = 5, y = 5)
+  mouse("mouseMoved", far)
+  mouse("mousePressed", far)
+  expect_true(b$wait(paste0("!", open_box_js)))
+  Sys.sleep(0.3)
+  b$js("document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}))")
+  expect_true(b$wait(paste0(wrap_js, ".style.minHeight === ''"), timeout = 3), info = "a key ends it")
+  expect_identical(b$thrown(), character())
+})
+
 # A touch screen sends a tap's click after the touch has ended, as an event of its own, not in the
 # task that sends pointerup as a mouse does (code check, round 2).
 test_that("a tap below the table on a touch screen, box open over no rows, reaches what it tapped", {
