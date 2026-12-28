@@ -17,6 +17,15 @@
 //   up, once per table, so a colour lt or the page gives a cell or a row is left to CSS (chf_lt.css, rules
 //   with no specificity) and shows as it is.
 //
+// * room for an open filter box or lt's column menu, which open inside the header and reach below
+//   it: the wrapper scrolls sideways (`overflow-x: auto`), so it cuts whatever passes its bottom,
+//   as a box does once a filter leaves few rows (chef#116). While a box is open the wrapper's
+//   `min-height` reaches the box's bottom, and the box is shifted sideways into the wrapper's
+//   width; both are measured when the box opens and whenever it changes size. The height is given
+//   back when no box is open, but after the press that closed one ends: lt closes a box on
+//   `pointerdown`, and the page moving up under the pointer would have the click land on
+//   something else. A box of a detail table nested in a row is left to that table.
+//
 // The cells are marked again when lt redraws the table (paging, filtering, sorting replace the
 // whole body) and when a cell in the label row changes size; `--chf-bg` is measured again on any
 // change elsewhere in the page, since a theme can switch through any attribute or a new
@@ -97,6 +106,7 @@
     if (!(k >= 0)) return;
     tbl._chfFreeze = true;
     var watched = [], pendingMark = false, pendingBg = false, mq = null;
+    var shown = [], pendingRoom = false, pressed = false;
 
     // The row group cells and the data cells of a row; null for a row of one wide cell. A cell
     // not on show (a column hidden through lt's column menu) is no column.
@@ -137,6 +147,11 @@
       page.disconnect();
       if (mq && mq.removeEventListener) mq.removeEventListener("change", scheduleBg);
       document.removeEventListener("transitionend", onEase);
+      pops.disconnect();
+      boxRo.disconnect();
+      document.removeEventListener("pointerdown", onDown, true);
+      document.removeEventListener("pointerup", onUp, true);
+      document.removeEventListener("pointercancel", onUp, true);
       return true;
     }
 
@@ -213,6 +228,65 @@
       pendingMark = true;
       requestAnimationFrame(function () { pendingMark = false; markAll(); });
     }
+    // The boxes open in this table's own header: a filter box (`.lti-pop-panel`, in a header cell or
+    // a chip above the table) or a menu (`.lti-menu`: the columns, the download formats).
+    function openBoxes() {
+      var all = wrap.querySelectorAll(".lti-pop-panel, .lti-menu"), out = [];
+      for (var i = 0; i < all.length; i++) {
+        if (!all[i].hidden && all[i].closest(".lt-wrap") === wrap) out.push(all[i]);
+      }
+      return out;
+    }
+
+    function room() {
+      if (gone()) return;
+      var open = openBoxes();
+      for (var i = 0; i < shown.length; i++) {
+        if (open.indexOf(shown[i]) < 0) {
+          boxRo.unobserve(shown[i]);
+          shown[i].style.transform = "";
+        }
+      }
+      for (var o = 0; o < open.length; o++) if (shown.indexOf(open[o]) < 0) boxRo.observe(open[o]);
+      shown = open;
+      if (!open.length) {
+        // Not while a press is under way: it may be the press that closed the box.
+        if (!pressed) set("min-height", "");
+        return;
+      }
+      // In layout pixels, which `min-height` and `translateX()` are laid out in (see markAll).
+      var wr = wrap.getBoundingClientRect();
+      var scale = wrap.offsetWidth ? wr.width / wrap.offsetWidth : 1;
+      if (!(scale > 0) || Math.abs(scale - 1) < 0.01) scale = 1;
+      var left = Math.max(wr.left + wrap.clientLeft * scale, 0);
+      var right = Math.min(wr.left + (wrap.clientLeft + wrap.clientWidth) * scale, root.innerWidth || Infinity);
+      var bottom = 0;
+      for (var b = 0; b < open.length; b++) {
+        // lt places a box on opening, flipping it to the right edge of its cell where it would pass
+        // the wrapper's; the shift is chef's, measured from where lt put it.
+        open[b].style.transform = "";
+        var r = open[b].getBoundingClientRect(), dx = 0;
+        if (r.right > right) dx = right - r.right;
+        if (r.left + dx < left) dx = left - r.left;
+        if (dx) open[b].style.transform = "translateX(" + dx / scale + "px)";
+        bottom = Math.max(bottom, (r.bottom - wr.top) / scale + wrap.scrollTop);
+      }
+      // The wrapper's borders and its sideways scrollbar are below the box too.
+      set("min-height", Math.ceil(bottom + wrap.offsetHeight - wrap.clientHeight) + "px");
+    }
+    function scheduleRoom() {
+      if (pendingRoom) return;
+      pendingRoom = true;
+      requestAnimationFrame(function () { pendingRoom = false; room(); });
+    }
+    function onDown() { pressed = true; }
+    // After the press's click, which follows pointerup in the same task.
+    function onUp() {
+      if (!pressed) return;
+      pressed = false;
+      setTimeout(room, 0);
+    }
+
     function scheduleBg() {
       if (pendingBg) return;
       pendingBg = true;
@@ -247,6 +321,20 @@
       if (gone()) return;
       if (e.propertyName === "background-color" && !(e.target.closest && e.target.closest(FROZEN))) scheduleBg();
     }
+    // A box opening or closing is acted on before the page is drawn again, so the wrapper never
+    // shows a vertical scrollbar, which would narrow it and unfreeze a column; a box that changes
+    // size while open, in the next frame.
+    var boxRo = new ResizeObserver(scheduleRoom);
+    var pops = new MutationObserver(function (ms) {
+      for (var i = 0; i < ms.length; i++) {
+        var t = ms[i].target;
+        if (t.matches && t.matches(".lti-pop-panel, .lti-menu") && t.closest(".lt-wrap") === wrap) return room();
+      }
+    });
+    pops.observe(wrap, { attributes: true, attributeFilter: ["hidden"], subtree: true });
+    document.addEventListener("pointerdown", onDown, true);
+    document.addEventListener("pointerup", onUp, true);
+    document.addEventListener("pointercancel", onUp, true);
     updateBg();
     markAll();
   }

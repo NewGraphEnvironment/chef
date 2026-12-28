@@ -99,6 +99,11 @@ table, so what scrolls under it stays hidden. A row colour that is partly transp
 it show through, a gradient or image behind the table shows in the rows as one colour, and
 a page colour that changes with nothing on the page changing (a media query other than the
 colour scheme) is taken up at the next change.
+\item A column's filter box and lt's column menu open in the header and reach below it. While one
+is open, chef's script makes the table's box tall enough for it, so what follows the table
+moves down until it closes. Without chef's script (printed at the console), a box is cut at
+the table's bottom once a filter leaves few rows, and so is the box of a detail table nested
+in a row (\code{lt::lt_interactive(detail = )}).
 \item An argument in \code{...} that \code{lt::lt()} does not take stops with an error, since lt would
 drop it without a word.
 }

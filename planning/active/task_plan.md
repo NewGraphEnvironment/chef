@@ -17,28 +17,28 @@ No one approved this plan in the session that wrote it; the coordinator's plan g
 
 ## Phase 1: Batch 20, a filter box on a pkgdown page (#116)
 
-- [ ] Before building: the backlog's members re-check for batch 20, as /planning-init step 4 gives it
-- [ ] Write the browser tests first, in `tests/testthat/test-chf_lt.R`, and see them fail on the unchanged code. The page is `render_page()` with `main table { display: block; overflow: auto; }` and the table inside `<main>`, added by the test (no change to `helper-render.R` unless a second test needs it). The table is wider than its box at 375 px (unwrapped names), so it scrolls sideways
-  - [ ] Filter one column to no row, open another column's checklist, and hit-test a grid of points over the whole box (`document.elementFromPoint`), at 700 px and 375 px, with `cols_freeze_left = 3` and `0`, for a middle column, the last column, and a frozen column. Open a box only where its funnel is in view, as a reader would
-  - [ ] The same on a page without pkgdown's rule
-  - [ ] The frozen columns stay put when the wrapper scrolls sideways on the page with the rule, box closed and box open: the table's own `scrollLeft` stays 0 and the wrapper's moves (reuse `edges_js()` and `stuck_js()`)
-  - [ ] Each case checks its own premise: at least one frozen label cell where columns are frozen (a short first column, since only columns that fit in half the box freeze), and a table that scrolls well over 100 px at 700 px as well as at 375 px
-  - [ ] Open a box with every row on show, then untick every choice in that same box: it stays whole over no rows. This is the common path, and a box that fitted when it opened is the case an early exit would miss
-  - [ ] A box that grows while open (a typed condition adds a line under the box) stays whole
-  - [ ] Closing the box gives the wrapper its height back. With real mouse events (`Input$dispatchMouseEvent`), a press on a link just below the table, box open over no rows, reaches the link; Escape gives the height back at once
-  - [ ] lt's column menu (`hide = NA`), which hangs in the same header, is whole over no rows
-- [ ] `inst/chf_lt/chf_lt.css`: `.lt-wrap.chf-frozen > table { display: table; overflow: visible; }`, specific enough to win over `main table`; and a rule raising the frozen header cell that holds an open box over its neighbours, `.lt-wrap.chf-frozen thead .chf-frz:has(.lti-pop-panel:not([hidden])) { z-index: 4; }`, with the same for a frozen group cell (`chf-frz-g`). lt's own stylesheets already use `:has()`
-- [ ] `inst/chf_lt/chf_lt.js`: while a filter box or lt's column menu in this wrapper is open, whether or not it fits, set the wrapper's `min-height` to reach its bottom, plus the wrapper's border and sideways scrollbar (`offsetHeight - clientHeight`), and shift it sideways into the wrapper's visible width
-  - [ ] Shift with one property (`transform: translateX()`), cleared before measuring and on close; do not clear `min-height` before measuring, since shortening the page can move the reader's scroll position
-  - [ ] On opening, act inside the `MutationObserver` callback, so no vertical scrollbar shows for a frame and no column unfreezes; on a box's resize, act in `requestAnimationFrame`, as `scheduleMark()` does
-  - [ ] When a press closes the box, give the height back after the press ends (`pointerup` or `pointercancel`, then the click), unless another box has opened; otherwise at once
-  - [ ] Ignore a detail table's own boxes nested in a row, disconnect with the table's other observers in `gone()`, and update the header comment
-- [ ] `tests/testthat/test-chf_lt.R`: the existing frozen-column, narrow-screen, detail-table and removed-table tests still pass unchanged
-- [ ] Check chef's Get started article: install the branch into a scratch library, run `pkgdown::build_article("chef")` against it with the site written to a scratch folder, and repeat the hit-test and the sideways scroll there at both widths. Remove anything the build leaves in the source tree
-- [ ] `R/chf_lt.R` and `man/chf_lt.Rd`: name what is left, checking each first: on a page without chef's script (plain `lt::lt_output()` in Shiny, the console viewer) the box is still cut, and so is a box in a table nested in a row's detail
-- [ ] `research/table-functions.md`: why un-scrolling the table was not enough, with the numbers; its **Verified** line; the frozen-columns paragraph names the filter box
-- [ ] `CLAUDE.md`, above the conventions: the sentence on what `chf_lt.js` decides names the room for an open filter box
-- [ ] `NEWS.md`: a bullet under a new `# chef (development version)` heading, for every page and not only pkgdown's, saying that what follows the table moves down while a box is open; no version change
+- [x] Before building: the backlog's members re-check for batch 20, as /planning-init step 4 gives it
+- [x] Write the browser tests first (and one the build added: on a narrow screen, a wide box lt turns to its cell's right edge, the only case that needs the sideways shift), in `tests/testthat/test-chf_lt.R`, and see them fail on the unchanged code. The page is `render_page()` with `main table { display: block; overflow: auto; }` and the table inside `<main>`, added by the test (no change to `helper-render.R` unless a second test needs it). The table is wider than its box at 375 px (unwrapped names), so it scrolls sideways
+  - [x] Filter one column to no row, open another column's checklist, and hit-test a grid of points over the whole box (`document.elementFromPoint`), at 700 px and 375 px, with `cols_freeze_left = 3` and `0`, for a middle column, the last column, and a frozen column. Open a box only where its funnel is in view, as a reader would
+  - [x] The same on a page without pkgdown's rule
+  - [x] The frozen columns stay put when the wrapper scrolls sideways on the page with the rule, box closed and box open: the table's own `scrollLeft` stays 0 and the wrapper's moves (reuse `edges_js()` and `stuck_js()`)
+  - [x] Each case checks its own premise: at least one frozen label cell where columns are frozen (a short first column, since only columns that fit in half the box freeze), and a table that scrolls well over 100 px at 700 px as well as at 375 px
+  - [x] Open a box with every row on show, then untick every choice in that same box: it stays whole over no rows. This is the common path, and a box that fitted when it opened is the case an early exit would miss
+  - [x] A box that grows while open stays whole (corrected while building: a typed condition hides the checklist and shrinks the box, so the test opens the box with one typed and clears it, and the box grows past its opening size)
+  - [x] Closing the box gives the wrapper its height back. With real mouse events (`Input$dispatchMouseEvent`), a press on a link just below the table, box open over no rows, reaches the link; Escape gives the height back at once
+  - [x] lt's column menu (`hide = NA`), which hangs in the same header, is whole over no rows
+- [x] `inst/chf_lt/chf_lt.css`: `.lt-wrap.chf-frozen > table { display: table; overflow: visible; }`, specific enough to win over `main table`; and a rule raising the frozen header cell that holds an open box over its neighbours, `.lt-wrap.chf-frozen thead .chf-frz:has(.lti-pop-panel:not([hidden])) { z-index: 4; }`, with the same for a frozen group cell (`chf-frz-g`). lt's own stylesheets already use `:has()`
+- [x] `inst/chf_lt/chf_lt.js`: while a filter box or lt's column menu in this wrapper is open, whether or not it fits, set the wrapper's `min-height` to reach its bottom, plus the wrapper's border and sideways scrollbar (`offsetHeight - clientHeight`), and shift it sideways into the wrapper's visible width
+  - [x] Shift with one property (`transform: translateX()`), cleared before measuring and on close; do not clear `min-height` before measuring, since shortening the page can move the reader's scroll position
+  - [x] On opening, act inside the `MutationObserver` callback, so no vertical scrollbar shows for a frame and no column unfreezes; on a box's resize, act in `requestAnimationFrame`, as `scheduleMark()` does
+  - [x] When a press closes the box, give the height back after the press ends (`pointerup` or `pointercancel`, then the click), unless another box has opened; otherwise at once
+  - [x] Ignore a detail table's own boxes nested in a row, disconnect with the table's other observers in `gone()`, and update the header comment
+- [x] `tests/testthat/test-chf_lt.R`: the existing frozen-column, narrow-screen, detail-table and removed-table tests still pass unchanged
+- [x] Check chef's Get started article: install the branch into a scratch library, run `pkgdown::build_article("chef")` against it with the site written to a scratch folder, and repeat the hit-test and the sideways scroll there at both widths. Remove anything the build leaves in the source tree
+- [x] `R/chf_lt.R` and `man/chf_lt.Rd`: name what is left, checking each first: on a page without chef's script (plain `lt::lt_output()` in Shiny, the console viewer) the box is still cut, and so is a box in a table nested in a row's detail
+- [x] `research/table-functions.md`: why un-scrolling the table was not enough, with the numbers; its **Verified** line; the frozen-columns paragraph names the filter box
+- [x] `CLAUDE.md`, above the conventions: the sentence on what `chf_lt.js` decides names the room for an open filter box
+- [x] `NEWS.md`: a bullet under a new `# chef (development version)` heading, for every page and not only pkgdown's, saying that what follows the table moves down while a box is open; no version change
 
 ## Phase 2: Batch 21, HTML cells in the filter and the CSV (#115)
 

@@ -55,7 +55,7 @@ scopes to the table and `lt::render_lt()` carries to Shiny. `chf_lt()`'s own scr
 `inst/chf_lt/chf_lt.js` and `chf_lt.css`, are separate: every `chf_lt()` table carries them, frozen
 columns or none, on the knit output's `knit_meta`, and they reach Shiny only through
 `chf_lt_output()`. The script decides in the browser what depends on the page as drawn (which cells
-freeze, their offsets, the colour behind the table), and the colour rules sit in `chf_lt.css` at no
+freeze, their offsets, the colour behind the table, the room an open filter box needs), and the colour rules sit in `chf_lt.css` at no
 specificity, outside lt's `@scope`, so a page's own colours win; why, in `research/table-functions.md`.
 
 **pkgdown:** the site deploys on a push to `main`, a published release and a dispatch

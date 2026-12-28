@@ -5,7 +5,12 @@
 - Explored and drafted the phases; no plan gate in this pane: parked for the coordinator's plan gate
 - Created branch `120-backlog-move-16-chf-lt-filters-on-a-pkgd` off origin/main
 - Scaffolded PWF baseline from issue #120 with the drafted phases
-- Next: parked 2026-12-27; paste the block under ### Resume into a fresh session
+- Next: parked 2026-12-27; paste the block under ## Session 2026-12-28
+
+- Resumed from the park: `origin/main` had moved only `CLAUDE.md`'s synced conventions (merged in); the owner's answer to the open decision, (a), read from #120's body and recorded; batches 20 and 21 re-check `FREE`
+- Phase 1 (#116): browser tests first, failing on `main`'s code; the stylesheet rules and the script's room for an open box; each part shown load-bearing; the Get started article checked through pkgdown against the installed branch; limits, research, `CLAUDE.md` and NEWS written
+
+### Resume into a fresh session
 
 ### Resume
 

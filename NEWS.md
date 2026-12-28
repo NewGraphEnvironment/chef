@@ -1,3 +1,7 @@
+# chef (development version)
+
+* A `chf_lt()` column's filter box, and lt's column menu, now open whole however few rows a filter leaves (#116). Before, once a filter left a row or none, the box was cut off at the table's bottom, on a pkgdown page and on any other page, and on a narrow screen a wide box could start past the table's left edge. While a box is open, what follows the table moves down to make room for it.
+
 # chef 0.4.4
 
 * A `chf_lt()` table in a self-contained page (`rmarkdown::html_document`, `bookdown::html_document2`, the installed Get started vignette) now draws its filter, search and download icons (#111). Before, the filter and download icons showed as grey squares and the search box had no icon. If you cache a chunk that prints a `chf_lt()` table, clear its cache, or it replays the old output.

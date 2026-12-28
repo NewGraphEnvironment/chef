@@ -64,3 +64,20 @@ Un-scrolling the table alone (`display: table; overflow: visible`) leaves the wr
 **lt can already name a checklist's choices.** A filter given as `list(type = "checklist", choices = <values, named by their labels>, box = FALSE)` lists `a` and `b` and filters by them in both versions, piped through `lt::lt_interactive()` with chef's `search`, `pager` and `download` repeated and `"auto"` for the other columns; the pager and the CSV button stayed. lt's book names `choices`; its R help page does not. With `box = FALSE` there is no typed filter to match a tag.
 
 **From the plan's review (probed 2026-12-27).** With a box open over no rows (every choice unticked), a press on a link just below the table closed the box, the wrapper gave its height back while the button was down, the link moved from 473 to 238 px, and the click missed it. Raising the frozen header cell with `:has()` took a frozen column's box from 21 to 25 of 25 points at 700 px. Unticking every choice from inside an open box kept it whole (358 of 358 px) when the height was set whether or not the box fitted. Measuring inside the box's own `ResizeObserver` raised no error in this Chrome, but the spec allows one, so the plan defers it.
+
+## Measured while building Phase 1 (2026-12-28)
+
+lt 1.0, pkgdown 2.2.0, headless Chrome through chromote.
+
+- **The new tests fail on `main`'s script and stylesheet and pass on the branch.** On pkgdown's rule the middle, last and frozen columns' boxes reach 15, 12 and 6 of 25 points at 700 px (`main`), 25 on the branch. Each part taken out alone fails a test: the table rule (12 failures across the tests), the rule raising a frozen header cell (frozen column, 2), the script's height (24), the press wait (the link test: the click misses), the resize path (the growing box), and the sideways shift (the wide-box test: 20 of 25).
+- **The sideways shift matters only for a box wider than about half the wrapper.** At chef's type size a range or short checklist box is 154 to 197 px on a 345 px wrapper at 375 px; lt turns a box to its cell's right edge only when it would pass the wrapper's right, so such a box never starts past the left edge. A checklist of ~37-character labels (which do not wrap) is about 250 px, and then does.
+- **A typed condition hides the checklist** (lt sets the widget `hidden` when the typed text is not a checklist expression): the box shrinks, 101 to 65 px. It grows when the condition is cleared.
+- **The Get started article, built by pkgdown against the installed branch:** every column's box 25 of 25 at 700 and 375 px over no rows; `main` 8 to 22 for seven or eight of ten columns. The wrapper scrolls sideways (134 px at 700, 300 at 375) with the table's own scroll 0, frozen columns in place, box open or closed. The table's layout is the same as on `main` (wrapper 2719 px, same column widths).
+- **Limits checked:** lt's own page with no chef script, 8 to 15 of 25; a filtered detail table nested in a row (`detail = lt::js(...)` returning a spec with `interactive`), 20 of 25.
+
+## Errors that cost a retry
+
+- **Chrome's debugging port not open after 10 s** in one unchanged test of a full `test-chf_lt.R` run, with the load average at 22: it passed alone. A transient start-up failure under load, not the code.
+- **A pkgdown build wrote the site into the source tree.** `SITE=... ` written after `Rscript -e '...'` is an argument, not the environment, so `destination = Sys.getenv("SITE")` was `""`. Put the variable before the command and refuse an empty one (`stopifnot(nzchar(...))`). The stray files are untracked and were never staged.
+- **A probe on a pkgdown page measured mid-scroll.** Bootstrap 5 sets `scroll-behavior: smooth` on the page, so `scrollIntoView()` and `scrollBy()` animate and a measurement straight after reads the old position; set `document.documentElement.style.scrollBehavior = 'auto'` in a probe. At 375 px the article also has a sideways page scrollbar, so the visible height is `document.documentElement.clientHeight`, not `innerHeight` (`hit_js` uses it).
+
