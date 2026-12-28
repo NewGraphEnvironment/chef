@@ -10,6 +10,8 @@
 - Resumed from the park: `origin/main` had moved only `CLAUDE.md`'s synced conventions (merged in); the owner's answer to the open decision, (a), read from #120's body and recorded; batches 20 and 21 re-check `FREE`
 - Phase 1 (#116): browser tests first, failing on `main`'s code; the stylesheet rules and the script's room for an open box; each part shown load-bearing; the Get started article checked through pkgdown against the installed branch; limits, research, `CLAUDE.md` and NEWS written
 - Phase 2 (#115), answer (a): CRAN still lt 1.0, so the floor stays; the reprex read again in Chrome; the help page's limit and a runnable recipe, with a browser test of it; the upstream-draft filed in soul; #122 filed for raising the lt floor, placed in no batch
+- Validation: every test file passes (`test-chf_kable.R`'s per-user temp check passed alone; run beside other Chrome tests it sees their scratch), lint 0, `document()` no diff, `check_pkgdown()` clean, `R CMD check` OK on a `git archive` of HEAD
+- `/code-check branch`: five rounds, ending on round 5's enumeration of 85 rows. Round 1 found an open box left off-screen when its cell moved (`5dbb12c`), round 2 a touch tap that missed below the table (`5221341`), round 3 two defects inside round 2's press tracking (`3bc380d`), round 4's enumeration a Shift-click that missed (`dc1c321`); verdict on `dc1c321`
 
 ### Resume into a fresh session
 
