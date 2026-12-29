@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""The backlog pass of 2026-12-29, as edits on planning/backlog.md.
+
+Usage: backlog_edits.py <file>. Edits the file in place. Each anchor must match exactly once;
+a file that already holds the pass is refused. On any refusal nothing is written, exit 1.
+"""
+import sys
+
+VERIFIED = (
+    "**Verified:** 2026-12-29 against 7 open issues · **Produced by:** a read of the open issue the file did not "
+    "place (#122, split from move 16) and its comments (none), and the singles' activity since the last pass (none) · "
+    "#122's premise read on CRAN and in lt's development version on 2026-12-29: CRAN has lt 1.0, published on "
+    "2026-12-19, and lt's development version (1.0.3, its NEWS headed 1.1) holds the change that writes raw-HTML cells "
+    "to CSV as text, so #122 waits on a release · the text #122 edits (the limit in `chf_lt()`'s help page and the "
+    "table in `research/table-functions.md`) read on move 16's branch, which writes it · what lt changed since 1.0: its "
+    "export script, two lines of `lt.js`, and its documentation and tests, and neither its filters nor its icons, which are "
+    "still unencoded · move 16 was claimed, with its pull request open, when read on 2026-12-29, so it takes no fold · "
+    "the research check: no file flagged · open issues and pull requests searched in lt, and across the organisation "
+    "for `chf_lt` and `lt_html`: nothing in flight but move 16 edits the files #122 names · the sweep's own issue, "
+    "#124\n\n"
+)
+
+MOVE = (
+    "| - [ ] 17 | #122 | 22: chf_lt() requires the lt release that writes HTML cells to the CSV as text (1 issue) | "
+    "**waiting** on a CRAN release of lt after 1.0 whose NEWS says CSV exports turn raw-HTML cells into text | A | 16 | "
+    "sonnet |\n"
+)
+
+ORDER = (
+    "| 22 | #122 | The CSV of an HTML column: #122 | 1 | — | likely | waits on an lt release on CRAN, and edits the "
+    "help-page limit that move 16 writes; its own issue is its umbrella, being one issue |\n"
+)
+
+SECTION = """### 22. The CSV of an HTML column
+
+- [ ] Carried by move 17, #122
+
+**Touches:** `DESCRIPTION`, `R/chf_lt.R`, `man/chf_lt.Rd`, `research/table-functions.md`, `NEWS.md`
+
+#122: with lt 1.0, the floor in `DESCRIPTION`, the CSV downloaded from a `chf_lt()` table gives a column shown with `lt::lt_html()` as its HTML source. lt's development version writes it as text. Once a release with that change is on CRAN, the batch raises the floor to it, takes the CSV sentence out of the limit in `chf_lt()`'s help page (the bullet on a column shown as HTML, which then names only the checklist and the typed condition), and adds a `NEWS.md` bullet. In `research/table-functions.md` it brings up to date the entry "A column shown as HTML" (the versions and dates read, its table, and the sentence on which release chef will require), the Imports line, which says lt 1.0 or later, and the dates in the `**Verified:**` line. The wait is checked by hand: the version `https://crandb.r-pkg.org/lt` gives is above 1.0, and that release's NEWS says its CSV export turns raw-HTML cells into text (its wording may change before the release; the browser read below decides). It waits on move 16 too, whose pull request writes the bullet and the table it edits. Posit Package Manager, which the shared check workflow installs from beside CRAN, listed lt 1.0 a day after CRAN did, so the check can fail for a day after a release. Done when `DESCRIPTION` requires that release, `chf_lt()`'s help page no longer says the CSV carries the tags, `NEWS.md` says so, #115's reprex, read in a browser against that release, gives a CSV holding `a` and `b` and no tag, the result is noted in `research/table-functions.md`, and `R CMD check` passes with lt from CRAN. The filters are not part of it: #115 was answered at move 16's plan gate, and chef leaves them to lt. No gate. Members: #122.
+
+"""
+
+EDITS = [
+    ("the Verified block", "How to use this file: `/backlog-sweep` writes it.", VERIFIED, "before"),
+    ("the Moves row", "\n\nNo tracks.\n", "\n" + MOVE.rstrip("\n"), "before"),
+    ("the Order row", "\n\n### 1. Published docs\n", "\n" + ORDER.rstrip("\n"), "before"),
+    ("batch section 22", "\n## Singles\n", "\n" + SECTION.rstrip("\n") + "\n", "before"),
+]
+
+DONE = ["| - [ ] 17 |", "| - [x] 17 |", "\n### 22. ", "**Verified:** 2026-12-29 "]
+
+
+def main():
+    if len(sys.argv) != 2:
+        sys.exit("usage: backlog_edits.py <file>")
+    path = sys.argv[1]
+    with open(path, encoding="utf-8", newline="") as f:
+        text = f.read()
+    bad = [f"already there: {d.strip()!r}" for d in DONE if d in text]
+    bad += [f"{name}: its anchor matches {text.count(a)} times, not once" for name, a, _, _ in EDITS if text.count(a) != 1]
+    if bad:
+        print("REFUSE: nothing written\n  " + "\n  ".join(bad))
+        return 1
+    for _, anchor, new, _ in EDITS:
+        text = text.replace(anchor, new + anchor)
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.write(text)
+    print(f"EDITED: {len(EDITS)} edits in {path}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
