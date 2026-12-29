@@ -91,3 +91,7 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2026-12-29, the build
+
+- Phase 1: merged `origin/main` with move 16 in it, ran the go's re-read (3 frozen issues closed, 5 files of batch 22 touched, 1 research file flagged), corrected `backlog_edits.py` to match, and wrote the pass. All 7 frozen issues are placed, the scan is clean, move 17 ticks on a copy, no lane clash, and no move is free: move 17 waits on lt. #122's body carries the wait.

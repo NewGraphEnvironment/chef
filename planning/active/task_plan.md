@@ -89,14 +89,23 @@ Frozen set: 7 open issues (#12, #36, #115, #116, #120, #122, #124). Batched: 3 (
 
 public repo: the file and #122's new line will be scanned before writing (the draft scanned clean at the park).
 
+## Changed at the go
+
+The report above is as it stood at the park. Move 16 merged on 2026-12-29 (v0.4.5), before this pass was written, so the file differs from the report in these places, each written by `backlog_edits.py`:
+
+- Move 17 waits on the lt release alone: its `waits on` cell is `—`, and batch 22, its `## Order` row and #122's new line no longer name move 16.
+- #115, #116 and #120 closed with that merge and are listed under `## Closed and transferred`.
+- `research/table-functions.md` is flagged at 3,458 words since that merge. The report proposed no issue for it, so none is filed here: the next pass proposes one.
+- lt on CRAN is still 1.0 (read 2026-12-29), so move 17 stays waiting.
+
 ## Phase 1: Write the pass
 
-- [ ] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to the git directory's frozen set every time, replacing whatever file is there, and refuse when that section is missing or empty. The record stays in `findings.md`, where the go reads it
-- [ ] `git fetch -q origin && git merge origin/main`, before the draft is made: move 16's merge ticks its row on `main`
-- [ ] `/backlog-sweep` step 5 with `SWEEP_ISSUE=124`: the go's re-read, which makes the draft with `planning/active/backlog_edits.py`. Apply each line it prints. If lt has released since, read that release's NEWS: with the export change in it, write move 17's state as `open`, and correct the `**Verified:**` block, `## Order` row 22 and section 22 to match; without it, move 17 stays waiting and the version and date in the `**Verified:**` block and the state cell are brought up to date
-- [ ] Step 6: `UMBRELLAS=0` (no new umbrella), then scan `planning/backlog.md`
-- [ ] Step 7: file nothing and close nothing. The tick check, the lanes and the model check; then write the waits line into #122's body from the file (`MOVES="17"`), and read the body back
-- [ ] Step 8 on this branch, never the default branch: commit `Backlog pass: 1 moves, 1 batches, 0 closures`
+- [x] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to the git directory's frozen set every time, replacing whatever file is there, and refuse when that section is missing or empty. The record stays in `findings.md`, where the go reads it
+- [x] `git fetch -q origin && git merge origin/main`, before the draft is made: move 16's merge ticks its row on `main`
+- [x] `/backlog-sweep` step 5 with `SWEEP_ISSUE=124`: the go's re-read, which makes the draft with `planning/active/backlog_edits.py`. Apply each line it prints. If lt has released since, read that release's NEWS: with the export change in it, write move 17's state as `open`, and correct the `**Verified:**` block, `## Order` row 22 and section 22 to match; without it, move 17 stays waiting and the version and date in the `**Verified:**` block and the state cell are brought up to date
+- [x] Step 6: `UMBRELLAS=0` (no new umbrella), then scan `planning/backlog.md`
+- [x] Step 7: file nothing and close nothing. The tick check, the lanes and the model check; then write the waits line into #122's body from the file (`MOVES="17"`), and read the body back
+- [x] Step 8 on this branch, never the default branch: commit `Backlog pass: 1 moves, 1 batches, 0 closures`
 
 ## Phase 2: Review and land
 
