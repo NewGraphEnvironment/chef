@@ -95,3 +95,4 @@ mandate; the merge stays with me.
 ## Session 2026-12-29, the build
 
 - Phase 1: merged `origin/main` with move 16 in it, ran the go's re-read (3 frozen issues closed, 5 files of batch 22 touched, 1 research file flagged), corrected `backlog_edits.py` to match, and wrote the pass. All 7 frozen issues are placed, the scan is clean, move 17 ticks on a copy, no lane clash, and no move is free: move 17 waits on lt. #122's body carries the wait.
+- Phase 2, review: four `/code-check branch` rounds. Round 1 cut a false sentence on the check failing for a day after an lt release (fixed in 7128635); round 2 was clean; round 3 found that lt's change leaves character references in the CSV, which batch 22 and #122 now say (43f8c49); round 4 was clean.

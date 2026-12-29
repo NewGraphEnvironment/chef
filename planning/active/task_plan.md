@@ -111,8 +111,8 @@ The report above is as it stood at the park. Move 16 merged on 2026-12-29 (v0.4.
 
 ## Phase 2: Review and land
 
-- [ ] `/code-check branch` after the last edit to `planning/backlog.md`: before each round, merge `origin/main` and run step 8's re-read with `MODE=round`, applying each new line before the round reads. If move 16 merges after the pass is committed, that merge conflicts in the Moves table, where row 16 is ticked beside the new row 17 (tried at the park): keep main's row 16 and this pass's row 17
-- [ ] After any change to `planning/backlog.md` in review, run step 7's block for #122's body again
+- [x] `/code-check branch` after the last edit to `planning/backlog.md`: before each round, merge `origin/main` and run step 8's re-read with `MODE=round`, applying each new line before the round reads. If move 16 merges after the pass is committed, that merge conflicts in the Moves table, where row 16 is ticked beside the new row 17 (tried at the park): keep main's row 16 and this pass's row 17
+- [x] After any change to `planning/backlog.md` in review, run step 7's block for #122's body again
 - [ ] Step 8's re-read with `MODE=push` before each push
 - [ ] `/planning-archive`, then `/gh-pr-push`, with the push re-read between them over the archived `findings.md` (`FROZEN=`); the PR body carrying `Closes #124` outside any code span, `Bump: none`, and no other closing word
 
