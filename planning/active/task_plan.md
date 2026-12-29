@@ -97,6 +97,7 @@ The report above is as it stood at the park. Move 16 merged on 2026-12-29 (v0.4.
 - #115, #116 and #120 closed with that merge and are listed under `## Closed and transferred`.
 - `research/table-functions.md` is flagged at 3,458 words since that merge. The report proposed no issue for it, so none is filed here: the next pass proposes one.
 - lt on CRAN is still 1.0 (read 2026-12-29), so move 17 stays waiting.
+- Batch 22 no longer says the check can fail for a day after a release: the check reads CRAN beside Posit Package Manager and takes the newer version from it (`/code-check` round 1).
 
 ## Phase 1: Write the pass
 
