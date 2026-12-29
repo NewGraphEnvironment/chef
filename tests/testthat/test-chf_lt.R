@@ -953,3 +953,441 @@ test_that("in a comma-OutDec knit every slider builds and filters", {
   expect_true(b$wait(paste0(pos, ".indexOf('(12)') > 0")))
   expect_identical(b$thrown(), character())
 })
+
+# A filter box (#116). A 12-row table whose first column is short, so it freezes at 375 px as well
+# as at 700 px, and whose names cannot wrap, so it scrolls well over 100 px sideways at both; its
+# second, middle and last text columns have checklists. `pkgdown = TRUE` gives the page pkgdown's
+# Bootstrap 5 rule, which makes every table in an article's <main> a scrolling block. A link
+# follows the table, counting its clicks in `window.chfHit`. `pipe` is added to the chf_lt() call.
+filter_tab <- function() {
+  raw <- utils::read.csv(test_path("fixtures", "pscis_assessments.csv"), check.names = FALSE)[1:12, ]
+  cbind(site = rep(c("A1", "B2", "C3", "D4"), 3),
+        raw[setdiff(names(raw), "HABITAT_VALUE_DESC")], raw["HABITAT_VALUE_DESC"])
+}
+filter_page <- function(k, pkgdown = TRUE, pipe = "", tab = filter_tab(), env = parent.frame()) {
+  css <- if (pkgdown) c("```{css, echo = FALSE}", "main table { display: block; overflow: auto; }", "```", "")
+  render_page(tab, c(
+    css, "<main>", "",
+    "```{r crossings, echo = FALSE}",
+    sprintf("chef::chf_lt(readRDS('tab.rds'), cols_freeze_left = %d)%s", k, pipe),
+    "```", "", "</main>", "",
+    "<p><a id='below' href='#below' onclick='window.chfHit = (window.chfHit || 0) + 1; return false;'>below</a></p>"
+  ), env = env)
+}
+wrap_js <- "document.querySelector('.lt-wrap[data-chf-freeze]')"
+# The box or menu open in the table's own header (not in a detail table nested in a row), or null.
+open_box_js <- paste0(
+  "Array.from(", wrap_js, ".querySelectorAll('.lti-pop-panel, .lti-menu')).find(function(p) {",
+  "  return !p.hidden && p.closest('.lt-wrap') === ", wrap_js, "; })"
+)
+# Open column `col`'s filter box as a reader would: any open box closed first (Escape), and the
+# funnel brought into view by scrolling whatever scrolls.
+open_filter_js <- function(col) {
+  sprintf(paste0(
+    "(function() { document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));",
+    "  var hr = ", wrap_js, ".querySelector('.lt-table').tHead.rows;",
+    "  var th = Array.from(hr[hr.length - 1].cells).find(function(c) {",
+    "    var l = c.querySelector('.lti-label'); return l && l.textContent === '%s'; });",
+    "  var f = th && th.querySelector('.lti-funnel'); if (!f) return false;",
+    "  f.scrollIntoView({block: 'nearest', inline: 'nearest'}); f.click();",
+    "  return !th.querySelector('.lti-pop-panel').hidden; })()"
+  ), col)
+}
+# Untick every choice of the open box's checklist, one at a time, as a reader would.
+untick_js <- paste0(
+  "(function() { var p = ", open_box_js, "; if (!p) return false;",
+  "  p.querySelectorAll('.lti-check input').forEach(function(i) {",
+  "    if (i.checked) { i.checked = false; i.dispatchEvent(new Event('change', {bubbles: true})); } });",
+  "  return true; })()"
+)
+no_rows_js <- paste0("!!", wrap_js, ".querySelector('tbody tr.lti-empty')")
+# How many of 25 points spread over the open box a pointer reaches (the box or something in it),
+# with the page scrolled down if the box passes the bottom of the window's visible area (above a
+# sideways scrollbar); -1 with no box open.
+hit_js <- paste0(
+  "(function() { var p = ", open_box_js, "; if (!p) return -1; var r = p.getBoundingClientRect();",
+  "  var vh = document.documentElement.clientHeight;",
+  "  if (r.bottom > vh) { scrollBy(0, r.bottom - vh + 10); r = p.getBoundingClientRect(); }",
+  "  var n = 0; for (var i = 0; i < 5; i++) for (var j = 0; j < 5; j++) {",
+  "    var e = document.elementFromPoint(r.left + 3 + (r.width - 6) * i / 4, r.top + 3 + (r.height - 6) * j / 4);",
+  "    if (e && p.contains(e)) n++; }",
+  "  return n; })()"
+)
+# Each case's premise: how many columns froze, and how far the table scrolls sideways, in whichever
+# box scrolls it.
+premise_js <- paste0(
+  "(function() { var w = ", wrap_js, ", t = w.querySelector('.lt-table');",
+  "  return {frozen: w.querySelectorAll('thead tr:last-child .chf-frz').length,",
+  "    scroll: Math.max(w.scrollWidth - w.clientWidth, t.scrollWidth - t.clientWidth)}; })()"
+)
+# Type `text` into the open box's own expression input, as a reader would (lt reads it at once on
+# an input event with no inputType).
+type_js <- function(text) {
+  sprintf(paste0(
+    "(function() { var p = ", open_box_js, ", i = p && p.querySelector('input.lti-search'); if (!i) return false;",
+    "  i.value = '%s'; i.dispatchEvent(new Event('input', {bubbles: true})); return true; })()"
+  ), text)
+}
+filter_cols <- c(middle = "CROSSING_TYPE_DESC", last = "HABITAT_VALUE_DESC", frozen = "site")
+
+# One page at one width: after another column's filter leaves no row, each box opens whole.
+expect_boxes_whole <- function(html, width, k, what) {
+  b <- local_browser(html, width = width)
+  expect_true(b$wait(paste0(wrap_js, ".classList.contains('chf-frozen')")), info = what)
+  Sys.sleep(0.5)
+  p <- b$js(premise_js)
+  if (k > 0) expect_gte(p$frozen, 1)
+  expect_gt(p$scroll, 100)
+  expect_true(b$js(open_filter_js("BARRIER_RESULT_DESCRIPTION")), info = what)
+  expect_true(b$js(untick_js))
+  expect_true(b$wait(no_rows_js), info = what)
+  for (j in names(filter_cols)) {
+    expect_true(b$js(open_filter_js(filter_cols[[j]])), info = paste(what, j))
+    b$wait(paste0(hit_js, " === 25"), timeout = 2)
+    expect_identical(b$js(hit_js), 25L, info = paste(what, j))
+  }
+  expect_identical(b$thrown(), character(), info = what)
+}
+
+test_that("a filter box opens whole after another filter leaves no row, with pkgdown's table rule and without", {
+  skip_without_chromote()
+  for (pkgdown in c(TRUE, FALSE)) {
+    for (k in c(3, 0)) {
+      html <- filter_page(k, pkgdown)
+      for (width in c(700, 375)) {
+        expect_boxes_whole(html, width, k, sprintf("pkgdown %s, k = %d, %d px", pkgdown, k, width))
+      }
+    }
+  }
+})
+
+test_that("a box stays whole when its own choices are all unticked, and when it grows while open", {
+  skip_without_chromote()
+  html <- filter_page(3)
+  for (width in c(700, 375)) {
+    b <- local_browser(html, width = width)
+    expect_true(b$wait(paste0(wrap_js, ".classList.contains('chf-frozen')")))
+    Sys.sleep(0.5)
+    # Opened over every row, where it fits, then emptied from inside.
+    expect_true(b$js(open_filter_js("BARRIER_RESULT_DESCRIPTION")))
+    expect_identical(b$js(hit_js), 25L, info = paste(width, "over every row"))
+    expect_true(b$js(untick_js))
+    expect_true(b$wait(no_rows_js))
+    b$wait(paste0(hit_js, " === 25"), timeout = 2)
+    expect_identical(b$js(hit_js), 25L, info = paste(width, "emptied from inside"))
+    # A typed condition hides the checklist; opened that way, the box grows when it is cleared.
+    expect_true(b$js(open_filter_js("CROSSING_TYPE_DESC")))
+    expect_true(b$js(type_js("contains Bottom")))
+    expect_true(b$js(open_filter_js("CROSSING_TYPE_DESC")))
+    h0 <- b$js(paste0(open_box_js, ".offsetHeight"))
+    expect_true(b$js(type_js("")))
+    expect_true(b$wait(paste0(open_box_js, ".offsetHeight > ", h0 + 20)), info = paste(width, "grows"))
+    b$wait(paste0(hit_js, " === 25"), timeout = 2)
+    expect_identical(b$js(hit_js), 25L, info = paste(width, "grown"))
+    expect_identical(b$thrown(), character())
+  }
+})
+
+test_that("with pkgdown's table rule the box scrolls sideways and the frozen columns stay put, box closed or open", {
+  skip_without_chromote()
+  html <- filter_page(3)
+  for (width in c(700, 375)) {
+    b <- local_browser(html, width = width)
+    expect_true(b$wait(settled_js(3)), info = paste(width, "px"))
+    n <- b$js(premise_js)$frozen
+    expect_gte(n, 1)
+    scrolled_js <- paste0(
+      "(function() { var w = ", wrap_js, ", t = w.querySelector('.lt-table'); w.scrollLeft = 300;",
+      "  return {wrap: w.scrollLeft, table: t.scrollLeft}; })()"
+    )
+    s <- b$js(scrolled_js)
+    expect_gt(s$wrap, 100)
+    expect_identical(s$table, 0L)
+    expect_true(b$wait(stuck_js(n)), info = paste(width, "closed"))
+    expect_true(b$js(open_filter_js("site")))
+    s <- b$js(scrolled_js)
+    expect_gt(s$wrap, 100)
+    expect_identical(s$table, 0L)
+    expect_true(b$wait(stuck_js(n)), info = paste(width, "open"))
+    expect_identical(b$js(hit_js), 25L, info = paste(width, "open"))
+  }
+})
+
+test_that("a press below the table, box open over no rows, reaches what it pressed, and closing gives the height back", {
+  skip_without_chromote()
+  b <- local_browser(filter_page(3))
+  expect_true(b$wait(paste0(wrap_js, ".classList.contains('chf-frozen')")))
+  Sys.sleep(0.5)
+  link_js <- paste0(
+    "(function() { var r = document.getElementById('below').getBoundingClientRect();",
+    "  return {x: r.left + r.width / 2, y: r.top + r.height / 2, lh: r.height, h: ", wrap_js, ".offsetHeight}; })()"
+  )
+  expect_true(b$js(open_filter_js("BARRIER_RESULT_DESCRIPTION")))
+  expect_true(b$js(untick_js))
+  expect_true(b$wait(no_rows_js))
+  b$js("document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}))")
+  Sys.sleep(0.3)
+  at0 <- b$js(link_js)
+  expect_true(b$js(open_filter_js("CROSSING_TYPE_DESC")))
+  Sys.sleep(0.3)
+  at1 <- b$js(link_js)
+  # The box pushed the link down by more than its height, and a press lands where the reader sees it.
+  expect_gt(at1$y - at0$y, at1$lh)
+  mouse <- function(type) {
+    b$session$Input$dispatchMouseEvent(type = type, x = at1$x, y = at1$y, button = "left", clickCount = 1L)
+  }
+  mouse("mouseMoved")
+  mouse("mousePressed")
+  mouse("mouseReleased")
+  expect_true(b$wait("window.chfHit === 1"), info = "the click reached the link")
+  expect_true(b$wait(paste0("!", open_box_js)))
+  expect_true(b$wait(paste0(wrap_js, ".offsetHeight === ", at0$h)), info = "height back")
+  expect_identical(b$js(paste0(wrap_js, ".style.minHeight")), "")
+  # Escape gives it back at once.
+  expect_true(b$js(open_filter_js("CROSSING_TYPE_DESC")))
+  Sys.sleep(0.3)
+  expect_gt(b$js(link_js)$y - at0$y, at1$lh)
+  b$js("document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}))")
+  expect_identical(b$js(link_js)$h, at0$h)
+  expect_identical(b$thrown(), character())
+})
+
+# A press that ends in no click (here the middle button) lets the height go a second on; a press
+# starting before then is a press of its own. And a press whose release never comes (a native menu
+# can take it) ends with the next key or mouse move (code check, round 3).
+test_that("a second press soon after one with no click, and a press never released, give the height back right", {
+  skip_without_chromote()
+  b <- local_browser(filter_page(3))
+  expect_true(b$wait(paste0(wrap_js, ".classList.contains('chf-frozen')")))
+  Sys.sleep(0.5)
+  link_js <- paste0(
+    "(function() { var r = document.getElementById('below').getBoundingClientRect();",
+    "  return {x: r.left + r.width / 2, y: r.top + r.height / 2, lh: r.height}; })()"
+  )
+  box_js <- paste0(
+    "(function() { var r = ", open_box_js, ".getBoundingClientRect();",
+    "  return {x: r.left + r.width / 2, y: r.top + 8}; })()"
+  )
+  mouse <- function(type, at, button = "left") {
+    b$session$Input$dispatchMouseEvent(type = type, x = at$x, y = at$y, button = button, clickCount = 1L)
+  }
+  expect_true(b$js(open_filter_js("BARRIER_RESULT_DESCRIPTION")))
+  expect_true(b$js(untick_js))
+  expect_true(b$wait(no_rows_js))
+  b$js("document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}))")
+  Sys.sleep(0.3)
+  at0 <- b$js(link_js)
+  expect_true(b$js(open_filter_js("CROSSING_TYPE_DESC")))
+  Sys.sleep(0.3)
+  at1 <- b$js(link_js)
+  expect_gt(at1$y - at0$y, at1$lh)
+  # A middle-button press inside the box, which sends no click, then a press on the link 0.85 s
+  # on, held 0.4 s: past the first press's second.
+  inside <- b$js(box_js)
+  mouse("mouseMoved", inside)
+  mouse("mousePressed", inside, "middle")
+  mouse("mouseReleased", inside, "middle")
+  Sys.sleep(0.85)
+  mouse("mouseMoved", at1)
+  mouse("mousePressed", at1)
+  Sys.sleep(0.4)
+  mouse("mouseReleased", at1)
+  expect_true(b$wait("window.chfHit === 1"), info = "the second press reached the link")
+  expect_true(b$wait(paste0(wrap_js, ".style.minHeight === ''")), info = "height back after the second press")
+
+  # A Shift held through a click on the link, as for a new window: its repeated keydown is no end
+  # of the press (code check, round 4).
+  expect_true(b$js(open_filter_js("CROSSING_TYPE_DESC")))
+  Sys.sleep(0.3)
+  at2 <- b$js(link_js)
+  shift <- function(type, repeat_ = FALSE) {
+    b$session$Input$dispatchKeyEvent(type = type, key = "Shift", code = "ShiftLeft",
+                                     windowsVirtualKeyCode = 16L, modifiers = 8L, autoRepeat = repeat_)
+  }
+  shift("rawKeyDown")
+  b$session$Input$dispatchMouseEvent(type = "mouseMoved", x = at2$x, y = at2$y, modifiers = 8L)
+  b$session$Input$dispatchMouseEvent(type = "mousePressed", x = at2$x, y = at2$y, button = "left",
+                                     clickCount = 1L, modifiers = 8L)
+  shift("rawKeyDown", TRUE)
+  Sys.sleep(0.2)
+  b$session$Input$dispatchMouseEvent(type = "mouseReleased", x = at2$x, y = at2$y, button = "left",
+                                     clickCount = 1L, modifiers = 8L)
+  shift("keyUp")
+  expect_true(b$wait("window.chfHit === 2"), info = "a click with Shift held reached the link")
+  expect_true(b$wait(paste0(wrap_js, ".style.minHeight === ''")), info = "height back after it")
+
+  # A press never released: closed with Escape, the height goes back.
+  expect_true(b$js(open_filter_js("CROSSING_TYPE_DESC")))
+  Sys.sleep(0.3)
+  far <- list(x = 5, y = 5)
+  mouse("mouseMoved", far)
+  mouse("mousePressed", far)
+  expect_true(b$wait(paste0("!", open_box_js)))
+  Sys.sleep(0.3)
+  b$js("document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}))")
+  expect_true(b$wait(paste0(wrap_js, ".style.minHeight === ''"), timeout = 3), info = "a key ends it")
+  expect_identical(b$thrown(), character())
+})
+
+# A touch screen sends a tap's click after the touch has ended, as an event of its own, not in the
+# task that sends pointerup as a mouse does (code check, round 2).
+test_that("a tap below the table on a touch screen, box open over no rows, reaches what it tapped", {
+  skip_without_chromote()
+  b <- local_browser(filter_page(3), width = 375)
+  expect_true(b$wait(paste0(wrap_js, ".classList.contains('chf-frozen')")))
+  Sys.sleep(0.5)
+  b$session$Emulation$setTouchEmulationEnabled(enabled = TRUE, maxTouchPoints = 1L)
+  link_js <- paste0(
+    "(function() { var r = document.getElementById('below').getBoundingClientRect();",
+    "  return {x: r.left + r.width / 2, y: r.top + r.height / 2, lh: r.height}; })()"
+  )
+  tap <- function(at) {
+    b$session$Input$dispatchTouchEvent(type = "touchStart", touchPoints = list(list(x = at$x, y = at$y)))
+    b$session$Input$dispatchTouchEvent(type = "touchEnd", touchPoints = list())
+  }
+  expect_true(b$js(open_filter_js("BARRIER_RESULT_DESCRIPTION")))
+  expect_true(b$js(untick_js))
+  expect_true(b$wait(no_rows_js))
+  b$js("document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}))")
+  Sys.sleep(0.3)
+  at0 <- b$js(link_js)
+  # Control: with no box open the tap reaches the link.
+  tap(at0)
+  expect_true(b$wait("window.chfHit === 1"), info = "control")
+  expect_true(b$js(open_filter_js("CROSSING_TYPE_DESC")))
+  Sys.sleep(0.3)
+  at1 <- b$js(link_js)
+  expect_gt(at1$y - at0$y, at1$lh)
+  tap(at1)
+  expect_true(b$wait("window.chfHit === 2"), info = "the tap reached the link")
+  expect_true(b$wait(paste0("!", open_box_js)))
+  expect_true(b$wait(paste0(wrap_js, ".style.minHeight === ''")), info = "height back")
+  expect_identical(b$thrown(), character())
+})
+
+test_that("lt's column menu, in the same header, opens whole over no rows", {
+  skip_without_chromote()
+  html <- filter_page(3, pipe = " |> lt::lt_interactive(search = FALSE, filter = 'auto', pager = 10, hide = NA)")
+  for (width in c(700, 375)) {
+    b <- local_browser(html, width = width)
+    expect_true(b$wait(paste0(wrap_js, ".classList.contains('chf-frozen')")))
+    Sys.sleep(0.5)
+    expect_true(b$js(open_filter_js("BARRIER_RESULT_DESCRIPTION")))
+    expect_true(b$js(untick_js))
+    expect_true(b$wait(no_rows_js))
+    b$js(paste0(
+      "(function() { document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));",
+      "  var c = ", wrap_js, ".querySelector('.lti-cols > button');",
+      "  c.scrollIntoView({block: 'nearest', inline: 'nearest'}); c.click(); })()"
+    ))
+    expect_true(b$wait(paste0("!!", open_box_js, " && ", open_box_js, ".classList.contains('lti-menu')")))
+    b$wait(paste0(hit_js, " === 25"), timeout = 2)
+    expect_identical(b$js(hit_js), 25L, info = paste(width, "px"))
+    expect_identical(b$thrown(), character())
+  }
+})
+
+test_that("on a narrow screen a wide box lt turns to its cell's right edge is moved back into view", {
+  skip_without_chromote()
+  # Few values, each a short sentence: a checklist whose labels do not wrap, so its box is wider
+  # than half the box the table scrolls in, while the column, whose cells wrap, is narrow.
+  tab <- filter_tab()
+  outcome <- rep(c("Barrier, fix it in the next work season", "Passable, so no work is needed here",
+                   "Potential barrier, to assess it again"), 4)
+  # Before it, a column as wide as its cells' one long word, which narrows when no row is left,
+  # moving the cell under an open box.
+  tab <- cbind(tab[1:4], code = strrep("W", 30), outcome = outcome, tab[-(1:4)])
+  b <- local_browser(filter_page(3, tab = tab), width = 375)
+  expect_true(b$wait(paste0(wrap_js, ".classList.contains('chf-frozen')")))
+  Sys.sleep(0.5)
+  cell_js <- paste0(
+    "(function() { var w = ", wrap_js, ", wr = w.getBoundingClientRect(), hr = w.querySelector('.lt-table').tHead.rows;",
+    "  var th = Array.from(hr[hr.length - 1].cells).find(function(c) {",
+    "    var l = c.querySelector('.lti-label'); return l && l.textContent === 'outcome'; });",
+    "  var r = th.getBoundingClientRect(), p = th.querySelector('.lti-pop-panel');",
+    "  return {left: wr.left + w.clientLeft, right: r.right, cell: r.width, box: p.offsetWidth, cl: r.left,",
+    "    vr: wr.left + w.clientLeft + w.clientWidth,",
+    "    flipped: p.style.right === '0px'}; })()"
+  )
+  expect_true(b$js(open_filter_js("outcome")))
+  w <- b$js(cell_js)$box
+  b$js("document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}))")
+  # The cell where lt turns the box to its right edge (a box from its left edge would pass the
+  # box's right) and the box then starts left of the box's left edge: midway between the two.
+  b$js(sprintf(paste0(
+    "(function() { var c = %s, lo = c.vr - %f - 4, hi = c.left + %f - c.cell;",
+    "  ", wrap_js, ".scrollLeft += c.cl - (lo + hi) / 2; })()"
+  ), cell_js, w, w))
+  Sys.sleep(0.3)
+  expect_true(b$js(open_filter_js("outcome")))
+  Sys.sleep(0.3)
+  c1 <- b$js(cell_js)
+  # Premise: wider than half the box, lt turned it to the cell's right edge, and there it would
+  # start left of the box's edge.
+  expect_gt(c1$box, c1$cell + 100)
+  expect_true(c1$flipped)
+  expect_lt(c1$right - c1$box, c1$left - 20)
+  expect_gt(c1$right, c1$left + 60)
+  expect_identical(b$js(hit_js), 25L)
+  # Emptied from inside, the rows redraw and the columns are laid out again, so the cell moves
+  # under the open box, which is measured again.
+  expect_true(b$js(untick_js))
+  expect_true(b$wait(no_rows_js))
+  Sys.sleep(0.3)
+  expect_gt(abs(b$js(cell_js)$cl - c1$cl), 20)
+  b$wait(paste0(hit_js, " === 25"), timeout = 2)
+  expect_identical(b$js(hit_js), 25L, info = "emptied")
+  expect_identical(b$thrown(), character())
+})
+
+# #115: lt filters a column shown as HTML by its cells' source. The help page's last example names
+# the checklist's choices by the words the cells show; this is that example, read in a browser.
+test_that("the help page's recipe gives an HTML column a checklist of its words, and keeps chef's settings", {
+  skip_without_chromote()
+  d <- data.frame(id = 1:12, what = rep(c("<code>a</code>", "<a href='https://example.com'>b</a>"), 6))
+  html <- render_page(d, c(
+    "```{r crossings, echo = FALSE}",
+    "chef::chf_lt(readRDS('tab.rds')) |>",
+    "  lt::lt_html(~ what) |>",
+    "  lt::lt_interactive(",
+    "    search = FALSE,",
+    "    pager = c(10, 5, 25, 50, Inf),",
+    "    download = list(formats = 'csv'),",
+    "    filter = list('auto', what = list(",
+    "      type = 'checklist',",
+    "      box = FALSE,",
+    "      choices = c(a = '<code>a</code>', b = \"<a href='https://example.com'>b</a>\")",
+    "    ))",
+    "  )",
+    "```"
+  ))
+  b <- local_browser(html)
+  expect_true(b$wait(paste0(wrap_js, " && ", wrap_js, ".classList.contains('chf-frozen')")))
+  head_cell <- function(col) {
+    sprintf(paste0(
+      "Array.from(%s.querySelector('.lt-table').tHead.rows[%s.querySelector('.lt-table').tHead.rows.length - 1]",
+      ".cells).find(function(c) { var l = c.querySelector('.lti-label'); return l && l.textContent === '%s'; })"
+    ), wrap_js, wrap_js, col)
+  }
+  expect_true(b$js(open_filter_js("what")))
+  expect_identical(unlist(b$js(paste0(
+    "Array.from(", head_cell("what"), ".querySelectorAll('.lti-check')).map(function(l) { return l.textContent; })"
+  ))), c("a", "b"))
+  # No typed condition on that column, whose source it would read; the other column keeps its
+  # filter, and chef's pager and CSV button are there.
+  expect_false(b$js(paste0("!!", head_cell("what"), ".querySelector('.lti-pop-panel input.lti-search')")))
+  expect_true(b$js(paste0("!!", head_cell("id"), ".querySelector('.lti-funnel')")))
+  expect_true(b$js(paste0("!!", wrap_js, ".querySelector('.lti-pager')")))
+  expect_true(b$js(paste0("!!", wrap_js, ".querySelector('.lti-download')")))
+  # Unticking a leaves the six rows of b.
+  b$js(paste0(
+    "(function() { var i = ", head_cell("what"), ".querySelector('.lti-check input');",
+    "  i.checked = false; i.dispatchEvent(new Event('change', {bubbles: true})); })()"
+  ))
+  expect_true(b$wait(paste0(wrap_js, ".querySelector('.lti-pos').textContent.indexOf('/ 6 (12)') > 0")))
+  expect_identical(unique(unlist(b$js(paste0(
+    "Array.from(", wrap_js, ".querySelectorAll('tbody tr')).map(function(r) { return r.cells[1].textContent; })"
+  )))), "b")
+  expect_identical(b$thrown(), character())
+})
+
