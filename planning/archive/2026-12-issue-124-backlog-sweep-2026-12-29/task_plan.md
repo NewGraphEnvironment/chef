@@ -113,14 +113,14 @@ The report above is as it stood at the park. Move 16 merged on 2026-12-29 (v0.4.
 
 - [x] `/code-check branch` after the last edit to `planning/backlog.md`: before each round, merge `origin/main` and run step 8's re-read with `MODE=round`, applying each new line before the round reads. If move 16 merges after the pass is committed, that merge conflicts in the Moves table, where row 16 is ticked beside the new row 17 (tried at the park): keep main's row 16 and this pass's row 17
 - [x] After any change to `planning/backlog.md` in review, run step 7's block for #122's body again
-- [ ] Step 8's re-read with `MODE=push` before each push
-- [ ] `/planning-archive`, then `/gh-pr-push`, with the push re-read between them over the archived `findings.md` (`FROZEN=`); the PR body carrying `Closes #124` outside any code span, `Bump: none`, and no other closing word
+- [x] Step 8's re-read with `MODE=push` before each push
+- [x] `/planning-archive`, then `/gh-pr-push`, with the push re-read between them over the archived `findings.md` (`FROZEN=`); the PR body carrying `Closes #124` outside any code span, `Bump: none`, and no other closing word
 
 ## Validation
 
 - [ ] Tests pass (no package file changes: the PR's R CMD check run)
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved: step 5's coverage check places all 7 frozen issues (#124 exempt); step 6's scan is clean; step 7's tick check passes for moves 16 and 17 on a copy; while move 16 is open the lanes print one clash, 16 with 17, marked `ordered`, and the parser's next move is 16; once it is ticked the next is none, or 17 if lt has released; #122's body and the file agree.
