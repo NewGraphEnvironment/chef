@@ -1,6 +1,6 @@
 # Changelog
 
-## chef (development version)
+## chef 0.4.5
 
 - A
   [`chf_lt()`](https://www.newgraphenvironment.com/chef/reference/chf_lt.md)
@@ -21,6 +21,9 @@
   ([\#115](https://github.com/NewGraphEnvironment/chef/issues/115)). Its
   last example gives such a column a checklist of the words its cells
   show.
+
+- The package build now leaves out the repository’s pre-commit
+  configuration files.
 
 ## chef 0.4.4
 
