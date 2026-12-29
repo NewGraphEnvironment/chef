@@ -1,5 +1,27 @@
 # Changelog
 
+## chef (development version)
+
+- A
+  [`chf_lt()`](https://www.newgraphenvironment.com/chef/reference/chf_lt.md)
+  column’s filter box, and lt’s column menu, now open whole however few
+  rows a filter leaves
+  ([\#116](https://github.com/NewGraphEnvironment/chef/issues/116)).
+  Before, once a filter left a row or none, the box was cut off at the
+  table’s bottom, on a pkgdown page and on any other page, and on a
+  narrow screen a wide box could start past the table’s left edge. While
+  a box is open, what follows the table moves down to make room for it.
+
+- [`chf_lt()`](https://www.newgraphenvironment.com/chef/reference/chf_lt.md)‘s
+  help page now says that a column shown as HTML with
+  [`lt::lt_html()`](https://rdrr.io/pkg/lt/man/lt_html.html) is filtered
+  by its cells’ source, as lt filters it: its checklist lists the tags
+  and a typed condition matches a word that is only in a tag, and with
+  lt 1.0 the CSV carries the tags
+  ([\#115](https://github.com/NewGraphEnvironment/chef/issues/115)). Its
+  last example gives such a column a checklist of the words its cells
+  show.
+
 ## chef 0.4.4
 
 - A

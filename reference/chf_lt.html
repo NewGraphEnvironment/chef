@@ -145,6 +145,17 @@ table, so what scrolls under it stays hidden. A row colour that is partly transp
 it show through, a gradient or image behind the table shows in the rows as one colour, and
 a page colour that changes with nothing on the page changing (a media query other than the
 colour scheme) is taken up at the next change.</p></li>
+<li><p>A column's filter box and lt's column menu open in the header and reach below it. While one
+is open, chef's script makes the table's box tall enough for it, so what follows the table
+moves down until it closes. Without chef's script (printed at the console), a box is cut at
+the table's bottom once a filter leaves few rows, and so is the box of a detail table nested
+in a row (<code>lt::lt_interactive(detail = )</code>).</p></li>
+<li><p>A column shown as HTML with <code><a href="https://rdrr.io/pkg/lt/man/lt_html.html" class="external-link">lt::lt_html()</a></code> is filtered by its cells' source, as lt filters
+it: its checklist lists the tags (<code>&lt;code&gt;a&lt;/code&gt;</code>, not <code>a</code>), and a typed condition matches a
+word that is only in a tag, such as <code>href</code>. With lt 1.0 the downloaded CSV carries the tags
+too. A report can give the column's checklist the words its cells show by naming the
+choices, as the last example does; that column then has no typed condition, so it suits a
+column of few different values.</p></li>
 <li><p>An argument in <code>...</code> that <code><a href="https://rdrr.io/pkg/lt/man/lt.html" class="external-link">lt::lt()</a></code> does not take stops with an error, since lt would
 drop it without a word.</p></li>
 </ul></div>
@@ -169,6 +180,26 @@ drop it without a word.</p></li>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># A caption bookdown numbers in a report; at the console it is lt's title.</span></span></span>
 <span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu">chf_lt</span><span class="op">(</span><span class="va">sites</span>, caption_text <span class="op">=</span> <span class="st">"Stream inventory sample sites."</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># A column shown as HTML, whose checklist lists the words its cells show: each choice is a</span></span></span>
+<span class="r-in"><span><span class="co"># cell's source, named by its words. Piping lt::lt_interactive() again replaces chef's</span></span></span>
+<span class="r-in"><span><span class="co"># settings, so they are given again, and "auto" keeps every other column's filter.</span></span></span>
+<span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  id <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">12</span>,</span></span>
+<span class="r-in"><span>  what <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"&lt;code&gt;a&lt;/code&gt;"</span>, <span class="st">"&lt;a href='https://example.com'&gt;b&lt;/a&gt;"</span><span class="op">)</span>, <span class="fl">6</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu">chf_lt</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu">lt</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_html.html" class="external-link">lt_html</a></span><span class="op">(</span><span class="op">~</span> <span class="va">what</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu">lt</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_interactive.html" class="external-link">lt_interactive</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    search <span class="op">=</span> <span class="cn">FALSE</span>,</span></span>
+<span class="r-in"><span>    pager <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">5</span>, <span class="fl">25</span>, <span class="fl">50</span>, <span class="cn">Inf</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    download <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>formats <span class="op">=</span> <span class="st">"csv"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    filter <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"auto"</span>, what <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>      type <span class="op">=</span> <span class="st">"checklist"</span>,</span></span>
+<span class="r-in"><span>      box <span class="op">=</span> <span class="cn">FALSE</span>,</span></span>
+<span class="r-in"><span>      choices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>a <span class="op">=</span> <span class="st">"&lt;code&gt;a&lt;/code&gt;"</span>, b <span class="op">=</span> <span class="st">"&lt;a href='https://example.com'&gt;b&lt;/a&gt;"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>    <span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
