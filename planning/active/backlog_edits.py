@@ -10,8 +10,9 @@ VERIFIED = (
     "**Verified:** 2026-12-29 against 7 open issues · **Produced by:** a read of the open issue the file did not "
     "place (#122, split from move 16) and its comments (none), and the singles' activity since the last pass (none) · "
     "#122's premise read on CRAN and in lt's development version on 2026-12-29: CRAN has lt 1.0, published on "
-    "2026-12-19, and lt's development version (1.0.3, its NEWS headed 1.1) holds the change that writes raw-HTML cells "
-    "to CSV as text, so #122 waits on a release · the text #122 edits (the limit in `chf_lt()`'s help page and the "
+    "2026-12-19, and lt's development version (1.0.3, its NEWS headed 1.1) holds the change that takes the tags out "
+    "of raw-HTML cells in the CSV (its export script leaves character references such as `&amp;` as written), so #122 "
+    "waits on a release · the text #122 edits (the limit in `chf_lt()`'s help page and the "
     "table in `research/table-functions.md`) read on `origin/main`, where move 16 wrote it · what lt changed since 1.0: its "
     "export script, two lines of `lt.js`, and its documentation and tests, and neither its filters nor its icons, which are "
     "still unencoded · move 16 merged on 2026-12-29, between this pass's report and its writing, and closed three of the "
@@ -23,7 +24,7 @@ VERIFIED = (
 )
 
 MOVE = (
-    "| - [ ] 17 | #122 | 22: chf_lt() requires the lt release that writes HTML cells to the CSV as text (1 issue) | "
+    "| - [ ] 17 | #122 | 22: chf_lt() requires the lt release that takes the tags out of HTML cells in the CSV (1 issue) | "
     "**waiting** on a CRAN release of lt after 1.0 whose NEWS says CSV exports turn raw-HTML cells into text | A | — | "
     "sonnet |\n"
 )
@@ -39,7 +40,7 @@ SECTION = """### 22. The CSV of an HTML column
 
 **Touches:** `DESCRIPTION`, `R/chf_lt.R`, `man/chf_lt.Rd`, `research/table-functions.md`, `NEWS.md`
 
-#122: with lt 1.0, the floor in `DESCRIPTION`, the CSV downloaded from a `chf_lt()` table gives a column shown with `lt::lt_html()` as its HTML source. lt's development version writes it as text. Once a release with that change is on CRAN, the batch raises the floor to it, takes the CSV sentence out of the limit in `chf_lt()`'s help page (the bullet on a column shown as HTML, which then names only the checklist and the typed condition), and adds a `NEWS.md` bullet. In `research/table-functions.md` it brings up to date the entry "A column shown as HTML" (the versions and dates read, its table, and the sentence on which release chef will require), the Imports line, which says lt 1.0 or later, and the dates in the `**Verified:**` line. The wait is checked by hand: the version `https://crandb.r-pkg.org/lt` gives is above 1.0, and that release's NEWS says its CSV export turns raw-HTML cells into text (its wording may change before the release; the browser read below decides). Move 16 wrote the bullet and the table it edits. Done when `DESCRIPTION` requires that release, `chf_lt()`'s help page no longer says the CSV carries the tags, `NEWS.md` says so, #115's reprex, read in a browser against that release, gives a CSV holding `a` and `b` and no tag, the result is noted in `research/table-functions.md`, and `R CMD check` passes with lt from CRAN. The filters are not part of it: #115 was answered at move 16's plan gate, and chef leaves them to lt. No gate. Members: #122.
+#122: with lt 1.0, the floor in `DESCRIPTION`, the CSV downloaded from a `chf_lt()` table gives a column shown with `lt::lt_html()` as its HTML source. lt's development version takes the tags out and leaves character references as written, so a cell whose source is `Smith &amp; Sons` still reads `Smith &amp; Sons` in the CSV. Once a release with that change is on CRAN, the batch raises the floor to it, cuts the CSV sentence of the limit in `chf_lt()`'s help page (the bullet on a column shown as HTML) down to what the CSV still carries with that release, or out if nothing, and adds a `NEWS.md` bullet. In `research/table-functions.md` it brings up to date the entry "A column shown as HTML" (the versions and dates read, its table, and the sentence on which release chef will require), the Imports line, which says lt 1.0 or later, and the dates in the `**Verified:**` line. The wait is checked by hand: the version `https://crandb.r-pkg.org/lt` gives is above 1.0, and that release's NEWS says its CSV export turns raw-HTML cells into text (its wording may change before the release; the browser read below decides). Move 16 wrote the bullet and the table it edits. Done when `DESCRIPTION` requires that release, #115's reprex with a cell holding `&amp;` added, read in a browser against that release, gives a CSV holding `a` and `b` and no tag, `chf_lt()`'s help page and `NEWS.md` say what that read shows, the result is noted in `research/table-functions.md`, and `R CMD check` passes with lt from CRAN. The filters are not part of it: #115 was answered at move 16's plan gate, and chef leaves them to lt. No gate. Members: #122.
 
 """
 
