@@ -36,6 +36,24 @@
 .lt-wrap.chf-frozen .lti-pop-panel {
   z-index: 4 !important;
 }
+/* A frozen header cell is a stacking context of its own (z-index 3), as are its frozen neighbours,
+ * so the box it holds still sits under them where it reaches over them. The cell whose box is open
+ * goes above them. */
+.lt-wrap.chf-frozen thead .chf-frz:has(.lti-pop-panel:not([hidden])),
+.lt-wrap.chf-frozen thead .chf-frz-g:has(.lti-pop-panel:not([hidden])) {
+  z-index: 4;
+}
+
+/* A filter box opens in the header and reaches below it, past the table once a filter leaves few
+ * rows (chef#116). pkgdown's Bootstrap 5 stylesheet makes every table in an article a scrolling
+ * block (`main table { display: block; overflow: auto; }`), which cuts the box at the table's
+ * bottom and takes the sideways scroll, and with it the frozen columns, from the wrapper. The table
+ * stays a table, so the wrapper scrolls it, and chf_lt.js gives the wrapper the height an open box
+ * needs. Specific enough to win over pkgdown's rule. */
+.lt-wrap.chf-frozen > table {
+  display: table;
+  overflow: visible;
+}
 
 /* lt paints its header `Canvas`, the browser's page colour, which a host that forces a dark or a
  * light theme turns into a black or a white bar across a page of the other colour. chef's header

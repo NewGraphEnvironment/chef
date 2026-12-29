@@ -99,6 +99,17 @@ table, so what scrolls under it stays hidden. A row colour that is partly transp
 it show through, a gradient or image behind the table shows in the rows as one colour, and
 a page colour that changes with nothing on the page changing (a media query other than the
 colour scheme) is taken up at the next change.
+\item A column's filter box and lt's column menu open in the header and reach below it. While one
+is open, chef's script makes the table's box tall enough for it, so what follows the table
+moves down until it closes. Without chef's script (printed at the console), a box is cut at
+the table's bottom once a filter leaves few rows, and so is the box of a detail table nested
+in a row (\code{lt::lt_interactive(detail = )}).
+\item A column shown as HTML with \code{lt::lt_html()} is filtered by its cells' source, as lt filters
+it: its checklist lists the tags (\verb{<code>a</code>}, not \code{a}), and a typed condition matches a
+word that is only in a tag, such as \code{href}. With lt 1.0 the downloaded CSV carries the tags
+too. A report can give the column's checklist the words its cells show by naming the
+choices, as the last example does; that column then has no typed condition, so it suits a
+column of few different values.
 \item An argument in \code{...} that \code{lt::lt()} does not take stops with an error, since lt would
 drop it without a word.
 }
@@ -117,6 +128,26 @@ x <- chf_lt(sites, cols_freeze_left = 1, page_length = 25) |>
 
 # A caption bookdown numbers in a report; at the console it is lt's title.
 x <- chf_lt(sites, caption_text = "Stream inventory sample sites.")
+
+# A column shown as HTML, whose checklist lists the words its cells show: each choice is a
+# cell's source, named by its words. Piping lt::lt_interactive() again replaces chef's
+# settings, so they are given again, and "auto" keeps every other column's filter.
+d <- data.frame(
+  id = 1:12,
+  what = rep(c("<code>a</code>", "<a href='https://example.com'>b</a>"), 6)
+)
+x <- chf_lt(d) |>
+  lt::lt_html(~ what) |>
+  lt::lt_interactive(
+    search = FALSE,
+    pager = c(10, 5, 25, 50, Inf),
+    download = list(formats = "csv"),
+    filter = list("auto", what = list(
+      type = "checklist",
+      box = FALSE,
+      choices = c(a = "<code>a</code>", b = "<a href='https://example.com'>b</a>")
+    ))
+  )
 }
 \seealso{
 \code{\link[=chf_lt_output]{chf_lt_output()}} for Shiny, \code{\link[=chf_kable]{chf_kable()}}, the table for the paged PDF, and

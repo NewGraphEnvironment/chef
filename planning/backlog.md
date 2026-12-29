@@ -51,7 +51,7 @@ counts them): run `/backlog-sweep` again, the backlog is not finished.
 | - [x] 13 | #106 | 17: lt from CRAN (1 issue) | done: https://github.com/NewGraphEnvironment/chef/pull/109 | A | — | sonnet |
 | - [x] 14 | #107 | 18: the research harness's result files (2 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/110 | B | — | sonnet |
 | - [x] 15 | #113 | 19: chf_lt() icons in a self-contained page (1 issue) | done: https://github.com/NewGraphEnvironment/chef/pull/117 | A | — | sonnet |
-| - [ ] 16 | #120 | 20, 21: chf_lt() filters on a pkgdown page and over HTML cells (2 issues) | open: start here | A | — | opus |
+| - [x] 16 | #120 | 20, 21: chf_lt() filters on a pkgdown page and over HTML cells (2 issues) | done: https://github.com/NewGraphEnvironment/chef/pull/123 | A | — | opus |
 
 No tracks.
 
@@ -235,7 +235,7 @@ lt 1.0, on CRAN since 2026-12-19, carries what `chf_lt()` uses (`filter = "auto"
 
 ### 20. A filter box on a pkgdown page
 
-- [ ] Carried by move 16, #120
+- [x] Carried by move 16, #120 (merged in https://github.com/NewGraphEnvironment/chef/pull/123)
 
 **Touches:** `inst/chf_lt/chf_lt.css`, `R/chf_lt.R`, `man/chf_lt.Rd`, `tests/testthat/test-chf_lt.R`, `tests/testthat/helper-render.R`, `research/table-functions.md`, `NEWS.md`
 
@@ -243,7 +243,7 @@ lt 1.0, on CRAN since 2026-12-19, carries what `chf_lt()` uses (`filter = "auto"
 
 ### 21. HTML cells in the filter and the CSV
 
-- [ ] Carried by move 16, #120
+- [x] Carried by move 16, #120 (merged in https://github.com/NewGraphEnvironment/chef/pull/123)
 
 **Touches:** `R/chf_lt.R`, `man/chf_lt.Rd`, `tests/testthat/test-chf_lt.R`, `research/table-functions.md`, `NEWS.md`, `DESCRIPTION`; `inst/chf_lt/chf_lt.js` only if chef reads the cells' text itself
 
