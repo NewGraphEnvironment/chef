@@ -754,6 +754,9 @@ Read a `cancelled` run's annotations before calling it superseded: its job ids f
 ## R workflows live in NewGraphEnvironment/flows
 Change a runner, timeout or step in flows, fast-forward `v1`, then re-run all jobs, since re-run failed reuses the old copy; a workflow marked at its top as its own is changed in its repo.
 
+## A workflow names an action by its commit
+Write `owner/action@<commit> # vX.Y.Z`, a version at least 7 days old; calls to our own `flows` workflows stay on `@v1`.
+
 ## A hung setup step holds the concurrency group for six hours
 A run `in_progress` long past its usual duration, a newer run `pending` behind, no step moving (`gh run view <id> --json jobs`) and no package compiling (`ℹ Building <pkg>`) is a hang: `gh run cancel <id>`; the lasting fix is `timeout-minutes:`.
 
@@ -777,6 +780,44 @@ Set `render:` in `_quarto.yml` (`["*.qmd", "!comms/"]`, or the site's own pages)
 
 ## `gh run list --commit` needs the full SHA, and `--workflow` cannot name the Pages run
 Key a CI waiter on `gh run list --commit "$(git rev-parse <ref>)"` and pick a run by name in `--jq`: a short SHA returns an empty list with exit 0, and `--workflow` cannot name the Pages run.
+
+# Code Check — Python
+Traps in Python: the interpreter, pytest, the HTTP stack under pystac, and MkDocs.
+
+*Index only: each rule's heading and first sentence. The full text is soul's `conventions/code-check-python.md`; read it before writing or reviewing code in its area. `/code-check` loads it in full.*
+
+### A script named after a stdlib module shadows that module when run by path
+Name a script so it cannot collide with the standard library (`enum_sites.py`, not `enum.py`).
+
+### Proxy variables do not take a pystac test offline: block at the socket
+To make Python tests network-proof, patch the socket layer to refuse every non-loopback lookup and connection, in `pytest_configure`, and clear the proxy variables with `NO_PROXY=*`.
+
+### A conftest guard covers only the invocations that load it
+Put a session-wide guard in the repository's root `conftest.py`, and pin it by behaviour in a child process.
+
+### `mkdocs build --strict -q` passes a dead link
+Run `mkdocs build --strict` without `-q`, and set all seven `validation:` keys to `warn` in `mkdocs.yml`.
+
+### `tempfile.mkstemp` then `os.replace` leaves the target at mode 0600
+Set the temp file's mode before the rename: the target's own (`os.stat(path).st_mode & 0o7777`) when it exists, `0o666 & ~umask` when it does not.
+
+### A line break inside an f-string's braces parses only on Python 3.12+
+Parse or test a script under its declared `requires-python` floor (`uv run --python 3.11 --script …`).
+
+### Drive LibreOffice over UNO as an `soffice` macro, not with its bundled Python
+Put the script in the private profile's `user/Scripts/python/` and start it as a macro, since on macOS LibreOffice's bundled interpreter run directly is killed at once.
+
+### `re.match` with `$` accepts a trailing newline
+Validate a whole string with `re.fullmatch()`, and write `[0-9]` for an ASCII digit.
+
+### A path recorded on Windows may not exist as written once copied
+Resolve it part by part with trailing dots and spaces stripped, and accept a rootless `Users/`.
+
+### `urllib.parse` normalises differently on different routes
+Remove dot segments yourself (RFC 3986 §5.2.4) and merge by hand before comparing a path from a URL with a key: `urljoin`, `urlsplit`, `urldefrag` and `posixpath.normpath` each normalise more, on some routes only.
+
+### `Path.glob()` matches hidden files, and `glob.glob()` does not
+Skip names that start with a dot when you list inputs with `pathlib.Path.glob()` or `rglob()`: `*.tif` matches `.x.partial.tif` there, while the shell and `glob.glob()` leave it out.
 
 # Code Check — R
 Traps in R: the language and base/utils behaviour, package internals (`R CMD build`, `.Rbuildignore`, roxygen, lintr, `data-raw/`, testthat, pak), and the DBI/duckdb/arrow data layer.
@@ -940,7 +981,7 @@ A `warning =` handler is not a filter: it replaces the whole expression.
 `expect_equal(x, 12.529, tolerance = 2e-2)` accepts anything within **two percent**.
 
 ### `cli` reads `{.name}` as a STYLE, not a variable, and a fold can swallow an interpolation
-Three ways a `cli` message misleads: two lose a value, one runs code.
+A `cli` message can lose a value or run code.
 
 ### `[[` on a named ATOMIC vector with an absent key is an error, not `NULL`
 A list returns `NULL` for a missing `[[` key.
@@ -2204,6 +2245,26 @@ An error that took more than one attempt to get past goes in `findings.md`, so o
 
 ## Skills
 
+# Python Conventions
+How New Graph Environment repos declare and run Python, the sibling of `r-packages.md`.
+
+*Index only: each rule's heading and first sentence. The full text is soul's `conventions/python.md`; read a rule's section there before you act on it.*
+
+### Declare dependencies in `pyproject.toml` and commit `uv.lock`
+A repo whose Python is a package, or whose scripts import a shared module of the repo's own, declares its dependencies in `pyproject.toml`, commits the `uv.lock` that `uv lock` writes, runs through `uv run`, and adds no `environment.yml`.
+
+### A loose script carries its dependencies inline
+A standalone script that imports no module of the repo's own declares its third-party imports in PEP 723 inline metadata and runs with `uv run --script`; one that imports only the standard library needs none.
+
+### A script run unattended, or holding a credential, commits its lock
+A script that names a third-party package, and that a schedule or workflow runs or that reads a key or token itself, commits the `<script>.lock` that `uv lock --script <script>` writes.
+
+### Two exceptions, each named in the repo's `CLAUDE.md`
+Conda stays where a conda-forge binary that has no wheel is load-bearing, and PyQGIS scripts declare nothing, because QGIS's own interpreter runs them.
+
+### Never `conda run -n` an environment the repo does not declare
+A script that runs `conda run -n <env>` against an environment declared in no file of its own repo cannot run from a fresh clone, so declare the dependencies here instead.
+
 
 # R Package Development Conventions
 
@@ -2590,6 +2651,9 @@ Place each site by the river it joins and the nearest town with a compass direct
 
 ### Write each article to stand alone
 Describe each method, bar and comparison on its own terms, never by a sibling article, and carry the sentence the reader needs rather than the sibling's figure or paragraph.
+
+### Organize several articles as hubs and spokes
+When a package has more than one article, answer each question briefly in a hub, link it to the spoke with the full story, and link the spoke back.
 
 ### A number says what it is of, in the sentence that carries it
 Write a difference of two shares in percentage points, and a transformed value as what it means.
